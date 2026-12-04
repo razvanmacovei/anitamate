@@ -1,100 +1,70 @@
 name: Upstream watch
-# Checks GaggiMate every day at 06:17 UTC. When a new release appears, applies it on a branch
-# (scripts/upstream-sync.sh) and opens a pull request with the upstream release notes.
+# Checks GaggiMate every day at 06:17 UTC. When a new release appears, it only opens an issue with the
+# release notes and the changed files. It never changes code: the sync itself (scripts/upstream-sync.sh)
+# is run by hand when the issue is picked up.
 on:
   schedule:
     - cron: '17 6 * * *'
   workflow_dispatch:
-    inputs:
-      tag:
-        description: GaggiMate release tag to sync (empty for the latest)
-        required: false
-        type: string
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  issues: write
 
 concurrency:
   group: upstream-watch
   cancel-in-progress: false
 
 jobs:
-  sync:
+  notify:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
-      - name: Check for a new upstream release
-        id: check
+      - name: Open an issue for a new upstream release
         env:
           GH_TOKEN: ${{ github.token }}
-          INPUT_TAG: ${{ inputs.tag }}
         run: |
           repo="$(sed -n 's/^repo=//p' UPSTREAM)"
           base="$(sed -n 's/^tag=//p' UPSTREAM)"
-          target="${INPUT_TAG:-$(gh api "repos/${repo}/releases/latest" --jq .tag_name)}"
+          target="$(gh api "repos/${repo}/releases/latest" --jq .tag_name)"
+
           if ! printf '%s' "$target" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
             echo "Refusing unexpected tag name: ${target}" >&2
             exit 1
           fi
-          branch="upstream-sync/${target}"
-          echo "repo=${repo}" >> "$GITHUB_OUTPUT"
-          echo "base=${base}" >> "$GITHUB_OUTPUT"
-          echo "target=${target}" >> "$GITHUB_OUTPUT"
-          echo "branch=${branch}" >> "$GITHUB_OUTPUT"
           if [ "$target" = "$base" ]; then
             echo "Up to date with upstream ${base}."
-            echo "sync=false" >> "$GITHUB_OUTPUT"
-          elif git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
-            echo "Branch ${branch} already exists; its pull request is waiting for review."
-            echo "sync=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "New upstream release: ${base} -> ${target}"
-            echo "sync=true" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
-      - name: Apply upstream changes
-        if: steps.check.outputs.sync == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SYNC_REPORT: ${{ runner.temp }}/report.md
-          TARGET: ${{ steps.check.outputs.target }}
-          BRANCH: ${{ steps.check.outputs.branch }}
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git switch -c "$BRANCH"
-          scripts/upstream-sync.sh "$TARGET"
-          git commit -m "Sync upstream GaggiMate ${TARGET}"
-          git push origin "$BRANCH"
+          title="Upstream GaggiMate ${target} is available"
+          existing="$(gh issue list --state all --search "\"${title}\" in:title" --json number --jq '.[0].number')"
+          if [ -n "$existing" ]; then
+            echo "Issue #${existing} already tracks ${target}."
+            exit 0
+          fi
 
-      - name: Open pull request
-        if: steps.check.outputs.sync == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPORT: ${{ runner.temp }}/report.md
-          UPSTREAM_REPO: ${{ steps.check.outputs.repo }}
-          TARGET: ${{ steps.check.outputs.target }}
-          BRANCH: ${{ steps.check.outputs.branch }}
-        run: |
-          repo="$UPSTREAM_REPO"
-          target="$TARGET"
           {
-            cat "$REPORT"
+            echo "GaggiMate released **${target}**. AnitaMate is based on **${base}** (see \`UPSTREAM\`)."
+            echo
+            echo "Compare: https://github.com/${repo}/compare/${base}...${target}"
+            echo
+            echo "Nothing has been changed in this repository. To bring the release in, run \`scripts/upstream-sync.sh ${target}\` on a branch, resolve any conflicts, then tag \`${target}\`."
             echo
             echo "## Upstream release notes"
             echo
             gh release view "$target" -R "$repo" --json body --jq .body || echo "_No release notes found._"
             echo
-            echo "---"
-            echo "After merging, tag the release to publish it on the Stable channel: \`git tag ${target} && git push origin ${target}\`."
-          } > body.md
-          gh pr create \
-            --base master \
-            --head "$BRANCH" \
-            --title "Upstream GaggiMate ${target}" \
-            --body-file body.md
+            echo "## Changed files upstream"
+            echo
+            gh api "repos/${repo}/compare/${base}...${target}" \
+              --jq '.files[] | "- `\(.filename)` (\(.status), +\(.additions) -\(.deletions))"' \
+              || echo "_Could not list the changed files._"
+          } > body.full.md
+          # GitHub caps issue bodies at 65536 characters.
+          head -c 60000 body.full.md > body.md
+
+          gh label create upstream --color C8883A --description "New GaggiMate release" 2> /dev/null || true
+          gh issue create --title "$title" --label upstream --body-file body.md

@@ -55,7 +55,7 @@ After the first install, both parts update from the web UI: **Settings > System 
 
 ## Staying in sync with GaggiMate
 
-[`UPSTREAM`](UPSTREAM) records the GaggiMate release this tree is based on. The **Upstream watch** workflow checks GaggiMate every day. When a new release appears, it applies the upstream changes on a branch and opens a pull request with the upstream release notes and any conflicts to resolve. To run it locally:
+[`UPSTREAM`](UPSTREAM) records the GaggiMate release this tree is based on. The **Upstream watch** workflow checks GaggiMate every day. When a new release appears, it only opens an issue (label `upstream`) with the release notes and the files that changed. It never changes code. The sync is done by hand, on a branch:
 
 ```shell
 scripts/upstream-sync.sh            # latest GaggiMate release
