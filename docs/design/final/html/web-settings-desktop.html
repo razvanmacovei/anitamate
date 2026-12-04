@@ -1,0 +1,60 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AnitaMate: web-settings-desktop</title><style>
+@font-face{font-family:"Fraunces Soft";src:url("file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/FrauncesSoft-Regular.ttf")}
+@font-face{font-family:"Nunito";font-weight:500;src:url("file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/Nunito-Medium.ttf")}
+@font-face{font-family:"Nunito";font-weight:600;src:url("file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/Nunito-SemiBold.ttf")}
+@font-face{font-family:"Nunito";font-weight:700;src:url("file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/Nunito-Bold.ttf")}
+:root{--paper:#F7EFE6;--porcelain:#FBF8F2;--well:#EDE5D9;--press:#E6DBCE;--ink:#292019;--roast:#5A493A;
+--haze:#8C7D6B;--grad:#CEBEAD;--scale:#AD9A84;--caramel:#AD7942;--rust:#8C3D21;--sage:#6B7D63;--bezel:#121010;
+--serif:"Fraunces Soft",Georgia,serif;--sans:"Nunito",system-ui,sans-serif;
+--ease-out:cubic-bezier(0.23,1,0.32,1);--ease-in-out:cubic-bezier(0.77,0,0.175,1)}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:500 16px/1.45 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+.fig{font-family:var(--serif);font-weight:400;letter-spacing:-.01em;white-space:nowrap;line-height:1}
+.fig i{display:inline-block;width:.56em;text-align:center;font-style:normal}
+.fig i.p{width:.26em}
+.fig u{text-decoration:none;font-family:var(--sans);font-weight:600;color:var(--haze);font-size:max(.36em,12px);letter-spacing:0;margin-left:.14em}
+.fig .sep{display:inline-block;width:2px;height:.6em;background:var(--scale);margin:0 .32em;vertical-align:-.02em}
+.serif{font-family:var(--serif);font-weight:400}
+
+body{background:var(--paper)}
+a{color:inherit;text-decoration:none}
+.nav a{font:600 16px/1 var(--sans);color:var(--roast);position:relative;padding:8px 0}
+.nav a.on{color:var(--ink)}
+.nav a.on::after{content:"";position:absolute;left:50%;bottom:-7px;width:18px;height:3px;margin-left:-9px;border-radius:2px;background:var(--rust)}
+.mode{font:600 16px/1 var(--sans);color:var(--roast);position:relative;padding:6px 0}
+.mode.on{color:var(--ink)}
+.mode.on::after{content:"";position:absolute;left:50%;bottom:-8px;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--rust)}
+.cap{font:600 14px/1.35 var(--sans);color:var(--roast)}
+.sent{font:500 16px/1.5 var(--sans);color:var(--roast)}
+.h1{font:400 40px/1.05 var(--serif);color:var(--ink);letter-spacing:-.01em}
+.h2{font:400 26px/1.1 var(--serif);color:var(--ink)}
+.h3{font:400 21px/1.2 var(--serif);color:var(--ink)}
+.lnk{font:600 15px/1 var(--sans);color:var(--roast);text-decoration:underline;text-decoration-color:rgba(90,73,58,.35);text-underline-offset:4px;text-decoration-thickness:1.5px}
+.pill{display:inline-flex;align-items:center;height:44px;padding:0 22px;border-radius:22px;border:1.5px solid var(--ink);font:600 16px/1 var(--sans);color:var(--ink);background:none}
+.ctl{cursor:pointer;transition:transform 160ms var(--ease-out)}
+.ctl:active{transform:scale(.97)}
+.field{height:44px;border-radius:12px;background:var(--well);padding:0 14px;display:flex;align-items:center;font:500 16px/1 var(--sans);color:var(--ink)}
+.sw{width:46px;height:28px;border-radius:14px;background:var(--grad);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:11px;background:var(--porcelain)}
+.sw.on{background:var(--ink)} .sw.on::after{left:21px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--sage);vertical-align:1px}
+</style></head>
+<body style="width:1440px;min-height:900px;position:relative;overflow:hidden">
+<header style="position:absolute;left:64px;right:64px;top:34px;display:flex;align-items:center;justify-content:space-between"><div style="display:flex;align-items:center;gap:12px;width:300px"><svg viewBox="0 0 152 152" width="34" height="34"><circle cx="76" cy="76" r="76" fill="#121010"/><circle cx="76" cy="76" r="66" fill="#8E3E1E"/><g transform="translate(76 76) rotate(25)"><ellipse rx="28" ry="42" fill="#F3E6D6"/><path d="M-6 -38 q21 38 -2 76" fill="none" stroke="#8E3E1E" stroke-width="5" stroke-linecap="round"/></g><path d="M24 98 A57 57 0 0 1 48 26" fill="none" stroke="#F3E6D6" stroke-opacity="0.75" stroke-width="3.5" stroke-linecap="round"/><path d="M128 54 A57 57 0 0 1 104 126" fill="none" stroke="#F3E6D6" stroke-opacity="0.75" stroke-width="3.5" stroke-linecap="round"/></svg><span class="serif" style="font-size:25px">AnitaMate</span></div><nav class="nav" style="display:flex;gap:40px"><a class="" href="#">Machine</a><a class="" href="#">Profiles</a><a class="" href="#">Shots</a><a class="on" href="#">Settings</a></nav><div class="cap" style="width:300px;text-align:right;display:flex;justify-content:flex-end;gap:22px;align-items:center"><span><svg width="24" height="18" style="vertical-align:-4px;margin-right:4px"><path d="M2 15 H22 M5 15 L7 6 H17 L19 15 M9 3 H15" fill="none" stroke="#5A493A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Precisa, 0.0 g</span><span>Tank 70%</span></div></header>
+<nav style="position:absolute;left:96px;top:140px;width:220px">
+  <div style="position:absolute;left:0;top:22px;bottom:22px;width:2px;background:var(--grad)"></div><div style="position:relative;padding:12px 0 12px 26px;font:400 26px/1.1 var(--serif);color:var(--ink)"><span style="position:absolute;left:-10px;top:50%;width:22px;height:3px;margin-top:-1px;border-radius:2px;background:var(--rust)"></span>General</div><div style="position:relative;padding:12px 0 12px 26px;font:400 21px/1.1 var(--serif);color:var(--roast)"><span style="position:absolute;left:0;top:50%;width:10px;height:2px;background:var(--scale)"></span>Machine</div><div style="position:relative;padding:12px 0 12px 26px;font:400 21px/1.1 var(--serif);color:var(--roast)"><span style="position:absolute;left:0;top:50%;width:10px;height:2px;background:var(--scale)"></span>Calibration</div><div style="position:relative;padding:12px 0 12px 26px;font:400 21px/1.1 var(--serif);color:var(--roast)"><span style="position:absolute;left:0;top:50%;width:10px;height:2px;background:var(--scale)"></span>Scales</div><div style="position:relative;padding:12px 0 12px 26px;font:400 21px/1.1 var(--serif);color:var(--roast)"><span style="position:absolute;left:0;top:50%;width:10px;height:2px;background:var(--scale)"></span>Plugins</div><div style="position:relative;padding:12px 0 12px 26px;font:400 21px/1.1 var(--serif);color:var(--roast)"><span style="position:absolute;left:0;top:50%;width:10px;height:2px;background:var(--scale)"></span>System</div></nav>
+<section style="position:absolute;left:420px;width:640px;top:120px">
+  <span class="h1">General</span>
+  <div style="margin-top:22px">
+  <div style="margin-bottom:24px"><div class="h3" style="margin-bottom:4px">Display</div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:24px"><div><div style="font:600 16px/1.3 var(--sans);color:var(--ink)">Brightness</div><div class=cap style=font-weight:500>Main and standby</div></div><div style="display:flex;gap:12px"><div class="field" style="width:84px">16</div><div class="field" style="width:84px">2</div></div></div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:24px"><div><div style="font:600 16px/1.3 var(--sans);color:var(--ink)">Standby after</div><div class=cap style=font-weight:500>No activity on the machine</div></div><div class="field" style="width:184px">15 min</div></div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:24px"><div><div style="font:600 16px/1.3 var(--sans);color:var(--ink)">While brewing, show</div></div><div style="display:flex;gap:22px"><span class="mode on">Progress</span><span class="mode">Chart</span></div></div></div>
+  <div style="margin-bottom:24px"><div class="h3" style="margin-bottom:4px">Machine on start</div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:24px"><div><div style="font:600 16px/1.3 var(--sans);color:var(--ink)">Start in</div></div><div style="display:flex;gap:22px"><span class="mode on">Brew</span><span class="mode">Standby</span></div></div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:24px"><div><div style="font:600 16px/1.3 var(--sans);color:var(--ink)">Startup profile</div></div><div class="field" style="width:240px;justify-content:space-between">Classic 9 bar <svg width="14" height="10"><path d="M2 2.5 L7 7.5 L12 2.5" fill="none" stroke="#5A493A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:24px"><div><div style="font:600 16px/1.3 var(--sans);color:var(--ink)">Flush for</div><div class=cap style=font-weight:500>When you tap Flush</div></div><div class="field" style="width:184px">5 s</div></div></div>
+  <div style="margin-bottom:24px"><div class="h3" style="margin-bottom:4px">Network and time</div><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 0;gap:24px"><div><div style="font:600 16px/1.3 var(--sans);color:var(--ink)">Hostname</div></div><div class="field" style="width:240px">anitamate</div></div></div>
+  </div>
+</section>
+<div style="position:absolute;left:0;right:0;top:812px;bottom:0;background:var(--paper)"></div>
+<div style="position:absolute;left:420px;width:640px;top:826px;display:flex;align-items:center;gap:20px">
+  <span class="pill ctl">Save changes</span><span class="cap" style="font-weight:500">Wi-Fi and time zone changes restart the machine.</span></div>
+</body></html>

@@ -1,0 +1,274 @@
+===== StandbyScreen
+Screen  (0,0 480x480)  EV[action:CLICKED->onWakeup]
+  Image  (0,0 392x53)  
+  Image touchIcon (0,150 48x48) hiddenFlag=system.error 
+  Label time (0,-150 150x38) hiddenFlag=system.error || !system.wifi | text=system.time 
+  Container standbyIcons (0,-210 300x20)  
+    Image wifiIcon (0,0 40x40) hiddenFlag=!system.wifi 
+    Image bluetoothIcon (0,0 40x40) hiddenFlag=!system.bluetooth 
+    Image updateIcon (0,0 40x40) hiddenFlag=!system.update_available 
+  Label status (0,150 250x22) hiddenFlag=!system.error | text=system.error_label 
+===== BrewScreen
+Screen  (0,0 480x480)  EV[action:SCREEN_LOADED->onScreenLoad, action:GESTURE->onScreenSwipe]
+  User brewDials (0,0 480x480) userWidgetPageName=dials 
+  Container  (0,0 360x360)  
+    Label  (0,-140 64x27) text=ui_flags.brew_adjustments ? "Adjust Profile": "Brew" 
+    Imgbutton startButton (0,130 40x40) hiddenFlag=ui_flags.brew_adjustments EV[action:SHORT_CLICKED->onBrewStart, action:LONG_PRESSED->onFlush]
+    Container controlContainer (0,-19 360x214)  
+      Panel modeSwitch (0,0 180x50) hiddenFlag=!system.volumetric_available || ui_flags.brew_adjustments EV[action:CLICKED->onVolumetricClick, action:LONG_PRESSED->onVolumetricHold]
+        Image bluetoothScaleIcon (0,0 40x40) hiddenFlag=!system.bluetooth_scales 
+        Image flowPredictionIcon (0,0 40x40) hiddenFlag=system.bluetooth_scales 
+        Label weightLabel (0,0 90x24) text=system.bluetooth_scales ? String.format("%.1f", scale_weight_current) + "g" : "-" 
+        Image smartDoseCup (0,0 40x40) hiddenFlag=set_dose_state != 1 | disabledState=!set_dose_available EV[action:CLICKED->onSetDose]
+        Image smartDosePortafilter (0,0 40x40) hiddenFlag=set_dose_state != 3 | disabledState=!set_dose_available EV[action:CLICKED->onSetDose]
+        Image smartDoseManual (0,0 40x40) hiddenFlag=set_dose_state != 2 EV[action:CLICKED->onSetDose]
+      Container profileInfo (0,0 360x120) hiddenFlag=ui_flags.brew_adjustments 
+        Label  (0,0 142x21) text=Selected profile 
+        Container  (1769,0 360x40)  
+          Imgbutton profileSelectButton (0,0 40x64)  EV[action:CLICKED->onProfileSelect]
+          Label profileName (0,0 240x27) text=selected_profile.name 
+          Imgbutton settingsButton (0,0 40x64)  EV[action:CLICKED->onProfileSettings]
+      Container adjustments (0,0 360x120) hiddenFlag=!ui_flags.brew_adjustments 
+        Container tempContainer (0,0 360x50)  
+          Label targetTemp (0,0 90x30) text=String.format("%.0f", boiler.target_temperature) + " °C" 
+          Imgbutton downTempButton (-80,0 40x40)  EV[action:CLICKED->onBrewTempLower]
+          Imgbutton upTempButton (80,0 40x40)  EV[action:CLICKED->onBrewTempRaise]
+          Image  (-140,0 40x40)  
+        Container brewTargetTimeContainer (0,0 360x50) hiddenFlag=selected_profile.is_volumetric && system.volumetric_available 
+          Label targetDuration (0,0 90x30) text=selected_profile.time 
+          Image  (-140,0 40x40)  
+          Imgbutton upDurationButton (80,0 40x40)  EV[action:CLICKED->onBrewTimeRaise]
+          Imgbutton downDurationButton (-80,0 40x40)  EV[action:CLICKED->onBrewTimeLower]
+        Container brewTargetWeightContainer (0,0 360x50) hiddenFlag=!system.volumetric_available || !selected_profile.is_volumetric 
+          Label targetWeight_1 (0,0 90x30) text=String.format("%.1f g", selected_profile.target_weight) 
+          Image  (-140,0 40x40)  
+          Imgbutton upWeightButton (80,0 40x40)  EV[action:CLICKED->onBrewTimeRaise]
+          Imgbutton downWeightButton (-80,0 40x40)  EV[action:CLICKED->onBrewTimeLower]
+          Imgbutton removeVolumetricButton (140,0 40x40)  EV[action:CLICKED->onVolumetricDelete]
+    Container  (0,130 280x45) hiddenFlag=!ui_flags.brew_adjustments 
+      Imgbutton saveButton (0,0 30x30) disabledState=!selected_profile.dirty EV[action:CLICKED->onProfileSave]
+      Imgbutton acceptButton (0,0 40x40)  EV[action:CLICKED->onProfileAccept]
+      Imgbutton saveAsNewButton (0,0 30x30) disabledState=!selected_profile.dirty EV[action:CLICKED->onProfileSaveAsNew]
+    User  (0,86 220x30) userWidgetPageName=warnings 
+  Container confirmDialog (0,0 380x380) hiddenFlag=!ui_flags.brew_confirm_visible 
+    Label  (0,-140 100x27) text=Confirm 
+    Label  (0,0 240x160) text="The following warnings are currently active:\n\n" + warnings.labels 
+    Imgbutton confirmBackButton (-50,130 40x40)  EV[action:CLICKED->onWarningBack]
+    Imgbutton confirmIgnoreButton (50,130 40x40)  EV[action:CLICKED->onWarningIgnore]
+===== StatusScreen
+Screen  (0,0 480x480)  EV[action:GESTURE->onScreenSwipe, action:SCREEN_LOADED->onScreenLoad]
+  User statusDials (0,0 480x480) userWidgetPageName=dials 
+  Container  (0,0 400x440)  
+    Container progressView (0,0 360x360) hiddenFlag=ui_flags.chart_mode 
+      Imgbutton pauseButton (0,130 40x40) hiddenFlag=brew_process_info.is_complete EV[action:CLICKED->onBrewCancel]
+      Label processVolume (0,0 180x30) hiddenFlag=!brew_process_info.is_complete || !system.volumetric_available | text=String.format("%.1f", brew_process_info.current_volume) + " g" 
+      Imgbutton checkButton (0,130 40x40) hiddenFlag=!brew_process_info.is_complete EV[action:CLICKED->onBrewCancel]
+      Label currentDuration (0,70 320x50)  
+      Label targetDuration_1 (80,-120 51x27) hiddenFlag=brew_process_info.profile_is_volumetric | text=brew_process_info.profile_time 
+      Label targetWeight_2 (80,-120 47x27) hiddenFlag=!brew_process_info.profile_is_volumetric | text=String.format("%.0f", brew_process_info.profile_target_weight) + "g" 
+      Label targetTemp_1 (-40,-120 55x27) text=String.format("%.0f", brew_process_info.boiler_target_temperature) + " °C" 
+      Image Image7 (-90,-120 40x40)  
+      Image Image8 (25,-120 40x40) hiddenFlag=brew_process_info.profile_is_volumetric 
+      Image Image9 (25,-120 40x40) hiddenFlag=!brew_process_info.profile_is_volumetric 
+      Label stepLabel (0,-65 200x30) text=brew_process_info.phase_type 
+      Label phaseLabel (0,-40 300x30) text=brew_process_info.phase_name 
+      Label phaseProgress (0,20 320x20) hiddenFlag=brew_process_info.is_complete 
+      Container barContainer (0,0 320x20) hiddenFlag=brew_process_info.is_complete 
+        Bar brewBar (0,0 100x10) value=brew_process_info.elapsed_percentage 
+    Container chartView (0,0 360x455) hiddenFlag=!ui_flags.chart_mode 
+      Label currentDuration_1 (0,-155 320x40) text=brew_process_info.elapsed_time 
+      Label phaseLabel_1 (0,-190 200x30) text=brew_process_info.phase_name 
+      Label phaseProgressChart (0,140 320x20) hiddenFlag=brew_process_info.is_complete 
+      Chart shotChart (0,0 340x190)  
+      Label processVolume_1 (2,140 180x30) hiddenFlag=!brew_process_info.is_complete || !system.volumetric_available | text=String.format("%.1f", brew_process_info.current_volume) + " g" 
+      Container chartLegend (0,-115 300x20)  
+        Label chartLegendTemp (0,0 38x17) hiddenFlag=brew_process_info.is_complete | text=String.format("%.0f", boiler.current_temperature) + "°C" 
+        Label chartLegendPressure (0,0 56x17)  
+        Label chartLegendFlow (0,0 57x17)  
+        Label chartLegendWeight (0,0 49x17) hiddenFlag=!system.volumetric_available | text=String.format("%.1f", brew_process_info.current_volume) + " g" 
+      Imgbutton pauseButton_1 (0,190 40x40) hiddenFlag=brew_process_info.is_complete EV[action:CLICKED->onBrewCancel]
+      Imgbutton checkButton_1 (0,190 40x40) hiddenFlag=!brew_process_info.is_complete EV[action:CLICKED->onBrewCancel]
+===== MenuScreenNew
+Screen  (0,0 480x480)  EV[action:SCREEN_LOADED->onScreenLoad]
+  User newMenuDials (0,0 480x480) userWidgetPageName=dials 
+  Container  (0,0 480x480)  
+    Button btnBrew_1 (-138,-45 120x120)  EV[action:CLICKED->onBrewScreen]
+    Button btnSteam_1 (0,-145 120x120)  EV[action:CLICKED->onSteamScreen]
+    Button btnWater_1 (138,-45 120x120) hiddenFlag=system.dual_boiler EV[action:CLICKED->onWaterScreen]
+    Button btnGrind_1 (85,117 120x120) hiddenFlag=!system.grind_available EV[action:CLICKED->onGrindScreen]
+    Button btnSettings_1 (-85,117 120x120)  EV[action:CLICKED->onInfoScreen]
+  Container statusIcons (0,-210 200x20) hiddenFlag=!system.pressure_available 
+    Image  (0,0 20x20) hiddenFlag=!system.wifi 
+    Image  (0,0 20x20) hiddenFlag=!system.bluetooth 
+    Image  (0,0 20x20) hiddenFlag=!system.update_available 
+  Image infoBtn (0,0 40x40)  EV[action:CLICKED->onInfoScreen]
+  Image standbyBtn (0,210 40x40)  EV[action:CLICKED->onStandby]
+  User  (0,-50 220x30) userWidgetPageName=warnings 
+===== SteamScreen
+Screen  (0,0 480x480)  EV[action:SCREEN_LOADED->onScreenLoad, action:GESTURE->onScreenSwipe]
+  User steamDials (0,0 480x480) userWidgetPageName=dials 
+  Container  (0,0 360x360)  
+    Label mainLabel5 (0,-140 78x27) text=Steam 
+    Image Image5_1 (0,-79 40x40)  
+    Container  (0,0 360x300)  
+      Label targetTemp2 (0,0 90x30) text=system.dual_boiler && !ui_flags.steam_active ? "Off" : String.format("%.0f", boiler.target_temperature) + "°C" 
+      Imgbutton steamDownTempButton (-90,0 40x64) disabledState=system.dual_boiler && !ui_flags.steam_active EV[action:CLICKED->onSteamTempLower]
+      Imgbutton steamUpTempButton (90,0 40x64) disabledState=system.dual_boiler && !ui_flags.steam_active EV[action:CLICKED->onSteamTempRaise]
+    Image steamToggle (0,130 40x40) hiddenFlag=!ui_flags.active && !system.dual_boiler | checkedState=ui_flags.steam_active EV[action:CLICKED->onSimpleProcessToggle]
+===== WaterScreen
+Screen  (0,0 480x480)  EV[action:GESTURE->onScreenSwipe, action:SCREEN_LOADED->onScreenLoad]
+  User waterDials (0,0 480x480) userWidgetPageName=dials 
+  Container  (0,0 360x360)  
+    Label mainLabel6 (0,-140 75x27) text=Water 
+    Container  (0,0 360x360)  
+      Imgbutton waterDownTempButton (-90,0 40x64)  EV[action:CLICKED->onSteamTempLower]
+      Label targetTemp3 (0,0 90x30) text=String.format("%.0f", boiler.target_temperature) + "°C" 
+      Image Image10 (0,-79 40x40)  
+      Imgbutton waterUpTempButton (90,0 40x64)  EV[action:CLICKED->onSteamTempRaise]
+    Imgbutton waterStartButton (0,130 40x40) checkedState=ui_flags.active EV[action:CLICKED->onSimpleProcessToggle]
+===== GrindScreen
+Screen  (0,0 480x480)  EV[action:SCREEN_LOADED->onScreenLoad, action:GESTURE->onScreenSwipe]
+  User grindDials (0,0 480x480) userWidgetPageName=dials 
+  Container  (0,8 360x360)  
+    Label mainLabel4 (0,-140 68x27) text=Grind 
+    Imgbutton grindStartButton (0,130 40x40) checkedState=ui_flags.grind_active EV[action:CLICKED->onGrindToggle]
+    Container modeSwitch1 (-1,-80 160x50) hiddenFlag=!system.volumetric_available || !system.bluetooth_scales | checkedState=ui_flags.grind_volumetric EV[action:LONG_PRESSED->onVolumetricHold, action:CLICKED->onVolumetricClick]
+      Imgbutton  (0,0 40x40) checkedState=ui_flags.grind_volumetric 
+      Label  (0,0 54x27) checkedState=ui_flags.grind_volumetric | text=String.format("%.1f", scale_weight_current) + "g" 
+    Container targetWeight (0,0 300x50) hiddenFlag=!ui_flags.grind_volumetric 
+      Label targetDuration3_1 (30,0 90x30) text=String.format("%.1f", grind_weight_target) + " g" 
+      Image targetSymbol_1 (-120,0 40x40)  
+      Imgbutton grindDownWeightButton (-60,0 40x64)  EV[action:CLICKED->onGrindTimeLower]
+      Imgbutton grindUpWeightButton (120,0 40x64)  EV[action:CLICKED->onGrindTimeRaise]
+    Container targetTime (0,0 300x50) hiddenFlag=ui_flags.grind_volumetric 
+      Label targetDuration3 (30,0 90x30) text=grind_time_target 
+      Image targetSymbol (-120,0 40x40)  
+      Imgbutton grindDownDurationButton (-60,0 40x64)  EV[action:CLICKED->onGrindTimeLower]
+      Imgbutton grindUpDurationButton (120,0 40x64)  EV[action:CLICKED->onGrindTimeRaise]
+===== InfoScreen
+Screen  (0,0 480x480)  EV[action:GESTURE->onScreenSwipe, action:SCREEN_LOADED->onScreenLoad]
+  User  (0,0 480x480) userWidgetPageName=dials 
+  Container  (0,0 400x400)  
+    Container standbyIcons_1 (0,-210 300x20)  
+      Image wifiIcon_1 (0,0 40x40) hiddenFlag=!system.wifi 
+      Image bluetoothIcon_1 (0,0 40x40) hiddenFlag=!system.bluetooth 
+      Image updateIcon_1 (0,0 40x40) hiddenFlag=!system.update_available 
+    Label  (0,-130 250x21) text=system.display_version + " • " + system.controller_version 
+    Label  (0,-90 106x27) text=Network 
+    Label  (1,-60 300x21) text="SSID: " + system.network + " • " + "IP: " + system.ip 
+    Label  (0,-160 91x27) text=Version 
+    QRCode qrcode (0,80 160x160) hiddenFlag=!system.wifi && !system.ap_active | text=WIFI:S:AnitaMate;;;; 
+    Label  (0,-20 112x27) hiddenFlag=!system.wifi && !system.ap_active | text=system.wifi ? "Open WebUI" : "Join WiFi" 
+  Image infoMenuIcon (0,210 40x40)  EV[action:CLICKED->onMenuClick]
+===== NewProfileScreen
+Screen  (0,0 480x480)  EV[action:SCREEN_LOADED->onScreenLoad, action:GESTURE->onScreenSwipe]
+  User profileDials_1 (0,0 480x480) userWidgetPageName=dials 
+  Container singleView (0,0 480x480)  
+    Label  (0,-180 260x27) checkedState=preview_profile.is_current | text=preview_profile.name 
+    Container profileDetails (0,0 480x480) hiddenFlag=!ui_flags.profile_details_visible && preview_profile.has_image 
+      Panel simplePreview (0,0 300x300) hiddenFlag=preview_profile.is_pro 
+        Container  (0,-100 200x40)  
+          Image  (0,0 40x40)  
+          Label  (0,0 100x18) text=String.format("%.f", preview_profile.temperature) + "°C" 
+        Container  (0,-60 200x40)  
+          Image  (0,0 40x40) hiddenFlag=preview_profile.is_volumetric 
+          Image  (0,0 40x40) hiddenFlag=!preview_profile.is_volumetric 
+          Label  (0,0 100x18) text=preview_profile.is_volumetric ? String.format("%.1f g", preview_profile.target_weight) : preview_profile.time 
+        Container  (0,60 300x112)  
+          Label  (0,0 88x27) text=String.format("%d", preview_profile.phases) + " phases" 
+          Label  (0,0 68x27) text=String.format("%d", preview_profile.steps) + " steps" 
+      Panel chartPreview (0,0 300x300) hiddenFlag=!preview_profile.is_pro 
+        Container profileTempTime_1 (0,-115 260x30)  
+          Container  (-2769,-6077 116x44)  
+            Image  (0,0 40x40)  
+            Label  (0,0 38x18) text=String.format("%.f", preview_profile.temperature) + "°C" 
+          Container  (-2769,-6077 116x44)  
+            Image  (0,0 40x40) hiddenFlag=preview_profile.is_volumetric 
+            Image  (0,0 40x40) hiddenFlag=!preview_profile.is_volumetric 
+            Label  (0,0 32x18) text=preview_profile.is_volumetric ? String.format("%.1f g", preview_profile.target_weight) : preview_profile.time 
+        Chart profileChart (0,20 260x199)  
+      Button  (140,-140 30x30) hiddenFlag=!preview_profile.has_image EV[action:CLICKED->onProfileDetailToggle]
+        Label  (0,0 9x18) text=x 
+    Container imagePreview (0,0 480x480) hiddenFlag=ui_flags.profile_details_visible || !preview_profile.has_image 
+      Image profilePreview (0,0 300x300) hiddenFlag=!preview_profile.image_loaded 
+      Button  (140,-140 30x30)  EV[action:CLICKED->onProfileDetailToggle]
+        Label  (0,0 4x18) text=i 
+  Container listView (0,0 480x480)  
+    Panel  (0,0 330x300)  
+      Container  (0,0 300x80)  
+        Image  (0,0 80x80)  
+        Container  (90,0 180x80)  
+          Label  (0,-20 180x22) text=Soup Pro Beta 
+          Image  (-75,20 40x40)  
+          Image  (0,20 40x40)  
+          Label  (-39,20 40x18) text=93°C 
+          Label  (40,20 40x18) text=0:35 
+        Button  (135,0 30x30)  
+          Label  (0,0 4x18) text=i 
+      Container  (0,0 300x80)  
+        Image  (0,0 80x80)  
+        Container  (90,0 180x80)  
+          Label  (0,-20 180x22) text=Soup Pro Beta 
+          Image  (-75,20 40x40)  
+          Image  (0,20 40x40)  
+          Label  (-39,20 40x18) text=93°C 
+          Label  (40,20 40x18) text=0:35 
+        Button  (135,0 30x30)  
+          Label  (0,0 4x18) text=i 
+      Container  (0,0 300x80)  
+        Image  (0,0 80x80)  
+        Container  (90,0 180x80)  
+          Label  (0,-20 180x22) text=Soup Pro Beta 
+          Image  (-75,20 40x40)  
+          Image  (0,20 40x40)  
+          Label  (-39,20 40x18) text=93°C 
+          Label  (40,20 40x18) text=0:35 
+        Button  (135,0 30x30)  
+          Label  (0,0 4x18) text=i 
+      Container  (0,0 300x80)  
+        Image  (0,0 80x80)  
+        Container  (90,0 180x80)  
+          Label  (0,-20 180x22) text=Soup Pro Beta 
+          Image  (-75,20 40x40)  
+          Image  (0,20 40x40)  
+          Label  (-39,20 40x18) text=93°C 
+          Label  (40,20 40x18) text=0:35 
+        Button  (135,0 30x30)  
+          Label  (0,0 4x18) text=i 
+  Imgbutton  (-25,-175 32x32)  
+  Imgbutton  (25,-175 32x32)  
+  Imgbutton selectProfile_1 (0,190 40x64)  EV[action:CLICKED->onProfileLoad]
+  Imgbutton previousProfile_1 (20,0 40x64) disabledState=!ui_flags.has_prev_profile EV[action:CLICKED->onPreviousProfile]
+  Imgbutton nextProfile_1 (-20,0 40x64) disabledState=!ui_flags.has_next_profile EV[action:CLICKED->onNextProfile]
+===== WelcomeScreen
+Screen  (0,0 480x480)  
+  Label  (0,-140 148x27) hiddenFlag=system.error | text=Welcome to 
+  Image  (0,-80 392x53)  
+  Image welcomeIcon (0,210 40x40) hiddenFlag=system.error EV[action:CLICKED->onWelcomeContinue]
+  Container standbyIcons_2 (0,-210 300x20)  
+    Image wifiIcon_2 (0,0 40x40) hiddenFlag=!system.wifi 
+    Image bluetoothIcon_2 (0,0 40x40) hiddenFlag=!system.bluetooth 
+    Image updateIcon_2 (0,0 40x40) hiddenFlag=!system.update_available 
+  Label status_1 (0,150 250x22) hiddenFlag=!system.error | text=system.error_label 
+  QRCode qrcodeWelcome (0,110 130x128) hiddenFlag=system.error | text=WIFI:S:AnitaMate;;;; 
+  Label  (0,-10 400x54) hiddenFlag=system.error | text=Scan the QR Code to start setting up your machine 
+===== dials
+Meter tempGauge (0,0 500x500) hiddenFlag=!system.pressure_available EV[action:DRAW_POST->onMeterDraw]
+Meter tempGaugeFull (0,0 500x500) hiddenFlag=system.pressure_available EV[action:DRAW_POST->onMeterDraw]
+Meter pressureGauge (0,0 500x500) hiddenFlag=!system.pressure_available EV[action:DRAW_POST->onMeterDraw]
+Image standbyIcon (0,210 40x40) hiddenFlag=!system.in_menu || minimal EV[action:CLICKED->onStandby]
+Image menuIcon (0,210 40x40) hiddenFlag=system.in_menu || minimal EV[action:CLICKED->onMenuClick]
+Image tempIcon (-85,200 40x40) hiddenFlag=minimal | checkedState=ui_flags.temperature_stable | disabledState=ui_flags.heating_flash && !ui_flags.temperature_stable 
+Image pressureIcon (85,200 40x40) hiddenFlag=!system.pressure_available || minimal 
+Label pressureText (50,-205 60x27) hiddenFlag=!system.pressure_available || minimal | text=String.format("%.1f", boiler.current_pressure) + " bar" 
+Label tempText (-50,-205 64x27) hiddenFlag=!system.pressure_available || minimal | text=String.format("%.f", boiler.current_temperature) + " °C" 
+Label tempTextFull (70,205 57x21) hiddenFlag=system.pressure_available | text=String.format("%.f", boiler.current_temperature) + " °C" 
+===== warnings
+Container  (0,0 220x30)  
+  Image steamSwitchOn (12,5 20x20) hiddenFlag=!warnings.switchWarn && !warnings.switchError | checkedState=warnings.switchError 
+  Image scaleLost (0,0 20x20) hiddenFlag=!warnings.scaleConnectedWarn && !warnings.scaleConnectedError | checkedState=warnings.scaleConnectedError 
+  Image scaleBattery (0,0 20x20) hiddenFlag=!warnings.scaleBatteryWarn && !warnings.scaleBatteryError | checkedState=warnings.scaleBatteryError 
+  Image flushReminder (0,0 20x20) hiddenFlag=!warnings.flushWarn && !warnings.flushError | checkedState=warnings.flushError 
+  Image waterLow (0,0 20x20) hiddenFlag=!warnings.waterWarn && !warnings.waterError | checkedState=warnings.waterError 
+  Image tempUnstable (0,0 20x20) hiddenFlag=!warnings.temperatureWarn && !warnings.temperatureError | checkedState=warnings.temperatureError 
+  Image cleanPending (0,0 20x20) hiddenFlag=!warnings.cleanWarn && !warnings.cleanError | checkedState=warnings.cleanError 
