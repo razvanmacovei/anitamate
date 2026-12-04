@@ -178,8 +178,15 @@ bool AcaiaScales::decodeAndHandleNotification() {
 }
 
 void AcaiaScales::handleScaleEventPayload(const uint8_t* payload, size_t length) {
+  // Event type at [1]; a weight event carries 6 weight bytes from [2] (decodeWeight reads up to [2 + 5]).
+  if (length < 2) {
+    return;
+  }
   AcaiaEventType eventType = static_cast<AcaiaEventType>(payload[1]);
   if (eventType == AcaiaEventType::WEIGHT) {
+    if (length < 8) {
+      return;
+    }
     RemoteScales::setWeight(decodeWeight(payload + 2));
   }
   else if (eventType == AcaiaEventType::ACK) {
@@ -232,6 +239,9 @@ void AcaiaScales::handleScaleEventPayload(const uint8_t* payload, size_t length)
 }
 
 void AcaiaScales::handleScaleStatusPayload(const uint8_t* payload, size_t length) {
+  if (length < 3) {
+    return;
+  }
   battery = payload[1] & 0x7F;
   if (payload[2] == 2) {
     weightUnits = "grams";
@@ -446,21 +456,28 @@ static std::pair<uint8_t, uint8_t> calculateChecksum(const uint8_t* payload, siz
 
 // Discard junk data so that the first element of the buffer is the start of a message
 static void cleanupJunkData(std::vector<uint8_t>& dataBuffer) {
-  int messageStart = 0;
+  const uint8_t header1 = (uint8_t)AcaiaHeader::HEADER1;
+  const uint8_t header2 = (uint8_t)AcaiaHeader::HEADER2;
+  const size_t size = dataBuffer.size();
+  if (size == 0) {
+    return;
+  }
 
-  // Find the start of the message
-  while (messageStart < dataBuffer.size() - 1
-    && dataBuffer[messageStart] != (uint8_t)AcaiaHeader::HEADER1
-    && dataBuffer[messageStart + 1] != (uint8_t)(AcaiaHeader::HEADER2)
-    ) {
+  // Find the first position where both header bytes appear in order.
+  size_t messageStart = 0;
+  while (messageStart + 1 < size && !(dataBuffer[messageStart] == header1 && dataBuffer[messageStart + 1] == header2)) {
     messageStart++;
+  }
+
+  if (messageStart + 1 >= size) {
+    // No complete header yet. Keep a trailing HEADER1 byte, which may start the next notification.
+    const bool keepLast = dataBuffer[size - 1] == header1;
+    dataBuffer.erase(dataBuffer.begin(), dataBuffer.end() - (keepLast ? 1 : 0));
+    return;
   }
 
   // Clear everything before the start of the message
   dataBuffer.erase(dataBuffer.begin(), dataBuffer.begin() + messageStart);
-  if (messageStart == dataBuffer.size() - 1 && dataBuffer[messageStart] != (uint8_t)AcaiaHeader::HEADER1) {
-    dataBuffer.clear();
-  }
 }
 
 bool AcaiaScales::isUmbraModel() const {
