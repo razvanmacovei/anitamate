@@ -1,4 +1,4 @@
-# Gaggimate Development Scripts
+# AnitaMate Development Scripts
 
 This directory contains various utility scripts for development and debugging.
 

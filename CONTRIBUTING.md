@@ -1,13 +1,11 @@
-# Contributing to GaggiMate
+# Contributing to AnitaMate
 
-Thank you for considering a contribution to the project. This document explains the repository structure and how to get involved.
+AnitaMate is a fork of [GaggiMate](https://github.com/jniebuhr/gaggimate). This document explains the repository structure and how to get involved.
 
-## CLA
+## Where to contribute
 
-We require contributors to sign our Contributor License Agreement. To review
-and merge your code, please contact [@jniebuhr](https://github.com/jniebuhr)
-(mdwasp) on Discord to access the CLA. A signed CLA is required for
-contributing.
+- Changes specific to AnitaMate (UI, branding, Lelit Anita support): open a pull request here.
+- Fixes to the shared firmware, controller or protocol: consider contributing them to [GaggiMate](https://github.com/jniebuhr/gaggimate) first (it requires their CLA). AnitaMate picks them up through the upstream sync described in the README.
 
 ## Codebase Overview
 

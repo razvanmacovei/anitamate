@@ -391,19 +391,19 @@ export function PluginCard({
               </code>
               <div className='mt-2 text-sm opacity-70'>
                 <Trans>
-                  The grinder reaches GaggiMate at this address, so both need to share a network
+                  The grinder reaches AnitaMate at this address, so both need to share a network
                   (the E64 WS is 2.4 GHz only) and the address must not change: reserve it for
-                  GaggiMate in your router.
+                  AnitaMate in your router.
                 </Trans>
               </div>
             </div>
             <div className='space-y-1 text-sm opacity-70'>
               <div>
                 <Trans>
-                  <span className='font-medium'>Pairing:</span> GaggiMate shows up to the grinder as
+                  <span className='font-medium'>Pairing:</span> AnitaMate shows up to the grinder as
                   a Xenia machine. Under Settings → Connectivity → Machine To Machine, turn on
                   Enable Xenia, then type the address above into Configuration. Automatic discovery
-                  does not see GaggiMate.
+                  does not see AnitaMate.
                 </Trans>
               </div>
               <div>
@@ -416,7 +416,7 @@ export function PluginCard({
             <MahlkonigRecipeProfiles formData={formData} onChange={onChange} />
             <div className='text-xs opacity-50'>
               <Trans>
-                GaggiMate is not affiliated with, endorsed by or supported by Mahlkönig or its
+                AnitaMate is not affiliated with, endorsed by or supported by Mahlkönig or its
                 parent company, the Hemro Group. Mahlkönig, E64 WS, Grind-by-Sync and Xenia are
                 trademarks of their respective owners.
               </Trans>

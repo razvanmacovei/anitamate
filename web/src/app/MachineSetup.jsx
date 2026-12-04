@@ -98,7 +98,7 @@ export function MachineSetup({ mandatory = false }) {
         <div className='flex flex-col items-center gap-3 text-center'>
           <GmLogoIcon width={72} height={72} />
           <h1 className='text-2xl font-semibold'>
-            <Trans>Connect to your GaggiMate</Trans>
+            <Trans>Connect to your AnitaMate</Trans>
           </h1>
           <p className='text-base-content/70 text-sm'>
             <Trans>Your phone needs to be on the same Wi-Fi network as the machine.</Trans>

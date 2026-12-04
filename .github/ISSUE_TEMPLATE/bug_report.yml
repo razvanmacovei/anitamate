@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report an issue or unexpected behavior in GaggiMate
+description: Report an issue or unexpected behavior in AnitaMate
 title: "[Bug] Short description of the issue"
 labels: [bug]
 assignees: []
@@ -64,8 +64,8 @@ body:
   - type: dropdown
     id: worked_before
     attributes:
-      label: "Has this function/fetaure worked before with your GaggiMate?"
-      description: "Select whether this feature has worked before with your GaggiMate setup. This helps us determine if it's a new issue or a regression."
+      label: "Has this function/fetaure worked before with your AnitaMate?"
+      description: "Select whether this feature has worked before with your AnitaMate setup. This helps us determine if it's a new issue or a regression."
       options:
         - "Yes"
         - "No"
@@ -91,7 +91,7 @@ body:
     id: machine_info
     attributes:
       label: "What machine are you experiencing this issue on?"
-      description: "What espresso machine do you use GaggiMate on?"
+      description: "What espresso machine do you use AnitaMate on?"
 
   - type: textarea
     id: additional_info

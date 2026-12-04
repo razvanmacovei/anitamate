@@ -1,6 +1,6 @@
 {
   "appId": "eu.gaggimate.mobile",
-  "appName": "GaggiMate",
+  "appName": "AnitaMate",
   "webDir": "dist-app",
   "server": {
     "androidScheme": "http",

@@ -6,7 +6,7 @@ set -euo pipefail
 WEB_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT_DIR="$(mkdir -p "$1" && cd "$1" && pwd)"
 TAG="$2"
-REPO="${GITHUB_REPOSITORY:-jniebuhr/gaggimate}"
+REPO="${GITHUB_REPOSITORY:-razvanmacovei/anitamate}"
 
 cd "$WEB_DIR"
 export BUNDLE_VERSION="${BUNDLE_VERSION:-$(git describe --tags --dirty --match "v*")}"

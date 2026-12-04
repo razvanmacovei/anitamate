@@ -2,7 +2,7 @@
  * LibraryService.js
  *
  * Unified service for loading shots and profiles from multiple sources:
- * - GaggiMate Controller (via API)
+ * - AnitaMate Controller (via API)
  * - Browser Uploads (via IndexedDB)
  */
 
@@ -165,8 +165,8 @@ class LibraryService {
   }
 
   /**
-   * Get shots from GaggiMate controller
-   * @returns {Promise<Object[]>} List of GaggiMate shots with source tag
+   * Get shots from AnitaMate controller
+   * @returns {Promise<Object[]>} List of AnitaMate shots with source tag
    */
   async getGaggiMateShots() {
     try {
@@ -191,7 +191,7 @@ class LibraryService {
         source: 'gaggimate',
       }));
     } catch (error) {
-      console.error('Failed to load GaggiMate shots:', error);
+      console.error('Failed to load AnitaMate shots:', error);
       return [];
     }
   }
@@ -237,8 +237,8 @@ class LibraryService {
   }
 
   /**
-   * Get profiles from GaggiMate controller
-   * @returns {Promise<Object[]>} List of GaggiMate profiles with source tag
+   * Get profiles from AnitaMate controller
+   * @returns {Promise<Object[]>} List of AnitaMate profiles with source tag
    */
   async getGaggiMateProfiles() {
     if (this.apiService?.socket?.readyState !== WebSocket.OPEN) {
@@ -263,7 +263,7 @@ class LibraryService {
         source: 'gaggimate',
       }));
     } catch (error) {
-      console.error('Failed to load GaggiMate profiles:', error);
+      console.error('Failed to load AnitaMate profiles:', error);
       return [];
     }
   }
@@ -308,7 +308,7 @@ class LibraryService {
    * Load full shot data
    * @param {string} id - Shot ID
    * @param {string} source - 'gaggimate' or 'browser'
-   * @param {{ signal?: AbortSignal }} options - Optional request controls for GaggiMate fetches
+   * @param {{ signal?: AbortSignal }} options - Optional request controls for AnitaMate fetches
    * @returns {Promise<Object>} Full shot data with samples
    */
   async loadShot(id, source, { signal } = {}) {

@@ -1,0 +1,22 @@
+# Upstream paths AnitaMate removed on purpose. scripts/upstream-sync.sh leaves them out.
+.clabot
+.sonarlint/
+.github/FUNDING.yml
+.github/dependabot.yml
+.github/actions/upload-firmware/
+.github/workflows/pr-flash.yml
+.github/ISSUE_TEMPLATE/compatibility_request.yml
+scripts/sign_release.py
+scripts/make_pcb_preview.sh
+scripts/pinout_diagram.py
+docs/diagrams/
+docs/assets/gaggimate_poster.jpg
+docs/assets/pcb_render.png
+docs/assets/logo.png
+docs/assets/gaggimate-logo-small.png
+web/android/
+web/ios/
+web/scripts/build-ios-ipa.sh
+web/scripts/run-ios-device.sh
+web/scripts/run-ios-sim.sh
+web/scripts/upload-ios-testflight.sh

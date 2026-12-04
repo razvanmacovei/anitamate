@@ -31,10 +31,10 @@
 // .............*#######**###################***++*+*
 // ............+########**###################***+****
 
-// Wire contract between an E64 WS in Grind-by-Sync mode and GaggiMate, which plays its espresso machine
+// Wire contract between an E64 WS in Grind-by-Sync mode and AnitaMate, which plays its espresso machine
 namespace gbs {
 
-// Routes the grinder calls on GaggiMate's web server
+// Routes the grinder calls on AnitaMate's web server
 constexpr const char *ROUTE_IDENTITY = "/api/v2/machine";
 constexpr const char *ROUTE_STATUS = "/api/v2/mako";
 constexpr const char *ROUTE_GRIND_DONE = "/api/v2/brewratio";

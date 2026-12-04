@@ -2,7 +2,7 @@
  * IndexedDBService.js
  *
  * Browser-side storage for uploaded shots and profiles
- * These are temporary uploads for analysis and NOT saved to GaggiMate controller
+ * These are temporary uploads for analysis and NOT saved to AnitaMate controller
  */
 
 import { t } from '@lingui/core/macro';
@@ -55,7 +55,7 @@ class IndexedDBService {
             if (normalizedProfile) profileStore.put(normalizedProfile);
           });
         }
-        // v2: Dedicated notes store (same JSON format as GaggiMate API)
+        // v2: Dedicated notes store (same JSON format as AnitaMate API)
         if (!db.objectStoreNames.contains('notes')) {
           db.createObjectStore('notes', { keyPath: 'id' });
         }

@@ -5,7 +5,7 @@
 
 namespace fs_util {
 
-// True for dot-files like macOS "._x.json" / ".DS_Store"; GaggiMate never writes those.
+// True for dot-files like macOS "._x.json" / ".DS_Store"; AnitaMate never writes those.
 bool isHiddenPath(const String &path);
 
 // True when the root holds nothing but hidden entries and OS bookkeeping folders.

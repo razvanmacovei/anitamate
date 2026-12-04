@@ -31,7 +31,7 @@ export async function shareFiles(files) {
   }
   try {
     await Share.share({
-      title: files.length === 1 ? files[0].filename : t`GaggiMate export`,
+      title: files.length === 1 ? files[0].filename : t`AnitaMate export`,
       files: uris,
     });
   } catch (err) {

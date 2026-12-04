@@ -5,7 +5,7 @@
  * Notes JSON format is identical across all backends:
  *   { id, rating, beanType, doseIn, doseOut, ratio, grindSetting, balanceTaste, notes }
  *
- * - GaggiMate shots: Uses the same API as ShotHistory (req:history:notes:get/save)
+ * - AnitaMate shots: Uses the same API as ShotHistory (req:history:notes:get/save)
  * - Browser shots: Dedicated 'notes' store in IndexedDB (same JSON format as API)
  * - Temp shots: In-memory only, no persistence
  */

@@ -1,59 +1,73 @@
-<p align="center">
-<img src="docs/assets/logo.png" alt="Logo" width="250px" />
-<br />
-  
-[![](https://dcbadge.vercel.app/api/server/APw7rgPGPf)](https://discord.gg/APw7rgPGPf)
-[![CC BY-NC-SA 4.0][cc-by-nc-sa-shield]][cc-by-nc-sa]
-[![Sonar QG][sonar-shield]][sonar-url]
-[![Sonar Violations][sonar-violations]][sonar-url]
-[![Sonar Tech Debt][sonar-tech-debt]][sonar-url]
+<p align="center"><img src="docs/assets/anitamate-logo.svg" alt="AnitaMate logo" width="160px" /></p>
 
+# AnitaMate
 
-</p>
+Smart controls for the **Lelit Anita PL042TEMD** espresso machine: a round touch screen, pressure and temperature profiling, a web UI and over-the-air updates.
 
-This project upgrades a Gaggia espresso machine with smart controls to improve your coffee-making experience. By adding a display and custom electronics, you can monitor and control the machine more easily.
+AnitaMate is a community fork of [GaggiMate](https://github.com/jniebuhr/gaggimate) by [@jniebuhr](https://github.com/jniebuhr) and contributors. It runs on the standard GaggiMate hardware (LilyGo T-RGB display and GaggiMate Pro controller board) and keeps its firmware close to upstream, so fixes from new GaggiMate releases can be brought in.
 
-<img src="docs/assets/gaggimate_poster.jpg" alt="Gaggia Classic Installation" width="500" />
+<img src="docs/assets/standby-screen.png" alt="Standby screen" width="300px" />
+<img src="docs/assets/brew-screen.png" alt="Brew screen" width="300px" />
 
-## Features
+## What is different from GaggiMate
 
-- **Temperature Control**: Monitor the boiler temperature to ensure optimal brewing conditions.
-- **Brew timer**: Set a target duration and run the brewing for the specific time.
-- **Steam and Hot Water mode**: Control the pump and valve to run the respective task.
-- **Safety Features**: Automatic shutoff if the system becomes unresponsive or overheats.
-- **User Interface**: Simple, intuitive display to control and monitor the machine.
+- Updates come from this repository's releases (Stable and Nightly channels), not from upstream.
+- Branding: the device shows up as AnitaMate (Wi-Fi hotspot, `anitamate.local`, MQTT, HomeKit).
+- Planned: a custom touch and web UI, and a machine configuration for the Lelit Anita.
 
-## Screenshots and Images
+The hardware names (GaggiMate Pro, Standard, Max) refer to the GaggiMate boards and are unchanged.
 
-<img src="docs/assets/standby-screen.png" alt="Standby Screen" width="300px" />
-<img src="docs/assets/brew-screen.png" alt="Brew Screen" width="300px" />
-<img src="docs/assets/pcb_render.png" alt="PCB Render" width="300px" />
+## Firmware
 
-### How to buy
+| Part | Source | Runs on |
+| --- | --- | --- |
+| Display | `src/display/` | LilyGo T-RGB 2.1" round screen (ESP32-S3) |
+| Controller | `src/controller/` | GaggiMate Pro board inside the machine (ESP32) |
+| Web UI | `web/` | Served by the display at `http://anitamate.local/` |
 
-You can buy your kit on https://shop.gaggimate.eu/
+The display and the controller talk over Bluetooth and must run the same version.
 
-## How It Works
+### Build
 
-The display allows you to control the espresso machine and see live temperature updates. If the machine becomes unresponsive or the temperature goes too high, it will automatically turn off for safety.
+```shell
+pio run -e display      # display firmware
+pio run -e controller   # controller firmware
+scripts/build_webui.sh  # web UI bundle, embedded into the display build
+```
 
-## Docs
+The desktop simulator (`pio run -e display-sim -t run`) is described in [sim/README.md](sim/README.md).
 
-The docs were moved to [https://gaggimate.eu/](https://gaggimate.eu/). You can find all sourcing and assembly information there.
-Additional documentation for the WebSocket API can be found in [docs/websocket-api.yaml](docs/websocket-api.yaml).
+### Flash over USB
 
-## Hardware Files
+Connect the screen or the controller board with USB-C (never while the machine is on mains power), then:
 
-The hardware files were moved to [gaggimate/parts](https://github.com/gaggimate/parts).
+```shell
+pio run -e display -t upload
+pio run -e controller -t upload
+```
 
-## License
+After the first install, both parts update from the web UI: **Settings > System & Updates**.
 
-This work is licensed under CC BY-NC-SA 4.0. To view a copy of this license, visit https://creativecommons.org/licenses/by-nc-sa/4.0/
+## Releases
 
-[sonar-violations]: https://img.shields.io/sonar/blocker_violations/jniebuhr_gaggimate?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge
-[sonar-shield]: https://img.shields.io/sonar/quality_gate/jniebuhr_gaggimate?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge
-[sonar-tech-debt]: https://img.shields.io/sonar/tech_debt/jniebuhr_gaggimate?server=https%3A%2F%2Fsonarcloud.io&style=for-the-badge
-[sonar-url]: https://sonarcloud.io/project/overview?id=jniebuhr_gaggimate
-[cc-by-nc-sa]: http://creativecommons.org/licenses/by-nc-sa/4.0/
-[cc-by-nc-sa-image]: https://licensebuttons.net/l/by-nc-sa/4.0/88x31.png
-[cc-by-nc-sa-shield]: https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg?style=for-the-badge
+- **Stable**: a `v*` tag builds and publishes a release. Version numbers follow the GaggiMate release the code is based on.
+- **Nightly**: every push to `master` updates the `nightly` pre-release.
+
+## Staying in sync with GaggiMate
+
+[`UPSTREAM`](UPSTREAM) records the GaggiMate release this tree is based on. The **Upstream watch** workflow checks GaggiMate every day. When a new release appears, it applies the upstream changes on a branch and opens a pull request with the upstream release notes and any conflicts to resolve. To run it locally:
+
+```shell
+scripts/upstream-sync.sh            # latest GaggiMate release
+scripts/upstream-sync.sh v1.11.0    # a specific release
+```
+
+## Documentation
+
+Hardware installation, wiring and usage are covered by the GaggiMate documentation at [docs.gaggimate.eu](https://docs.gaggimate.eu/). The Lelit Anna guide is the closest to the Anita: [Lelit Anna PL41EM](https://docs.gaggimate.eu/docs/community-lelit-anna-pl41em/). Always check the wiring against your own machine before connecting mains power.
+
+## Credits and license
+
+AnitaMate is based on [GaggiMate](https://github.com/jniebuhr/gaggimate) © Jochen Niebuhr and the GaggiMate contributors. See [NOTICE](NOTICE) for details.
+
+This work is licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/), the same license as GaggiMate. You may share and adapt it for non-commercial purposes, with attribution, under the same license.

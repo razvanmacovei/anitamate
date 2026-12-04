@@ -149,8 +149,8 @@ msgid "<0>Brewing:</0> recipes with GbS turned on report each grind here; pressi
 msgstr "<0>抽出:</0> GbS を有効にしたレシピでは、挽くたびにここへ報告されます。その後ロータリーノブを押すとショットが始まります。"
 
 #: src/pages/Settings/PluginCard.jsx
-msgid "<0>Pairing:</0> GaggiMate shows up to the grinder as a Xenia machine. Under Settings → Connectivity → Machine To Machine, turn on Enable Xenia, then type the address above into Configuration. Automatic discovery does not see GaggiMate."
-msgstr "<0>ペアリング:</0> GaggiMate はグラインダーから Xenia マシンとして認識されます。Settings → Connectivity → Machine To Machine で Enable Xenia をオンにし、上記のアドレスを Configuration に入力してください。自動検出では GaggiMate は見つかりません。"
+msgid "<0>Pairing:</0> AnitaMate shows up to the grinder as a Xenia machine. Under Settings → Connectivity → Machine To Machine, turn on Enable Xenia, then type the address above into Configuration. Automatic discovery does not see AnitaMate."
+msgstr "<0>ペアリング:</0> AnitaMate はグラインダーから Xenia マシンとして認識されます。Settings → Connectivity → Machine To Machine で Enable Xenia をオンにし、上記のアドレスを Configuration に入力してください。自動検出では AnitaMate は見つかりません。"
 
 #: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "1 year ago"
@@ -1019,8 +1019,8 @@ msgid "Connect"
 msgstr "接続"
 
 #: src/app/MachineSetup.jsx
-msgid "Connect to your GaggiMate"
-msgstr "GaggiMate に接続"
+msgid "Connect to your AnitaMate"
+msgstr "AnitaMate に接続"
 
 #: src/app/MachineSwitcher.jsx
 msgid "Connected"
@@ -2120,8 +2120,8 @@ msgid "For 120 V machines, heater coordination should generally remain enabled. 
 msgstr "120 V のマシンでは、通常ヒーター協調を有効のままにしてください。抽出ヒーターとスチームヒーターを同時に動作させると回路が過負荷になり、ヒューズが切れたりブレーカーが落ちたりして、火災の危険があります。マシンと電源回路が両方のヒーターを同時に動作させる定格を満たしている場合にのみ無効にしてください。"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "For further information on how to use and configure GaggiMate please consult our documentation and guides!"
-msgstr "GaggiMate の使い方や設定方法について詳しくは、ドキュメントとガイドをご覧ください！"
+msgid "For further information on how to use and configure AnitaMate please consult our documentation and guides!"
+msgstr "AnitaMate の使い方や設定方法について詳しくは、ドキュメントとガイドをご覧ください！"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Forget"
@@ -2164,40 +2164,40 @@ msgid "Further Resources"
 msgstr "その他のリソース"
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
-msgid "GaggiMate (GM)"
-msgstr "GaggiMate (GM)"
+msgid "AnitaMate (GM)"
+msgstr "AnitaMate (GM)"
 
 #: src/pages/SetupWizard/PluginsStep.jsx
-msgid "GaggiMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
-msgstr "GaggiMate はスマートホームやグラインダーなどと連携できます。必要なものを今すぐ有効にしてください。あとから設定でいつでも変更できます。"
+msgid "AnitaMate can connect to your smart home, grinder and more. Enable what you need now; you can always change this later in the settings."
+msgstr "AnitaMate はスマートホームやグラインダーなどと連携できます。必要なものを今すぐ有効にしてください。あとから設定でいつでも変更できます。"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
-msgid "GaggiMate didn't accept the request. Check the connection and try again."
-msgstr "GaggiMate がリクエストを受け付けませんでした。接続を確認してもう一度お試しください。"
+msgid "AnitaMate didn't accept the request. Check the connection and try again."
+msgstr "AnitaMate がリクエストを受け付けませんでした。接続を確認してもう一度お試しください。"
 
 #: src/app/shareFiles.js
-msgid "GaggiMate export"
-msgstr "GaggiMate エクスポート"
+msgid "AnitaMate export"
+msgstr "AnitaMate エクスポート"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "GaggiMate is joining {ssid}"
-msgstr "GaggiMate は {ssid} に接続しています"
+msgid "AnitaMate is joining {ssid}"
+msgstr "AnitaMate は {ssid} に接続しています"
 
 #: src/pages/Settings/PluginCard.jsx
-msgid "GaggiMate is not affiliated with, endorsed by or supported by Mahlkönig or its parent company, the Hemro Group. Mahlkönig, E64 WS, Grind-by-Sync and Xenia are trademarks of their respective owners."
-msgstr "GaggiMate は、Mahlkönig およびその親会社である Hemro Group とは提携しておらず、承認や支援も受けていません。Mahlkönig、E64 WS、Grind-by-Sync、Xenia は各所有者の商標です。"
+msgid "AnitaMate is not affiliated with, endorsed by or supported by Mahlkönig or its parent company, the Hemro Group. Mahlkönig, E64 WS, Grind-by-Sync and Xenia are trademarks of their respective owners."
+msgstr "AnitaMate は、Mahlkönig およびその親会社である Hemro Group とは提携しておらず、承認や支援も受けていません。Mahlkönig、E64 WS、Grind-by-Sync、Xenia は各所有者の商標です。"
 
 #: src/pages/SetupWizard/WifiStep.jsx
-msgid "GaggiMate is running its own Wi-Fi network. Pick your home network so you can reach GaggiMate from any device. It connects when it restarts at the end of the setup."
-msgstr "GaggiMate は現在、独自の Wi-Fi ネットワークで動作しています。どのデバイスからも GaggiMate にアクセスできるよう、ご自宅のネットワークを選択してください。セットアップの最後に再起動したときに接続されます。"
+msgid "AnitaMate is running its own Wi-Fi network. Pick your home network so you can reach AnitaMate from any device. It connects when it restarts at the end of the setup."
+msgstr "AnitaMate は現在、独自の Wi-Fi ネットワークで動作しています。どのデバイスからも AnitaMate にアクセスできるよう、ご自宅のネットワークを選択してください。セットアップの最後に再起動したときに接続されます。"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
-msgid "GaggiMate reconnects automatically once the scale is switched on and in range."
-msgstr "スケールの電源が入り、範囲内に入ると GaggiMate は自動的に再接続します。"
+msgid "AnitaMate reconnects automatically once the scale is switched on and in range."
+msgstr "スケールの電源が入り、範囲内に入ると AnitaMate は自動的に再接続します。"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "GaggiMate restarts when you finish so it can connect to {joinSsid}. Plugins you enabled start with it."
-msgstr "完了すると GaggiMate は {joinSsid} に接続するため再起動します。有効にしたプラグインも一緒に起動します。"
+msgid "AnitaMate restarts when you finish so it can connect to {joinSsid}. Plugins you enabled start with it."
+msgstr "完了すると AnitaMate は {joinSsid} に接続するため再起動します。有効にしたプラグインも一緒に起動します。"
 
 #: src/app/MachineSetup.jsx
 msgid "gaggimate.local or 192.168.1.20"
@@ -2441,8 +2441,8 @@ msgid "Idle Filter Alpha"
 msgstr "待機時フィルター Alpha"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "If it can't connect, GaggiMate opens its own network again so you can correct the password in the settings."
-msgstr "接続できない場合、GaggiMate は再び独自のネットワークを開くので、設定でパスワードを修正できます。"
+msgid "If it can't connect, AnitaMate opens its own network again so you can correct the password in the settings."
+msgstr "接続できない場合、AnitaMate は再び独自のネットワークを開くので、設定でパスワードを修正できます。"
 
 #: src/utils/warnings.js
 msgctxt "warning level"
@@ -2573,8 +2573,8 @@ msgid "Invalid value for {field}: {valueError}"
 msgstr "{field} の値が無効です: {valueError}"
 
 #: src/app/AppSettings.jsx
-msgid "iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
-msgstr "iOS では、アプリを開いている間しか GaggiMate がマシンとの接続を維持できません。別のアプリに切り替えたりスマートフォンをロックしたりすると、数秒後に通知が停止します。"
+msgid "iOS only lets AnitaMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
+msgstr "iOS では、アプリを開いている間しか AnitaMate がマシンとの接続を維持できません。別のアプリに切り替えたりスマートフォンをロックしたりすると、数秒後に通知が停止します。"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Keep selected profile"
@@ -3320,8 +3320,8 @@ msgid "Notifications"
 msgstr "通知"
 
 #: src/app/AppSettings.jsx
-msgid "Notifications are blocked. Allow them for GaggiMate in your phone's settings."
-msgstr "通知がブロックされています。スマートフォンの設定で GaggiMate の通知を許可してください。"
+msgid "Notifications are blocked. Allow them for AnitaMate in your phone's settings."
+msgstr "通知がブロックされています。スマートフォンの設定で AnitaMate の通知を許可してください。"
 
 #: src/pages/Home/cards/ProfileCard.jsx
 msgid "Now Brewing"
@@ -3640,8 +3640,8 @@ msgid "Please enter both username and password"
 msgstr "ユーザー名とパスワードの両方を入力してください"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
-msgid "Please wake up GaggiMate from Standby to use Bluetooth scales."
-msgstr "Bluetooth スケールを使用するには、GaggiMate をスタンバイから復帰させてください。"
+msgid "Please wake up AnitaMate from Standby to use Bluetooth scales."
+msgstr "Bluetooth スケールを使用するには、AnitaMate をスタンバイから復帰させてください。"
 
 #: src/pages/Settings/index.jsx
 #: src/pages/Settings/tabs/PluginsTab.jsx
@@ -4591,16 +4591,16 @@ msgid "Scan for Devices"
 msgstr "デバイスをスキャン"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
-msgid "Scan for nearby Bluetooth scales to connect them to GaggiMate."
-msgstr "近くの Bluetooth スケールをスキャンして GaggiMate に接続します。"
+msgid "Scan for nearby Bluetooth scales to connect them to AnitaMate."
+msgstr "近くの Bluetooth スケールをスキャンして AnitaMate に接続します。"
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Scanning failed."
 msgstr "スキャンに失敗しました。"
 
 #: src/pages/SetupWizard/WifiStep.jsx
-msgid "Scanning only works while GaggiMate runs its own Wi-Fi network."
-msgstr "スキャンは GaggiMate が独自の Wi-Fi ネットワークで動作している間のみ可能です。"
+msgid "Scanning only works while AnitaMate runs its own Wi-Fi network."
+msgstr "スキャンは AnitaMate が独自の Wi-Fi ネットワークで動作している間のみ可能です。"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Scanning shot history files..."
@@ -5065,8 +5065,8 @@ msgid "Skip setup"
 msgstr "セットアップをスキップ"
 
 #: src/pages/SetupWizard/WifiStep.jsx
-msgid "Skip this to keep using the GaggiMate network. You can add your Wi-Fi later in the settings."
-msgstr "スキップすると GaggiMate のネットワークを引き続き使用します。Wi-Fi は後から設定で追加できます。"
+msgid "Skip this to keep using the AnitaMate network. You can add your Wi-Fi later in the settings."
+msgstr "スキップすると AnitaMate のネットワークを引き続き使用します。Wi-Fi は後から設定で追加できます。"
 
 #: src/components/PumpFlowCalibration/api.js
 msgid "slog not ready, waiting for flush... ({attempt})"
@@ -5680,12 +5680,12 @@ msgid "Testing"
 msgstr "テスト"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "Thank you for installing GaggiMate!"
-msgstr "GaggiMate をインストールしていただきありがとうございます！"
+msgid "Thank you for installing AnitaMate!"
+msgstr "AnitaMate をインストールしていただきありがとうございます！"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "Thank you for installing GaggiMate! Your machine is ready for its first shot."
-msgstr "GaggiMate をインストールしていただきありがとうございます！マシンは最初のショットの準備ができました。"
+msgid "Thank you for installing AnitaMate! Your machine is ready for its first shot."
+msgstr "AnitaMate をインストールしていただきありがとうございます！マシンは最初のショットの準備ができました。"
 
 #: src/utils/machineProfiles.js
 msgid "The {profileName} profile is not supported by your current board or firmware."
@@ -5748,8 +5748,8 @@ msgid "The following warnings are currently active:"
 msgstr "現在有効な警告:"
 
 #: src/pages/Settings/PluginCard.jsx
-msgid "The grinder reaches GaggiMate at this address, so both need to share a network (the E64 WS is 2.4 GHz only) and the address must not change: reserve it for GaggiMate in your router."
-msgstr "グラインダーはこのアドレスで GaggiMate に接続するため、両方が同じネットワーク上にある必要があり（E64 WS は 2.4 GHz のみ対応）、アドレスが変わってはいけません。ルーターで GaggiMate 用にアドレスを予約してください。"
+msgid "The grinder reaches AnitaMate at this address, so both need to share a network (the E64 WS is 2.4 GHz only) and the address must not change: reserve it for AnitaMate in your router."
+msgstr "グラインダーはこのアドレスで AnitaMate に接続するため、両方が同じネットワーク上にある必要があり（E64 WS は 2.4 GHz のみ対応）、アドレスが変わってはいけません。ルーターで AnitaMate 用にアドレスを予約してください。"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The heater runs at full power for up to 10 seconds. The test passes as soon as the boiler temperature has risen by a few degrees, which can take up to 30 more seconds on a larger boiler."
@@ -5833,8 +5833,8 @@ msgid "Thermal Feedforward Gain"
 msgstr "熱フィードフォワードゲイン"
 
 #: src/app/machines.js
-msgid "this address is not a GaggiMate"
-msgstr "このアドレスは GaggiMate ではありません"
+msgid "this address is not an AnitaMate"
+msgstr "このアドレスは AnitaMate ではありません"
 
 #: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
 msgid "This browser cannot record MP4 video. Please use WebM export instead."
@@ -6231,8 +6231,8 @@ msgid "Use upload time only"
 msgstr "アップロード時刻のみを使用"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
-msgid "Used for the GaggiMate hotspot when no Wi-Fi is configured (min. 8 characters)."
-msgstr "Wi-Fi が未設定のときの GaggiMate ホットスポットに使用します（8 文字以上）。"
+msgid "Used for the AnitaMate hotspot when no Wi-Fi is configured (min. 8 characters)."
+msgstr "Wi-Fi が未設定のときの AnitaMate ホットスポットに使用します（8 文字以上）。"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "user"
@@ -6548,8 +6548,8 @@ msgid "Weight Stop"
 msgstr "重量で停止"
 
 #: src/pages/SetupWizard/index.jsx
-msgid "Welcome to GaggiMate"
-msgstr "GaggiMate へようこそ"
+msgid "Welcome to AnitaMate"
+msgstr "AnitaMate へようこそ"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "What percentage to run the pump at during steaming"
@@ -6560,8 +6560,8 @@ msgid "When the toggle is off, brightness will be set to 0"
 msgstr "オフにすると輝度は 0 に設定されます"
 
 #: src/app/AppSettings.jsx
-msgid "While GaggiMate is in the background it keeps watching your machines and shows a permanent “Watching machines” notification. This uses some extra battery."
-msgstr "GaggiMate はバックグラウンドでもマシンの監視を続け、「マシンを監視中」という通知を常に表示します。バッテリーを多少多く消費します。"
+msgid "While AnitaMate is in the background it keeps watching your machines and shows a permanent “Watching machines” notification. This uses some extra battery."
+msgstr "AnitaMate はバックグラウンドでもマシンの監視を続け、「マシンを監視中」という通知を常に表示します。バッテリーを多少多く消費します。"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Wi-Fi"
@@ -6630,5 +6630,5 @@ msgid "Your phone needs to be on the same Wi-Fi network as the machine."
 msgstr "スマートフォンをマシンと同じ Wi-Fi ネットワークに接続する必要があります。"
 
 #: src/pages/ShotAnalyzer/components/EmptyState.jsx
-msgid "Your saved shots and profiles directly from the GaggiMate internal storage."
-msgstr "GaggiMate の内部ストレージに保存されたショットとプロファイルを直接表示します。"
+msgid "Your saved shots and profiles directly from the AnitaMate internal storage."
+msgstr "AnitaMate の内部ストレージに保存されたショットとプロファイルを直接表示します。"

@@ -5068,7 +5068,7 @@ void create_screen_info_screen() {
                     objects.qrcode = obj;
                     lv_obj_set_pos(obj, 0, 80);
                     lv_obj_set_size(obj, 160, 160);
-                    lv_qrcode_update(obj, "WIFI:S:GaggiMate;;;;", 20);
+                    lv_qrcode_update(obj, "WIFI:S:AnitaMate;;;;", 20);
                     lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
                 }
                 {
@@ -6830,7 +6830,7 @@ void create_screen_welcome_screen() {
             objects.qrcode_welcome = obj;
             lv_obj_set_pos(obj, 0, 110);
             lv_obj_set_size(obj, 130, 128);
-            lv_qrcode_update(obj, "WIFI:S:GaggiMate;;;;", 20);
+            lv_qrcode_update(obj, "WIFI:S:AnitaMate;;;;", 20);
             lv_obj_set_style_align(obj, LV_ALIGN_CENTER, LV_PART_MAIN | LV_STATE_DEFAULT);
         }
         {

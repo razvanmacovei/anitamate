@@ -97,7 +97,7 @@ export async function exportProfileImage(id) {
   return buffer ? deviceImageToCanvas(buffer).toDataURL('image/png') : null;
 }
 
-// Import from a data URL (GaggiMate "image" or Meticulous display.image); GIFs and other formats are skipped.
+// Import from a data URL (AnitaMate "image" or Meticulous display.image); GIFs and other formats are skipped.
 export async function importProfileImage(id, dataUrl) {
   if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) return false;
   const blob = await (await fetch(dataUrl)).blob();

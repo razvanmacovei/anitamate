@@ -42,7 +42,7 @@ int main(int argc, char **argv) {
         settings.setWifiPassword("");
     } else {
         if (settings.getWifiSsid().isEmpty())
-            settings.setWifiSsid("GaggiMate-Sim");
+            settings.setWifiSsid("AnitaMate-Sim");
         if (settings.getWifiPassword().isEmpty())
             settings.setWifiPassword("simulator");
     }

@@ -1,0 +1,19 @@
+AnitaMate
+https://github.com/razvanmacovei/anitamate
+
+AnitaMate is an adaptation of GaggiMate:
+  https://github.com/jniebuhr/gaggimate
+  Copyright (c) Jochen Niebuhr and the GaggiMate contributors.
+  Licensed under CC BY-NC-SA 4.0.
+
+The tree was imported from the GaggiMate release recorded in the UPSTREAM file
+and has since been changed: the update source points to this repository, the
+user-visible name is AnitaMate, and parts of the build pipeline were removed.
+The full list of changes is in this repository's git history.
+
+AnitaMate is licensed under the same terms:
+  Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+
+AnitaMate is not affiliated with, endorsed by or supported by the GaggiMate
+project or by Lelit. Lelit and Anita are trademarks of their respective owners.

@@ -10,7 +10,7 @@ class AsyncWebServer;
 class AsyncWebServerRequest;
 class WebSocketHandler;
 
-// Lets a Mahlkönig E64 WS treat GaggiMate as its Grind-by-Sync espresso machine
+// Lets a Mahlkönig E64 WS treat AnitaMate as its Grind-by-Sync espresso machine
 class MahlkonigPlugin : public Plugin {
   public:
     void setup(Controller *controller, PluginManager *pluginManager) override;

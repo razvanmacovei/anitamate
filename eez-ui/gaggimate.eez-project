@@ -9748,7 +9748,7 @@
                   "textType": "expression",
                   "longMode": "SCROLL_CIRCULAR",
                   "recolor": false,
-                  "previewValue": "SSID: GaggiMate • IP: 4.4.4.1",
+                  "previewValue": "SSID: AnitaMate • IP: 4.4.4.1",
                   "useStaticText": true
                 },
                 {
@@ -9850,7 +9850,7 @@
                   },
                   "group": "",
                   "groupIndex": 0,
-                  "text": "WIFI:S:GaggiMate;;;;",
+                  "text": "WIFI:S:AnitaMate;;;;",
                   "darkColor": "Dark",
                   "lightColor": "NiceWhite"
                 },
@@ -14805,7 +14805,7 @@
               },
               "group": "",
               "groupIndex": 0,
-              "text": "WIFI:S:GaggiMate;;;;",
+              "text": "WIFI:S:AnitaMate;;;;",
               "darkColor": "Dark",
               "lightColor": "NiceWhite"
             },

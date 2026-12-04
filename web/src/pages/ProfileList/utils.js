@@ -113,7 +113,7 @@ function parseJsonProfile(input) {
   return input;
 }
 
-// ---- Meticulous JSON → Gaggimate ------------------------------------------
+// ---- Meticulous JSON → AnitaMate ------------------------------------------
 // Reference schema: https://github.com/MeticulousHome/espresso-profile-schema
 
 const PREINFUSION_KEYWORDS = ['preinfu', 'soak', 'bloom', 'fill', 'wet'];
@@ -173,7 +173,7 @@ function deriveDurations(stage, resolve) {
 
 function buildPump(stage, points, resolve) {
   const setpoint = points.length ? points[points.length - 1][1] : 0;
-  // `power` stages map to a fixed pump duty cycle (Gaggimate's simple pump form).
+  // `power` stages map to a fixed pump duty cycle (AnitaMate's simple pump form).
   if (stage.type === 'power') {
     const percent = Math.round(Math.max(0, Math.min(100, setpoint)));
     return percent;
@@ -193,7 +193,7 @@ function buildTargets(stage, resolve) {
   const out = [];
   for (const trigger of stage.exit_triggers || []) {
     if (!trigger || trigger.type === 'time') continue;
-    // Relative weight is "delta since stage start"; Gaggimate's volumetric target compares
+    // Relative weight is "delta since stage start"; AnitaMate's volumetric target compares
     // absolute scale mass, so applying a relative value would fire too early. Drop them.
     if (trigger.type === 'weight' && trigger.relative === true) continue;
     let type;
@@ -250,7 +250,7 @@ function convertMeticulousProfile(input) {
     temperature: isPositive(input.temperature) ? input.temperature : 93,
     phases: [],
   };
-  // Carried as the GaggiMate "image" field; the importer uploads it when the device has an SD card.
+  // Carried as the AnitaMate "image" field; the importer uploads it when the device has an SD card.
   if (typeof input.display?.image === 'string' && input.display.image.startsWith('data:image/')) {
     profile.image = input.display.image;
   }

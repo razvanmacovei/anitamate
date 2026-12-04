@@ -80,13 +80,13 @@ export function AppSettings() {
           />
           <Notice>
             {nativePlatform() === 'ios'
-              ? t`iOS only lets GaggiMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone.`
-              : t`While GaggiMate is in the background it keeps watching your machines and shows a permanent “Watching machines” notification. This uses some extra battery.`}
+              ? t`iOS only lets AnitaMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone.`
+              : t`While AnitaMate is in the background it keeps watching your machines and shows a permanent “Watching machines” notification. This uses some extra battery.`}
           </Notice>
           {permissionDenied && (
             <Notice variant='warning'>
               <Trans>
-                Notifications are blocked. Allow them for GaggiMate in your phone's settings.
+                Notifications are blocked. Allow them for AnitaMate in your phone's settings.
               </Trans>
             </Notice>
           )}

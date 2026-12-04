@@ -1,0 +1,4 @@
+# GaggiMate release this tree is based on. Updated by scripts/upstream-sync.sh.
+repo=jniebuhr/gaggimate
+tag=v1.10.0
+commit=34bf9fc5f6cf89c9929636fc23092b75284092f9

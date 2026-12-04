@@ -16,7 +16,7 @@ import { t } from '@lingui/core/macro';
 
 /**
  * usePumpFlowCalibration
- * Drives the pump-flow calibration flow against a connected GaggiMate over
+ * Drives the pump-flow calibration flow against a connected AnitaMate over
  * the existing ApiService WebSocket. Owns the full state machine
  * (idle → running → analyzing → done | error) plus the eventual save back
  * to /api/settings; the consuming component only needs to render.

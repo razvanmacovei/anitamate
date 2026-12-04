@@ -427,7 +427,7 @@ export function GeneralTab({
           <SettingsFormField
             label={t`Access Point Password`}
             htmlFor='apPassword'
-            helpText={t`Used for the GaggiMate hotspot when no Wi-Fi is configured (min. 8 characters).`}
+            helpText={t`Used for the AnitaMate hotspot when no Wi-Fi is configured (min. 8 characters).`}
             noMargin
           >
             <PasswordField

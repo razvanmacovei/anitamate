@@ -1,6 +1,6 @@
 # Desktop simulator (`display-sim`)
 
-Runs the **real** GaggiMate display firmware (`src/display/`) natively on your
+Runs the **real** AnitaMate display firmware (`src/display/`) natively on your
 computer, with the BLE link to the controller ESP32 (`lib/NanoPbComm`) **mocked**.
 The LVGL UI renders in an SDL window, a fake controller simulates a full brew, and
 the embedded WebUI is served on `localhost`. Use it for fast UI iteration,

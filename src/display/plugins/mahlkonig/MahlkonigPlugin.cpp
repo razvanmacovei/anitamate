@@ -173,7 +173,7 @@ void MahlkonigPlugin::handleStatus(AsyncWebServerRequest *request) {
     doc["PU_SENS_FLOW_METER_VOLUME"] = volume;
     doc["BG_SET_TEMP"] = setTemp;
     doc["BG_SENS_TEMP"] = controller->getCurrentTemp();
-    // Same condition as GaggiMate's own water warning; without a level sensor the tank counts as full
+    // Same condition as AnitaMate's own water warning; without a level sensor the tank counts as full
     const bool tankEmpty = controller->getSystemInfo().capabilities.tof && controller->isLowWaterLevel();
     doc["TANK_LEVEL"] = tankEmpty ? gbs::WATER_EMPTY : gbs::WATER_OK;
     doc["script"] = "";
