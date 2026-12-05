@@ -1,38 +1,45 @@
 // Dev-only gallery of the src/ui primitives (route /_ui, only registered when import.meta.env.DEV).
 // Strings here are fixtures, not product copy, so they are deliberately not translated.
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import {
-  ActionCircle,
+  Bloom,
+  BloomMark,
+  Capsule,
   Choice,
   Dialog,
+  Disc,
   EmptyState,
   ErrorState,
   Field,
+  GLYPH_NAMES,
+  Glyph,
+  GlyphButton,
   InlineNotice,
   Input,
-  Instrument,
   ListRow,
   Loading,
   Numeral,
-  PageTitle,
   Pair,
-  Pill,
   Popover,
   Ruler,
   Select,
   Sheet,
   SideArc,
   Sparkline,
+  Stage,
+  StageDisc,
+  StageSides,
+  StageText,
   Stepper,
   Tabs,
   TextArea,
   TextLink,
   Toggle,
-  useIsDesktop,
+  BLOOM,
 } from './index.js';
 import { RecorderChart, RecorderLegend } from './RecorderChart.jsx';
 
-// The synthetic "Classic 9 bar" shot of the mockups (docs/design/final/html/build.py).
+// The synthetic "Classic 9 bar" shot of the mockups.
 function shot(tmax = 28) {
   const out = [];
   for (let k = 0; k <= tmax * 10; k += 2) {
@@ -53,351 +60,411 @@ function shot(tmax = 28) {
 
 const CLASSIC = [0, 2.5, 2.5, 2.5, 9, 8.9, 8.7, 8.5, 8.3, 8.1, 8];
 const PHASES = [
-  { t: 0, name: 'Pre-infusion' },
+  { t: 0, name: 'Preinfusion' },
   { t: 8, name: 'Extraction' },
+];
+
+const PALETTE = [
+  ['copper', 'bg-copper'],
+  ['ground', 'bg-ground'],
+  ['rim', 'bg-rim'],
+  ['deep', 'bg-deep'],
+  ['cream', 'bg-cream'],
+  ['latte', 'bg-latte'],
+  ['honey', 'bg-honey'],
+  ['sage', 'bg-sage'],
+  ['coral', 'bg-coral'],
+  ['glass', 'bg-glass'],
+  ['glass-soft', 'bg-glass-soft'],
+  ['hair', 'bg-hair'],
+  ['line', 'bg-line'],
+  ['faint', 'bg-faint'],
 ];
 
 function Section({ title, children }) {
   return (
-    <section className='mt-16'>
-      <h2 className='text-h2 mb-6'>{title}</h2>
-      {children}
+    <section className='border-hair border-t py-12'>
+      <h2 className='text-section font-display text-cream mb-8 text-center'>{title}</h2>
+      <div className='flex flex-col items-center gap-8'>{children}</div>
     </section>
   );
 }
 
+// The Bloom in every state, on a real Stage, with a fake shot driving it.
+function BloomDemo() {
+  const [state, setState] = useState('rest');
+  const [grams, setGrams] = useState(0);
+  const [temp, setTemp] = useState(60);
+  const [ready, setReady] = useState(0);
+  const hero = useRef(null);
+  const pair = useRef(null);
+
+  useEffect(() => {
+    if (state !== 'shot' && state !== 'heat') return undefined;
+    const timer = setInterval(() => {
+      if (state === 'shot') setGrams(g => (g >= 36 ? 36 : Math.round((g + 0.4) * 10) / 10));
+      else setTemp(v => (v >= 93 ? 93 : v + 1));
+    }, 250);
+    return () => clearInterval(timer);
+  }, [state]);
+
+  const heatP = BLOOM.P_REST * Math.pow(Math.max(0, Math.min(1, (temp - 20) / 73)), 1 / 0.7);
+  const p =
+    state === 'shot' || state === 'done' ? grams / 36 : state === 'heat' ? heatP : undefined;
+  const brewing = state === 'shot' || state === 'done';
+  const pick = next => {
+    if (next === 'shot') setGrams(0);
+    if (next === 'heat') setTemp(60);
+    setState(next);
+  };
+
+  return (
+    <>
+      <Tabs
+        ariaLabel='Bloom state'
+        value={state}
+        onChange={pick}
+        items={['rest', 'heat', 'cool', 'shot', 'done', 'off'].map(v => ({ value: v, label: v }))}
+      />
+      <Stage
+        arcs={{
+          left: { value: brewing ? 92 : temp, moving: state === 'heat' && temp < 93 },
+          right: { value: state === 'shot' ? 9 : 0 },
+        }}
+        bloom={<Bloom state={state} p={p} swellKey={ready} holes={brewing ? [pair] : [hero]} />}
+      >
+        <StageText y={80} className='text-latte'>
+          {state === 'shot' ? 'Extraction' : state === 'done' ? 'Done' : ' '}
+        </StageText>
+        <StageText y={152} size={22} className='text-cream'>
+          Classic 9 bar
+        </StageText>
+        {brewing ? (
+          <StageText y={328} font='display' size={64}>
+            <span ref={pair}>
+              <Pair
+                items={[
+                  { value: Math.round(grams * 0.8), unit: 's', className: 'text-sage' },
+                  { value: grams, decimals: 1, unit: 'g' },
+                ]}
+              />
+            </span>
+          </StageText>
+        ) : (
+          <>
+            <StageText y={272} font='display' size={120} min={84}>
+              <span ref={hero}>
+                <Numeral value={state === 'heat' ? temp : 93} deg dim={state === 'heat'} />
+              </span>
+            </StageText>
+            <StageText y={316} className='text-latte'>
+              36 g
+            </StageText>
+          </>
+        )}
+        {!brewing && (
+          <StageSides
+            opacity={0.35}
+            left={{ glyph: 'chevL', label: 'Previous profile' }}
+            right={{ glyph: 'chevR', label: 'Next profile' }}
+          />
+        )}
+        <StageDisc>
+          {state === 'shot' ? (
+            <Disc kind='stop' label='Stop' onClick={() => setState('done')} />
+          ) : state === 'heat' ? (
+            <Disc kind='progress' progress={(temp - 20) / 73} label='Heating' hint='Ready at 93°' />
+          ) : state === 'off' ? (
+            <Disc kind='glass' glyph='power' label='Turn on' onClick={() => setState('rest')} />
+          ) : (
+            <Disc glyph='play' label='Start' hint='Start' onClick={() => pick('shot')} />
+          )}
+        </StageDisc>
+      </Stage>
+      <div className='flex gap-7'>
+        <TextLink onClick={() => setReady(r => r + 1)}>Play the ready swell</TextLink>
+        <TextLink onClick={() => setGrams(g => Math.min(36, g + 6))}>Add 6 g</TextLink>
+      </div>
+    </>
+  );
+}
+
 export function Gallery() {
-  const desk = useIsDesktop();
-  const [mode, setMode] = useState('brew');
-  const [pump, setPump] = useState('pressure');
-  const [target, setTarget] = useState(9);
+  const [tab, setTab] = useState('brew');
+  const [choice, setChoice] = useState('pressure');
   const [on, setOn] = useState(true);
+  const [dose, setDose] = useState(18);
   const [dialog, setDialog] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [pop, setPop] = useState(false);
-  const [show, setShow] = useState({
-    pressure: true,
-    weight: true,
-    temperature: true,
-    flow: false,
-  });
+  const [show, setShow] = useState({ pressure: true, weight: true, temperature: true });
   const anchor = useRef(null);
-  const samples = shot(24);
+  const samples = shot();
 
   return (
-    <div className='max-w-[1312px]'>
-      <PageTitle
-        title='Primitives'
-        actions={
-          <>
-            <TextLink href='/'>Machine</TextLink>
-            <TextLink tone='rust' onClick={() => setDialog(true)}>
-              Delete
-            </TextLink>
-          </>
-        }
-      />
+    <div className='text-cream pb-24'>
+      <header className='flex flex-col items-center gap-4 pb-12 text-center'>
+        <BloomMark size={96} />
+        <h1 className='text-title font-display m-0'>v3 primitives</h1>
+        <p className='text-latte m-0'>Every piece of src/ui on the rust ground.</p>
+      </header>
 
-      <Section title='Instrument'>
-        <div className='flex flex-wrap items-start gap-16'>
-          <Instrument
-            radius={desk ? 300 : 166}
-            left={{ value: 92.6, setpoint: 93 }}
-            right={{ value: 8.7, setpoint: 9 }}
-            leftValue={
-              <Numeral
-                value={92.6}
-                decimals={1}
-                unit='°C'
-                className={desk ? 'text-arc' : 'text-arc-sm'}
-              />
-            }
-            rightValue={
-              <Numeral
-                value={8.7}
-                decimals={1}
-                unit='bar'
-                className={desk ? 'text-arc' : 'text-arc-sm'}
-              />
-            }
-            contentClassName={desk ? 'pt-6' : 'pt-4'}
-          >
-            <Tabs
-              items={[
-                { value: 'brew', label: 'Brew' },
-                { value: 'steam', label: 'Steam' },
-                { value: 'water', label: 'Water' },
-                { value: 'flush', label: 'Flush' },
-              ]}
-              value={mode}
-              onChange={setMode}
-              className={desk ? 'gap-[34px]' : 'gap-7'}
-            />
-            <div className={`font-display mt-6 ${desk ? 'text-[30px]' : 'text-[23px]'}`}>
-              Classic 9 bar
+      <Section title='Palette'>
+        <div className='grid grid-cols-7 gap-4'>
+          {PALETTE.map(([name, cls]) => (
+            <div key={name} className='flex flex-col items-center gap-2'>
+              <span className={`${cls} block h-12 w-12 rounded-full`} />
+              <span className='text-small text-latte'>{name}</span>
             </div>
-            <div className='text-label text-roast mt-2'>Extraction, 9 bar</div>
-            <Pair
-              className={`mt-6 ${desk ? 'text-hero' : 'text-pair-sm'}`}
-              items={[
-                { value: 24, unit: 's' },
-                { value: 31.2, unit: 'g', decimals: 1 },
-              ]}
-            />
-            <Ruler
-              className='mt-8'
-              value={31.2 / 36}
-              width={desk ? 300 : 200}
-              phase={0.1}
-              label={<Numeral value={36} unit='g' className='text-figure' />}
-            />
-            <div className='mt-6'>
-              <ActionCircle glyph='stop' size={desk ? 80 : 64} label='Stop' />
-            </div>
-          </Instrument>
-          <div className='flex gap-10'>
-            <SideArc side='left' radius={140} value={78} setpoint={93} />
-            <SideArc side='right' radius={140} state='idle' />
-            <SideArc side='left' radius={140} state='error' />
-          </div>
+          ))}
         </div>
       </Section>
 
-      <Section title='Numerals'>
-        <div className='flex flex-wrap items-baseline gap-10'>
-          <Pair
-            className='text-hero'
-            items={[
-              { value: 32, unit: 's' },
-              { value: 36, unit: 'g' },
-            ]}
-          />
-          <Numeral value={36} unit='g' className='text-hero-sm' />
-          <Pair
-            separator={false}
-            className='text-figure'
-            items={[
-              { value: 28, unit: 's' },
-              { value: 36.4, unit: 'g', decimals: 1 },
-            ]}
-          />
-          <Numeral value={null} unit='g' className='text-figure text-roast' />
-        </div>
-      </Section>
-
-      <Section title='Controls'>
-        <div className='flex flex-wrap items-start gap-10'>
-          <ActionCircle glyph='play' ariaLabel='Start' />
-          <ActionCircle glyph='flush' kind='secondary' label='Flush' />
-          <ActionCircle glyph='adjust' kind='secondary' label='Adjust' />
-          <ActionCircle glyph='saveNew' kind='secondary' label='Save as new' disabled />
-          <ActionCircle glyph='power' kind='quiet' size={44} ariaLabel='Standby' />
-          <ActionCircle glyph='check' size={64} label='Done' />
-        </div>
-        <div className='mt-10 flex flex-wrap items-center gap-6'>
-          <Pill>Save</Pill>
-          <TextLink>Save as new</TextLink>
-          <span className='text-caption text-roast font-medium'>Unsaved changes</span>
-          <TextLink tone='rust'>Delete</TextLink>
-          <Pill disabled>Disabled</Pill>
-        </div>
-      </Section>
-
-      <Section title='Words'>
-        <Tabs
-          variant='nav'
-          value='history'
-          className='gap-7'
+      <Section title='Type'>
+        <Numeral value={93} deg className='text-hero' />
+        <Numeral value={61} deg dim className='text-hero' />
+        <Pair
+          className='text-pair'
           items={[
-            { value: 'history', href: '/_ui', label: 'History' },
-            { value: 'analyzer', href: '/_ui', label: 'Analyzer' },
-            { value: 'statistics', href: '/_ui', label: 'Statistics' },
+            { value: 27, unit: 's', className: 'text-sage' },
+            { value: 31.0, decimals: 1, unit: 'g' },
+          ]}
+        />
+        <Pair
+          separator={false}
+          className='text-figure'
+          items={[
+            { value: 28, unit: 's' },
+            { value: 36.4, decimals: 1, unit: 'g' },
+          ]}
+        />
+        <Numeral value={9.1} decimals={1} unit='bar' className='text-figure-sm text-latte' />
+        <p className='text-title font-display m-0'>Classic 9 bar</p>
+        <p className='text-section font-display m-0'>Last shot</p>
+        <p className='text-name m-0'>Steam</p>
+        <p className='text-lead text-latte m-0'>Open the steam knob</p>
+        <p className='text-body m-0'>Body: a sentence that explains what a setting does.</p>
+        <p className='text-small text-latte m-0'>Small: help, captions, dates, nav words.</p>
+        <p className='text-axis text-latte m-0'>Axis 13: chart axes and phase names</p>
+      </Section>
+
+      <Section title='Glyphs'>
+        <div className='grid grid-cols-8 gap-x-6 gap-y-5'>
+          {GLYPH_NAMES.map(name => (
+            <div key={name} className='flex flex-col items-center gap-1' title={name}>
+              <Glyph name={name} size={26} />
+              <span className='text-axis text-latte'>{name}</span>
+            </div>
+          ))}
+        </div>
+      </Section>
+
+      <Section title='Discs and glyph buttons'>
+        <div className='flex flex-wrap items-center justify-center gap-10'>
+          <Disc glyph='play' label='Start' hint='Start' />
+          <Disc kind='stop' label='Stop' />
+          <Disc kind='progress' progress={0.62} label='Heating' />
+          <Disc kind='progress' progress={0.4} queued label='Queued' />
+          <Disc kind='glass' glyph='flush' label='Flush' />
+          <Disc glyph='check' label='Save' />
+          <Disc kind='glass' glyph='power' label='Turn on' />
+          <Disc glyph='play' label='Disabled' disabled />
+        </div>
+        <div className='flex items-center gap-4'>
+          <GlyphButton glyph='minus' label='Lower' />
+          <GlyphButton glyph='plus' label='Raise' />
+          <GlyphButton glyph='chevL' label='Previous' />
+          <GlyphButton glyph='chevR' label='Next' />
+          <GlyphButton glyph='flush' label='Flush' tone='cream' />
+          <GlyphButton glyph='power' label='Power' />
+          <GlyphButton glyph='more' label='More' pressed />
+        </div>
+      </Section>
+
+      <Section title='Capsules and words'>
+        <div className='flex flex-wrap items-center justify-center gap-6'>
+          <Capsule>Save</Capsule>
+          <Capsule kind='glass'>Import</Capsule>
+          <Capsule disabled>Saving</Capsule>
+        </div>
+        <div className='flex flex-wrap items-center justify-center gap-8'>
+          <TextLink>Duplicate</TextLink>
+          <TextLink tone='cream'>Export</TextLink>
+          <TextLink tone='danger'>Delete</TextLink>
+        </div>
+        <p className='text-body text-latte m-0 max-w-[440px] text-center'>
+          A sentence with an{' '}
+          <TextLink inline href='#'>
+            inline link
+          </TextLink>{' '}
+          that keeps its underline.
+        </p>
+      </Section>
+
+      <Section title='Tabs'>
+        <Tabs
+          ariaLabel='Mode'
+          value={tab}
+          onChange={setTab}
+          items={[
+            { value: 'brew', label: 'Brew' },
+            { value: 'steam', label: 'Steam' },
+            { value: 'water', label: 'Water' },
+          ]}
+        />
+        <Choice
+          ariaLabel='Series'
+          value={choice}
+          onChange={setChoice}
+          items={[
+            { value: 'pressure', label: 'Pressure' },
+            { value: 'flow', label: 'Flow' },
           ]}
         />
       </Section>
 
       <Section title='Rows'>
-        <div className='max-w-[400px] pl-5'>
-          <div className='text-caption text-roast'>Favourites</div>
-          {[
-            ['Classic 9 bar', 93, 36, 30, true],
-            ['Turbo shot', 92, 45, 15, false],
-            ['Londinium lever, long soak and a slow decline', 93, 36, 35, false],
-          ].map(([name, temp, out, time, sel]) => (
-            <ListRow
-              key={name}
-              href='/_ui'
-              selected={sel}
-              trailing={<Sparkline points={CLASSIC} max={10} />}
-            >
-              <span className='font-display text-ink block truncate text-[22px] leading-[1.2]'>
-                {name}
-              </span>
-              <Pair
-                separator={false}
-                className='text-figure-sm text-roast mt-1'
-                items={[
-                  { value: temp, unit: '°C' },
-                  { value: out, unit: 'g' },
-                  { value: time, unit: 's' },
-                ]}
-              />
-            </ListRow>
-          ))}
+        <div className='w-full max-w-[640px]'>
+          <ListRow
+            href='#'
+            selected
+            trailing={<Sparkline points={CLASSIC} tone='honey' label='Pressure curve' />}
+          >
+            <span className='text-body block'>Classic 9 bar</span>
+            <span className='text-small text-latte block'>36 g in 30 s at 93°</span>
+          </ListRow>
+          <ListRow href='#' trailing={<Sparkline points={CLASSIC.map(v => v * 0.7)} />}>
+            <span className='text-small text-latte block'>07:48, Turbo shot</span>
+            <Pair
+              separator={false}
+              className='text-figure-sm'
+              items={[
+                { value: 15, unit: 's' },
+                { value: 44.8, decimals: 1, unit: 'g' },
+              ]}
+            />
+          </ListRow>
+          <ListRow trailing={<span className='text-latte'>92%</span>}>Blooming espresso</ListRow>
         </div>
       </Section>
 
       <Section title='Fields'>
-        <div className='max-w-text'>
-          <Field label='Brightness' help='Main and standby'>
-            {id => (
-              <div className='flex gap-3'>
-                <Input id={id} width={84} defaultValue='16' inputMode='numeric' />
-                <Input width={84} defaultValue='2' inputMode='numeric' aria-label='Standby' />
-              </div>
-            )}
+        <div className='w-full max-w-[640px]'>
+          <Field label='Brew temperature' help='The boiler target for brewing.'>
+            {id => <Input id={id} type='number' defaultValue='93' unit='°C' width={140} />}
           </Field>
-          <Field label='Standby after' help='No activity on the machine'>
-            {id => <Input id={id} unit='min' defaultValue='15' inputMode='numeric' />}
-          </Field>
-          <Field label='While brewing, show'>
-            <Choice
-              items={[
-                { value: 'progress', label: 'Progress' },
-                { value: 'chart', label: 'Chart' },
-              ]}
-              value='progress'
-              className='gap-[22px]'
-            />
-          </Field>
-          <Field label='Startup profile'>
+          <Field label='Language'>
             {id => (
               <Select
                 id={id}
-                width={240}
+                width={200}
                 options={[
-                  { value: 'a', label: 'Classic 9 bar' },
-                  { value: 'b', label: 'Turbo shot' },
+                  { value: 'en', label: 'English' },
+                  { value: 'ro', label: 'Română' },
                 ]}
               />
             )}
           </Field>
-          <Field label='Pump' help='Hold a pressure, or a flow'>
-            <Choice
-              items={[
-                { value: 'pressure', label: 'Pressure' },
-                { value: 'flow', label: 'Flow' },
-              ]}
-              value={pump}
-              onChange={setPump}
-              className='gap-[22px]'
-            />
-          </Field>
-          <Field label='Target'>
-            <Stepper
-              value={target}
-              unit='bar'
-              step={0.5}
-              min={0}
-              max={12}
-              decimals={1}
-              onChange={setTarget}
-              decrementLabel='Lower the target'
-              incrementLabel='Raise the target'
-            />
-          </Field>
-          <Field label='Home Assistant' help='Publish the machine over MQTT'>
+          <Field label='Standby after brewing'>
             {id => <Toggle id={id} checked={on} onChange={setOn} />}
           </Field>
+          <Field label='Dose' error='Between 5 and 30 g.'>
+            <Stepper
+              value={dose}
+              unit='g'
+              onChange={setDose}
+              decrementLabel='Less'
+              incrementLabel='More'
+            />
+          </Field>
           <Field label='Notes' layout='stack'>
-            {id => <TextArea id={id} placeholder='A touch sour. Grind one step finer.' />}
+            {id => <TextArea id={id} placeholder='Taste, grind, beans' />}
           </Field>
-          <Field label='Hostname' error='Use letters, digits and hyphens only'>
-            {id => <Input id={id} width={240} defaultValue='anita mate' invalid />}
-          </Field>
+        </div>
+        <Ruler value={0.62} width={300} label={<Numeral value={62} unit='%' />} ariaLabel='62%' />
+      </Section>
+
+      <Section title='The Bloom on a Stage'>
+        <BloomDemo />
+        <div className='flex items-end gap-10'>
+          <BloomMark size={22} fill={0.2} />
+          <BloomMark size={48} />
+          <BloomMark size={96} />
         </div>
       </Section>
 
-      <Section title='Chart'>
-        <div className='max-w-[500px]'>
-          <div className='flex items-baseline justify-between'>
-            <h2 className='text-h2'>This shot</h2>
-            <span className='text-caption text-roast'>Classic 9 bar, from 18.0 g</span>
-          </div>
+      <Section title='Side arcs'>
+        <div className='flex items-center gap-10'>
+          <SideArc side='left' radius={140} value={78} moving />
+          <SideArc side='left' radius={140} value={93} />
+          <SideArc side='right' radius={140} value={9} />
+          <SideArc side='left' radius={140} state='error' />
+        </div>
+      </Section>
+
+      <Section title='Recorder chart'>
+        <div className='w-full max-w-[640px]'>
           <RecorderChart
-            className='mt-6'
             samples={samples}
             phases={PHASES}
             show={show}
-            duration={36}
-            live
+            window={[25, 32]}
+            targetWeight={36}
           />
           <RecorderLegend
-            className='mt-1'
             show={show}
-            flow
             onToggle={k => setShow(s => ({ ...s, [k]: !s[k] }))}
+            className='mt-4'
           />
-        </div>
-        <div className='mt-10 max-w-[342px]'>
-          <RecorderChart samples={shot(28)} phases={PHASES} size='compact' />
         </div>
       </Section>
 
-      <Section title='Overlays'>
-        <div className='flex flex-wrap items-center gap-6'>
+      <Section title='States'>
+        <EmptyState title='No shots yet' action={<TextLink href='/'>Back to the machine</TextLink>}>
+          Your shots appear here after the first brew.
+        </EmptyState>
+        <ErrorState title='The history could not be loaded' action={<TextLink>Try again</TextLink>}>
+          Check that the machine is on the same network.
+        </ErrorState>
+        <Loading />
+        <InlineNotice tone='info'>The scale reconnects by itself.</InlineNotice>
+        <InlineNotice tone='warning'>Water low.</InlineNotice>
+        <InlineNotice tone='error'>The profile could not be saved.</InlineNotice>
+      </Section>
+
+      <Section title='Dialog, sheet, popover'>
+        <div className='flex gap-8'>
           <TextLink onClick={() => setDialog(true)}>Open dialog</TextLink>
           <TextLink onClick={() => setSheet(true)}>Open sheet</TextLink>
           <button
             ref={anchor}
             type='button'
-            className='font-display inline-flex items-center gap-1 text-[30px]'
+            className='am-link'
             aria-expanded={pop}
-            onClick={() => setPop(p => !p)}
+            onClick={() => setPop(v => !v)}
           >
-            Classic 9 bar
+            Open popover
           </button>
         </div>
-        <Popover open={pop} onClose={() => setPop(false)} anchor={anchor} ariaLabel='Favourites'>
-          {['Classic 9 bar', 'Turbo shot', 'Blooming espresso'].map((n, i) => (
-            <ListRow key={n} onClick={() => setPop(false)} selected={i === 0}>
-              <span className='font-display text-h3'>{n}</span>
-            </ListRow>
-          ))}
-        </Popover>
-        <Dialog open={dialog} onClose={() => setDialog(false)} title='Brew anyway?'>
-          <InlineNotice tone='error'>The water tank is low</InlineNotice>
-          <InlineNotice className='mt-3'>The scale is not connected</InlineNotice>
-          <div className='mt-8 flex items-center gap-6'>
-            <Pill onClick={() => setDialog(false)}>Brew anyway</Pill>
-            <TextLink onClick={() => setDialog(false)}>Back</TextLink>
+        <Dialog open={dialog} onClose={() => setDialog(false)} title='Delete this profile?'>
+          <p className='text-latte m-0 text-center'>Classic 9 bar is removed from the machine.</p>
+          <div className='am-dialog__actions'>
+            <Capsule onClick={() => setDialog(false)}>Delete</Capsule>
+            <TextLink onClick={() => setDialog(false)}>Keep it</TextLink>
           </div>
         </Dialog>
         <Sheet open={sheet} onClose={() => setSheet(false)} title='Favourites'>
-          {['Classic 9 bar', 'Turbo shot'].map(n => (
-            <ListRow key={n} onClick={() => setSheet(false)}>
-              <span className='font-display text-[22px]'>{n}</span>
-            </ListRow>
-          ))}
-          <TextLink href='/profiles' className='mt-3'>
-            All profiles
-          </TextLink>
+          <ListRow onClick={() => setSheet(false)} selected>
+            Classic 9 bar
+          </ListRow>
+          <ListRow onClick={() => setSheet(false)}>Turbo shot</ListRow>
         </Sheet>
-      </Section>
-
-      <Section title='States'>
-        <div className='desk:grid-cols-3 grid gap-10'>
-          <EmptyState title='No shots yet' action={<TextLink href='/'>Pull one</TextLink>}>
-            Shots appear here as soon as one finishes.
-          </EmptyState>
-          <ErrorState
-            title='The history could not be loaded'
-            action={<TextLink>Try again</TextLink>}
-          >
-            The machine did not answer. Check that it is on and on the same Wi-Fi.
-          </ErrorState>
-          <Loading />
-        </div>
+        <Popover open={pop} onClose={() => setPop(false)} anchor={anchor} ariaLabel='Favourites'>
+          <ListRow onClick={() => setPop(false)} selected>
+            Classic 9 bar
+          </ListRow>
+          <ListRow onClick={() => setPop(false)}>Turbo shot</ListRow>
+        </Popover>
       </Section>
     </div>
   );

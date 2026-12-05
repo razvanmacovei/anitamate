@@ -19,20 +19,21 @@ export const DATE_BASIS_OPTIONS = [
   { value: 'upload', label: msg({ message: 'Upload', context: 'date basis' }) },
 ];
 
+// Build is the one solid cream thing on the page (plan 1, rule 4): a cream disc, deep glyph.
 export const STATISTICS_RUN_BUTTON_TONE_CLASS =
-  'bg-transparent text-ink border-[1.5px]! border-solid! border-ink! hover:bg-porcelain hover:text-ink';
+  '!bg-cream !text-deep border-0 active:scale-[0.97] disabled:!bg-glass disabled:!text-cream';
 
 export const STATISTICS_TOP_ROW_CONTROL_HEIGHT_CLASS =
   'btn btn-md h-10 min-h-10 border-none shadow-none';
 
 export const SEGMENT_GROUP_CLASS =
-  'inline-flex overflow-hidden rounded-lg bg-base-content/4 divide-x divide-base-content/10';
+  'inline-flex overflow-hidden rounded-lg bg-glass-soft divide-x divide-hair';
 
 export const SEGMENT_BUTTON_BASE_CLASS =
-  'flex h-11 min-h-0 items-center justify-center border-0 px-2 text-xs font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:px-2.5';
+  'flex h-11 min-h-0 items-center justify-center border-0 px-2 text-[13px] font-normal whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40 sm:px-2.5';
 
 export const COMPACT_SEGMENT_BUTTON_BASE_CLASS =
-  'flex h-9 min-h-0 items-center justify-center border-0 px-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40';
+  'flex h-9 min-h-0 items-center justify-center border-0 px-1.5 text-[13px] font-normal whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 
 export const WARNING_ORANGE_TEXT_STYLE = { color: 'var(--analyzer-warning-orange)' };
 

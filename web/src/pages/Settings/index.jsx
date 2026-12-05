@@ -20,11 +20,11 @@ import { downloadJson } from '../../utils/download.js';
 import { validateTankCalibration } from '../../utils/waterLevel.js';
 import { useProfileList } from '../../services/hooks.js';
 import { isApp } from '../../app/platform.js';
-import { Pill, TextLink } from '../../ui/Controls.jsx';
+import { Capsule, TextLink } from '../../ui/Controls.jsx';
 import { PageTitle } from '../../ui/PageTitle.jsx';
 import { ErrorState, InlineNotice, Loading } from '../../ui/States.jsx';
-import { Caption, TabTitle } from '../../ui/settings/parts.jsx';
-import { SettingsIndex, SettingsWordRow } from '../../ui/settings/SettingsNav.jsx';
+import { Caption, Links, SectionStack } from '../../ui/settings/parts.jsx';
+import { SettingsTabs } from '../../ui/settings/SettingsNav.jsx';
 import {
   BOOT_PLUGIN_KEYS,
   CHECKBOX_KEYS,
@@ -237,8 +237,10 @@ function changedKeys(form, base) {
 const FORM_TABS = ['general', 'machine', 'plugins', 'bluetooth'];
 
 /**
- * The save band (spec 5.6): opaque paper at the bottom of the viewport, shown only while the form
- * has unsaved edits. "Save and restart" takes the pill when a change needs a restart.
+ * The save band (plan 7.5): an opaque ground band fixed to the bottom of the viewport (above the
+ * section band on phones) with a hairline on top, shown only while the form has unsaved edits or
+ * just saved. One solid Capsule centred, the other choices as latte words; "Save and restart"
+ * takes the Capsule when a change needs a restart, and the honey line says why.
  */
 function SaveFooter({
   formId,
@@ -253,31 +255,43 @@ function SaveFooter({
   const { t } = useLingui();
   if (!dirty && !justSaved && !error) return null;
   return (
-    <div className='bg-paper desk:bottom-0 desk:py-6 sticky bottom-[calc(var(--am-bottom-nav)+env(safe-area-inset-bottom))] z-20 mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 py-4 transition-[opacity,translate] duration-(--am-dur-modal-in) ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0'>
-      {dirty ? (
-        <>
-          <Pill type='submit' form={formId} disabled={submitting}>
-            {submitting ? t`Saving` : restartNeeded ? t`Save and restart` : t`Save changes`}
-          </Pill>
-          <TextLink disabled={submitting} onClick={() => onRequest(!restartNeeded)}>
-            {restartNeeded ? t`Save without restarting` : t`Save and restart`}
-          </TextLink>
-          <TextLink disabled={submitting} onClick={onDiscard}>
-            {t`Discard`}
-          </TextLink>
-          <Caption className={`basis-full font-medium ${restartNeeded ? '' : 'desk:block hidden'}`}>
-            {t`Wi-Fi, time zone and plugin changes apply after a restart.`}
-          </Caption>
-        </>
-      ) : (
-        justSaved && <Caption role='status'>{t`Saved`}</Caption>
-      )}
-      {error && (
-        <InlineNotice tone='error' className='basis-full'>
-          {t`The settings could not be saved: ${error}`}
-        </InlineNotice>
-      )}
-    </div>
+    <>
+      {/* Keeps the last rows reachable above the band. */}
+      <div aria-hidden='true' className='h-32' />
+      <div className='am-band fixed inset-x-0 bottom-[calc(var(--am-bottom-nav)+env(safe-area-inset-bottom))] z-40 transition-[opacity,translate] duration-(--am-dur-modal-in) ease-out sm:bottom-0 sm:pb-[env(safe-area-inset-bottom)] starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0'>
+        <div className='px-gutter mx-auto flex max-w-[640px] flex-col items-center gap-2 py-4 text-center'>
+          {dirty ? (
+            <>
+              <Links>
+                <Capsule type='submit' form={formId} disabled={submitting}>
+                  {submitting ? t`Saving` : restartNeeded ? t`Save and restart` : t`Save changes`}
+                </Capsule>
+                <TextLink disabled={submitting} onClick={() => onRequest(!restartNeeded)}>
+                  {restartNeeded ? t`Save without restarting` : t`Save and restart`}
+                </TextLink>
+                <TextLink disabled={submitting} onClick={onDiscard}>
+                  {t`Discard`}
+                </TextLink>
+              </Links>
+              {restartNeeded && (
+                <Caption className='text-honey'>
+                  {t`Wi-Fi, time zone and plugin changes apply after a restart.`}
+                </Caption>
+              )}
+            </>
+          ) : (
+            justSaved && (
+              <Caption role='status' className='py-3'>
+                {t`Saved`}
+              </Caption>
+            )
+          )}
+          {error && (
+            <InlineNotice tone='error'>{t`The settings could not be saved: ${error}`}</InlineNotice>
+          )}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -547,22 +561,16 @@ export function Settings() {
   const formProps = { form: formData, set, setFields, commit, profiles };
 
   return (
-    <div className='desk:grid desk:grid-cols-[232px_minmax(0,640px)] desk:gap-x-16'>
-      <aside className='desk:block desk:sticky desk:top-12 hidden self-start pt-[2px]'>
-        <SettingsIndex items={settingsTabs} value={tab} ariaLabel={pageTitle} />
-      </aside>
+    <div className='st-body min-w-0'>
+      <PageTitle
+        title={`${pageTitle}, ${tabLabel}`}
+        below={<SettingsTabs items={settingsTabs} value={tab} ariaLabel={pageTitle} />}
+        className='-mt-2'
+      />
 
-      <div className='min-w-0'>
-        <div className='desk:hidden mb-6'>
-          <PageTitle
-            title={pageTitle}
-            below={<SettingsWordRow items={settingsTabs} value={tab} ariaLabel={pageTitle} />}
-          />
-        </div>
-        <TabTitle>{tabLabel}</TabTitle>
-
+      <div className='desk:mt-14 mt-10'>
         {importNotice && (
-          <div className='mb-8 flex flex-col items-start gap-3'>
+          <div className='mb-12 flex flex-col items-center gap-3 text-center'>
             {importNotice.error ? (
               <InlineNotice tone='error'>
                 <Trans>
@@ -570,13 +578,13 @@ export function Settings() {
                 </Trans>
               </InlineNotice>
             ) : (
-              <InlineNotice tone='info' className='text-ink'>
+              <InlineNotice tone='info'>
                 <Trans>
                   Loaded <Plural value={importCount} one='# setting' other='# settings' /> from{' '}
                   {importName}. All other settings are kept. Save to apply.
                 </Trans>
                 {importNotice.ignored.length > 0 && (
-                  <span className='text-roast mt-1 block'>
+                  <span className='text-latte mt-1 block'>
                     <Trans>Ignored unknown entries: {ignoredEntries}</Trans>
                   </span>
                 )}
@@ -629,12 +637,12 @@ export function Settings() {
                 />
               )}
               {tab === 'bluetooth' && (
-                <div className='flex flex-col gap-7'>
+                <SectionStack>
+                  <LazyBluetoothTab />
                   {!isLoading && machine.value.capabilities.hardwareScale && (
                     <LazyScaleSourceSection {...formProps} />
                   )}
-                  <LazyBluetoothTab />
-                </div>
+                </SectionStack>
               )}
             </form>
 
@@ -644,26 +652,26 @@ export function Settings() {
             )}
           </>
         )}
-
-        <input
-          ref={importInput}
-          onChange={onUpload}
-          className='hidden'
-          type='file'
-          accept='.json,application/json'
-        />
-
-        <SaveFooter
-          formId='settings-page-form'
-          dirty={dirty}
-          restartNeeded={restartNeeded}
-          submitting={submitting || smartDoseSaving}
-          justSaved={justSaved}
-          error={saveError}
-          onRequest={requestSave}
-          onDiscard={onDiscard}
-        />
       </div>
+
+      <input
+        ref={importInput}
+        onChange={onUpload}
+        className='hidden'
+        type='file'
+        accept='.json,application/json'
+      />
+
+      <SaveFooter
+        formId='settings-page-form'
+        dirty={dirty}
+        restartNeeded={restartNeeded}
+        submitting={submitting || smartDoseSaving}
+        justSaved={justSaved}
+        error={saveError}
+        onRequest={requestSave}
+        onDiscard={onDiscard}
+      />
     </div>
   );
 }

@@ -13,6 +13,7 @@ import ConfirmDeleteModal from './ConfirmDeleteModal.jsx';
 import { ShotRow } from './ShotRow.jsx';
 import { daysAgo, groupByDay } from './shotView.js';
 import { TextLink } from '../../ui/Controls.jsx';
+import { Glyph } from '../../ui/Glyph.jsx';
 import { Input, Select } from '../../ui/Field.jsx';
 import { Choice } from '../../ui/Tabs.jsx';
 import { Ruler } from '../../ui/Ruler.jsx';
@@ -543,9 +544,9 @@ export function ShotHistory() {
   const remaining = totalFilteredItems - visibleHistory.length;
 
   return (
-    <div className='max-w-text'>
-      <div className='flex items-baseline justify-between gap-4'>
-        <span className='text-caption text-roast'>
+    <div className='max-w-text mx-auto'>
+      <div className='flex flex-col items-center gap-1 text-center'>
+        <span className='text-small text-latte'>
           {filtersActive
             ? t`${totalFilteredItems} of ${historyCount} shots`
             : plural(historyCount, { one: '# shot', other: '# shots' })}
@@ -561,19 +562,27 @@ export function ShotHistory() {
       </div>
 
       {showTools && (
-        <div className='mt-4 flex flex-col gap-4'>
-          <div className='flex flex-wrap items-center gap-3'>
-            <Input
-              type='search'
-              aria-label={t`Search by profile or shot number`}
-              placeholder={t`Search by profile or number`}
-              value={searchTerm}
-              onInput={e => {
-                setSearchTerm(e.currentTarget.value);
-                resetPaging();
-              }}
-              className='min-w-0 flex-1 basis-56'
-            />
+        <div className='mt-5 flex flex-col items-center gap-5'>
+          <div className='flex w-full flex-wrap items-center justify-center gap-3'>
+            <span className='relative flex min-w-0 flex-1 basis-56'>
+              <Glyph
+                name='search'
+                size={18}
+                className='text-latte pointer-events-none absolute top-1/2 left-3.5 z-10 -translate-y-1/2'
+              />
+              <Input
+                type='search'
+                aria-label={t`Search by profile or shot number`}
+                placeholder={t`Search by profile or number`}
+                value={searchTerm}
+                onInput={e => {
+                  setSearchTerm(e.currentTarget.value);
+                  resetPaging();
+                }}
+                width='100%'
+                className='[&_input]:pl-10'
+              />
+            </span>
             <Select
               aria-label={t`Sort`}
               value={`${sortBy}-${sortOrder}`}
@@ -594,7 +603,6 @@ export function ShotHistory() {
               setFilterBy(value);
               resetPaging();
             }}
-            className='gap-6'
             items={[
               { value: 'all', label: t`All shots` },
               { value: 'rated', label: t`Rated` },
@@ -605,19 +613,19 @@ export function ShotHistory() {
       )}
 
       {notice && (
-        <InlineNotice tone={notice.tone} className='mt-6'>
+        <InlineNotice tone={notice.tone} className='mt-6 justify-center text-center'>
           {notice.text}
         </InlineNotice>
       )}
 
       {exporting && (
-        <div className='mt-6' role='status'>
-          <p className='text-caption text-roast'>
+        <div className='mt-6 flex flex-col items-center' role='status'>
+          <p className='text-small text-latte'>
             {exportProgress.total > 0
               ? t`Exporting shot ${exportProgress.current} of ${exportProgress.total}`
               : t`Preparing the export`}
           </p>
-          <div className='mt-2 flex items-center gap-6'>
+          <div className='mt-3 flex items-center gap-6'>
             <Ruler
               value={exportProgress.total > 0 ? exportProgress.current / exportProgress.total : 0}
               width={220}
@@ -650,8 +658,10 @@ export function ShotHistory() {
       ) : (
         <div className='mt-4'>
           {groups.map(group => (
-            <section key={group.key} className='mt-6 first:mt-2'>
-              {grouped && <h2 className='text-caption text-roast font-sans'>{dayLabel(group)}</h2>}
+            <section key={group.key} className='mt-8 first:mt-4'>
+              {grouped && (
+                <h2 className='text-small text-latte text-center font-sans'>{dayLabel(group)}</h2>
+              )}
               <ul className='mt-1'>
                 {group.shots.map(shot => (
                   <ShotRow
@@ -674,14 +684,14 @@ export function ShotHistory() {
       )}
 
       {remaining > 0 && (
-        <div className='mt-6'>
+        <div className='mt-8 flex justify-center'>
           <TextLink onClick={() => setVisibleCount(c => c + PAGE_SIZE)}>
             {t`Show ${Math.min(PAGE_SIZE, remaining)} more`}
           </TextLink>
         </div>
       )}
 
-      <div className='mt-12 flex flex-wrap items-baseline gap-x-8 gap-y-4'>
+      <div className='mt-16 flex flex-wrap items-baseline justify-center gap-x-8 gap-y-4'>
         <TextLink onClick={onExportFiltered} disabled={totalFilteredItems === 0 || busy}>
           {filtersActive
             ? plural(totalFilteredItems, { one: 'Export # shot', other: 'Export # shots' })
@@ -689,7 +699,7 @@ export function ShotHistory() {
         </TextLink>
         {filtersActive && (
           <TextLink
-            tone='rust'
+            tone='danger'
             onClick={() =>
               // Nothing filtered out: use the single delete-all request instead of one per shot
               totalFilteredItems === historyCount
@@ -702,7 +712,7 @@ export function ShotHistory() {
           </TextLink>
         )}
         <TextLink
-          tone='rust'
+          tone='danger'
           onClick={() => setShowDeleteAllModal(true)}
           disabled={historyCount === 0 || busy}
         >

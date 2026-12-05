@@ -47,7 +47,7 @@ const plainVersion = v => v?.replace(/^v/, '');
 
 // Markdown renders plain elements; give its links and code the settings look.
 const PROSE =
-  'text-roast text-[15px] leading-[1.5] font-medium [&_a]:text-roast [&_a]:underline [&_a]:decoration-[var(--am-link-underline)] [&_a]:underline-offset-4 [&_code]:bg-well [&_code]:rounded-[4px] [&_code]:px-1 [&_h1]:font-display [&_h2]:font-display [&_h3]:font-display [&_h1]:text-ink [&_h2]:text-ink [&_h3]:text-ink [&_strong]:text-ink [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-5';
+  'text-small text-latte [&_a]:text-latte [&_a]:underline [&_a]:decoration-line [&_a]:underline-offset-[3px] [&_code]:bg-glass-soft [&_code]:rounded-[6px] [&_code]:px-1 [&_h5]:font-display [&_h5]:text-cream [&_h5]:text-[20px] [&_strong]:text-cream [&_strong]:font-normal [&_ul]:list-disc [&_ul]:pl-5 [&_li]:marker:text-line';
 
 function CommitRow({ commit: c }) {
   const [title, ...rest] = c.commit.message.split('\n');
@@ -56,9 +56,9 @@ function CommitRow({ commit: c }) {
   const date = new Date(c.commit.author.date).toLocaleDateString();
 
   return (
-    <li className='py-3'>
-      <p className='text-ink m-0 text-[16px] leading-[1.35] font-semibold'>{subject}</p>
-      <Caption className='mt-1 flex flex-wrap items-baseline gap-x-3 font-medium'>
+    <li className='border-hair border-b py-4 last:border-b-0'>
+      <p className='text-body text-cream m-0'>{subject}</p>
+      <Caption className='mt-1 flex flex-wrap items-baseline gap-x-3'>
         {type && <span>{scope ? `${type}, ${scope}` : type}</span>}
         <span>{c.commit.author.name}</span>
         <time dateTime={c.commit.author.date}>{date}</time>
@@ -66,7 +66,7 @@ function CommitRow({ commit: c }) {
           href={c.html_url}
           target='_blank'
           rel='noopener noreferrer'
-          className='text-roast underline decoration-[var(--am-link-underline)] underline-offset-4'
+          className='am-link am-link--inline'
         >
           {c.sha.slice(0, 7)}
         </a>
@@ -103,7 +103,7 @@ function CommitList({ commits, total, from, to }) {
   const shown = commits.length;
   return (
     <div>
-      <Caption className='font-medium break-all'>
+      <Caption className='break-all'>
         {plural(total, {
           one: `# commit from ${fromVersion} to ${toVersion}`,
           other: `# commits from ${fromVersion} to ${toVersion}`,
@@ -127,8 +127,10 @@ function CommitList({ commits, total, from, to }) {
 function Release({ release }) {
   return (
     <div>
-      <div className='flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2'>
-        <h3 className='text-h3 text-ink m-0'>{release.name || release.tag_name}</h3>
+      <div className='flex flex-col items-center gap-2 text-center'>
+        <h3 className='font-display text-section text-cream m-0'>
+          {release.name || release.tag_name}
+        </h3>
         <TextLink href={release.html_url} target='_blank' rel='noopener noreferrer'>
           <Trans>View on GitHub</Trans>
         </TextLink>
@@ -204,7 +206,7 @@ export function PatchNotes({ channel, installedVersion, latestVersion }) {
             ariaLabel={t`Release notes`}
             value={tab}
             onChange={setTab}
-            className='mb-4 flex-wrap gap-x-7 gap-y-1'
+            className='mb-6 gap-x-7 gap-y-1'
             items={[
               { value: 'pending', label: t`Since the last update` },
               { value: 'nightly', label: t`All nightly changes` },
@@ -213,7 +215,7 @@ export function PatchNotes({ channel, installedVersion, latestVersion }) {
           />
         )}
         <div role={nightly ? 'tabpanel' : undefined}>{content}</div>
-        <div className='mt-8'>
+        <div className='am-dialog__actions'>
           <TextLink onClick={close}>{t`Close`}</TextLink>
         </div>
       </Dialog>

@@ -1,0 +1,8 @@
+/* Notices sit centred on the column as a block; their lines stay left of the glyph. */
+@layer components {
+  .st-body .am-notice {
+    width: fit-content;
+    max-width: min(100%, 60ch);
+    margin-inline: auto;
+  }
+}

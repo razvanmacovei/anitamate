@@ -13,14 +13,14 @@ import {
   isGif,
   uploadProfileImage,
 } from '../../utils/profileImage.js';
-import { TextLink } from '../Controls.jsx';
 import { InlineNotice } from '../States.jsx';
 
 const sdCard = computed(() => !!machine.value.capabilities.sdCard);
 
 /**
  * Profile pictures live on the SD card (legacy ProfileImageUpload): upload a file, draw one from
- * the saved profile, or remove it. Without an SD card there is nothing to show.
+ * the saved profile, or remove it. Without an SD card there is nothing to show (the art then
+ * shows the profile's curve).
  */
 export function useProfilePicture(profileId) {
   const { t } = useLingui();
@@ -117,65 +117,74 @@ export function useProfilePicture(profileId) {
   };
 }
 
-/** The 96 px round picture left of the profile name (spec 5.4). */
-export function PictureDisc({ picture }) {
+/** The hidden file input the picture menu's "Add a picture" opens. */
+export function PictureInput({ picture }) {
   const { t } = useLingui();
-  if (!picture.enabled || !picture.preview) return null;
+  if (!picture.enabled) return null;
   return (
-    <img
-      src={picture.preview}
-      alt={t`Profile image`}
-      width={96}
-      height={96}
-      className='desk:size-24 size-16 flex-none rounded-full object-cover'
+    <input
+      ref={picture.input}
+      type='file'
+      accept={ACCEPTED_IMAGE_TYPES.join(',')}
+      className='hidden'
+      aria-label={t`Profile image`}
+      onChange={picture.onFile}
     />
   );
 }
 
-/** The link row under the description: add or replace, draw one, remove. */
-export function PictureLinks({ picture, profileId }) {
+/**
+ * The picture's actions, for the menu behind the profile art (plan 7.2: tap the art to change the
+ * picture): add or replace, draw one from the profile, remove. A new profile has no id yet, so it
+ * only says why there is nothing to do.
+ */
+export function usePictureMenu(picture, profileId) {
   const { t } = useLingui();
-  if (!picture.enabled) return null;
+  if (!picture.enabled) return [];
   if (!profileId) {
-    return (
-      <p className='text-caption text-roast font-medium'>
-        <Trans>Save the profile first to add a picture.</Trans>
-      </p>
-    );
+    return [{ key: 'first', note: true, label: t`Save the profile first to add a picture.` }];
   }
+  const items = [
+    {
+      key: 'pick',
+      label: picture.preview ? t`Replace the picture` : t`Add a picture`,
+      disabled: picture.busy,
+      onClick: picture.pick,
+    },
+    {
+      key: 'draw',
+      label: t`Draw one from the profile`,
+      disabled: picture.busy,
+      onClick: picture.generate,
+    },
+  ];
+  if (picture.preview) {
+    items.push({
+      key: 'remove',
+      label: t`Remove the picture`,
+      tone: 'danger',
+      disabled: picture.busy,
+      onClick: picture.remove,
+    });
+  }
+  return items;
+}
+
+/** "Working" while the picture is being made, the error when it failed. Centred, under the art. */
+export function PictureStatus({ picture }) {
+  if (!picture.enabled) return null;
   return (
-    <div>
-      <input
-        ref={picture.input}
-        type='file'
-        accept={ACCEPTED_IMAGE_TYPES.join(',')}
-        className='hidden'
-        aria-label={t`Profile image`}
-        onChange={picture.onFile}
-      />
-      <div className='flex flex-wrap items-baseline gap-x-[22px] gap-y-2'>
-        <TextLink onClick={picture.pick} disabled={picture.busy}>
-          {picture.preview ? t`Replace the picture` : t`Add a picture`}
-        </TextLink>
-        <TextLink onClick={picture.generate} disabled={picture.busy}>
-          <Trans>Draw one from the profile</Trans>
-        </TextLink>
-        {picture.preview && (
-          <TextLink tone='rust' onClick={picture.remove} disabled={picture.busy}>
-            <Trans>Remove the picture</Trans>
-          </TextLink>
-        )}
-        {picture.busy && (
-          <span className='text-caption text-roast' role='status'>
-            <Trans>Working</Trans>
-          </span>
-        )}
-      </div>
+    <>
+      {picture.busy && (
+        <p className='pf-note' role='status'>
+          <Trans>Working</Trans>
+        </p>
+      )}
       {picture.error && (
-        <InlineNotice tone='error' className='mt-3'>
+        <InlineNotice tone='error' className='pf-note'>
           {picture.error}
         </InlineNotice>
       )}
-    </div>
+    </>
   );
 }

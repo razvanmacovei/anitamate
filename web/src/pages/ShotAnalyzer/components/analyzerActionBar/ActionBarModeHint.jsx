@@ -20,16 +20,16 @@ export function ModeHintPortal({
 
   return createPortal(
     <div
-      className='border-base-content/10 bg-base-100/95 pointer-events-none fixed z-[10000] rounded-xl border px-3 py-2 shadow-xl backdrop-blur-sm'
+      className='border-hair bg-deep pointer-events-none fixed z-[10000] rounded-xl border px-3 py-2'
       style={{
         top: `${modeHintPosition.top}px`,
         left: `${modeHintPosition.left}px`,
         width: 'min(22rem, calc(100vw - 2rem))',
       }}
     >
-      <div className='text-base-content/80 flex items-center gap-2 text-xs leading-5'>
+      <div className='text-latte flex items-center gap-2 text-[13px] leading-5'>
         <span
-          className='inline-flex h-5 shrink-0 items-center rounded-full border px-2 text-xs font-medium'
+          className='inline-flex h-5 shrink-0 items-center rounded-full border px-2 text-[13px] font-normal'
           style={modeHintBadgeStyle}
         >
           {modeHintVariant === 'browser' ? (

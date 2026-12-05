@@ -42,7 +42,7 @@ function ColorField({ name, label, value, fallback, set }) {
             className='h-5 w-5 flex-none rounded-full'
             style={{ backgroundColor: color }}
           />
-          <span className='text-ink font-sans text-[15px] font-medium uppercase'>{color}</span>
+          <span className='text-cream text-small font-sans uppercase'>{color}</span>
           <input
             id={id}
             name={name}
@@ -235,7 +235,7 @@ function HardwareScaleSection({ form, set, setFields }) {
           />
         )}
       </Field>
-      <Note className='pb-2'>
+      <Note className='mx-auto pb-2 text-center'>
         <Trans>
           A larger alpha reacts faster with less smoothing, a smaller one is smoother but slower.
           The same alpha acts faster at 80 SPS because it is applied more often. Changing the sample
@@ -251,7 +251,7 @@ function HardwareScaleSection({ form, set, setFields }) {
           value={Number.isFinite(s.currentWeight) ? s.currentWeight : 0}
           decimals={1}
           unit='g'
-          className='text-figure text-ink'
+          className='text-figure text-cream'
         />
       </Field>
       <Field label={t`Calibration object`} help={t`Its actual weight`}>
@@ -310,7 +310,7 @@ export function MachineTab({ form, set, setFields, commit, profiles = [] }) {
   const extBrightness = Number(form.sunriseExtBrightness ?? 0);
 
   return (
-    <div className='flex flex-col gap-7'>
+    <div className='desk:gap-12 flex flex-col gap-10'>
       <Section title={t`Machine configuration`}>
         <MachineProfileControl formData={form} setFields={setFields} />
       </Section>

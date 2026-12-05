@@ -72,20 +72,20 @@ function PhaseSection({ phase, hideExitReasons = false }) {
   const waterDelta = td.water ? fmtDelta(td.water.delta) : '';
 
   return (
-    <div className='app-card-surface rounded-xl transition-shadow'>
+    <div className='border-hair border-b'>
       <button
         type='button'
         className='flex w-full cursor-pointer items-center justify-between px-3 py-3 text-left'
         onClick={() => setOpen(o => !o)}
         aria-expanded={open}
       >
-        <span className={phase.isTotal ? STATISTICS_CARD_HEADING_CLASS : 'text-sm font-medium'}>
+        <span className={phase.isTotal ? STATISTICS_CARD_HEADING_CLASS : 'text-sm font-normal'}>
           {phaseLabel}
-          <span className='ml-2 text-xs opacity-50'>
+          <span className='text-latte ml-2 text-[13px]'>
             <Plural value={phase.shotCount} one='(# entry)' other='(# entries)' />
           </span>
         </span>
-        <span className='text-xs opacity-45' aria-hidden='true'>
+        <span className='text-[13px] opacity-45' aria-hidden='true'>
           <FontAwesomeIcon icon={open ? faMinus : faPlus} className='h-3 w-3' />
         </span>
       </button>
@@ -94,15 +94,15 @@ function PhaseSection({ phase, hideExitReasons = false }) {
         <div className='space-y-3 px-3 pb-3'>
           <div className='flex flex-wrap items-center gap-4'>
             <div className='flex items-center gap-1.5'>
-              <span className='text-xs opacity-50'>
+              <span className='text-latte text-[13px]'>
                 <Trans>Avg Duration:</Trans>
               </span>
-              <span className={`text-xs ${STATISTICS_DENSE_VALUE_CLASS}`}>
+              <span className={`text-[13px] ${STATISTICS_DENSE_VALUE_CLASS}`}>
                 {fmt(phase.avgDuration)}s
               </span>
               {td.duration && (
                 <span
-                  className={`text-xs ${STATISTICS_DENSE_VALUE_CLASS}`}
+                  className={`text-[13px] ${STATISTICS_DENSE_VALUE_CLASS}`}
                   style={{ color: DELTA_COLOR }}
                 >
                   <Trans>
@@ -112,15 +112,15 @@ function PhaseSection({ phase, hideExitReasons = false }) {
               )}
             </div>
             <div className='flex items-center gap-1.5'>
-              <span className='text-xs opacity-50'>
+              <span className='text-latte text-[13px]'>
                 <Trans>Avg Pumped Water:</Trans>
               </span>
-              <span className={`text-xs ${STATISTICS_DENSE_VALUE_CLASS}`}>
+              <span className={`text-[13px] ${STATISTICS_DENSE_VALUE_CLASS}`}>
                 {fmt(td.water ? td.water.actual : phase.avgWater)}ml
               </span>
               {td.water && (
                 <span
-                  className={`text-xs ${STATISTICS_DENSE_VALUE_CLASS}`}
+                  className={`text-[13px] ${STATISTICS_DENSE_VALUE_CLASS}`}
                   style={{ color: DELTA_COLOR }}
                 >
                   <Trans>
@@ -132,9 +132,9 @@ function PhaseSection({ phase, hideExitReasons = false }) {
           </div>
 
           <div className='overflow-x-auto'>
-            <table className='table-xs table w-full'>
+            <table className='table w-full text-[14px]'>
               <thead>
-                <tr className='text-xs opacity-60'>
+                <tr className='text-latte text-[13px]'>
                   <th>
                     <Trans>Metric</Trans>
                   </th>
@@ -168,8 +168,8 @@ function PhaseSection({ phase, hideExitReasons = false }) {
                   if (!m) return null;
                   return (
                     <tr key={row.key}>
-                      <td className='font-semibold'>
-                        {row.label} <span className='opacity-50'>({row.unit})</span>
+                      <td className='font-normal'>
+                        {row.label} <span className='text-latte'>({row.unit})</span>
                       </td>
                       <td className={STATISTICS_TABLE_NUMBER_CLASS}>{fmt(m.avg)}</td>
                       <td className={STATISTICS_TABLE_NUMBER_CLASS}>{fmt(m.min)}</td>
@@ -184,7 +184,7 @@ function PhaseSection({ phase, hideExitReasons = false }) {
 
           {!hideExitReasons && (
             <div>
-              <div className={`mb-1 opacity-55 ${STATISTICS_SMALL_LABEL_CLASS}`}>
+              <div className={`mb-1 ${STATISTICS_SMALL_LABEL_CLASS}`}>
                 <Trans>Exit Reasons</Trans>
               </div>
               <div className='flex flex-wrap gap-1'>
@@ -193,7 +193,7 @@ function PhaseSection({ phase, hideExitReasons = false }) {
                   .map(([reason, count]) => (
                     <span
                       key={reason}
-                      className='badge badge-sm border font-medium'
+                      className='badge badge-sm border font-normal'
                       style={getExitReasonBadgeStyle(reason)}
                     >
                       {reason === 'Unknown' ? t`Unknown` : reason}: {count}

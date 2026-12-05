@@ -5,18 +5,25 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { ApiServiceContext, machine } from '../../services/ApiService.js';
 import { isSystemProfile } from '../../utils/systemProfiles.js';
 import { buildStatisticsProfileHref } from '../../pages/Statistics/utils/statisticsRoute.js';
-import { Pill, TextLink } from '../Controls.jsx';
+import { GlyphButton, Pill, TextLink } from '../Controls.jsx';
+import { Glyph } from '../Glyph.jsx';
 import { Field, Toggle } from '../Field.jsx';
-import { ListRow } from '../ListRow.jsx';
 import { PageTitle } from '../PageTitle.jsx';
 import { ErrorState, Loading } from '../States.jsx';
 import { Tabs } from '../Tabs.jsx';
 import { useIsDesktop } from '../useMediaQuery.js';
+import { ActionMenu } from './ActionMenu.jsx';
 import { ConfirmDialog } from './ConfirmDialog.jsx';
 import { InlineFigure } from './FigureEdit.jsx';
 import { PhaseFields } from './PhaseFields.jsx';
+import { ProfileArt } from './ProfileArt.jsx';
 import { ProfileCurve } from './ProfileCurve.jsx';
-import { PictureDisc, PictureLinks, useProfilePicture } from './ProfilePicture.jsx';
+import {
+  PictureInput,
+  PictureStatus,
+  usePictureMenu,
+  useProfilePicture,
+} from './ProfilePicture.jsx';
 import { useProfileActions } from './useProfileActions.js';
 import {
   decimalsFor,
@@ -51,31 +58,41 @@ function withPhases(profile) {
 function TypeChoice({ onSelect }) {
   const { t } = useLingui();
   return (
-    <div className='max-w-form'>
-      <PageTitle title={t`New profile`} size='lg' />
-      <p className='text-body text-roast mt-3'>
+    <div className='pf-type'>
+      <PageTitle title={t`New profile`} visible />
+      <p className='pf-type__ask'>
         <Trans>Which kind of profile?</Trans>
       </p>
-      <ul className='mt-6' role='list'>
+      <ul className='pf-type__list' role='list'>
         <li>
-          <ListRow onClick={() => onSelect('standard')} aria-label={t`Select simple profile type`}>
-            <span className='font-display text-ink block text-[22px] leading-[1.2]'>
+          <button
+            type='button'
+            className='pf-type__item'
+            onClick={() => onSelect('standard')}
+            aria-label={t`Select simple profile type`}
+          >
+            <span className='pf-type__name'>
               <Trans context='profile type'>Simple</Trans>
             </span>
-            <span className='text-body text-roast mt-1 block font-medium'>
+            <span className='pf-type__what'>
               <Trans>Phases that run the pump at a power, for a time or up to a weight.</Trans>
             </span>
-          </ListRow>
+          </button>
         </li>
         <li>
-          <ListRow onClick={() => onSelect('pro')} aria-label={t`Select Pro profile type`}>
-            <span className='font-display text-ink block text-[22px] leading-[1.2]'>
+          <button
+            type='button'
+            className='pf-type__item'
+            onClick={() => onSelect('pro')}
+            aria-label={t`Select Pro profile type`}
+          >
+            <span className='pf-type__name'>
               <Trans context='profile type'>Pro</Trans>
             </span>
-            <span className='text-body text-roast mt-1 block font-medium'>
+            <span className='pf-type__what'>
               <Trans>Pressure and flow targets, ramps and stop conditions for every phase.</Trans>
             </span>
-          </ListRow>
+          </button>
         </li>
       </ul>
     </div>
@@ -83,16 +100,18 @@ function TypeChoice({ onSelect }) {
 }
 
 /**
- * The profile editor (spec 5.4): inline-editable name and description, the recipe sentence with
- * editable figures, the curve with draggable points, phase words, the selected phase's fields,
- * and a footer band with Save / Save as new while there are unsaved changes.
+ * The profile editor (plan 7.2), one centred column: the art (tap it to change the picture), the
+ * name in place, the description, the favourite star, "Use this profile" and the "more" glyph
+ * (duplicate, export, statistics, convert, delete); the recipe sentence with editable figures, the
+ * honey curve with draggable points, the phase words and the selected phase's fields. A band at
+ * the bottom of the window holds Save and Save as new while there are unsaved changes; the editor
+ * stays open after saving and says "Saved".
  *
  * @param {object} props
  * @param {string} props.id profile id or 'new'
- * @param {boolean} [props.embedded] shown next to the list (desktop): stays here after saving
  * @param {(dirty: boolean) => void} [props.onDirtyChange]
  */
-export function ProfileEditor({ id, embedded = false, onDirtyChange }) {
+export function ProfileEditor({ id, onDirtyChange }) {
   const { t } = useLingui();
   const apiService = useContext(ApiServiceContext);
   const location = useLocation();
@@ -108,7 +127,12 @@ export function ProfileEditor({ id, embedded = false, onDirtyChange }) {
   const [current, setCurrent] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [menu, setMenu] = useState(null); // 'more' | 'picture' | null
+  const moreAnchor = useRef(null);
+  const artAnchor = useRef(null);
+  const nameInput = useRef(null);
   const picture = useProfilePicture(isNew ? null : id);
+  const pictureItems = usePictureMenu(picture, isNew ? null : id);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -166,6 +190,15 @@ export function ProfileEditor({ id, embedded = false, onDirtyChange }) {
   const index = Math.min(current, Math.max(0, phases.length - 1));
   const timelineTotal = useMemo(() => totalDuration(phases), [phases]);
 
+  // A new profile opens with its name ready to type, once its kind is chosen.
+  const typed = !!data?.type;
+  useEffect(() => {
+    if (!isNew || !typed) return;
+    // Selected, so typing replaces "New Profile" instead of appending to it.
+    nameInput.current?.focus();
+    nameInput.current?.select?.();
+  }, [isNew, typed]);
+
   const update = patch => setData(prev => ({ ...prev, ...patch }));
   const setPhase = (i, phase) =>
     setData(prev => ({ ...prev, phases: updatePhaseAt(getProfilePhases(prev), i, phase) }));
@@ -221,13 +254,10 @@ export function ProfileEditor({ id, embedded = false, onDirtyChange }) {
     }
     await actions.invalidate();
     setSaving(false);
-    if (!embedded) {
-      location.route('/profiles');
-      return;
-    }
     if (asNew || isNew) {
       onDirtyChange?.(false);
-      location.route(`/profiles/${response.profile.id}`);
+      const newId = response.profile.id;
+      location.route(newId ? `/profiles/${newId}` : '/profiles');
       return;
     }
     const profile = withPhases(response.profile);
@@ -339,104 +369,127 @@ export function ProfileEditor({ id, embedded = false, onDirtyChange }) {
   const showFooter = dirty || saved || saveError;
   const canSave = !saving && phases.length > 0 && label.trim() !== '';
 
+  const statsHref = buildStatisticsProfileHref({
+    source: 'gaggimate',
+    profileName: listEntry?.label ?? label,
+  });
+  const canConvert = data.type === 'standard' && pressureAvailable.value;
+  const moreItems = [];
+  if (!isNew) {
+    moreItems.push(
+      { key: 'dup', label: t`Duplicate`, disabled: !!pending, onClick: onDuplicate },
+      { key: 'export', label: t`Export`, onClick: () => actions.exportOne(data) },
+      { key: 'stats', label: t`Statistics`, href: statsHref },
+    );
+  }
+  if (canConvert) {
+    moreItems.push({
+      key: 'pro',
+      label: t`Convert to Pro`,
+      onClick: () => update({ type: 'pro' }),
+    });
+  }
+  if (!isNew && !isSystem) {
+    moreItems.push({
+      key: 'delete',
+      label: t`Delete`,
+      tone: 'danger',
+      disabled: !!selected || !!pending,
+      title: selected ? t`The selected profile can't be deleted` : undefined,
+      onClick: () => setConfirmDelete(true),
+    });
+  }
+  const artButton = picture.enabled && pictureItems.length > 0;
+  const art = <ProfileArt phases={phases} image={picture.preview} size={desktop ? 120 : 104} />;
+
   return (
-    <div className='pf-editor @container'>
-      <header className='desk:gap-6 flex items-start gap-4'>
-        <PictureDisc picture={picture} />
-        <div className='min-w-0 flex-1'>
-          <div className='flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2'>
-            <h1 className='m-0 min-w-0 flex-[1_1_260px]'>
-              <input
-                className='pf-name text-h1-sm desk:text-h1-lg'
-                value={label}
-                aria-label={t`Profile name`}
-                placeholder={t`Name this profile`}
-                required
-                onInput={e => update({ label: e.currentTarget.value })}
-              />
-            </h1>
+    <div className='pf-editor'>
+      <header className='pf-head'>
+        {artButton ? (
+          <button
+            ref={artAnchor}
+            type='button'
+            className='pf-head__art pf-head__art--button'
+            aria-label={t`Profile image`}
+            aria-haspopup='dialog'
+            aria-expanded={menu === 'picture'}
+            onClick={() => setMenu(m => (m === 'picture' ? null : 'picture'))}
+          >
+            {art}
+          </button>
+        ) : (
+          <span className='pf-head__art'>{art}</span>
+        )}
+        <PictureInput picture={picture} />
+        <PictureStatus picture={picture} />
+        <h1 className='pf-head__name'>
+          <input
+            ref={nameInput}
+            className='pf-name'
+            value={label}
+            aria-label={t`Profile name`}
+            placeholder={t`Name this profile`}
+            required
+            onInput={e => update({ label: e.currentTarget.value })}
+          />
+        </h1>
+        <textarea
+          className='pf-desc'
+          rows={1}
+          value={data.description ?? ''}
+          aria-label={t`Description`}
+          placeholder={t`Add a description`}
+          onInput={e => update({ description: e.currentTarget.value })}
+        />
+        {(!isNew || moreItems.length > 0) && (
+          <div className='pf-head__acts'>
             {!isNew && (
-              <div className='flex items-baseline gap-[22px]'>
-                <TextLink onClick={onDuplicate} disabled={!!pending}>
-                  <Trans>Duplicate</Trans>
+              <GlyphButton
+                glyph={favorite ? 'starFilled' : 'star'}
+                size={22}
+                tone={favorite ? 'honey' : 'latte'}
+                label={favorite ? t`Unfavourite` : t`Favourite`}
+                aria-pressed={favorite ? 'true' : 'false'}
+                disabled={favoriteToggleDisabled || !!pending}
+                title={
+                  favoriteToggleDisabled
+                    ? favorite
+                      ? t`At least one favourite stays`
+                      : t`Ten favourites at most`
+                    : undefined
+                }
+                onClick={() => actions.setFavorite(id, !favorite)}
+              />
+            )}
+            {!isNew &&
+              (selected ? (
+                <span className='pf-inuse'>
+                  <Trans>In use</Trans>
+                </span>
+              ) : (
+                <TextLink
+                  tone='cream'
+                  disabled={!!pending}
+                  onClick={() => actions.select(id, selected)}
+                >
+                  <Trans>Use this profile</Trans>
                 </TextLink>
-                <TextLink onClick={() => actions.exportOne(data)}>
-                  <Trans>Export</Trans>
-                </TextLink>
-                {!isSystem && (
-                  <TextLink
-                    tone='rust'
-                    disabled={!!selected || !!pending}
-                    title={selected ? t`The selected profile can't be deleted` : undefined}
-                    onClick={() => setConfirmDelete(true)}
-                  >
-                    <Trans>Delete</Trans>
-                  </TextLink>
-                )}
-              </div>
+              ))}
+            {moreItems.length > 0 && (
+              <span ref={moreAnchor} className='inline-flex'>
+                <GlyphButton
+                  glyph='more'
+                  size={22}
+                  label={t`More actions`}
+                  aria-haspopup='dialog'
+                  aria-expanded={menu === 'more'}
+                  onClick={() => setMenu(m => (m === 'more' ? null : 'more'))}
+                />
+              </span>
             )}
           </div>
-          <textarea
-            className='pf-desc'
-            rows={1}
-            value={data.description ?? ''}
-            aria-label={t`Description`}
-            placeholder={t`Add a description`}
-            onInput={e => update({ description: e.currentTarget.value })}
-          />
-        </div>
+        )}
       </header>
-
-      {(!isNew || (data.type === 'standard' && pressureAvailable.value)) && (
-        <div className='mt-3 flex flex-wrap items-baseline gap-x-[22px] gap-y-2'>
-          {!isNew &&
-            (selected ? (
-              <span className='text-caption text-roast'>
-                <Trans>In use</Trans>
-              </span>
-            ) : (
-              <TextLink disabled={!!pending} onClick={() => actions.select(id, selected)}>
-                <Trans>Use this profile</Trans>
-              </TextLink>
-            ))}
-          {!isNew && (
-            <TextLink
-              disabled={favoriteToggleDisabled || !!pending}
-              aria-pressed={!!favorite}
-              title={
-                favoriteToggleDisabled
-                  ? favorite
-                    ? t`At least one favourite stays`
-                    : t`Ten favourites at most`
-                  : undefined
-              }
-              onClick={() => actions.setFavorite(id, !favorite)}
-            >
-              {favorite ? t`Unfavourite` : t`Favourite`}
-            </TextLink>
-          )}
-          {!isNew && (
-            <TextLink
-              href={buildStatisticsProfileHref({
-                source: 'gaggimate',
-                profileName: listEntry?.label ?? label,
-              })}
-            >
-              <Trans>Statistics</Trans>
-            </TextLink>
-          )}
-          {data.type === 'standard' && pressureAvailable.value && (
-            <TextLink onClick={() => update({ type: 'pro' })} title={t`Convert to Pro`}>
-              <Trans>Convert to Pro</Trans>
-            </TextLink>
-          )}
-        </div>
-      )}
-      {picture.enabled && (
-        <div className='mt-3'>
-          <PictureLinks picture={picture} profileId={isNew ? null : id} />
-        </div>
-      )}
 
       <p className='pf-recipe'>
         {doseFigure && outFigure ? (
@@ -459,7 +512,7 @@ export function ProfileEditor({ id, embedded = false, onDirtyChange }) {
         {!doseFigure && (
           <>
             {' '}
-            <TextLink onClick={() => update({ dose: 18 })} className='align-baseline'>
+            <TextLink onClick={() => update({ dose: 18 })} inline>
               <Trans>Add the dose</Trans>
             </TextLink>
           </>
@@ -467,54 +520,53 @@ export function ProfileEditor({ id, embedded = false, onDirtyChange }) {
       </p>
 
       {phases.length > 0 && (
-        <div className='mt-8'>
+        <div className='pf-curve-wrap'>
           <ProfileCurve
             phases={phases}
             pro={pro}
             selected={index}
             onSelect={setCurrent}
             onChangePhase={setPhase}
-            height={desktop ? 220 : 180}
+            height={desktop ? 240 : 200}
           />
         </div>
       )}
 
-      <div className='mt-4 flex flex-wrap items-baseline gap-x-[30px]'>
+      <div className='pf-phases'>
         {phases.length > 0 && (
           <Tabs
             ariaLabel={t`Phases`}
             items={phases.map((p, i) => ({ value: i, label: p.name || t`Phase ${i + 1}` }))}
             value={index}
             onChange={setCurrent}
-            className='flex-wrap gap-x-[30px] gap-y-1'
+            className='gap-x-7 gap-y-1'
           />
         )}
-        <TextLink onClick={addPhase} aria-label={t`Add new brew phase`}>
+        <TextLink onClick={addPhase} aria-label={t`Add new brew phase`} className='pf-addphase'>
+          <Glyph name='plus' size={16} strokeWidth={1.6} />
           <Trans>Add phase</Trans>
         </TextLink>
       </div>
 
       {phases.length === 0 ? (
-        <p className='text-body text-roast mt-6'>
+        <p className='pf-note'>
           <Trans>No phases yet. Add a phase to configure brewing.</Trans>
         </p>
       ) : (
-        <div className='mt-4'>
-          <PhaseFields
-            key={index}
-            phase={phases[index]}
-            index={index}
-            phases={phases}
-            pro={pro}
-            pressureAvailable={!!pressureAvailable.value}
-            onChange={phase => setPhase(index, phase)}
-            onRemove={() => removePhase(index)}
-          />
-        </div>
+        <PhaseFields
+          key={index}
+          phase={phases[index]}
+          index={index}
+          phases={phases}
+          pro={pro}
+          pressureAvailable={!!pressureAvailable.value}
+          onChange={phase => setPhase(index, phase)}
+          onRemove={() => removePhase(index)}
+        />
       )}
 
-      <section className='pf-phase mt-10'>
-        <h2 className='text-h3 m-0'>
+      <section className='pf-section' aria-labelledby='pf-profile-label'>
+        <h2 id='pf-profile-label' className='pf-section__label'>
           <Trans>Profile</Trans>
         </h2>
         <Field
@@ -532,29 +584,55 @@ export function ProfileEditor({ id, embedded = false, onDirtyChange }) {
         </Field>
       </section>
 
-      <div className='pf-footer' data-show={showFooter ? 'true' : 'false'} inert={!showFooter}>
-        {(dirty || saveError) && (
-          <Pill onClick={() => save(false)} disabled={!canSave}>
-            <Trans>Save</Trans>
-          </Pill>
-        )}
-        {!isNew && dirty && (
-          <TextLink onClick={() => save(true)} disabled={!canSave}>
-            <Trans>Save as new</Trans>
-          </TextLink>
-        )}
-        {saveError ? (
-          <span className='text-caption text-rust' role='alert'>
-            <Trans>The machine did not save the profile</Trans>
-          </span>
-        ) : (
-          statusText && (
-            <span className='text-caption text-roast' role='status'>
-              {statusText}
+      <div
+        className='pf-footer am-band'
+        data-show={showFooter ? 'true' : 'false'}
+        inert={!showFooter}
+      >
+        <div className='pf-footer__inner'>
+          {(dirty || saveError) && (
+            <Pill onClick={() => save(false)} disabled={!canSave}>
+              <Trans>Save</Trans>
+            </Pill>
+          )}
+          {!isNew && dirty && (
+            <TextLink onClick={() => save(true)} disabled={!canSave}>
+              <Trans>Save as new</Trans>
+            </TextLink>
+          )}
+          {saveError ? (
+            <span className='pf-footer__error' role='alert'>
+              <Trans>The machine did not save the profile</Trans>
             </span>
-          )
-        )}
+          ) : (
+            statusText && (
+              <span
+                className={`pf-footer__status ${dirty && !saving ? 'pf-footer__status--dirty' : ''}`}
+                role='status'
+              >
+                {statusText}
+              </span>
+            )
+          )}
+        </div>
       </div>
+
+      <ActionMenu
+        open={menu === 'more'}
+        onClose={() => setMenu(null)}
+        anchor={moreAnchor}
+        title={label}
+        ariaLabel={t`More actions`}
+        items={moreItems}
+      />
+      <ActionMenu
+        open={menu === 'picture'}
+        onClose={() => setMenu(null)}
+        anchor={artAnchor}
+        title={t`Profile image`}
+        ariaLabel={t`Profile image`}
+        items={pictureItems}
+      />
 
       <ConfirmDialog
         open={confirmDelete}

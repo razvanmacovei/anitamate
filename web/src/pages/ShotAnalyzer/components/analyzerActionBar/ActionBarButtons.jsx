@@ -1,7 +1,5 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { faChevronLeft } from '@fortawesome/free-solid-svg-icons/faChevronLeft';
-import { faChevronRight } from '@fortawesome/free-solid-svg-icons/faChevronRight';
 import { faChartArea } from '@fortawesome/free-solid-svg-icons/faChartArea';
 import { faChartSimple } from '@fortawesome/free-solid-svg-icons/faChartSimple';
 import { faCircleNotch } from '@fortawesome/free-solid-svg-icons/faCircleNotch';
@@ -10,6 +8,7 @@ import { faEquals } from '@fortawesome/free-solid-svg-icons/faEquals';
 import { faFileImport } from '@fortawesome/free-solid-svg-icons/faFileImport';
 import { faLaptopFile } from '@fortawesome/free-solid-svg-icons/faLaptopFile';
 import { analyzerUiColors } from '../../utils/analyzerUtils';
+import { Glyph } from '../../../../ui/Glyph.jsx';
 
 export function ActionBarNavigationButtons({
   navButtonClasses,
@@ -28,7 +27,7 @@ export function ActionBarNavigationButtons({
         onClick={() => canGoPrev && onNavigateToIndex(currentIndex - 1, -1)}
         title={t`Previous shot`}
       >
-        <FontAwesomeIcon icon={faChevronLeft} />
+        <Glyph name='chevL' size={20} />
       </button>
 
       <button
@@ -38,7 +37,7 @@ export function ActionBarNavigationButtons({
         onClick={() => canGoNext && onNavigateToIndex(currentIndex + 1, 1)}
         title={t`Next shot`}
       >
-        <FontAwesomeIcon icon={faChevronRight} />
+        <Glyph name='chevR' size={20} />
       </button>
     </div>
   );
@@ -165,7 +164,7 @@ export function ActionBarImportActions({
 }) {
   const { t } = useLingui();
   return (
-    <div className='hidden shrink-0 items-center gap-1 sm:ml-auto sm:flex'>
+    <div className='hidden shrink-0 items-center gap-1 sm:flex sm:gap-3'>
       <button
         type='button'
         className={actionButtonClasses}

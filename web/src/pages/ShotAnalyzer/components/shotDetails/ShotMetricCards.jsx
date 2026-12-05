@@ -72,12 +72,12 @@ function SummaryMetric({ label, unit, value }) {
   return (
     <div className='min-w-0 flex-1 text-center'>
       <div className='flex items-baseline justify-center gap-1.5 lg:gap-1 xl:gap-1.5'>
-        <span className='truncate text-base leading-none font-normal tabular-nums lg:text-sm xl:text-base'>
+        <span className='font-display text-cream truncate text-[24px] leading-none font-normal lg:text-[21px] xl:text-[24px]'>
           {formatMetricValue(value)}
         </span>
-        <span className='text-base-content/55 text-xs lg:text-[0.68rem] xl:text-xs'>{unit}</span>
+        <span className='text-latte text-[13px]'>{unit}</span>
       </div>
-      <div className='text-base-content/55 mt-0.5 truncate text-center text-xs leading-tight font-medium'>
+      <div className='text-latte mt-1.5 truncate text-center text-[13px] leading-tight font-normal'>
         {label}
       </div>
     </div>
@@ -118,14 +118,12 @@ export function MetricValueGrid({ total, excludeKeys = [], flat }) {
           <div className='analyzer-icon-metric analyzer-icon-metric--without-icon'>
             <div className='analyzer-icon-metric__content'>
               <div className='flex max-w-full items-baseline justify-center gap-1.5 lg:gap-1 xl:gap-1.5'>
-                <span className='analyzer-icon-metric__value truncate text-base leading-none font-normal tabular-nums lg:text-sm xl:text-base'>
+                <span className='analyzer-icon-metric__value font-display text-cream truncate text-[21px] leading-none font-normal'>
                   {formatMetricValue(row.value, row.digits)}
                 </span>
-                <span className='text-base-content/55 text-xs lg:text-[0.68rem] xl:text-xs'>
-                  {row.unit}
-                </span>
+                <span className='text-latte text-[13px]'>{row.unit}</span>
               </div>
-              <div className='text-base-content/55 mt-0.5 max-w-full truncate text-center text-xs leading-tight font-medium'>
+              <div className='text-latte mt-1.5 max-w-full truncate text-center text-[13px] leading-tight font-normal'>
                 {i18n._(row.label)}
               </div>
             </div>

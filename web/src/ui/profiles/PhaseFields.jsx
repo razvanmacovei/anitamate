@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Choice } from '../Tabs.jsx';
 import { Field, Input, Select, Toggle } from '../Field.jsx';
-import { TextLink } from '../Controls.jsx';
+import { GlyphButton, TextLink } from '../Controls.jsx';
 import { FigureStepper } from './FigureEdit.jsx';
 import {
   RAMP_STYLES,
@@ -99,7 +99,6 @@ function PumpChoice({ phase, onField, pressureAvailable, pro }) {
   };
   return (
     <Field
-      layout='stack'
       label={t`Pump`}
       help={
         pro
@@ -354,7 +353,7 @@ function StopConditions({ phase, onField }) {
   );
   const setTargets = next => onField('targets', next);
   return (
-    <div className='pt-[14px]'>
+    <div className='pf-stops'>
       <div className='am-field__label'>
         <Trans>Stop when</Trans>
       </div>
@@ -372,12 +371,9 @@ function StopConditions({ phase, onField }) {
         const name = i18n._(tt.label);
         const value = num(target.value, 0);
         return (
-          <div
-            key={`${target.type}-${target.operator || 'gte'}`}
-            className='flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-2'
-          >
-            <span className='text-label text-roast'>{name}</span>
-            <span className='ml-auto flex items-center gap-5'>
+          <div key={`${target.type}-${target.operator || 'gte'}`} className='pf-stops__row'>
+            <span className='pf-stops__name'>{name}</span>
+            <span className='pf-stops__value'>
               <FigureStepper
                 value={value}
                 unit={tt.unitPosition === 'left' ? undefined : tt.unit}
@@ -390,19 +386,18 @@ function StopConditions({ phase, onField }) {
                   setTargets(targets.map((tg, k) => (k === i ? { ...tg, value: v } : tg)))
                 }
               />
-              <TextLink
-                tone='rust'
-                aria-label={t`Remove target`}
+              <GlyphButton
+                glyph='close'
+                size={18}
+                label={t`Remove target`}
                 onClick={() => setTargets(targets.filter((_, k) => k !== i))}
-              >
-                <Trans>Remove</Trans>
-              </TextLink>
+              />
             </span>
           </div>
         );
       })}
       {available.length > 0 ? (
-        <div className='pt-2'>
+        <div className='pf-stops__add'>
           <Select
             width={240}
             aria-label={t`Add stop condition`}
@@ -425,7 +420,7 @@ function StopConditions({ phase, onField }) {
           </Select>
         </div>
       ) : (
-        <p className='text-caption text-roast pt-2 font-medium'>
+        <p className='pf-stops__none'>
           <Trans>No more types available</Trans>
         </p>
       )}
@@ -463,7 +458,7 @@ function SimpleWeight({ phase, onChange }) {
 }
 
 /**
- * Every field of one phase, in two columns of rows when the pane is wide enough (spec 5.4).
+ * Every field of one phase, one row each in the centred column (plan 7.2).
  * Pro phases: pump (with hold), target and limit, valve, duration, ramp, temperature and stop
  * conditions. Simple phases: pump, power or target and limit, valve, duration and a weight stop.
  *
@@ -482,34 +477,23 @@ export function PhaseFields({ phase, index, phases, pro, pressureAvailable, onCh
   const number = index + 1;
   return (
     <section className='pf-phase' role='group' aria-label={t`Phase ${number} configuration`}>
-      <div className='grid grid-cols-1 gap-x-10 @min-[700px]:grid-cols-2'>
-        <div>
-          <PhaseName phase={phase} onField={onField} />
-          <PumpChoice
-            phase={phase}
-            onField={onField}
-            pressureAvailable={pressureAvailable}
-            pro={pro}
-          />
-          <PumpValues phase={phase} index={index} phases={phases} onField={onField} pro={pro} />
-          <Valve phase={phase} onField={onField} />
-        </div>
-        <div>
-          <PhaseKind phase={phase} onField={onField} />
-          <Duration phase={phase} onField={onField} pro={pro} />
-          {pro ? (
-            <>
-              <Ramp phase={phase} onField={onField} />
-              <Temperature phase={phase} onField={onField} />
-              <StopConditions phase={phase} onField={onField} />
-            </>
-          ) : (
-            <SimpleWeight phase={phase} onChange={onChange} />
-          )}
-        </div>
-      </div>
-      <div className='pt-6'>
-        <TextLink tone='rust' onClick={onRemove} aria-label={t`Delete phase ${number}`}>
+      <PhaseName phase={phase} onField={onField} />
+      <PhaseKind phase={phase} onField={onField} />
+      <PumpChoice phase={phase} onField={onField} pressureAvailable={pressureAvailable} pro={pro} />
+      <PumpValues phase={phase} index={index} phases={phases} onField={onField} pro={pro} />
+      <Valve phase={phase} onField={onField} />
+      <Duration phase={phase} onField={onField} pro={pro} />
+      {pro ? (
+        <>
+          <Ramp phase={phase} onField={onField} />
+          <Temperature phase={phase} onField={onField} />
+          <StopConditions phase={phase} onField={onField} />
+        </>
+      ) : (
+        <SimpleWeight phase={phase} onChange={onChange} />
+      )}
+      <div className='pf-phase__end'>
+        <TextLink tone='danger' onClick={onRemove} aria-label={t`Delete phase ${number}`}>
           <Trans>Remove this phase</Trans>
         </TextLink>
       </div>

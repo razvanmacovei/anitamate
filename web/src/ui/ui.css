@@ -1,15 +1,17 @@
 /*
- * Styles of the src/ui primitives and the app shell. Values come from tokens.css; nothing here
- * depends on daisyUI. Rules of the language: flat paper, no boxes, no shadows, no gradients, rust
- * only for the mark. Hover lives behind (hover: hover) and (pointer: fine). Motion: transform and
- * opacity only, ease-out, 140 to 320 ms, and a reduced-motion fallback for each.
+ * Styles of the src/ui primitives and the app shell, v3 "minimal" (docs/design/impl/web-v3/plan.md).
+ * Values come from tokens.css; nothing here depends on daisyUI. Rules of the language: cream on the
+ * rust ground, no boxes, no borders around groups, no shadows; hairlines 1 to 2 px; one solid cream
+ * thing per view; glass (cream 6 to 14 %) only while pressed, hovered, selected, or as an input's
+ * field. Hover lives behind (hover: hover) and (pointer: fine). Motion: transform and opacity,
+ * ease-out, with a reduced-motion fallback for each.
  */
 
 @layer components {
   /* ── Shared press feedback ─────────────────────────────────────────────────────────────── */
   .am-press,
   .am-pill,
-  .am-circle .am-circle__ring {
+  .am-disc .am-disc__face {
     transition:
       transform var(--am-dur-press) var(--am-ease-out),
       background-color var(--am-dur-hover) var(--am-ease-out);
@@ -20,9 +22,11 @@
     font-family: var(--am-font-display);
     font-weight: 400;
     font-style: normal;
-    letter-spacing: -0.01em;
     white-space: nowrap;
     line-height: 1;
+  }
+  .am-num--dim {
+    color: var(--am-travel);
   }
   .am-num i {
     display: inline-block;
@@ -37,21 +41,49 @@
     width: 0.4em;
   }
   .am-num .u {
+    position: relative;
     font-family: var(--am-font-sans);
-    font-weight: 600;
+    font-weight: 400;
     font-style: normal;
-    color: var(--am-haze);
+    color: var(--am-latte);
     font-size: var(--am-unit-size);
-    letter-spacing: 0;
     margin-left: var(--am-unit-gap);
   }
+  /* A unit with a descender never drops below the numerals' baseline (owner 2026-12-05). */
+  /* A descender unit ("g") is lifted so it never drops below the baseline, but only on large
+     numerals: on small figures a lifted "g" next to the digits reads as a "9". --am-num-fs is the
+     numeral's size in px (registered below), so the lift fades in from 28 px numerals up. */
+  .am-num {
+    --am-num-fs: 1em;
+  }
+  .am-num .u--lift {
+    top: clamp(-0.24em, calc((28px - var(--am-num-fs)) * 0.5), 0px);
+  }
+  .am-num--pair {
+    --am-unit-size: var(--am-text-pair-unit);
+  }
+  /* The hairline degree ring: r 0.046 em, centre 0.655 em above the baseline. */
+  .am-num .deg {
+    display: inline-block;
+    width: 0.128em;
+    height: 0.128em;
+    margin-left: 0.017em;
+    margin-right: 0.02em;
+    vertical-align: 0.591em;
+    overflow: visible;
+  }
+  .am-num .deg circle {
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  /* The pair divider: 1.5 px `line`, 0.65 em tall, ending on the baseline. */
   .am-num .sep {
     display: inline-block;
-    width: 2px;
-    height: 0.6em;
-    margin: 0 0.32em;
-    vertical-align: -0.02em;
-    background: var(--am-scale);
+    width: 1.5px;
+    height: 0.65em;
+    margin: 0 0.3em;
+    vertical-align: baseline;
+    background: var(--am-line);
   }
   .am-num .gap {
     display: inline-block;
@@ -65,147 +97,287 @@
     overflow: visible;
   }
 
-  /* ── ActionCircle ──────────────────────────────────────────────────────────────────────── */
-  .am-circle {
-    --d: 56px;
-    --ring: var(--am-scale);
-    --ring-w: var(--am-stroke-ring-secondary);
+  /* ── The Disc (ActionCircle) ───────────────────────────────────────────────────────────── */
+  .am-disc {
+    --d: 64px;
     position: relative;
     display: inline-flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
     padding: 0;
     border: 0;
     background: none;
-    color: var(--am-ink);
+    color: var(--am-cream);
     text-decoration: none;
     -webkit-user-select: none;
     user-select: none;
   }
-  .am-circle--primary {
-    --ring: var(--am-rust);
-    --ring-w: var(--am-stroke-ring-primary);
-  }
-  .am-circle--quiet {
-    --ring: var(--am-grad);
-  }
-  .am-circle__ring {
-    --am-glyph-knockout: var(--am-paper);
+  .am-disc__face {
     position: relative;
     display: grid;
     place-items: center;
     width: var(--d);
     height: var(--d);
     border-radius: 50%;
-    border: var(--ring-w) solid var(--ring);
-    background: transparent;
+    background: var(--am-glass);
+    color: var(--am-cream);
+    transition:
+      transform var(--am-dur-press) var(--am-ease-out),
+      background-color 240ms var(--am-ease-out),
+      color 240ms var(--am-ease-out);
   }
-  /* Never a hit area under 44 px, without moving anything. */
-  .am-circle__ring::before {
+  /* 88 px hit area without moving anything. */
+  .am-disc__face::before {
     content: '';
     position: absolute;
-    inset: min(0px, calc((var(--d) - var(--am-control-min)) / 2));
+    inset: min(0px, calc((var(--d) - 88px) / 2));
     border-radius: 50%;
   }
-  .am-circle__label {
-    font: 600 16px/1.25 var(--am-font-sans);
-    color: var(--am-roast);
+  .am-disc__glyph {
+    position: relative;
+    width: calc(var(--d) * var(--g0) / 72);
+    height: calc(var(--d) * var(--g0) / 72);
+  }
+  .am-disc--solid .am-disc__face {
+    --am-glyph-knockout: var(--am-cream);
+    background: var(--am-cream);
+    color: var(--am-deep);
+  }
+  .am-disc__core {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgb(246 232 216 / 0.5);
+    transform-origin: center;
+    transition: transform 300ms var(--am-ease-out);
+  }
+  .am-disc__core--queued {
+    background: rgb(248 211 138 / 0.75);
+  }
+  .am-disc__hint {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    font: 400 16px/1.45 var(--am-font-sans);
+    color: var(--am-latte);
     white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--am-dur-hover) var(--am-ease-out);
   }
-  .am-circle:active .am-circle__ring {
-    --am-glyph-knockout: var(--am-press);
+  .am-disc:focus-visible .am-disc__hint {
+    opacity: 1;
+  }
+  .am-disc:active:not(:disabled) .am-disc__face {
     transform: scale(var(--am-press-scale));
-    background: var(--am-press);
   }
-  .am-circle:focus-visible {
+  .am-disc--solid:active:not(:disabled) .am-disc__face {
+    background: #e6d5c3; /* cream under a deep 14 % veil */
+  }
+  .am-disc:not(.am-disc--solid):active:not(:disabled) .am-disc__face {
+    background: rgb(246 232 216 / 0.22);
+  }
+  .am-disc:focus-visible {
     outline: none;
   }
-  .am-circle:focus-visible .am-circle__ring {
-    outline: 2px solid var(--am-caramel);
-    outline-offset: 3px;
+  .am-disc:focus-visible .am-disc__face {
+    outline: 2px solid var(--am-honey);
+    outline-offset: 4px;
   }
-  .am-circle:disabled {
-    --ring: var(--am-grad);
-    color: var(--am-grad);
+  .am-disc:disabled {
     cursor: default;
   }
-  .am-circle:disabled .am-circle__ring {
+  .am-disc:disabled .am-disc__face {
     transform: none;
-    background: transparent;
   }
-  .am-circle:disabled .am-circle__label {
-    color: var(--am-grad);
+  .am-disc:disabled .am-disc__glyph {
+    opacity: 0.55;
+  }
+  .am-disc--solid:disabled .am-disc__face {
+    background: var(--am-glass);
+    color: var(--am-cream);
+  }
+  @media (min-width: 600px) {
+    .am-disc {
+      --d: 72px;
+    }
   }
 
-  /* ── Pill (the one text action per view) ───────────────────────────────────────────────── */
+  /* ── GlyphButton: a bare glyph with a glass disc while pressed or hovered ──────────────── */
+  .am-gbtn {
+    --gs: 26px;
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--am-latte);
+    text-decoration: none;
+    transition: color var(--am-dur-hover) var(--am-ease-out);
+  }
+  .am-gbtn::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--gs) * 2.3);
+    height: calc(var(--gs) * 2.3);
+    max-width: 64px;
+    max-height: 64px;
+    border-radius: 50%;
+    background: var(--am-glass);
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0;
+    transition:
+      opacity var(--am-dur-hover) var(--am-ease-out),
+      transform var(--am-dur-press) var(--am-ease-out);
+  }
+  .am-gbtn .am-glyph {
+    position: relative;
+  }
+  .am-gbtn--cream {
+    color: var(--am-cream);
+  }
+  .am-gbtn--honey {
+    color: var(--am-honey);
+  }
+  .am-gbtn:active:not(:disabled)::before,
+  .am-gbtn[data-pressed='true']::before {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .am-gbtn:focus-visible {
+    outline: none;
+  }
+  .am-gbtn:focus-visible::before {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+    outline: 2px solid var(--am-honey);
+    outline-offset: 2px;
+  }
+  .am-gbtn:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  /* ── Capsule (Pill) ────────────────────────────────────────────────────────────────────── */
   .am-pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 44px;
-    padding: 0 22px;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 26px;
+    border: 0;
     border-radius: var(--radius-pill);
-    border: 1.5px solid var(--am-ink);
-    background: transparent;
-    font: 600 16px/1 var(--am-font-sans);
-    color: var(--am-ink);
+    font: 400 17px/1 var(--am-font-sans);
     text-decoration: none;
     white-space: nowrap;
   }
-  .am-pill:active {
+  .am-pill--solid {
+    background: var(--am-cream);
+    color: var(--am-deep);
+  }
+  /* Glass capsules carry words: 6 % (cream on it 4.94:1), 10 % on hover and press (4.55:1), with a
+     hairline so the capsule still reads at that strength. */
+  .am-pill--glass {
+    background: rgb(246 232 216 / 0.06);
+    box-shadow: inset 0 0 0 1px var(--am-hair);
+    color: var(--am-cream);
+  }
+  .am-pill:active:not(:disabled) {
     transform: scale(var(--am-press-scale));
-    background: var(--am-press);
+  }
+  .am-pill--solid:active:not(:disabled) {
+    background: #e6d5c3;
+  }
+  .am-pill--glass:active:not(:disabled) {
+    background: rgb(246 232 216 / 0.1);
   }
   .am-pill:disabled {
-    border-color: var(--am-grad);
-    color: var(--am-grad);
+    background: var(--am-glass-soft);
+    color: var(--am-latte);
     transform: none;
-    background: transparent;
+    cursor: default;
   }
 
-  /* ── Text link ─────────────────────────────────────────────────────────────────────────── */
+  /* ── Words that act (TextLink) ─────────────────────────────────────────────────────────── */
   .am-link {
     display: inline-block;
+    position: relative;
     /* 44 px tall hit area without changing the line box */
     padding: 12px 0;
     margin: -12px 0;
     border: 0;
     background: none;
-    font: 600 15px/1.25 var(--am-font-sans);
-    color: var(--am-roast);
-    text-decoration-line: underline;
-    text-decoration-color: var(--am-link-underline);
-    text-decoration-thickness: var(--am-stroke-link);
-    text-underline-offset: 4px;
-    /* Long or translated links wrap inside their box instead of pushing the page sideways */
+    font: 400 16px/1.3 var(--am-font-sans);
+    color: var(--am-latte);
+    text-decoration: none;
+    /* Long or translated words wrap inside their box instead of pushing the page sideways */
     max-width: 100%;
     text-align: inherit;
     text-wrap: pretty;
+    transition: color var(--am-dur-hover) var(--am-ease-out);
+  }
+  /* The glass capsule while pressed, behind the word. */
+  .am-link::before {
+    content: '';
+    position: absolute;
+    inset: 4px -14px;
+    border-radius: 999px;
+    background: var(--am-glass);
+    opacity: 0;
     transition: opacity var(--am-dur-hover) var(--am-ease-out);
+    pointer-events: none;
   }
-  .am-link--rust {
-    color: var(--am-rust);
-    text-decoration-color: var(--am-link-underline-rust);
+  .am-link:active:not(:disabled)::before {
+    opacity: 1;
   }
-  .am-link--ink {
-    color: var(--am-ink);
+  .am-link--cream {
+    color: var(--am-cream);
+  }
+  .am-link--honey {
+    color: var(--am-honey);
+  }
+  .am-link--danger {
+    color: var(--am-coral);
+    font-size: 17px;
+  }
+  /* Inside running text: underlined, no capsule, inherits the sentence's size. */
+  .am-link--inline {
+    display: inline;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-color: var(--am-line);
+    text-decoration-thickness: var(--am-stroke-link);
+    text-underline-offset: 3px;
+  }
+  .am-link--inline::before {
+    display: none;
   }
   .am-link:disabled {
-    color: var(--am-grad);
-    text-decoration-color: var(--am-grad);
+    color: var(--am-latte);
+    opacity: 0.55;
     cursor: default;
   }
-  .am-link:active:not(:disabled) {
-    opacity: 0.7;
-  }
 
-  /* ── Tabs / words with the rust index ──────────────────────────────────────────────────── */
+  /* ── Tabs: words with a cream dot ──────────────────────────────────────────────────────── */
   .am-tabs {
     position: relative;
     display: flex;
     align-items: baseline;
-    gap: 34px;
+    gap: 8px 32px;
+  }
+  .am-tabs--centered {
+    justify-content: center;
+    flex-wrap: wrap;
   }
   .am-tab {
     position: relative;
@@ -215,25 +387,32 @@
     padding: 12px 0;
     border: 0;
     background: none;
-    font: 600 16px/20px var(--am-font-sans);
-    color: var(--am-roast);
+    font: 400 16px/20px var(--am-font-sans);
+    color: var(--am-latte);
     text-decoration: none;
     white-space: nowrap;
     transition: color var(--am-dur-hover) var(--am-ease-out);
   }
   .am-tab[data-active='true'] {
-    color: var(--am-ink);
+    color: var(--am-cream);
+  }
+  .am-tab:focus-visible,
+  .am-link:focus-visible,
+  .am-brand:focus-visible,
+  .am-status__item:focus-visible {
+    border-radius: 12px;
   }
   .am-tab:disabled {
-    color: var(--am-grad);
+    opacity: 0.55;
   }
   .am-tabs__index {
     position: absolute;
     left: 0;
     top: 0;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--am-rust);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--am-cream);
     pointer-events: none;
     transition: transform var(--am-dur-index) var(--am-ease-in-out);
   }
@@ -247,14 +426,29 @@
     gap: 16px;
     width: calc(100% + 2 * var(--bleed));
     margin-inline: calc(-1 * var(--bleed));
-    padding: 12px var(--bleed);
+    padding: 18px var(--bleed);
     border: 0;
+    border-radius: 12px;
     background: transparent;
     color: inherit;
     font: inherit;
     text-align: left;
     text-decoration: none;
     transition: background-color var(--am-dur-hover) ease;
+  }
+  /* The hairline under a row, inset to the content; none after the last row. */
+  .am-row--divider::after {
+    content: '';
+    position: absolute;
+    left: var(--bleed);
+    right: var(--bleed);
+    bottom: 0;
+    height: 1px;
+    background: var(--am-hair);
+  }
+  .am-row--divider:last-child::after,
+  :last-child > .am-row--divider:only-child::after {
+    display: none;
   }
   .am-row__main {
     display: block;
@@ -266,17 +460,27 @@
     align-items: center;
     flex: none;
   }
+  .am-row--selected {
+    color: var(--am-cream);
+  }
   .am-row__index {
     position: absolute;
-    left: calc(var(--bleed) - 18px);
-    top: 16px;
-    width: 4px;
-    height: 22px;
-    border-radius: 2px;
-    background: var(--am-rust);
+    left: calc(var(--bleed) - 14px);
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    margin-top: -3px;
+    border-radius: 50%;
+    background: var(--am-cream);
+  }
+  .am-row.items-start .am-row__index {
+    top: 30px;
   }
   .am-row--interactive {
     cursor: pointer;
+  }
+  .am-row--interactive:active {
+    background: var(--am-glass);
   }
   .am-row--interactive:focus-visible {
     outline-offset: -2px;
@@ -291,36 +495,158 @@
   .am-ruler {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 10px;
   }
   .am-ruler svg {
     display: block;
     overflow: visible;
   }
   .am-ruler__label {
-    color: var(--am-roast);
+    color: var(--am-latte);
   }
 
-  /* ── Instrument ────────────────────────────────────────────────────────────────────────── */
-  .am-instrument {
+  /* ── The Stage, the Bloom, the arcs ────────────────────────────────────────────────────── */
+  .am-stage {
+    --S: min(calc(100vw - 16px), 480px);
+    --u: calc(var(--S) / 480);
     position: relative;
-    display: flow-root; /* the content's top margin stays inside, under the arc-end values */
     flex: none;
+    width: var(--S);
+    height: var(--S);
+    margin-inline: calc((100% - var(--S)) / 2);
+    color: var(--am-cream);
+  }
+  @media (min-width: 600px) {
+    .am-stage {
+      --S: 480px;
+    }
+  }
+  @media (min-width: 600px) and (min-height: 760px) {
+    .am-stage {
+      --S: 520px;
+    }
+  }
+  .am-stage__bloom {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .am-bloom {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .am-stage__arcs {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .am-stage__track {
+    fill: none;
+    stroke: var(--am-hair);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  .am-arc {
+    stroke: var(--am-cream);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+    transition: stroke 900ms var(--am-ease-out);
+  }
+  .am-arc--moving {
+    stroke: var(--am-honey);
+    transition-duration: 200ms;
+  }
+  .am-arc--fault {
+    stroke: var(--am-honey);
   }
   .am-side-arc {
     display: block;
     overflow: visible;
   }
-  .am-instrument__value {
+  .am-stage-text {
     position: absolute;
+    left: 0;
+    right: 0;
+    margin: 0;
+    font-size: max(calc(var(--u) * var(--fs)), var(--fmin, 0px));
+    line-height: 1;
+    top: calc(var(--u) * var(--y) - var(--bl) * 1em);
+    text-align: center;
     white-space: nowrap;
-    color: var(--am-ink);
+  }
+  .am-stage-text--display {
+    font-family: var(--am-font-display);
+    font-weight: 400;
+  }
+  .am-stage-text--sans {
+    font-family: var(--am-font-sans);
+    font-weight: 400;
+  }
+  .am-stage-text--at {
+    left: calc(var(--u) * var(--x));
+    right: auto;
+    transform: translateX(-50%);
+  }
+  .am-stage-at {
+    position: absolute;
+    left: calc(var(--u) * var(--x));
+    top: calc(var(--u) * var(--y));
+    transform: translate(-50%, -50%);
+  }
+  .am-stage-side {
+    opacity: var(--side-o, 1);
+    transition: opacity var(--am-dur-press) var(--am-ease-out);
+  }
+  .am-stage-side:hover,
+  .am-stage-side:has(:focus-visible) {
+    opacity: 1;
+  }
+  .am-stage-side--l {
+    --x: 54;
+  }
+  .am-stage-side--r {
+    --x: 426;
+  }
+  @media (max-width: 359px) {
+    .am-stage-side--l {
+      --x: 70;
+    }
+    .am-stage-side--r {
+      --x: 410;
+    }
+  }
+  .am-stage .am-disc {
+    --d: max(calc(var(--u) * 72), 64px);
+  }
+  .am-stage-swap {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    animation: am-fade-in var(--am-dur-word-in) var(--am-ease-out);
+  }
+  .am-stage-swap > * {
+    pointer-events: auto;
+  }
+  .am-stage-swap[data-phase='out'] {
+    opacity: 0;
+    transition: opacity var(--am-dur-word-out) var(--am-ease-out);
+  }
+  .am-bloom-mark {
+    display: block;
+    flex: none;
+    color: var(--am-cream);
   }
   .am-instrument__content {
-    position: relative; /* in flow: content taller than the arcs grows the instrument */
+    position: absolute;
+    inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     text-align: center;
   }
 
@@ -332,7 +658,7 @@
     justify-content: space-between;
     column-gap: 24px;
     row-gap: 10px;
-    padding: 14px 0;
+    padding: 16px 0;
   }
   .am-field__text {
     flex: 1 1 180px;
@@ -347,26 +673,26 @@
     margin-left: auto;
     max-width: 100%;
   }
-  /* Phones: the label (and help) sits above its control, the control starts at the left edge.
-     A switch stays on the right of its label, as on every phone settings screen. */
-  @media (max-width: 899px) {
+  /* Phones: every row is a centred stack, like the rest of v3: the label, its help, then the
+     control (a switch included), all on the column's centre line. */
+  @media (max-width: 599px) {
+    .am-field {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
     .am-field__text {
-      flex-basis: 100%;
+      flex: none;
+      width: 100%;
+    }
+    .am-field__help,
+    .am-field__error {
+      text-wrap: balance;
     }
     .am-field__control {
       margin-left: 0;
-      justify-content: flex-start;
-    }
-    .am-field:has(> .am-field__control > .am-switch):not(
-        :has(> .am-field__control > :not(.am-switch, input[type='hidden']))
-      ) {
-      flex-wrap: nowrap;
-    }
-    .am-field:has(> .am-field__control > .am-switch):not(
-        :has(> .am-field__control > :not(.am-switch, input[type='hidden']))
-      )
-      .am-field__text {
-      flex: 1 1 auto;
+      justify-content: center;
+      flex-wrap: wrap;
     }
   }
   .am-field--stack .am-field__text,
@@ -375,22 +701,28 @@
     margin-left: 0;
     justify-content: flex-start;
   }
+  @media (max-width: 599px) {
+    .am-field--stack .am-field__control {
+      justify-content: center;
+    }
+  }
   .am-field__label {
     display: block;
-    font: 600 16px/1.3 var(--am-font-sans);
-    color: var(--am-ink);
+    font: 400 17px/1.35 var(--am-font-sans);
+    color: var(--am-cream);
   }
   .am-field__help {
     margin-top: 2px;
-    font: 500 14px/1.35 var(--am-font-sans);
-    color: var(--am-roast);
+    font: 400 16px/1.45 var(--am-font-sans);
+    color: var(--am-latte);
   }
   .am-field__error {
     margin-top: 2px;
-    font: 600 14px/1.35 var(--am-font-sans);
-    color: var(--am-rust);
+    font: 400 17px/1.4 var(--am-font-sans);
+    color: var(--am-coral);
   }
 
+  /* Input box: glass-soft fill, a faint baseline inset 12 px, honey when focused. */
   .am-box {
     position: relative;
     display: inline-flex;
@@ -399,16 +731,31 @@
     max-width: 100%;
     height: 44px;
     border-radius: var(--radius-input);
-    background: var(--am-well);
-    color: var(--am-ink);
+    background: var(--am-glass-soft);
+    color: var(--am-cream);
+  }
+  .am-box::after {
+    content: '';
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 0;
+    height: 1.5px;
+    border-radius: 1px;
+    background: var(--am-faint);
+    pointer-events: none;
   }
   .am-box:focus-within {
-    outline: 2px solid var(--am-caramel);
-    outline-offset: 2px;
+    outline: 2px solid var(--am-honey);
+    outline-offset: 3px;
   }
-  .am-box[data-invalid='true'] {
-    outline: 2px solid var(--am-rust);
-    outline-offset: 2px;
+  .am-box:focus-within::after {
+    height: 2px;
+    background: var(--am-honey);
+  }
+  .am-box[data-invalid='true']::after {
+    height: 2px;
+    background: var(--am-coral);
   }
   .am-box__input {
     flex: 1 1 auto;
@@ -418,14 +765,19 @@
     border: 0;
     border-radius: inherit;
     background: transparent;
-    font: 500 16px/1 var(--am-font-sans);
+    font: 400 17px/1 var(--am-font-sans);
     color: inherit;
     outline: none;
     appearance: none;
     -webkit-appearance: none;
   }
   .am-box__input::placeholder {
-    color: var(--am-haze);
+    color: var(--am-latte);
+    opacity: 1;
+  }
+  .am-box__input option {
+    background: var(--am-deep);
+    color: var(--am-cream);
   }
   /* Number fields carry their unit; the browser's spin buttons only add noise. */
   .am-box__input[type='number'] {
@@ -437,14 +789,15 @@
     margin: 0;
   }
   .am-box__input:disabled {
-    color: var(--am-scale);
+    color: var(--am-latte);
+    opacity: 0.7;
   }
   .am-box__unit {
     flex: none;
     padding-right: 14px;
     margin-left: -6px;
-    font: 600 14px/1 var(--am-font-sans);
-    color: var(--am-haze);
+    font: 400 16px/1 var(--am-font-sans);
+    color: var(--am-latte);
     pointer-events: none;
   }
   .am-box--select .am-box__input {
@@ -454,7 +807,7 @@
   .am-box__chevron {
     position: absolute;
     right: 12px;
-    color: var(--am-roast);
+    color: var(--am-latte);
     pointer-events: none;
   }
 
@@ -465,20 +818,21 @@
     padding: 12px 14px;
     border: 0;
     border-radius: var(--radius-input);
-    background: var(--am-well);
-    font: 500 16px/1.4 var(--am-font-sans);
-    color: var(--am-ink);
+    background: var(--am-glass-soft);
+    font: 400 17px/1.45 var(--am-font-sans);
+    color: var(--am-cream);
     /* No resize grip; the field grows with its text where field-sizing is supported */
     resize: none;
     field-sizing: content;
     max-height: 50vh;
   }
   .am-textarea:focus {
-    outline: 2px solid var(--am-caramel);
-    outline-offset: 2px;
+    outline: 2px solid var(--am-honey);
+    outline-offset: 3px;
   }
   .am-textarea::placeholder {
-    color: var(--am-haze);
+    color: var(--am-latte);
+    opacity: 1;
   }
 
   .am-switch {
@@ -489,7 +843,7 @@
     padding: 0;
     border: 0;
     border-radius: var(--radius-switch);
-    background: var(--am-grad);
+    background: var(--am-hair);
     transition: background-color var(--am-dur-hover) var(--am-ease-out);
   }
   .am-switch::before {
@@ -505,37 +859,35 @@
     width: 22px;
     height: 22px;
     border-radius: 11px;
-    background: var(--am-porcelain);
-    transition: transform var(--am-dur-index) var(--am-ease-out);
+    background: var(--am-faint);
+    transition:
+      transform var(--am-dur-index) var(--am-ease-out),
+      background-color var(--am-dur-hover) var(--am-ease-out);
   }
   .am-switch[aria-checked='true'] {
-    background: var(--am-ink);
+    background: var(--am-cream);
   }
   .am-switch[aria-checked='true']::after {
     transform: translateX(18px);
+    background: var(--am-deep);
   }
-  /* Disabled keeps its state readable: off stays a grad track, on turns from ink to scale and
-     the knob stays on the right */
   .am-switch:disabled {
-    opacity: 1;
+    opacity: 0.55;
     cursor: default;
-  }
-  .am-switch[aria-checked='true']:disabled {
-    background: var(--am-scale);
   }
 
   .am-stepper {
     display: inline-flex;
     align-items: center;
-    gap: 14px;
+    gap: 4px;
   }
   .am-stepper__figure {
     display: inline-block;
     text-align: center;
-    color: var(--am-ink);
+    color: var(--am-cream);
   }
 
-  /* ── Dialog (opaque paper) and Sheet (porcelain band) ──────────────────────────────────── */
+  /* ── Dialog (deep veil) and Sheet (deep band) ──────────────────────────────────────────── */
   .am-dialog,
   .am-sheet {
     position: fixed;
@@ -548,7 +900,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--am-ink);
+    color: var(--am-cream);
     overflow: auto;
     overscroll-behavior: contain;
   }
@@ -561,46 +913,73 @@
     place-items: center;
     padding: max(24px, env(safe-area-inset-top)) var(--am-gutter)
       max(24px, env(safe-area-inset-bottom));
-    background: var(--am-paper);
+    background: rgb(90 40 19 / 0.96);
     animation: am-fade-in var(--am-dur-modal-in) var(--am-ease-out);
   }
   .am-dialog[data-state='closing'] {
     animation: am-fade-out var(--am-dur-modal-out) var(--am-ease-out) forwards;
   }
   .am-dialog__panel {
-    width: min(440px, 100%);
+    width: min(520px, 100%);
     animation: am-modal-in var(--am-dur-modal-in) var(--am-ease-out);
   }
   .am-dialog[data-state='closing'] .am-dialog__panel {
     animation: am-modal-out var(--am-dur-modal-out) var(--am-ease-out) forwards;
   }
   .am-dialog__title {
-    margin: 0 0 16px;
-    font: 400 26px/1.1 var(--am-font-display);
-    color: var(--am-ink);
+    margin: 0 0 20px;
+    font: 400 32px/1.15 var(--am-font-display);
+    color: var(--am-cream);
+    text-align: center;
+    text-wrap: balance;
+  }
+  /* Optional helper for the buttons of a dialog: centred, one solid capsule plus words. */
+  .am-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 16px 28px;
+    margin-top: 28px;
   }
 
   .am-sheet[open] {
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
+    background: rgb(90 40 19 / 0.5);
+    animation: am-fade-in var(--am-dur-sheet-in) var(--am-ease-out);
+  }
+  .am-sheet[data-state='closing'] {
+    animation: am-fade-out var(--am-dur-sheet-out) var(--am-ease-out) forwards;
   }
   .am-sheet__panel {
+    position: relative;
     max-height: 85dvh;
     overflow: auto;
-    padding: 24px var(--am-gutter) calc(24px + env(safe-area-inset-bottom));
-    /* Porcelain on paper is 1.07:1: a grad separator line marks where the sheet starts */
-    border-top: 1.5px solid var(--am-grad);
-    background: var(--am-porcelain);
+    padding: 28px var(--am-gutter) calc(24px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+    background: var(--am-deep);
     animation: am-sheet-in var(--am-dur-sheet-in) var(--am-ease-drawer);
   }
   .am-sheet[data-state='closing'] .am-sheet__panel {
     animation: am-sheet-out var(--am-dur-sheet-out) var(--am-ease-out) forwards;
   }
+  .am-sheet__handle {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 28px;
+    height: 2px;
+    margin-left: -14px;
+    border-radius: 1px;
+    background: rgb(246 232 216 / 0.45);
+  }
   .am-sheet__title {
     margin: 0 0 8px;
-    font: 400 21px/1.2 var(--am-font-display);
-    color: var(--am-ink);
+    font: 400 22px/1.2 var(--am-font-display);
+    color: var(--am-cream);
+    text-align: center;
   }
 
   /* ── Popover ───────────────────────────────────────────────────────────────────────────── */
@@ -609,12 +988,11 @@
     z-index: 900;
     min-width: 220px;
     max-width: min(360px, calc(100vw - 24px));
-    padding: 8px 20px;
-    /* A grad hairline keeps the porcelain popover from dissolving into the dial behind it */
-    border: 1.5px solid var(--am-grad);
-    border-radius: var(--radius-input);
-    background: var(--am-porcelain);
-    color: var(--am-ink);
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--am-deep);
+    color: var(--am-cream);
     transform-origin: top center;
     animation: am-pop-in var(--am-dur-popover) var(--am-ease-out);
   }
@@ -633,69 +1011,107 @@
 
   /* ── Empty, error, loading, notices ────────────────────────────────────────────────────── */
   .am-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     max-width: 440px;
-    padding: 40px 0;
+    margin-inline: auto;
+    padding: 48px 0;
+    text-align: center;
   }
   .am-state__mark {
+    margin-bottom: 20px;
+  }
+  .am-state__glyph {
     margin-bottom: 16px;
-    color: var(--am-rust);
+    color: var(--am-honey);
   }
   .am-state__title {
     margin: 0;
-    font: 400 21px/1.2 var(--am-font-display);
-    color: var(--am-ink);
+    font: 400 var(--am-text-section) / 1.2 var(--am-font-display);
+    color: var(--am-cream);
+    text-wrap: balance;
   }
   .am-state__body {
     margin: 8px 0 0;
-    font: 500 16px/1.5 var(--am-font-sans);
-    color: var(--am-roast);
+    font: 400 16px/1.45 var(--am-font-sans);
+    color: var(--am-latte);
+    text-wrap: pretty;
   }
   .am-state__action {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 22px;
-    margin-top: 20px;
+    justify-content: center;
+    gap: 16px 28px;
+    margin-top: 24px;
   }
   .am-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
     min-height: 24px;
-    padding: 24px 0;
-    font: 600 14px/1.35 var(--am-font-sans);
-    color: var(--am-roast);
+    padding: 32px 0;
+    font: 400 16px/1.45 var(--am-font-sans);
+    color: var(--am-latte);
+  }
+  .am-loading__dots {
+    display: inline-flex;
+    gap: 8px;
+  }
+  .am-loading__dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(246 232 216 / 0.45);
+    animation: am-breathe 1.2s var(--am-ease-in-out) infinite;
+  }
+  .am-loading__dots i:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .am-loading__dots i:nth-child(3) {
+    animation-delay: 0.4s;
   }
   .am-notice {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: 10px;
     margin: 0;
-    font: 500 15px/1.45 var(--am-font-sans);
-    color: var(--am-roast);
+    font: 400 16px/1.45 var(--am-font-sans);
+    color: var(--am-latte);
   }
-  /* Spec 2.1 and 5.6: the "!" is rust for warnings and errors alike; the sentence stays roast */
   .am-notice__glyph {
-    margin-top: 2px;
-    color: var(--am-rust);
+    margin-top: 1px;
+  }
+  .am-notice--warning {
+    color: var(--am-honey);
   }
   .am-notice--error {
-    color: var(--am-ink);
+    color: var(--am-coral);
+    font-size: 17px;
   }
 
   /* ── Page title ────────────────────────────────────────────────────────────────────────── */
-  .am-page-title__row {
+  .am-page-title {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px 24px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
-  .am-page-title__row h1 {
+  .am-page-title__h1 {
     margin: 0;
-    color: var(--am-ink);
+    font: 400 var(--am-text-title) / 1.1 var(--am-font-display);
+    color: var(--am-cream);
+    text-wrap: balance;
   }
   .am-page-title__actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 22px;
+    justify-content: center;
+    gap: 8px 28px;
+    margin-top: 12px;
   }
   .am-page-title__below {
     margin-top: 6px;
@@ -710,16 +1126,21 @@
     display: block;
   }
   .am-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 24px;
     margin: 0;
-    font: 500 15px/1.5 var(--am-font-sans);
-    color: var(--am-roast);
+    font: 400 16px/1.5 var(--am-font-sans);
+    color: var(--am-latte);
+    text-align: center;
   }
   .am-legend__word {
+    white-space: nowrap;
     padding: 0;
     border: 0;
     background: none;
     font: inherit;
-    font-weight: 600;
   }
   button.am-legend__word {
     /* 48 px tall hit area without changing the line box, like .am-link */
@@ -732,25 +1153,26 @@
     opacity: 0.7;
   }
   .am-legend__word--pressure {
-    color: var(--am-roast);
+    color: var(--am-cream);
   }
   .am-legend__word--weight {
-    color: var(--am-ink);
+    color: var(--am-honey);
   }
-  /* Words take the darker text tones of their series: caramel and scale fail contrast as text */
-  .am-legend__word--temperature {
-    color: var(--am-caramel-text);
-  }
+  .am-legend__word--temperature,
   .am-legend__word--flow {
-    color: var(--am-scale-text);
+    color: var(--am-latte);
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+    text-decoration-color: var(--am-line);
+    text-underline-offset: 4px;
   }
-  /* A hidden series reads as a plain link: roast, regular weight, the 35% underline */
+  /* A hidden series reads as a plain latte word with a hairline underline. */
   .am-legend__word[aria-pressed='false'],
   .am-legend__word[data-off='true'] {
-    font-weight: 500;
-    color: var(--am-roast);
+    color: var(--am-latte);
     text-decoration-line: underline;
-    text-decoration-color: var(--am-link-underline);
+    text-decoration-style: solid;
+    text-decoration-color: var(--am-line);
     text-decoration-thickness: var(--am-stroke-link);
     text-underline-offset: 4px;
   }
@@ -769,73 +1191,102 @@
     left: 16px;
     top: -100px;
     z-index: 1000;
-    padding: 8px 12px;
-    background: var(--am-porcelain);
-    color: var(--am-ink);
-    font: 600 15px/1 var(--am-font-sans);
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--am-cream);
+    color: var(--am-deep);
+    font: 400 16px/1 var(--am-font-sans);
   }
   .am-skip:focus {
     top: 12px;
   }
 
+  /* Centred like the pages: on phones the mark and "AnitaMate" sit in the middle (the section words
+     are in the bottom band) with the quiet status glyphs at the right; from 600 px the words are
+     centred and the header is only a little wider than the page column. */
   .am-header {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: max(20px, calc(env(safe-area-inset-top) + 8px)) 22px 0;
+    gap: 12px;
+    min-height: 60px;
+    padding: max(12px, calc(env(safe-area-inset-top) + 6px)) 12px 0;
+  }
+  .am-header > .am-brand {
+    grid-column: 2;
+  }
+  .am-header__status {
+    grid-column: 3;
+    justify-self: end;
   }
   .am-brand {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    color: var(--am-ink);
+    gap: 8px;
+    min-height: 44px;
+    color: var(--am-cream);
     text-decoration: none;
     flex: none;
   }
-  .am-brand__logo svg {
-    width: 28px;
-    height: 28px;
-  }
   .am-brand__word {
-    font: 400 22px/1 var(--am-font-display);
-    letter-spacing: -0.005em;
+    font: 400 var(--am-text-wordmark) / 1 var(--am-font-display);
+  }
+  .am-shell--bare .am-header {
+    justify-content: center;
   }
   .am-topnav {
     display: none;
   }
-  .am-header__status--desk {
-    display: none;
-  }
 
+  /* The status row (spec v3.9): bare 18 px glyphs, no words. */
   .am-status {
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 22px;
-    min-height: 24px;
-    font: 600 14px/1.35 var(--am-font-sans);
-    color: var(--am-roast);
-    white-space: nowrap;
+    gap: 2px;
+    min-height: 44px;
   }
   .am-status__item {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--am-faint);
+    text-decoration: none;
   }
-  .am-status__glyph {
-    color: var(--am-roast);
+  .am-status__item::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 32px;
+    height: 32px;
+    margin: -16px 0 0 -16px;
+    border-radius: 50%;
+    background: var(--am-glass);
+    opacity: 0;
+    transition: opacity var(--am-dur-hover) var(--am-ease-out);
   }
-  .am-status__dot {
-    display: inline-block;
-    width: 7px;
-    height: 7px;
-    border-radius: 4px;
-    background: var(--am-sage);
+  a.am-status__item:active::before {
+    opacity: 1;
   }
-  .am-status .am-link {
-    font-size: 14px;
-    white-space: nowrap;
+  .am-status__item .am-glyph {
+    position: relative;
+  }
+  .am-status__item--busy {
+    color: var(--am-honey);
+    animation: am-status-pulse 1.6s ease-in-out infinite;
+  }
+  .am-status__item--warn {
+    color: var(--am-honey);
+  }
+  .am-status__item--off {
+    color: var(--am-latte);
+    opacity: 0.6;
   }
 
   .am-nav-dot {
@@ -844,19 +1295,20 @@
     height: 6px;
     margin-top: 2px;
     border-radius: 3px;
-    background: var(--am-rust);
+    background: var(--am-honey);
   }
 
   .am-app-bar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 22px 0;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    padding: 8px 22px 0;
   }
   .am-app-bar__switcher {
     max-width: 320px;
-    flex: 1 1 auto;
+    flex: 0 1 auto;
   }
   /* The switcher was built for a sidebar footer: open its list downwards here. */
   .am-app-bar__switcher .dropdown-top .dropdown-content {
@@ -866,7 +1318,7 @@
 
   .am-main {
     display: block;
-    padding: 28px var(--am-gutter) calc(var(--am-bottom-nav) + 32px + env(safe-area-inset-bottom));
+    padding: 24px var(--am-gutter) calc(var(--am-bottom-nav) + 40px + env(safe-area-inset-bottom));
     outline: none;
   }
   /* One centred column per page (the shell picks the width from the route). min-width 0 keeps a
@@ -874,14 +1326,11 @@
   .am-page {
     width: 100%;
     min-width: 0;
-    max-width: var(--am-page-max, var(--am-page-wide));
+    max-width: var(--am-page-max, var(--am-page-text));
     margin-inline: auto;
   }
-  .am-page--wide {
-    --am-page-max: var(--am-page-wide);
-  }
-  .am-page--split {
-    --am-page-max: var(--am-page-split);
+  .am-page--stage {
+    --am-page-max: var(--am-page-stage);
   }
   .am-page--text {
     --am-page-max: var(--am-page-text);
@@ -889,10 +1338,18 @@
   .am-page--form {
     --am-page-max: var(--am-page-form);
   }
+  .am-page--wide {
+    --am-page-max: var(--am-page-wide);
+  }
   .am-shell--bare .am-main {
     padding-bottom: calc(48px + env(safe-area-inset-bottom));
   }
 
+  .am-shots-nav {
+    margin: -8px 0 28px;
+  }
+
+  /* Phones: the four words in an opaque band at the bottom, a hairline on top. */
   .am-bottom-nav {
     position: fixed;
     left: 0;
@@ -902,12 +1359,19 @@
     height: calc(var(--am-bottom-nav) + env(safe-area-inset-bottom));
     padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
       max(8px, env(safe-area-inset-left));
-    background: var(--am-paper);
     display: flex;
     align-items: center;
   }
+  /* A band fixed over the page (the phone section words, the save bands): the page's own ground,
+     fixed to the viewport like body::before, so it never reads as a lighter slab; a hairline on top. */
+  .am-bottom-nav,
+  .am-band {
+    background: var(--am-grain), var(--am-ground-gradient);
+    background-attachment: fixed;
+    box-shadow: inset 0 1px 0 var(--am-hair);
+  }
   /* Four equal cells: every word fits from 320 px up, each cell is a full-width hit area, and
-     the index sits under the word because the word is centred in its cell. */
+     the dot sits under the word because the word is centred in its cell. */
   .am-bottom-nav__tabs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -917,61 +1381,55 @@
     gap: 0;
   }
   .am-bottom-nav__tabs .am-tab {
-    font-size: 15px;
     min-width: 0;
-    min-height: 44px;
+    min-height: 48px;
     justify-content: center;
     align-items: center;
-    padding: 12px 2px;
+    padding: 12px 2px 14px;
   }
 
+  .am-credits {
+    text-align: center;
+  }
   .am-credits__links {
     display: flex;
-    gap: 22px;
+    justify-content: center;
+    gap: 28px;
     margin-top: 12px;
   }
 
-  @media (min-width: 900px) {
-    /* The header lines up with the widest page column, centred like it. */
+  @media (min-width: 600px) {
     .am-header {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      max-width: calc(var(--am-page-wide) + 2 * var(--am-gutter-desk));
+      min-height: var(--am-header);
+      max-width: 800px;
       margin-inline: auto;
-      padding: max(34px, env(safe-area-inset-top)) var(--am-gutter-desk) 0;
+      padding: max(14px, env(safe-area-inset-top)) 24px 0;
     }
-    .am-brand {
-      gap: 12px;
+    .am-shell--bare .am-header {
+      display: flex;
     }
-    .am-brand__logo svg {
-      width: 34px;
-      height: 34px;
-    }
-    .am-brand__word {
-      font-size: 25px;
+    .am-header > .am-brand {
+      grid-column: 1;
+      justify-self: start;
     }
     .am-topnav {
       display: flex;
-      gap: 40px;
-    }
-    .am-header__status--desk {
-      display: block;
-    }
-    .am-header__status--phone {
-      display: none;
-    }
-    .am-app-bar {
-      max-width: calc(var(--am-page-wide) + 2 * var(--am-gutter-desk));
-      margin-inline: auto;
-      padding: 16px var(--am-gutter-desk) 0;
+      grid-column: 2;
+      gap: 8px 28px;
     }
     .am-main {
-      padding: 48px var(--am-gutter-desk) 72px;
+      padding: 40px var(--am-gutter-desk) 72px;
     }
     .am-shell--bare .am-main {
       padding-bottom: 72px;
     }
     .am-bottom-nav {
+      display: none;
+    }
+  }
+  /* Between 600 and 900 px the words need the room: the mark alone stands for "AnitaMate". */
+  @media (min-width: 600px) and (max-width: 899px) {
+    .am-shell:not(.am-shell--bare) .am-brand__word {
       display: none;
     }
   }
@@ -984,30 +1442,50 @@
 /* ── Hover: fine pointers only ───────────────────────────────────────────────────────────── */
 @media (hover: hover) and (pointer: fine) {
   .am-row--interactive:hover {
-    background: var(--am-porcelain);
+    background: var(--am-glass-soft);
   }
-  .am-circle:not(:disabled):hover .am-circle__ring {
-    --am-glyph-knockout: var(--am-porcelain);
-    background: var(--am-porcelain);
+  .am-disc:not(:disabled):not(.am-disc--solid):hover .am-disc__face {
+    background: rgb(246 232 216 / 0.2);
   }
-  .am-pill:not(:disabled):hover {
-    background: var(--am-porcelain);
+  .am-disc--solid:not(:disabled):hover .am-disc__face {
+    background: #fbf1e6;
+  }
+  .am-disc:not(:disabled):hover .am-disc__hint {
+    opacity: 1;
+  }
+  .am-gbtn:not(:disabled):hover::before {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .am-gbtn:not(:disabled):hover {
+    color: var(--am-cream);
+  }
+  .am-pill--glass:not(:disabled):hover {
+    background: rgb(246 232 216 / 0.1);
+  }
+  .am-pill--solid:not(:disabled):hover {
+    background: #fbf1e6;
   }
   .am-tab:not([data-active='true']):not(:disabled):hover {
-    color: var(--am-ink);
+    color: var(--am-cream);
   }
-  .am-link:not(:disabled):hover {
+  .am-link:not(:disabled):not(.am-link--inline):not(.am-link--danger):hover {
+    color: var(--am-cream);
+  }
+  .am-link--inline:hover {
     text-decoration-color: currentColor;
+  }
+  a.am-status__item:hover::before {
+    opacity: 1;
   }
 }
 
-/* ── Reduced motion: no scale, no slide; opacity only ────────────────────────────────────── */
+/* ── Reduced motion: no scale, no slide, no pulse; opacity only ──────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .am-circle:active:not(:disabled) .am-circle__ring,
+  .am-disc:active:not(:disabled) .am-disc__face,
   .am-pill:active:not(:disabled),
   .am-press:active {
     transform: none;
-    opacity: 0.7;
   }
   .am-dialog__panel,
   .am-popover,
@@ -1020,8 +1498,16 @@
     animation-name: am-fade-out;
   }
   .am-switch::after,
-  .am-tabs__index {
+  .am-tabs__index,
+  .am-disc__core {
     transition: none;
+  }
+  .am-loading__dots i,
+  .am-status__item--busy {
+    animation: none;
+  }
+  .am-stage-swap {
+    animation-duration: 150ms;
   }
 }
 
@@ -1067,5 +1553,23 @@
 @keyframes am-sheet-out {
   to {
     transform: translateY(100%);
+  }
+}
+@keyframes am-breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes am-status-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
   }
 }

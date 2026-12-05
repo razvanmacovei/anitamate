@@ -9,23 +9,23 @@ import { plural, t } from '@lingui/core/macro';
 import { formatTimestamp } from '../../../ShotAnalyzer/utils/analyzerUtils';
 
 export function getPrimaryDropdownToneClasses() {
-  return 'bg-well text-ink hover:bg-press';
+  return 'bg-glass-soft text-cream hover:bg-glass';
 }
 
 export function getNeutralDropdownToneClasses() {
-  return 'bg-transparent text-base-content/70 hover:text-base-content';
+  return 'bg-transparent text-latte hover:text-cream';
 }
 
 export function getMenuItemClasses({ tone = 'neutral', isActive = false } = {}) {
   if (tone === 'primary') {
     return isActive
-      ? 'bg-well text-ink hover:bg-press'
-      : 'text-roast hover:bg-porcelain hover:text-ink';
+      ? 'bg-glass-soft text-cream hover:bg-glass'
+      : 'text-latte hover:bg-deep hover:text-cream';
   }
 
   return isActive
-    ? 'text-base-content hover:bg-base-content/5'
-    : 'text-base-content/75 hover:bg-base-content/5 hover:text-base-content';
+    ? 'text-cream hover:bg-glass-soft'
+    : 'text-latte hover:bg-glass-soft hover:text-cream';
 }
 
 export function getSegmentButtonClasses({
@@ -35,17 +35,15 @@ export function getSegmentButtonClasses({
   compact = false,
 }) {
   const baseClass = compact ? COMPACT_SEGMENT_BUTTON_BASE_CLASS : SEGMENT_BUTTON_BASE_CLASS;
-  let activeClass = 'bg-well text-ink';
+  let activeClass = 'bg-glass-soft text-cream';
   if (activeTone === 'secondary') {
-    activeClass = 'bg-press text-ink';
+    activeClass = 'bg-glass text-cream';
   } else if (activeTone === 'calc') {
-    activeClass = 'bg-base-100/70 text-base-content';
+    activeClass = 'bg-glass-soft text-cream';
   } else if (activeTone === 'neutral') {
-    activeClass = 'bg-base-content/10 text-base-content';
+    activeClass = 'bg-glass text-cream';
   }
-  const resolvedClass = isActive
-    ? activeClass
-    : 'bg-base-100/50 text-base-content/75 hover:bg-base-200/70';
+  const resolvedClass = isActive ? activeClass : 'bg-glass-soft text-latte hover:bg-glass-soft';
   const disabledClass = disabled ? 'pointer-events-none opacity-40' : '';
   return `${baseClass} ${resolvedClass} ${disabledClass}`;
 }

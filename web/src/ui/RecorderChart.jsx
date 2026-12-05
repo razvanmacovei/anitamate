@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { Chart, LineController, LineElement, LinearScale, PointElement, Tooltip } from 'chart.js';
-import { COLORS, FONTS, SERIES } from './tokens.js';
+import { COLORS, FONTS, SERIES, SERIES_STROKE } from './tokens.js';
 import { applyChartTheme } from './chartTheme.js';
 
 Chart.register(LineController, LineElement, LinearScale, PointElement, Tooltip);
@@ -9,7 +9,7 @@ applyChartTheme(Chart);
 
 // Room outside the plot for the axes (ticks, numbers, unit names, time labels).
 const PAD = { full: { l: 40, r: 40, t: 24, b: 30 }, compact: { l: 32, r: 34, t: 22, b: 28 } };
-const AXIS_FONT = `600 12px ${FONTS.sans}`;
+const AXIS_FONT = `400 13px ${FONTS.sans}`;
 
 function xGrid(xMax, compact) {
   const label = xMax <= 40 ? 10 : xMax <= 90 ? 20 : 30;
@@ -27,8 +27,9 @@ function line(ctx, x1, y1, x2, y2, color, width) {
   ctx.stroke();
 }
 
-// Draws the recorder furniture: time ruler, ticked pressure axis (left, roast) and weight axis
-// (right, ink), unit names, phase marks and names, and the live "now" line with its end point.
+// Draws the recorder furniture: the time baseline with its ticks, the pressure axis (left, cream)
+// and the weight axis (right, honey), unit names, phase marks and names, the sage time window, the
+// target weight line, and the live "now" line with its end point. No grid, no frame.
 const recorderPlugin = {
   id: 'amRecorder',
   beforeDatasetsDraw(chart, _args, opts) {
@@ -42,9 +43,9 @@ const recorderPlugin = {
     ctx.font = AXIS_FONT;
     ctx.lineCap = 'butt';
 
-    // Time ruler
-    line(ctx, a.left, a.bottom, a.right, a.bottom, COLORS.grad, 1.5);
-    ctx.fillStyle = COLORS.roast;
+    // Time baseline
+    line(ctx, a.left, a.bottom, a.right, a.bottom, COLORS.line, 1);
+    ctx.fillStyle = COLORS.latte;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
     for (let s = 0; s <= xMax + 1e-6; s += g.minor) {
@@ -56,8 +57,8 @@ const recorderPlugin = {
         a.bottom,
         x,
         a.bottom + (isMajor ? 8 : 4),
-        isMajor ? COLORS.scale : COLORS.grad,
-        isMajor ? 1.5 : 1,
+        isMajor ? COLORS.line : COLORS.hair,
+        1,
       );
       if (Math.abs(s / g.label - Math.round(s / g.label)) < 1e-6) {
         const last = s + g.label > xMax + 1e-6;
@@ -72,18 +73,11 @@ const recorderPlugin = {
       const minor = compact ? 3 : 1;
       const major = compact ? 6 : 3;
       ctx.textAlign = 'right';
+      ctx.fillStyle = COLORS.cream;
       for (let b = 0; b <= top + 1e-6; b += minor) {
         const y = ys.getPixelForValue(b);
         const isMajor = b % major === 0;
-        line(
-          ctx,
-          a.left - (isMajor ? 8 : 4),
-          y,
-          a.left,
-          y,
-          isMajor ? COLORS.scale : COLORS.grad,
-          isMajor ? 1.5 : 1,
-        );
+        line(ctx, a.left - (isMajor ? 8 : 4), y, a.left, y, isMajor ? COLORS.line : COLORS.hair, 1);
         if (isMajor && b) ctx.fillText(String(b), a.left - 13, y + 4);
       }
       ctx.fillText(opts.leftUnit, a.left - 8, a.top - 10);
@@ -96,7 +90,7 @@ const recorderPlugin = {
       const label = compact ? top / 2 : top / 4;
       const minor = label / 2;
       ctx.textAlign = 'left';
-      ctx.fillStyle = COLORS.ink;
+      ctx.fillStyle = COLORS.honey;
       for (let w = 0; w <= top + 1e-6; w += minor) {
         const y = ws.getPixelForValue(w);
         const isMajor = Math.abs(w / label - Math.round(w / label)) < 1e-6;
@@ -106,8 +100,8 @@ const recorderPlugin = {
           y,
           a.right + (isMajor ? 8 : 4),
           y,
-          isMajor ? COLORS.scale : COLORS.grad,
-          isMajor ? 1.5 : 1,
+          isMajor ? COLORS.line : COLORS.hair,
+          1,
         );
         if (isMajor && w) ctx.fillText(String(Math.round(w)), a.right + 13, y + 4);
       }
@@ -116,11 +110,11 @@ const recorderPlugin = {
 
     // Phase boundaries on the baseline, names between them (full size only)
     const phases = opts.phases || [];
-    ctx.fillStyle = COLORS.roast;
+    ctx.fillStyle = COLORS.latte;
     ctx.textAlign = 'center';
     phases.forEach((phase, i) => {
       const x = xs.getPixelForValue(phase.t);
-      if (phase.t > 0 && phase.t < xMax) line(ctx, x, a.bottom - 10, x, a.bottom, COLORS.ink, 1.5);
+      if (phase.t > 0 && phase.t < xMax) line(ctx, x, a.top, x, a.bottom, COLORS.hair, 1);
       if (compact || !phase.name) return;
       const end = Math.min(phases[i + 1]?.t ?? opts.lastT ?? xMax, xMax);
       const x2 = xs.getPixelForValue(end);
@@ -128,10 +122,30 @@ const recorderPlugin = {
       ctx.fillText(phase.name, (x + x2) / 2, a.bottom - 16);
     });
 
+    // The profile's time window: a sage bar on the baseline
+    if (Array.isArray(opts.window) && opts.window.length === 2) {
+      const [t0, t1] = opts.window;
+      const x0 = xs.getPixelForValue(Math.max(0, t0));
+      const x1 = xs.getPixelForValue(Math.min(xMax, t1));
+      if (x1 > x0) {
+        ctx.lineCap = 'round';
+        line(ctx, x0, a.bottom, x1, a.bottom, SERIES.window, SERIES_STROKE.window.width);
+        ctx.lineCap = 'butt';
+      }
+    }
+
+    // Target weight: a dashed honey line across the plot
+    if (opts.right && Number.isFinite(opts.targetWeight)) {
+      const y = scales.w.getPixelForValue(opts.targetWeight);
+      ctx.setLineDash(SERIES_STROKE.target.dash);
+      line(ctx, a.left, y, a.right, y, SERIES.target, SERIES_STROKE.target.width);
+      ctx.setLineDash([]);
+    }
+
     // Live "now" hairline
     if (opts.live && Number.isFinite(opts.lastT)) {
       const x = xs.getPixelForValue(opts.lastT);
-      line(ctx, x, a.top, x, a.bottom, COLORS.grad, 1);
+      line(ctx, x, a.top, x, a.bottom, COLORS.hair, 1);
     }
     ctx.restore();
   },
@@ -142,8 +156,8 @@ const recorderPlugin = {
     const x = scales.x.getPixelForValue(t);
     const y = scales[axis].getPixelForValue(v);
     ctx.save();
-    ctx.fillStyle = COLORS.paper;
-    ctx.strokeStyle = COLORS.ink;
+    ctx.fillStyle = COLORS.ground;
+    ctx.strokeStyle = axis === 'w' ? SERIES.weight : SERIES.pressure;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(x, y, 4, 0, Math.PI * 2);
@@ -165,10 +179,11 @@ function series(samples, key) {
 }
 
 /**
- * Shot recorder chart (spec 5.1, 5.3, 5.5): a time ruler at the bottom, ticked pressure axis on
- * the left (bar, roast), ticked weight axis on the right (g, ink), phase marks and names on the
- * baseline, temperature as a thin caramel trace (80 to 100 °C), flow as a 2 px scale trace on the
- * left axis (hidden by default). No frame, no grid, no animation. Chart.js underneath.
+ * Shot recorder chart (plan 3, the prototype's chart()): one meaning per colour. Pressure cream
+ * 2 px (left axis, bar), weight honey 2 px (right axis, g), flow cream 45 % 1.4 px (left axis,
+ * hidden by default), temperature latte 70 % dashed 1.2 px (80 to 100 °C), the previous shot dashed.
+ * A 1 px `line` baseline with quiet ticks, `hair` phase boundaries with latte names on the baseline,
+ * an optional sage time window and dashed honey target weight. No frame, no grid, no animation.
  *
  * @param {object} props
  * @param {{t: number, pressure?: number, weight?: number, flow?: number,
@@ -180,6 +195,8 @@ function series(samples, key) {
  * @param {number} [props.weightMax] top of the weight axis; default fits the data (min 40)
  * @param {[number, number]} [props.temperatureRange=[80, 100]]
  * @param {boolean} [props.live] draws the "now" hairline and the end point
+ * @param {[number, number]} [props.window] the profile's time window in seconds (sage bar)
+ * @param {number} [props.targetWeight] grams, dashed honey line
  * @param {'full'|'compact'} [props.size='full'] compact = phone and history rows
  * @param {number} [props.height] plot height in px; default 240 full, 96 compact
  * @param {string} [props.ariaLabel] summary for screen readers, e.g. the summary sentence
@@ -194,6 +211,8 @@ export function RecorderChart({
   weightMax,
   temperatureRange = [80, 100],
   live = false,
+  window: timeWindow,
+  targetWeight,
   size = 'full',
   height,
   ariaLabel,
@@ -238,16 +257,19 @@ export function RecorderChart({
       data: series(ghost, 'pressure'),
       yAxisID: 'p',
       borderColor: SERIES.ghost,
-      borderWidth: 1.5,
-      borderDash: [4, 4],
+      borderWidth: SERIES_STROKE.ghost.width,
+      borderDash: SERIES_STROKE.ghost.dash,
       pointRadius: 0,
       parsing: false,
     });
   }
-  if (visible.temperature) add('temperature', 'tc', SERIES.temperature, 1.5);
-  if (visible.flow) add('flow', 'p', SERIES.flow, 2);
-  if (visible.weight) add('weight', 'w', SERIES.weight, 2);
-  if (visible.pressure) add('pressure', 'p', SERIES.pressure, 2);
+  if (visible.temperature)
+    add('temperature', 'tc', SERIES.temperature, SERIES_STROKE.temperature.width, {
+      borderDash: SERIES_STROKE.temperature.dash,
+    });
+  if (visible.flow) add('flow', 'p', SERIES.flow, SERIES_STROKE.flow.width);
+  if (visible.weight) add('weight', 'w', SERIES.weight, SERIES_STROKE.weight.width);
+  if (visible.pressure) add('pressure', 'p', SERIES.pressure, SERIES_STROKE.pressure.width);
 
   const last = samples[samples.length - 1];
   const endPoint =
@@ -276,11 +298,14 @@ export function RecorderChart({
     layout: { padding: { left: pad.l, right: pad.r, top: pad.t, bottom: pad.b } },
     interaction: { mode: 'nearest', axis: 'x', intersect: false },
     scales: {
-      x: { type: 'linear', min: 0, max: xMax, display: false },
-      p: { type: 'linear', min: 0, max: pTop, display: false },
-      w: { type: 'linear', min: 0, max: wTop, display: false },
+      // Explicit axes: a scale no dataset uses (a series switched off) otherwise throws in
+      // Chart.js determineAxis ("Cannot determine type of 'tc' axis").
+      x: { type: 'linear', axis: 'x', min: 0, max: xMax, display: false },
+      p: { type: 'linear', axis: 'y', min: 0, max: pTop, display: false },
+      w: { type: 'linear', axis: 'y', min: 0, max: wTop, display: false },
       tc: {
         type: 'linear',
+        axis: 'y',
         min: temperatureRange[0],
         max: temperatureRange[1],
         display: false,
@@ -307,6 +332,8 @@ export function RecorderChart({
         live,
         lastT,
         endPoint,
+        window: timeWindow,
+        targetWeight,
       },
     },
   };
@@ -350,10 +377,14 @@ export function RecorderChart({
   );
 }
 
-function LegendWord({ k, on, onToggle, children }) {
+function LegendWord({ k, on, onToggle, title, children }) {
   if (!onToggle) {
     return (
-      <span className={`am-legend__word am-legend__word--${k}`} data-off={on ? undefined : 'true'}>
+      <span
+        className={`am-legend__word am-legend__word--${k}`}
+        data-off={on ? undefined : 'true'}
+        title={title}
+      >
         {children}
       </span>
     );
@@ -363,6 +394,7 @@ function LegendWord({ k, on, onToggle, children }) {
       type='button'
       className={`am-legend__word am-legend__word--${k}`}
       aria-pressed={on ? 'true' : 'false'}
+      title={title}
       onClick={() => onToggle(k)}
     >
       {children}
@@ -371,13 +403,14 @@ function LegendWord({ k, on, onToggle, children }) {
 }
 
 /**
- * The legend written as a sentence (spec 5.1): "Pressure in bar, left. Weight in grams, right.
- * Temperature, 80 to 100 °C." The coloured words toggle their series (aria-pressed).
+ * The legend: the series as coloured words in a centred row (Pressure, Weight, Temperature, Flow),
+ * each kept on one line. A word toggles its series (aria-pressed); its title says the unit and the
+ * side of its axis.
  *
  * @param {object} props
  * @param {{pressure?: boolean, weight?: boolean, temperature?: boolean, flow?: boolean}} props.show
  * @param {(key: 'pressure'|'weight'|'temperature'|'flow') => void} [props.onToggle]
- * @param {boolean} [props.flow] include the flow sentence
+ * @param {boolean} [props.flow] include Flow
  * @param {[number, number]} [props.temperatureRange=[80, 100]]
  * @param {string} [props.className]
  */
@@ -388,39 +421,24 @@ export function RecorderLegend({
   temperatureRange = [80, 100],
   className = '',
 }) {
+  const { t } = useLingui();
   const visible = { ...DEFAULT_SHOW, ...show };
   const [lo, hi] = temperatureRange;
+  const words = [
+    { k: 'pressure', label: t`Pressure`, title: t`Pressure in bar, left axis` },
+    { k: 'weight', label: t`Weight`, title: t`Weight in grams, right axis` },
+    { k: 'temperature', label: t`Temperature`, title: t`Temperature, ${lo} to ${hi} °C` },
+    ...(flow
+      ? [{ k: 'flow', label: t`Flow`, title: t`Flow in millilitres per second, left axis` }]
+      : []),
+  ];
   return (
-    <p className={`am-legend ${className}`}>
-      <Trans>
-        <LegendWord k='pressure' on={visible.pressure} onToggle={onToggle}>
-          Pressure
-        </LegendWord>{' '}
-        in bar, left.
-      </Trans>{' '}
-      <Trans>
-        <LegendWord k='weight' on={visible.weight} onToggle={onToggle}>
-          Weight
-        </LegendWord>{' '}
-        in grams, right.
-      </Trans>{' '}
-      <Trans>
-        <LegendWord k='temperature' on={visible.temperature} onToggle={onToggle}>
-          Temperature
+    <div className={`am-legend ${className}`} role='group' aria-label={t`Chart series`}>
+      {words.map(w => (
+        <LegendWord key={w.k} k={w.k} on={visible[w.k]} onToggle={onToggle} title={w.title}>
+          {w.label}
         </LegendWord>
-        , {lo} to {hi} °C.
-      </Trans>
-      {flow && (
-        <>
-          {' '}
-          <Trans>
-            <LegendWord k='flow' on={visible.flow} onToggle={onToggle}>
-              Flow
-            </LegendWord>{' '}
-            in millilitres per second, left.
-          </Trans>
-        </>
-      )}
-    </p>
+      ))}
+    </div>
   );
 }

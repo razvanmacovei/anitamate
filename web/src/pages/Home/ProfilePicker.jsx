@@ -1,30 +1,38 @@
-import { useContext, useRef, useState } from 'preact/hooks';
+import { useContext, useMemo, useRef, useState } from 'preact/hooks';
+import { createPortal } from 'preact/compat';
 import { useLingui } from '@lingui/react/macro';
 import { ApiServiceContext } from '../../services/ApiService.js';
 import { useProfileList } from '../../services/hooks.js';
-import { Glyph, ListRow, Popover, Sheet, TextLink } from '../../ui/index.js';
+import { ListRow, Popover, Sheet, TextLink, useIsPhone } from '../../ui/index.js';
+
+const BESIDE = ['left', 'bottom'];
 
 /**
- * The profile name inside the instrument (spec 5.3). While idle it opens the favourites: a popover
- * from the name on desktop, a bottom sheet on phones, both with "All profiles" at the end.
- * Choosing one selects it on the machine (req:profiles:select).
+ * The profile name on the Stage (prototype SCR.brew, the name at 152): a bare word, a glass
+ * capsule behind it on hover and press. It opens the favourites: on wide screens a popover beside
+ * the Stage (never over the hero and the Start disc; under the Stage when there is no room at the
+ * sides), on phones a bottom sheet, both with "All profiles" at the end. Choosing one selects it on
+ * the machine (req:profiles:select). Both are portalled to the body: the name sits in a StageText,
+ * whose nowrap, size and pointer-events: none must not reach the list.
  */
-export function ProfilePicker({ name, selectedId, desk, enabled, className = '' }) {
+export function ProfilePicker({ name, selectedId, enabled }) {
   const { t } = useLingui();
   const apiService = useContext(ApiServiceContext);
   const { profiles, loading } = useProfileList();
+  const phone = useIsPhone();
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
+  const stage = useMemo(
+    () => ({
+      get current() {
+        return trigger.current?.closest('.am-stage') ?? trigger.current;
+      },
+    }),
+    [],
+  );
   const label = name || t({ message: 'Default', context: 'profile' });
-  const size = desk ? 'text-[30px]' : 'text-[23px]';
 
-  if (!enabled) {
-    return (
-      <div className={`font-display text-ink truncate leading-[1.2] ${size} ${className}`}>
-        {label}
-      </div>
-    );
-  }
+  if (!enabled) return <span className='hm-name'>{label}</span>;
 
   const favourites = profiles.filter(p => p.favorite);
   const close = () => setOpen(false);
@@ -34,22 +42,30 @@ export function ProfilePicker({ name, selectedId, desk, enabled, className = '' 
   };
 
   const list = (
-    <div className='flex flex-col'>
+    <div className='flex flex-col items-stretch text-center'>
       {favourites.map(p => (
-        <ListRow key={p.id} onClick={() => select(p.id)} selected={p.id === selectedId}>
-          <span
-            className={`font-display text-ink block truncate text-left ${desk ? 'text-h3' : 'text-[22px] leading-[1.2]'}`}
-          >
+        <ListRow
+          key={p.id}
+          onClick={() => select(p.id)}
+          aria-current={p.id === selectedId ? 'true' : undefined}
+        >
+          <span className='text-name text-cream block truncate text-center'>
+            {p.id === selectedId && (
+              <span
+                aria-hidden='true'
+                className='bg-cream mr-2 inline-block h-1.5 w-1.5 rounded-full align-[0.2em]'
+              />
+            )}
             {p.label}
           </span>
         </ListRow>
       ))}
       {!loading && favourites.length === 0 && (
-        <p className='text-caption text-roast py-3 font-medium'>
+        <p className='text-small text-latte py-3'>
           {t`No favourites yet. Mark a profile as a favourite in the list to pick it here.`}
         </p>
       )}
-      <TextLink href='/profiles' className='mt-3 self-start' onClick={close}>
+      <TextLink href='/profiles' className='mt-3 self-center' onClick={close}>
         {t`All profiles`}
       </TextLink>
     </div>
@@ -60,29 +76,34 @@ export function ProfilePicker({ name, selectedId, desk, enabled, className = '' 
       <button
         ref={trigger}
         type='button'
-        className={`font-display text-ink inline-flex items-center gap-2 leading-[1.2] transition-transform duration-(--am-dur-press) ease-out active:scale-(--am-press-scale) motion-reduce:active:opacity-70 ${size} ${className}`}
+        className='hm-name hm-name--btn'
         aria-haspopup='dialog'
         aria-expanded={open}
         aria-label={t`Profile ${label}, choose another`}
         onClick={() => setOpen(o => !o)}
       >
-        <span className='truncate'>{label}</span>
-        <Glyph name='chevronDown' size={desk ? 22 : 20} className='text-roast shrink-0' />
+        {label}
       </button>
-      {desk ? (
-        <Popover
-          open={open}
-          onClose={close}
-          anchor={trigger}
-          ariaLabel={t`Favourites`}
-          className='min-w-[260px] pl-8 text-left'
-        >
-          {list}
-        </Popover>
-      ) : (
-        <Sheet open={open} onClose={close} title={t`Favourites`} className='pl-[44px] text-left'>
-          {list}
-        </Sheet>
+      {createPortal(
+        phone ? (
+          <Sheet open={open} onClose={close} title={t`Favourites`}>
+            {list}
+          </Sheet>
+        ) : (
+          <Popover
+            open={open}
+            onClose={close}
+            anchor={trigger}
+            reference={stage}
+            placement='right'
+            fallbackPlacements={BESIDE}
+            ariaLabel={t`Favourites`}
+            className='min-w-[280px]'
+          >
+            {list}
+          </Popover>
+        ),
+        document.body,
       )}
     </>
   );

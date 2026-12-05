@@ -4,8 +4,8 @@ import { Pill, TextLink } from '../../ui/Controls.jsx';
 import { Ruler } from '../../ui/Ruler.jsx';
 
 /**
- * Delete confirmation on opaque paper (spec 5.3, 5.5): a headline with a verb, one sentence, the
- * destructive pill and a "Cancel" link. While a bulk delete runs it shows the progress as a ruler
+ * Delete confirmation as a v3 Dialog (plan 3, 7.3): a centred headline with a verb, one sentence,
+ * the solid capsule and a "Cancel" word. While a bulk delete runs it shows the progress as a ruler
  * and offers "Cancel deletion" instead.
  *
  * @param {object} props
@@ -40,10 +40,10 @@ export default function ConfirmDeleteModal({
 
   return (
     <Dialog open={open} onClose={close} dismissible={!busy} title={title}>
-      <p className='text-body text-roast mt-3'>{description}</p>
+      <p className='text-body text-latte mt-3 text-center'>{description}</p>
       {busy && progress && (
-        <div className='mt-6'>
-          <p className='text-caption text-roast'>
+        <div className='mt-6 flex flex-col items-center'>
+          <p className='text-small text-latte'>
             {progress.total > 0
               ? t`Deleting shot ${progress.current} of ${progress.total}`
               : t`Preparing deletion`}
@@ -58,7 +58,7 @@ export default function ConfirmDeleteModal({
           />
         </div>
       )}
-      <div className='mt-8 flex flex-wrap items-center gap-6'>
+      <div className='am-dialog__actions'>
         {busy && onCancelBusy ? (
           <TextLink onClick={onCancelBusy}>{t`Cancel deletion`}</TextLink>
         ) : (

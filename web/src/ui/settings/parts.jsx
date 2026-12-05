@@ -1,15 +1,20 @@
 import { useId, useState } from 'preact/hooks';
 import { Input, Toggle } from '../Field.jsx';
 import { Numeral } from '../Numeral.jsx';
+import './settings.css';
 
 /**
- * Building blocks shared by the Settings tabs and the setup wizard (spec 5.6, 5.7). Plain type on
- * paper: an h3 per section, rows from `Field`, quiet roast sentences. No cards, no dividers.
+ * Building blocks shared by the Settings tabs and the setup wizard (plan 7.5, 7.6), in the v3
+ * language: cream words on the rust ground, a Fraunces section name centred on the column, a short
+ * latte sentence under it, then the rows from `Field`. No cards, no boxes; one `hair` line between
+ * sections and none between rows.
  */
 
 /**
- * One settings section: Fraunces 21 title, an optional switch on the title row (plugins), an
- * optional roast sentence under it, then the rows.
+ * One settings section: the Fraunces `section` name centred, an optional switch beside it
+ * (plugins), an optional latte sentence under it, then the rows. Sections after the first get a
+ * 1 px `hair` line with 40 px (48 desktop) of air on both sides, so a stack of sections needs no wrapper styling
+ * beyond `SectionStack`.
  *
  * @param {object} props
  * @param {preact.ComponentChildren} props.title
@@ -20,11 +25,14 @@ import { Numeral } from '../Numeral.jsx';
 export function Section({ title, toggle, help, className = '', children }) {
   const id = `st-${useId()}`;
   return (
-    <section aria-labelledby={id} className={`st-section ${className}`}>
-      <div className={`flex items-center justify-between gap-6 ${toggle ? 'min-h-11' : ''}`}>
-        <h3 id={id} className='text-h3 text-ink m-0'>
+    <section
+      aria-labelledby={id}
+      className={`st-section border-hair not-first:desk:pt-12 not-first:border-t not-first:pt-10 ${className}`}
+    >
+      <div className='flex min-h-11 flex-wrap items-center justify-center gap-x-5 gap-y-2'>
+        <h2 id={id} className='font-display text-section text-cream m-0 text-center text-balance'>
           {title}
-        </h3>
+        </h2>
         {toggle && (
           <Toggle
             checked={!!toggle.checked}
@@ -34,57 +42,58 @@ export function Section({ title, toggle, help, className = '', children }) {
           />
         )}
       </div>
-      {help && <Note className='mt-1'>{help}</Note>}
-      {children && <div className='mt-1'>{children}</div>}
+      {help && <Note className='mx-auto mt-2 text-center text-balance'>{help}</Note>}
+      {children && <div className='st-body mt-4'>{children}</div>}
     </section>
   );
 }
 
-/** A quiet roast sentence (Nunito 500 15). */
+/** A column of `Section`s: 40 px (48 desktop) between them, the hairline drawn by each section. */
+export function SectionStack({ className = '', children }) {
+  return <div className={`desk:gap-12 flex flex-col gap-10 ${className}`}>{children}</div>;
+}
+
+/** A quiet latte sentence (Nunito 400, 16 px). */
 export function Note({ className = '', children, ...rest }) {
   return (
-    <p
-      className={`text-roast m-0 max-w-[60ch] text-[15px] leading-[1.5] font-medium ${className}`}
-      {...rest}
-    >
+    <p className={`text-small text-latte m-0 max-w-[60ch] ${className}`} {...rest}>
       {children}
     </p>
   );
 }
 
-/** A Nunito 600 caption for small facts under a row ("Last done 12 May"). */
+/** A latte caption for small facts next to or under a row ("Saved", "Up to date"). */
 export function Caption({ className = '', children, ...rest }) {
   return (
-    <p className={`text-caption text-roast m-0 ${className}`} {...rest}>
+    <p className={`text-small text-latte m-0 ${className}`} {...rest}>
       {children}
     </p>
   );
 }
 
-/** A row of text links with the spec's 22 px gap. */
-export function Links({ className = '', children }) {
+/**
+ * A row of bare words (TextLinks) and at most one Capsule, centred on the column by default.
+ *
+ * @param {object} props
+ * @param {'center'|'start'|'end'} [props.align='center']
+ * @param {string} [props.className]
+ */
+export function Links({ align = 'center', className = '', children }) {
+  const justify =
+    align === 'start' ? 'justify-start' : align === 'end' ? 'justify-end' : 'justify-center';
   return (
-    <div className={`flex flex-wrap items-center gap-x-[22px] gap-y-3 ${className}`}>
+    <div className={`flex flex-wrap items-center gap-x-7 gap-y-3 ${justify} ${className}`}>
       {children}
     </div>
   );
 }
 
 /**
- * The tab's own h1 (desktop shows the tab name; phones show "Settings" with the word row).
- */
-export function TabTitle({ children }) {
-  return (
-    <h1 className='text-h1-sm desk:text-h1 text-ink desk:block m-0 mb-6 hidden'>{children}</h1>
-  );
-}
-
-/**
- * Show / hide password input wrapped in the well field box, with a quiet text toggle.
+ * Show / hide password input in the glass-soft field box, with a quiet latte word to reveal it.
  */
 export function PasswordInput({ shown, onToggle, showLabel, hideLabel, width = 240, ...rest }) {
   return (
-    <span className='inline-flex items-center gap-4'>
+    <span className='inline-flex max-w-full items-center gap-4'>
       <span className='am-box' style={{ width: typeof width === 'number' ? `${width}px` : width }}>
         <input
           className='am-box__input'
@@ -130,7 +139,7 @@ export function DraftInput({ value, onCommit, ...rest }) {
 }
 
 /**
- * A native range in ink with its value as a figure on the right (LED brightness).
+ * A native range in cream with its value as a Fraunces figure on the right (LED brightness).
  *
  * @param {object} props
  * @param {number} props.value
@@ -143,7 +152,7 @@ export function Range({ value, onInput, figure, unit, min = 0, max = 100, step =
     <span className='inline-flex items-center gap-4'>
       <input
         type='range'
-        className='accent-ink h-11 w-[180px] max-w-[50vw] cursor-pointer disabled:cursor-default disabled:opacity-50'
+        className='accent-cream h-11 w-[180px] max-w-[50vw] cursor-pointer disabled:cursor-default disabled:opacity-50'
         min={min}
         max={max}
         step={step}
@@ -154,7 +163,7 @@ export function Range({ value, onInput, figure, unit, min = 0, max = 100, step =
       <Numeral
         value={figure ?? value}
         unit={unit}
-        className='text-figure-sm text-ink inline-block w-[64px] text-right'
+        className='text-figure-sm text-cream inline-block w-[64px] text-right'
       />
     </span>
   );

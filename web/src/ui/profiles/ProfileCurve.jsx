@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useLingui } from '@lingui/react/macro';
 import { COLORS } from '../tokens.js';
 import {
@@ -11,7 +11,7 @@ import {
   roundTo,
 } from './profileModel.js';
 
-const PAD = { l: 44, t: 30, b: 34 };
+const PAD = { l: 40, t: 34, b: 30 };
 const UNIT = { pressure: 'bar', flow: 'ml/s', power: '%' };
 const TICKS = { pressure: [3, 6, 9, 12], flow: [2, 4, 6, 8, 10], power: [25, 50, 75, 100] };
 const VALUE_STEP = { pressure: 0.1, flow: 0.1, power: 1 };
@@ -33,11 +33,13 @@ function axisTop(kind, values) {
 }
 
 /**
- * The profile editor's curve (spec 5.4): pressure (or flow) over time on paper. Time ruler at the
- * bottom, ticked value axis on the left (flow on the right when a profile mixes both), dotted grad
- * phase boundaries, the selected phase's segment and point in rust, the others in roast. Each
- * phase's point is draggable: up / down sets the target, left / right sets the ramp length (pro
- * profiles, time ramps). Points are keyboard sliders too.
+ * The profile editor's curve (plan 7.2): pressure (or flow, or power) over time in honey, 2 px,
+ * over its honey 28 % to 0 area, as the panel draws a profile. No frame: latte values on the left
+ * (flow on the right when a profile mixes both), a `hair` baseline with the seconds under it,
+ * `hair` verticals between phases and the phase names above them. The selected phase sits on a
+ * glass-soft band and its point is filled. Each phase's point is draggable: up / down sets the
+ * target, left / right sets the ramp length (pro profiles, time ramps). Points are keyboard
+ * sliders too.
  *
  * @param {object} props
  * @param {object[]} props.phases
@@ -49,6 +51,7 @@ function axisTop(kind, values) {
  */
 export function ProfileCurve({ phases, pro, selected, onSelect, onChangePhase, height = 200 }) {
   const { t } = useLingui();
+  const gradientId = `pfc${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const wrap = useRef(null);
   const svg = useRef(null);
   const [width, setWidth] = useState(0);
@@ -191,6 +194,17 @@ export function ProfileCurve({ phases, pro, selected, onSelect, onChangePhase, h
     const pts = item.points.map(([s, v]) => `${x(s).toFixed(1)},${y(v, item.kind).toFixed(1)}`);
     return pts.join(' ');
   };
+  const areaOf = item =>
+    `${pathOf(item)} ${x(item.end).toFixed(1)},${baseY} ${x(item.start).toFixed(1)},${baseY}`;
+  // A phase name is drawn above its phase only when it fits there (about 7 px a character).
+  const nameFits = (item, name) => x(item.end) - x(item.start) >= name.length * 7 + 12;
+
+  // The stop note sits above the end of the curve, or under it when the curve runs at the top
+  // (the phase names live there).
+  const endY = weightItem
+    ? y(weightItem.points[weightItem.points.length - 1][1], weightItem.kind)
+    : 0;
+  const noteY = endY - 14 < PAD.t + 6 ? endY + 24 : endY - 14;
 
   const label = t`Profile curve, ${timeline.phases.length} phases, ${Math.round(xMax)} seconds`;
 
@@ -206,7 +220,21 @@ export function ProfileCurve({ phases, pro, selected, onSelect, onChangePhase, h
           aria-label={label}
           className='pf-curve__svg'
         >
-          {/* Phase areas: click to select */}
+          <defs>
+            <linearGradient
+              id={gradientId}
+              x1='0'
+              y1={PAD.t}
+              x2='0'
+              y2={baseY}
+              gradientUnits='userSpaceOnUse'
+            >
+              <stop offset='0' stop-color={COLORS.honey} stop-opacity='0.28' />
+              <stop offset='1' stop-color={COLORS.honey} stop-opacity='0' />
+            </linearGradient>
+          </defs>
+
+          {/* Phase bands: click to select; the selected one is glass-soft */}
           {timeline.phases.map(item => (
             <rect
               key={`a${item.index}`}
@@ -214,13 +242,31 @@ export function ProfileCurve({ phases, pro, selected, onSelect, onChangePhase, h
               y={PAD.t - 8}
               width={Math.max(0, x(item.end) - x(item.start))}
               height={plotH + 8}
-              fill='transparent'
+              fill={item.index === selected ? COLORS.glassSoft : 'transparent'}
               className='pf-curve__area'
               onClick={() => onSelect(item.index)}
             />
           ))}
 
-          {/* Left axis */}
+          {/* Phase names */}
+          {timeline.phases.map(item => {
+            const name = item.phase.name || t`Phase ${item.index + 1}`;
+            if (!nameFits(item, name)) return null;
+            return (
+              <text
+                key={`n${item.index}`}
+                x={(x(item.start) + x(item.end)) / 2}
+                y={PAD.t - 16}
+                text-anchor='middle'
+                className={`pf-curve__name ${item.index === selected ? 'pf-curve__name--on' : ''}`}
+                pointer-events='none'
+              >
+                {name}
+              </text>
+            );
+          })}
+
+          {/* Left values */}
           <text x={PAD.l - 12} y={PAD.t - 16} text-anchor='end' className='pf-curve__axis'>
             {leftUnit}
           </text>
@@ -230,23 +276,19 @@ export function ProfileCurve({ phases, pro, selected, onSelect, onChangePhase, h
             .map(v => {
               const yy = PAD.t + plotH - (v / leftTop) * plotH;
               return (
-                <g key={`l${v}`}>
-                  <line
-                    x1={PAD.l - 10}
-                    x2={PAD.l - 3}
-                    y1={yy}
-                    y2={yy}
-                    stroke={COLORS.scale}
-                    stroke-width='1.5'
-                  />
-                  <text x={PAD.l - 14} y={yy + 4} text-anchor='end' className='pf-curve__axis'>
-                    {v}
-                  </text>
-                </g>
+                <text
+                  key={`l${v}`}
+                  x={PAD.l - 12}
+                  y={yy + 4}
+                  text-anchor='end'
+                  className='pf-curve__axis'
+                >
+                  {v}
+                </text>
               );
             })}
 
-          {/* Right axis (flow, when mixed with pressure) */}
+          {/* Right values (flow, when mixed with pressure) */}
           {axes.right && (
             <>
               <text
@@ -262,64 +304,41 @@ export function ProfileCurve({ phases, pro, selected, onSelect, onChangePhase, h
                 .map(v => {
                   const yy = PAD.t + plotH - (v / rightTop) * plotH;
                   return (
-                    <g key={`r${v}`}>
-                      <line
-                        x1={PAD.l + plotW + 3}
-                        x2={PAD.l + plotW + 10}
-                        y1={yy}
-                        y2={yy}
-                        stroke={COLORS.scale}
-                        stroke-width='1.5'
-                      />
-                      <text
-                        x={PAD.l + plotW + 14}
-                        y={yy + 4}
-                        text-anchor='start'
-                        className='pf-curve__axis'
-                      >
-                        {v}
-                      </text>
-                    </g>
+                    <text
+                      key={`r${v}`}
+                      x={PAD.l + plotW + 12}
+                      y={yy + 4}
+                      text-anchor='start'
+                      className='pf-curve__axis'
+                    >
+                      {v}
+                    </text>
                   );
                 })}
             </>
           )}
 
-          {/* Time ruler */}
+          {/* Baseline and seconds */}
           <line
             x1={PAD.l}
             x2={PAD.l + plotW}
             y1={baseY}
             y2={baseY}
-            stroke={COLORS.grad}
-            stroke-width='1.5'
+            stroke={COLORS.hair}
+            stroke-width='1'
           />
-          {Array.from({ length: Math.floor(xMax / grid.minor) + 1 }, (_, k) => k * grid.minor).map(
-            s => {
-              const isLabel = Math.abs(s / grid.label - Math.round(s / grid.label)) < 1e-6;
-              return (
-                <g key={`t${s}`}>
-                  <line
-                    x1={x(s)}
-                    x2={x(s)}
-                    y1={baseY}
-                    y2={baseY - (isLabel ? 7 : 5)}
-                    stroke={COLORS.scale}
-                    stroke-width='1.5'
-                  />
-                  {isLabel && (
-                    <text
-                      x={x(s)}
-                      y={baseY + 22}
-                      text-anchor={s === 0 ? 'start' : 'middle'}
-                      className='pf-curve__axis'
-                    >
-                      {`${s} s`}
-                    </text>
-                  )}
-                </g>
-              );
-            },
+          {Array.from({ length: Math.floor(xMax / grid.label) + 1 }, (_, k) => k * grid.label).map(
+            s => (
+              <text
+                key={`t${s}`}
+                x={x(s)}
+                y={baseY + 22}
+                text-anchor={s === 0 ? 'start' : 'middle'}
+                className='pf-curve__axis'
+              >
+                {`${s} s`}
+              </text>
+            ),
           )}
 
           {/* Phase boundaries */}
@@ -330,34 +349,38 @@ export function ProfileCurve({ phases, pro, selected, onSelect, onChangePhase, h
               x2={x(item.start)}
               y1={PAD.t - 8}
               y2={baseY}
-              stroke={COLORS.grad}
-              stroke-width='1.5'
-              stroke-dasharray='1.5 4'
-              stroke-linecap='round'
+              stroke={COLORS.hair}
+              stroke-width='1'
             />
           ))}
 
-          {/* Traces: the others first, the selected phase on top */}
-          {[...timeline.phases]
-            .sort((a, b) => (a.index === selected) - (b.index === selected))
-            .map(item => (
-              <polyline
-                key={`p${item.index}`}
-                points={pathOf(item)}
-                fill='none'
-                stroke={item.index === selected ? COLORS.rust : COLORS.roast}
-                stroke-width={item.index === selected ? 3.5 : 2}
-                stroke-linejoin='round'
-                stroke-linecap='round'
-                pointer-events='none'
-              />
-            ))}
+          {/* Area, then the trace */}
+          {timeline.phases.map(item => (
+            <polygon
+              key={`f${item.index}`}
+              points={areaOf(item)}
+              fill={`url(#${gradientId})`}
+              pointer-events='none'
+            />
+          ))}
+          {timeline.phases.map(item => (
+            <polyline
+              key={`p${item.index}`}
+              points={pathOf(item)}
+              fill='none'
+              stroke={COLORS.honey}
+              stroke-width='2'
+              stroke-linejoin='round'
+              stroke-linecap='round'
+              pointer-events='none'
+            />
+          ))}
 
           {/* Stop note */}
           {weightItem && (
             <text
               x={Math.min(x(weightItem.end), PAD.l + plotW)}
-              y={y(weightItem.points[weightItem.points.length - 1][1], weightItem.kind) - 14}
+              y={noteY}
               text-anchor='end'
               className='pf-curve__note'
             >
@@ -398,10 +421,10 @@ export function ProfileCurve({ phases, pro, selected, onSelect, onChangePhase, h
                   <circle
                     cx={cx}
                     cy={cy}
-                    r='6'
-                    fill={COLORS.porcelain}
-                    stroke={active ? COLORS.rust : COLORS.roast}
-                    stroke-width='2'
+                    r={active ? 6 : 5}
+                    fill={active ? COLORS.honey : COLORS.ground}
+                    stroke={COLORS.honey}
+                    stroke-width='1.5'
                     className='pf-curve__dot'
                   />
                 </g>

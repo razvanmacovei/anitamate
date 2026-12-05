@@ -1,17 +1,18 @@
 /*
- * AnitaMate "Manometer" design tokens (docs/design/final/spec.md, section 2).
+ * AnitaMate v3 "minimal" design tokens: the display's rust and cream world on the web
+ * (docs/design/impl/web-v3/plan.md, sections 2.1 to 2.9; docs/design/v2/spec.md "v3 Minimal").
  *
  * One source of truth: the --am-* custom properties below. Tailwind 4 reads them through
- * `@theme inline`, so `bg-paper`, `text-ink`, `font-display`, `text-h1`, `rounded-input`,
- * `ease-out`, `desk:` etc. all resolve to these values. Canvas code (Chart.js) cannot read CSS
- * variables cheaply, so src/ui/tokens.js mirrors the hex values; keep the two in sync.
+ * `@theme inline`, so `bg-ground`, `text-cream`, `font-display`, `text-hero`, `rounded-input`,
+ * `ease-out`, `desk:` etc. all resolve to these values. Canvas code (Chart.js, the Bloom) cannot read
+ * CSS variables cheaply, so src/ui/tokens.js mirrors the values; keep the two in sync.
  *
  * Imported once from src/style.css, right after `@import 'tailwindcss'`.
  */
 
 /* ── Fonts: self-hosted Latin subsets (see src/assets/fonts/README.md) ─────────────────────── */
-/* Declared weight ranges stop the browser from synthesising bold: a 700 request from legacy
-   markup renders the 600 (or the single Fraunces) face instead of a smeared fake bold. */
+/* Every v3 word is Nunito Regular 400: one face for every weight, and `font-synthesis-weight: none`
+   on the root, so leftover bold markup renders regular instead of a faked bold. */
 @font-face {
   font-family: 'Fraunces Soft';
   font-style: normal;
@@ -22,89 +23,140 @@
 @font-face {
   font-family: 'Nunito';
   font-style: normal;
-  font-weight: 100 500;
+  font-weight: 100 900;
   font-display: swap;
-  src: url('../assets/fonts/Nunito-Medium.woff2') format('woff2');
+  src: url('../assets/fonts/Nunito-Regular.woff2') format('woff2');
 }
-@font-face {
-  font-family: 'Nunito';
-  font-style: normal;
-  font-weight: 600 900;
-  font-display: swap;
-  src: url('../assets/fonts/Nunito-SemiBold.woff2') format('woff2');
+
+/* The numeral's font size, resolved to px where .am-num sets it and inherited as px by its unit. */
+@property --am-num-fs {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
 }
 
 :root {
-  /* Palette (2.1). Every value is RGB565-exact so web and panel match. */
-  --am-paper: #f7efe6; /* ground: page */
-  --am-porcelain: #fbf8f2; /* hovered row, open sheet, popover */
-  --am-well: #ede5d9; /* input fill, notes field */
-  --am-press: #e6dbce; /* pressed fill inside an outline control */
-  --am-ink: #292019; /* text, numerals, glyphs, weight trace */
-  --am-roast: #5a493a; /* secondary text, captions, links, pressure */
-  --am-haze: #8c7d6b; /* units only, never body text */
-  --am-grad: #cebead; /* arc tracks, baselines, separators, disabled */
-  --am-scale: #ad9a84; /* graduations, secondary rings, pair separator, flow */
-  --am-caramel: #ad7942; /* temperature arc and trace, focus ring */
-  --am-caramel-text: #8c6338; /* caramel as words on paper (4.7:1), e.g. the chart legend */
-  --am-scale-text: #7f6f5f; /* scale as words on paper (4.3:1, 15 px semibold) */
-  --am-rust: #8c3d21; /* the mark: setpoint, selection, primary, faults */
-  --am-cream: #f7e7d6; /* logo bean only */
-  --am-sage: #6b7d63; /* connected dot only */
-  --am-link-underline: rgb(90 73 58 / 0.35); /* the only translucency allowed: 35% roast */
-  --am-link-underline-rust: rgb(140 61 33 / 0.35);
+  /* Palette (2.1): the prototype's C object. */
+  --am-copper: #8c4a2c; /* centre of the page ground */
+  --am-ground: #84432a; /* page ground, bottom band */
+  --am-rim: #6a3018; /* edge of the ground */
+  --am-deep: #5a2813; /* dialogs, sheets, popovers; glyphs and text on solid cream */
+  --am-cream: #f6e8d8; /* text, numerals, glyphs, arcs, the solid control */
+  --am-latte: #f0dcc8; /* secondary text, units, captions, inactive words */
+  --am-honey: #f8d38a; /* the one accent: toward a target, warnings, focus */
+  --am-sage: #cde3b2; /* ready, good */
+  --am-coral: #ffc3b0; /* slow, errors (text at 17 px and up on ground) */
 
-  /* Families (2.2). ja and zh fall back to system CJK faces; numerals stay Fraunces. */
+  /* Translucent cream recipes: use these, never ad hoc opacities. */
+  --am-glass: rgb(246 232 216 / 0.14); /* Stop and not-ready disc, pressed, selected */
+  --am-glass-soft: rgb(246 232 216 / 0.05); /* input fill, hover (latte on it 4.55:1) */
+  --am-hair: rgb(246 232 216 / 0.22); /* separators, 1 px */
+  --am-line: rgb(246 232 216 / 0.35); /* pair divider, inline link underline, chart baseline */
+  --am-faint: rgb(246 232 216 / 0.6); /* input baseline, status glyphs at rest (non-text only) */
+  --am-travel: rgb(
+    246 232 216 / 0.72
+  ); /* the hero numeral while the boiler travels (24 px and up; 3.7:1 on copper) */
+
+  /* Ground (2.2): a fixed radial layer behind everything (body::before). */
+  --am-ground-gradient: radial-gradient(
+    120% 90% at 50% 32%,
+    var(--am-copper) 0%,
+    var(--am-ground) 58%,
+    var(--am-rim) 100%
+  );
+
+  /* The prototype's grain (imgGrain at 7 %): light and dark specks that soften the petal edges on
+     the flat ground. A tiny SVG noise tile instead of a PNG, so it costs a few hundred bytes. */
+  --am-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='2.6 0 0 0 -.8 2.4 0 0 0 -.8 2.2 0 0 0 -.8 0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='.07'/%3E%3C/svg%3E");
+
+  /* Families (2.6). ja and zh fall back to system CJK faces; numerals stay Fraunces. */
   --am-font-display:
     'Fraunces Soft', Georgia, 'Hiragino Mincho ProN', 'Songti SC', 'Noto Serif CJK SC', serif;
   --am-font-sans:
     'Nunito', 'Hiragino Sans', 'PingFang SC', 'Noto Sans CJK SC', system-ui, -apple-system,
     'Segoe UI', sans-serif;
+  /* Top of a line-height 1 box to the baseline, in em (hhea metrics, verified in Chrome). */
+  --am-baseline-display: 0.8615;
+  --am-baseline-sans: 0.829;
 
-  /* Numeral cells (2.2): Fraunces has no tabular figures, so digits sit in fixed cells. */
+  /* Numeral cells (2.6): Fraunces has no tabular figures, so digits sit in fixed cells. */
   --am-digit-cell: 0.56em;
-  --am-punct-cell: 0.26em;
-  --am-unit-gap: 0.14em;
-  --am-unit-size: max(0.36em, 12px);
+  --am-punct-cell: 0.27em;
+  --am-unit-gap: 0.28em; /* of the unit's own size: 0.08 em of a hero numeral, never under 3.5 px */
+  --am-unit-scale: 0.28; /* unit size = numeral size x this, at least 13 px */
+  --am-unit-size: max(calc(1em * var(--am-unit-scale)), 13px);
 
-  /* Strokes (2.3), in px at scale 1. SVG primitives read the JS mirror in tokens.js. */
-  --am-stroke-track: 2px;
-  --am-stroke-value: 4px;
-  --am-stroke-graduation: 2px;
-  --am-stroke-index: 4px;
-  --am-stroke-fault: 3px;
-  --am-stroke-ring-primary: 2px;
-  --am-stroke-ring-secondary: 1.5px;
-  --am-stroke-glyph: 2px;
+  /* Type scale (2.6). Phone values here, desktop values from 600 px up (below). */
+  --am-text-hero: 96px;
+  --am-text-pair: 52px;
+  --am-text-pair-unit: 16px;
+  --am-text-figure: 30px;
+  --am-text-figure-sm: 22px;
+  --am-text-title: 32px;
+  --am-text-wordmark: 22px;
+  --am-text-section: 22px;
+  --am-text-name: 20px;
+  --am-text-lead: 18px;
+
+  /* Strokes (2.7), px. Nothing thicker than 2. */
+  --am-stroke-hair: 1px;
+  --am-stroke-line: 1.5px;
+  --am-stroke-arc: 2px;
+  --am-stroke-glyph: 1.6px;
   --am-stroke-baseline: 1.5px;
-  --am-stroke-link: 1.5px;
+  --am-stroke-link: 1px;
 
-  /* Layout (2.4) */
+  /* Layout (2.7) */
   --am-gutter: 24px; /* phone */
-  --am-gutter-desk: 64px; /* desktop, min-width 900 */
-  --am-bottom-nav: 76px;
-  /* Page containers: every route sits in one centred column of one of these widths (the shell
-     picks it, see pageWidthOf in shell/AppShell.jsx). Phones use the full width minus gutters. */
-  --am-page-wide: 1312px; /* dashboard, profiles, analyzer, statistics */
-  --am-page-split: 936px; /* settings: 232 index + 64 gap + 640 form */
-  --am-page-text: 640px; /* history, app settings */
-  --am-page-form: 520px; /* setup wizard */
-  --am-control-min: 44px; /* smallest hit area on the web */
+  --am-gutter-desk: 48px; /* desktop */
+  --am-header: 72px;
+  --am-bottom-nav: 64px;
+  /* Page columns, all centred (pageWidthOf in shell/AppShell.jsx picks one per route). */
+  --am-page-stage: 520px;
+  --am-page-text: 640px;
+  --am-page-form: 520px;
+  --am-page-wide: 1120px;
+  --am-control-min: 44px; /* smallest hit area */
 
-  /* Motion (2.5) */
+  /* Motion (2.8) */
   --am-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --am-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --am-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --am-dur-press: 160ms; /* :active scale .97 */
   --am-dur-route: 140ms; /* route change: opacity only */
-  --am-dur-hover: 150ms; /* row background, tooltips */
+  --am-dur-hover: 150ms;
   --am-dur-popover: 180ms;
   --am-dur-modal-in: 200ms;
   --am-dur-modal-out: 140ms;
-  --am-dur-index: 220ms; /* rust index slide, row expand */
+  --am-dur-index: 220ms; /* the tab dot slide, row expand */
   --am-dur-sheet-in: 320ms;
   --am-dur-sheet-out: 220ms;
+  --am-dur-word-out: 120ms; /* Stage words: old ones fade out ... */
+  --am-dur-word-in: 200ms; /* ... then the new ones fade in, never both */
+  --am-dur-ready: 600ms; /* the hero brightens on arrival */
+  --am-dur-slide: 260ms; /* the profile name slides 22 px */
   --am-press-scale: 0.97;
+}
+
+@media (max-width: 359px) {
+  :root {
+    --am-text-hero: 84px;
+  }
+}
+
+@media (min-width: 600px) {
+  :root {
+    --am-text-hero: 120px;
+    --am-text-pair: 64px;
+    --am-text-pair-unit: 20px;
+    --am-text-figure: 36px;
+    --am-text-figure-sm: 26px;
+    --am-text-title: 40px;
+    --am-text-wordmark: 24px;
+    --am-text-section: 24px;
+    --am-text-name: 22px;
+    --am-text-lead: 20px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -115,79 +167,63 @@
     --am-dur-sheet-in: 120ms;
     --am-dur-sheet-out: 120ms;
     --am-dur-index: 0ms;
+    --am-dur-slide: 150ms;
+    --am-dur-ready: 0ms;
     --am-press-scale: 1;
   }
 }
 
 /* ── Tailwind mapping ─────────────────────────────────────────────────────────────────────── */
 @theme inline {
-  --color-paper: var(--am-paper);
-  --color-porcelain: var(--am-porcelain);
-  --color-well: var(--am-well);
-  --color-press: var(--am-press);
-  --color-ink: var(--am-ink);
-  --color-roast: var(--am-roast);
-  --color-haze: var(--am-haze);
-  --color-grad: var(--am-grad);
-  --color-scale: var(--am-scale);
-  --color-caramel: var(--am-caramel);
-  --color-rust: var(--am-rust);
+  --color-copper: var(--am-copper);
+  --color-ground: var(--am-ground);
+  --color-rim: var(--am-rim);
+  --color-deep: var(--am-deep);
   --color-cream: var(--am-cream);
+  --color-latte: var(--am-latte);
+  --color-honey: var(--am-honey);
   --color-sage: var(--am-sage);
+  --color-coral: var(--am-coral);
+  --color-glass: var(--am-glass);
+  --color-glass-soft: var(--am-glass-soft);
+  --color-hair: var(--am-hair);
+  --color-line: var(--am-line);
+  --color-faint: var(--am-faint);
+  --color-travel: var(--am-travel);
 
   --font-display: var(--am-font-display);
   --font-sans: var(--am-font-sans);
 
-  /* Type scale (2.2, web). Fraunces sizes: use with font-display. Nunito: font-sans (default). */
-  --text-hero: 92px; /* live pair, desktop */
+  /* Type scale (2.6). Fraunces sizes go with font-display (or a Numeral); the rest are Nunito 400.
+     The sizes follow the viewport by themselves (phone under 600 px), no `desk:` variant needed.
+     `lead` is the plan's "line" token (the line under the hero), renamed so it never clashes
+     with the `line` colour in `text-*`. */
+  --text-hero: var(--am-text-hero);
   --text-hero--line-height: 1;
-  --text-hero-sm: 76px; /* phone, single value */
-  --text-hero-sm--line-height: 1;
-  --text-pair-sm: 56px; /* phone, live pair */
-  --text-pair-sm--line-height: 1;
-  --text-arc: 34px; /* arc-end value, desktop */
-  --text-arc--line-height: 1;
-  --text-arc-sm: 22px; /* arc-end value, phone */
-  --text-arc-sm--line-height: 1;
-  --text-h1: 40px;
-  --text-h1--line-height: 1.05;
-  --text-h1--letter-spacing: -0.01em;
-  --text-h1-lg: 44px; /* profile editor name */
-  --text-h1-lg--line-height: 1.05;
-  --text-h1-lg--letter-spacing: -0.01em;
-  --text-h1-sm: 36px; /* phone */
-  --text-h1-sm--line-height: 1.05;
-  --text-h1-sm--letter-spacing: -0.01em;
-  --text-h2: 26px;
-  --text-h2--line-height: 1.1;
-  --text-h2-sm: 22px;
-  --text-h2-sm--line-height: 1.1;
-  --text-h3: 21px;
-  --text-h3--line-height: 1.2;
-  --text-figure: 26px; /* list figures, ruler target */
+  --text-pair: var(--am-text-pair);
+  --text-pair--line-height: 1;
+  --text-figure: var(--am-text-figure);
   --text-figure--line-height: 1;
-  --text-figure-sm: 19px; /* profile row figures */
+  --text-figure-sm: var(--am-text-figure-sm);
   --text-figure-sm--line-height: 1;
-  --text-body: 16px;
-  --text-body--line-height: 1.5;
-  --text-label: 16px; /* nav, mode words, field names: Nunito 600 */
-  --text-label--line-height: 1.25;
-  --text-label--font-weight: 600;
-  --text-link: 15px; /* text links: Nunito 600 */
-  --text-link--line-height: 1.25;
-  --text-link--font-weight: 600;
-  --text-caption: 14px; /* group names, dates; help text uses font-medium */
-  --text-caption--line-height: 1.35;
-  --text-caption--font-weight: 600;
-  --text-axis: 12px;
-  --text-axis--line-height: 1;
-  --text-axis--font-weight: 600;
-  --text-wordmark: 25px;
+  --text-title: var(--am-text-title);
+  --text-title--line-height: 1.1;
+  --text-wordmark: var(--am-text-wordmark);
   --text-wordmark--line-height: 1;
-  --text-wordmark-sm: 22px;
-  --text-wordmark-sm--line-height: 1;
+  --text-section: var(--am-text-section);
+  --text-section--line-height: 1.2;
+  --text-name: var(--am-text-name);
+  --text-name--line-height: 1.3;
+  --text-lead: var(--am-text-lead);
+  --text-lead--line-height: 1.35;
+  --text-body: 17px;
+  --text-body--line-height: 1.55;
+  --text-small: 16px;
+  --text-small--line-height: 1.45;
+  --text-axis: 13px;
+  --text-axis--line-height: 1;
 
-  /* Radii (2.3): inputs 12, switch 14, pills = height / 2. Nothing else is rounded. */
+  /* Radii (2.7): inputs 12, capsules = height / 2, discs 50%. Nothing else has a fill. */
   --radius-input: 12px;
   --radius-switch: 14px;
   --radius-pill: 22px;
@@ -196,9 +232,12 @@
   --spacing-gutter: var(--am-gutter);
   --spacing-gutter-desk: var(--am-gutter-desk);
   --spacing-bottom-nav: var(--am-bottom-nav);
-  --container-text: 640px; /* settings column */
-  --container-form: 520px; /* forms on phone, setup wizard */
-  --breakpoint-desk: 900px; /* `desk:` = the desktop layout of the spec */
+  --container-stage: 520px;
+  --container-text: 640px;
+  --container-form: 520px;
+  --container-wide: 1120px;
+  --breakpoint-sm: 600px; /* the bottom band lives below it */
+  --breakpoint-desk: 900px;
 
   /* Motion */
   --ease-out: var(--am-ease-out);
@@ -209,23 +248,36 @@
 /* ── Base ─────────────────────────────────────────────────────────────────────────────────── */
 @layer base {
   html {
-    background: var(--am-paper);
-    color: var(--am-ink);
-    color-scheme: light;
+    background: var(--am-ground);
+    color: var(--am-cream);
+    color-scheme: dark;
+    font-synthesis-weight: none;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    scrollbar-color: rgb(246 232 216 / 0.3) transparent;
   }
 
   body {
     margin: 0;
     min-height: 100dvh;
-    background: var(--am-paper);
-    color: var(--am-ink);
-    font: 500 16px/1.5 var(--am-font-sans);
+    background: transparent;
+    color: var(--am-cream);
+    font: 400 17px/1.55 var(--am-font-sans);
     font-synthesis: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+  }
+
+  /* The ground: a fixed layer, never background-attachment: fixed (that repaints on mobile
+     scroll). */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--am-grain), var(--am-ground-gradient);
+    pointer-events: none;
   }
 
   h1,
@@ -233,17 +285,17 @@
   h3 {
     font-family: var(--am-font-display);
     font-weight: 400;
-    letter-spacing: -0.01em;
   }
 
   ::selection {
-    background: var(--am-grad);
-    color: var(--am-ink);
+    background: rgb(246 232 216 / 0.28);
+    color: var(--am-cream);
   }
 
+  /* Focus (2.9): honey, 2 px, 3 px out. Honey on ground 5.21:1, on copper 4.69:1. */
   :focus-visible {
-    outline: 2px solid var(--am-caramel);
-    outline-offset: 2px;
+    outline: 2px solid var(--am-honey);
+    outline-offset: 3px;
   }
 
   /* Controls never select their label text on a long press. */

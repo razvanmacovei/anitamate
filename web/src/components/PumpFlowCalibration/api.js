@@ -30,7 +30,7 @@ export async function fetchShotIndex() {
 }
 
 // Retries until the firmware has flushed the .slog header to flash. The
-// firmware can return 404 while the file is still being created — treat that
+// firmware can return 404 while the file is still being created; treat that
 // (and a too-short response body) as "not ready yet" and keep polling.
 async function fetchShotReady(id, onWait) {
   const padded = String(id).padStart(6, '0');

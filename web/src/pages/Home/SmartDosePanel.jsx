@@ -75,13 +75,13 @@ function Measurement({ accessory, measurement, active, phase }) {
           : t`gross weight`;
 
   return (
-    <div className='flex items-baseline justify-between gap-4 py-2'>
+    <div className='border-hair flex items-baseline justify-between gap-4 border-b py-3 last:border-b-0'>
       <div className='min-w-0'>
-        <div className='text-label text-ink'>
+        <div className='text-body text-cream'>
           {name}
-          {active && <span className='text-rust'> {t`in use`}</span>}
+          {active && <span className='text-honey'> {t`in use`}</span>}
         </div>
-        <div className='text-caption text-roast font-medium'>
+        <div className='text-small text-latte'>
           {source}, {reading}
           {portafilter && connected && Number.isFinite(measurement?.calibration) && (
             <>, {t`portafilter ${measurement.calibration.toFixed(1)} g`}</>
@@ -92,7 +92,7 @@ function Measurement({ accessory, measurement, active, phase }) {
         value={Number.isFinite(weight) ? weight : null}
         decimals={1}
         unit='g'
-        className='text-figure text-ink shrink-0'
+        className='text-figure text-cream shrink-0'
       />
     </div>
   );
@@ -173,17 +173,17 @@ export function SmartDosePanel({ dose, className = '' }) {
 
   return (
     <section className={className} aria-label={t`Smart Dose`}>
-      <div className='flex items-baseline justify-between gap-4'>
-        <h3 className='text-h3'>{t`Dose`}</h3>
+      <div className='flex flex-col items-center gap-1 text-center'>
+        <h2 className='text-section font-display text-cream'>{t`Dose`}</h2>
         {dose.automagic && (
-          <span className='text-caption text-roast'>
+          <span className='text-small text-latte'>
             {active ? t`Automagic is running` : t`Automagic is on`}
           </span>
         )}
       </div>
       {showModes && (
         <Choice
-          className='mt-4 gap-[22px]'
+          className='mt-5'
           ariaLabel={t`Dosing mode`}
           value={dose.mode}
           onChange={chooseMode}
@@ -207,7 +207,7 @@ export function SmartDosePanel({ dose, className = '' }) {
         />
       )}
       {dose.automagic && !dose.cupConfigured && !dose.portafilterConfigured && (
-        <p className='text-body text-roast mt-3'>{t`Calibrate an accessory to use Automagic.`}</p>
+        <p className='text-body text-latte mt-3 text-center'>{t`Calibrate an accessory to use Automagic.`}</p>
       )}
       <div className='mt-3'>
         {measurements.map(([accessory, measurement]) => (
@@ -220,8 +220,8 @@ export function SmartDosePanel({ dose, className = '' }) {
           />
         ))}
       </div>
-      <div className='mt-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2'>
-        <span className='text-label text-ink'>{t`Dose for this profile`}</span>
+      <div className='mt-6 flex flex-col items-center gap-2'>
+        <span className='text-small text-latte'>{t`Dose for this profile`}</span>
         <Stepper
           value={dose.doseIn > 0 ? dose.doseIn : null}
           unit='g'
@@ -235,23 +235,25 @@ export function SmartDosePanel({ dose, className = '' }) {
           incrementLabel={t`Raise the dose by half a gram`}
         />
       </div>
-      <div className='mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1'>
+      <div className='mt-6 flex flex-col items-center gap-1 text-center'>
         {dose.available && !busy ? (
-          <TextLink tone='ink' onClick={capture}>
+          <TextLink tone='cream' onClick={capture}>
             {status}
           </TextLink>
         ) : (
-          <span className='text-label text-roast' aria-live='polite'>
+          <span className='text-small text-latte' aria-live='polite'>
             {busy ? t`Saving` : status}
           </span>
         )}
         {active && (
-          <span className='text-caption text-roast font-medium'>
-            {t`The dose is taken when you lift it off`}
-          </span>
+          <span className='text-small text-latte'>{t`The dose is taken when you lift it off`}</span>
         )}
       </div>
-      {error && <InlineNotice className='mt-3'>{error}</InlineNotice>}
+      {error && (
+        <InlineNotice tone='error' className='mt-4 justify-center'>
+          {error}
+        </InlineNotice>
+      )}
     </section>
   );
 }

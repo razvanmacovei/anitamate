@@ -15,10 +15,11 @@ const MS_PER_DAY = 86400000;
 const TOOLTIP_DATE_OPTIONS = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
 const MONTH_LABEL_OPTIONS = { month: 'short', year: '2-digit' };
 
-const SHOT_COLOR = 'var(--statistics-trend-shots-brown, #8B5E3C)';
-const FUTURE_FILL = 'fill-base-content/[0.03]';
-const EMPTY_FILL = 'fill-base-content/[0.06]';
-const SHOT_FILL_OPACITY = [0.4, 0.6, 0.8, 1];
+// v3 (plan 7.3): days are cream dots; the more shots, the more cream (25 / 45 / 70 / 95 %).
+const SHOT_COLOR = 'var(--am-cream)';
+const FUTURE_FILL = 'fill-transparent';
+const EMPTY_FILL = 'fill-cream/[0.07]';
+const SHOT_FILL_OPACITY = [0.25, 0.45, 0.7, 0.95];
 
 function computeStreaks(dayMap, startMs, todayMs) {
   const totalDaysToToday = Math.round((todayMs - startMs) / MS_PER_DAY) + 1;
@@ -189,14 +190,14 @@ export function ActivityHeatmap({ trends }) {
 
   return (
     <div ref={containerRef}>
-      <CardTitle className='mb-2 px-0.5 py-1'>
+      <CardTitle className='mb-3 text-center'>
         <Trans>Activity Heatmap</Trans>
       </CardTitle>
       <div className='overflow-x-auto'>
         <svg
           width={svgWidth}
           height={svgHeight + 4}
-          className='block'
+          className='mx-auto block'
           style={{ minWidth: svgWidth }}
         >
           {data.monthLabels.map((m, i) => (
@@ -204,7 +205,7 @@ export function ActivityHeatmap({ trends }) {
               key={i}
               x={labelWidth + m.week * step}
               y={10}
-              style={{ fontSize: '10px', fill: 'var(--statistics-trend-axis-tick, #888)' }}
+              style={{ fontSize: '12px', fill: 'var(--am-latte)' }}
             >
               {m.label}
             </text>
@@ -215,7 +216,7 @@ export function ActivityHeatmap({ trends }) {
               key={dow}
               x={0}
               y={topPadding + dow * step + cellSize - 1}
-              style={{ fontSize: '10px', fill: 'var(--statistics-trend-shots-brown, #8B5E3C)' }}
+              style={{ fontSize: '12px', fill: 'var(--am-latte)' }}
             >
               {i18n._(label)}
             </text>
@@ -244,7 +245,7 @@ export function ActivityHeatmap({ trends }) {
                 y={y}
                 width={cellSize}
                 height={cellSize}
-                rx={2}
+                rx={cellSize / 2}
                 className={hasShots ? undefined : isFuture ? FUTURE_FILL : EMPTY_FILL}
                 style={{
                   cursor: isFuture ? 'default' : 'pointer',
@@ -273,26 +274,26 @@ export function ActivityHeatmap({ trends }) {
         </svg>
       </div>
 
-      <div className='mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs'>
-        <span className='opacity-60'>
+      <div className='text-small mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1'>
+        <span className='text-latte'>
           <Trans>
-            Daily average: <span className='text-base-content font-bold'>{dailyAvg} shots</span>
+            Daily average: <span className='text-cream font-normal'>{dailyAvg} shots</span>
           </Trans>
         </span>
-        <span className='opacity-60'>
+        <span className='text-latte'>
           <Trans>
-            Days active: <span className='text-base-content font-bold'>{daysWithShots}</span>
+            Days active: <span className='text-cream font-normal'>{daysWithShots}</span>
           </Trans>
         </span>
-        <span className='opacity-60'>
+        <span className='text-latte'>
           <Trans>Longest streak:</Trans>{' '}
-          <span className='text-base-content font-bold'>
+          <span className='text-cream font-normal'>
             <Plural value={data.stats.longestStreak} one='# day' other='# days' />
           </span>
         </span>
-        <span className='opacity-60'>
+        <span className='text-latte'>
           <Trans>Current streak:</Trans>{' '}
-          <span className='text-base-content font-bold'>
+          <span className='text-cream font-normal'>
             <Plural value={data.stats.currentStreak} one='# day' other='# days' />
           </span>
         </span>
@@ -300,7 +301,7 @@ export function ActivityHeatmap({ trends }) {
 
       {tooltip && (
         <div
-          className='bg-base-300 text-base-content pointer-events-none fixed z-50 rounded-md px-2.5 py-1.5 text-xs shadow-lg'
+          className='bg-deep text-cream pointer-events-none fixed z-50 rounded-xl px-3 py-2 text-[14px]'
           style={{
             ...(tooltip.onLeft
               ? { right: window.innerWidth - tooltip.x + 12 }
@@ -308,10 +309,10 @@ export function ActivityHeatmap({ trends }) {
             top: tooltip.y > 48 ? tooltip.y - 36 : tooltip.y + 16,
           }}
         >
-          <div className='font-semibold'>
+          <div className='font-normal'>
             <Plural value={tooltip.cell.count} one='# shot' other='# shots' />
           </div>
-          <div className='opacity-60'>
+          <div className='text-latte'>
             {formatDateLocal(tooltip.cell.dayMs, TOOLTIP_DATE_OPTIONS)}
           </div>
         </div>

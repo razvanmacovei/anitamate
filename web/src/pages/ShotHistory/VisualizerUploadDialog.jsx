@@ -78,7 +78,7 @@ export function VisualizerUploadDialog({ open, onClose, onUpload, uploading = fa
       dismissible={!uploading}
       title={t`Upload to Visualizer.coffee`}
     >
-      {shotLabel && <p className='text-body text-roast mt-2'>{shotLabel}</p>}
+      {shotLabel && <p className='text-body text-latte mt-2 text-center'>{shotLabel}</p>}
       <form onSubmit={submit} name='visualizer-login' method='post' className='mt-6'>
         <Field label={t`Username`} layout='stack'>
           {id => (
@@ -128,7 +128,7 @@ export function VisualizerUploadDialog({ open, onClose, onUpload, uploading = fa
             {error}
           </InlineNotice>
         )}
-        <div className='mt-8 flex items-center gap-6'>
+        <div className='am-dialog__actions'>
           <Pill type='submit' disabled={uploading || !username.trim() || !password.trim()}>
             {uploading ? t`Uploading` : t`Upload shot`}
           </Pill>

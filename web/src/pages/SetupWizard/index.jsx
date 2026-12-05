@@ -3,7 +3,8 @@ import { useLocation } from 'preact-iso';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { getCachedSettings } from '../../services/ApiService.js';
 import { useApiService, useProfileList } from '../../services/hooks.js';
-import { Pill, TextLink } from '../../ui/Controls.jsx';
+import { Capsule, TextLink } from '../../ui/Controls.jsx';
+import { BloomMark } from '../../ui/bloom/BloomMark.jsx';
 import { ListRow } from '../../ui/ListRow.jsx';
 import { Caption, Links, Note } from '../../ui/settings/parts.jsx';
 import { serializeAutoWakeupSchedules } from '../Settings/settingsForm.js';
@@ -21,53 +22,41 @@ import {
 } from './setupState.js';
 
 /**
- * The steps as a ruler (spec 5.7): a 2 px grad track with a tick per step, lit in 4 px ink up to
- * the current step, the step words under the ticks; the current word in ink with the rust index.
+ * The steps as dots (plan 7.6): one 6 px dot per step on a centred row, cream for the current
+ * step, `faint` for the ones done and `hair` for the ones ahead; the step words sit under the dots
+ * in latte (the current one cream) from 600 px. "Step 2 of 4" is read out, not drawn.
  */
-function StepRuler({ steps, current, ariaLabel }) {
+function StepDots({ steps, current, ariaLabel }) {
+  const { t } = useLingui();
   const n = steps.length;
-  const half = 50 / n;
+  const at = current + 1;
   return (
-    <ol
-      aria-label={ariaLabel}
-      className='relative m-0 grid list-none p-0'
-      style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
-    >
-      <span
-        aria-hidden='true'
-        className='bg-grad absolute top-[11px] h-[2px]'
-        style={{ left: `${half}%`, right: `${half}%` }}
-      />
-      {current > 0 && (
-        <span
-          aria-hidden='true'
-          className='bg-ink absolute top-[10px] h-[4px] rounded-full'
-          style={{ left: `${half}%`, width: `${(current / n) * 100}%` }}
-        />
-      )}
-      {steps.map((step, i) => (
-        <li
-          key={step.id}
-          aria-current={i === current ? 'step' : undefined}
-          className='relative flex flex-col items-center pt-[20px]'
-        >
-          <span
-            aria-hidden='true'
-            className={`absolute top-[6px] h-[12px] w-[2px] rounded-full ${i <= current ? 'bg-ink' : 'bg-scale'}`}
-          />
-          <span
-            className={`desk:text-[16px] text-center text-[14px] leading-[1.25] font-semibold ${
-              i === current ? 'text-ink' : 'text-roast'
-            }`}
+    <div>
+      <p className='sr-only'>{t`Step ${at} of ${n}`}</p>
+      <ol aria-label={ariaLabel} className='m-0 flex list-none justify-center gap-2 p-0 sm:gap-0'>
+        {steps.map((step, i) => (
+          <li
+            key={step.id}
+            aria-current={i === current ? 'step' : undefined}
+            className='flex flex-col items-center sm:w-[112px]'
           >
-            {step.label}
-          </span>
-          {i === current && (
-            <span aria-hidden='true' className='bg-rust mt-2 h-[3px] w-[16px] rounded-full' />
-          )}
-        </li>
-      ))}
-    </ol>
+            <span
+              aria-hidden='true'
+              className={`h-[6px] w-[6px] rounded-full transition-colors duration-(--am-dur-hover) ${
+                i === current ? 'bg-cream' : i < current ? 'bg-faint' : 'bg-hair'
+              }`}
+            />
+            <span
+              className={`text-small mt-3 hidden text-center sm:block ${
+                i === current ? 'text-cream' : 'text-latte'
+              }`}
+            >
+              {step.label}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -110,7 +99,7 @@ function FinishStep({ joinSsid, pluginsPending, configureLater }) {
         )}
       </Note>
       {featured.length > 0 && (
-        <div className='mt-4 pl-5' role='radiogroup' aria-label={t`Selected profile`}>
+        <div className='mt-6 pl-5' role='radiogroup' aria-label={t`Selected profile`}>
           {featured.map(profile => (
             <ListRow
               key={profile.id}
@@ -119,11 +108,11 @@ function FinishStep({ joinSsid, pluginsPending, configureLater }) {
               selected={!!profile.selected}
               onClick={() => selectProfile(profile.id)}
             >
-              <span className='font-display text-ink block truncate text-[22px] leading-[1.2]'>
+              <span className='font-display text-figure-sm text-cream block truncate'>
                 {profile.label}
               </span>
               {profile.description && (
-                <span className='text-caption text-roast mt-1 block truncate font-medium'>
+                <span className='text-small text-latte mt-1 block truncate'>
                   {profile.description}
                 </span>
               )}
@@ -131,10 +120,10 @@ function FinishStep({ joinSsid, pluginsPending, configureLater }) {
           ))}
         </div>
       )}
-      <h2 className='text-h3 text-ink m-0 mt-10'>
+      <h2 className='font-display text-section text-cream m-0 mt-12 text-center'>
         <Trans>Learn more</Trans>
       </h2>
-      <Note className='mt-2'>
+      <Note className='mx-auto mt-2 text-center'>
         <Trans>The guides explain how to use and configure AnitaMate.</Trans>
       </Note>
       <Links className='mt-4'>
@@ -149,7 +138,7 @@ function FinishStep({ joinSsid, pluginsPending, configureLater }) {
           {t`Creating profiles`}
         </TextLink>
       </Links>
-      <Caption className='mt-6 font-medium'>
+      <Caption className='mt-8 text-center'>
         <Trans>You can run this wizard again any time from Settings, System.</Trans>
       </Caption>
       {configureLater && <MachineSetupReminder reconnect={!!joinSsid} />}
@@ -178,14 +167,15 @@ function MachineSetupReminder({ reconnect }) {
 function JoiningWifi({ ssid, configureLater }) {
   const host = `${getCachedSettings()?.mdnsName || 'gaggimate'}.local`;
   return (
-    <div className='max-w-form mx-auto w-full'>
-      <h1 className='text-h1-sm desk:text-h1 text-ink m-0'>
+    <div className='st-body mx-auto flex w-full max-w-[520px] flex-col items-center text-center'>
+      <BloomMark size={96} />
+      <h1 className='font-display text-title text-cream m-0 mt-8 text-balance'>
         <Trans>AnitaMate is joining {ssid}</Trans>
       </h1>
       <Note className='mt-4'>
         <Trans>
           The machine restarts and connects to your network. Connect this device to {ssid} as well,
-          then open <span className='text-ink'>http://{host}</span> or scan the QR code on the
+          then open <span className='text-cream'>http://{host}</span> or scan the QR code on the
           machine's display.
         </Trans>
       </Note>
@@ -360,21 +350,22 @@ export function SetupWizard() {
     (current === 'machine' && !machineSaved) ||
     (current === 'wifi' && !isWifiChoiceValid(wifi));
 
+  const skipSetup = current !== 'done' && (
+    <TextLink disabled={busy || pluginForm.saving} onClick={() => skip()}>
+      {t`Skip setup`}
+    </TextLink>
+  );
+
   return (
-    <div className='max-w-form mx-auto w-full'>
-      <div className='mb-8 flex items-baseline justify-end'>
-        {current !== 'done' && (
-          <TextLink disabled={busy || pluginForm.saving} onClick={() => skip()}>
-            {t`Skip setup`}
-          </TextLink>
-        )}
-      </div>
-      <StepRuler
+    <div className='st-body mx-auto w-full max-w-[520px]'>
+      <StepDots
         steps={steps}
         current={Math.min(step, stepIds.length - 1)}
         ariaLabel={t`Setup steps`}
       />
-      <h1 className='text-h1-sm desk:text-h1 text-ink m-0 mt-10 mb-6'>{headlines[current]}</h1>
+      <h1 className='font-display text-title text-cream m-0 mt-12 mb-4 text-center text-balance'>
+        {headlines[current]}
+      </h1>
 
       {current === 'tests' && <TestStep />}
       {current === 'machine' && (
@@ -402,15 +393,15 @@ export function SetupWizard() {
         </div>
       )}
 
-      <div className='mt-12 flex flex-wrap items-center gap-x-6 gap-y-3'>
+      <Links className='mt-12'>
         {current !== 'done' ? (
-          <Pill disabled={continueDisabled} onClick={next}>
+          <Capsule disabled={continueDisabled} onClick={next}>
             {busy ? t`Saving` : t`Continue`}
-          </Pill>
+          </Capsule>
         ) : (
-          <Pill disabled={busy} onClick={finish}>
+          <Capsule disabled={busy} onClick={finish}>
             {busy ? t`Saving` : joinWifi ? t`Finish and restart` : t`Start brewing`}
-          </Pill>
+          </Capsule>
         )}
         {step > 0 && (
           <TextLink disabled={busy || pluginForm.saving} onClick={() => setStep(step - 1)}>
@@ -418,7 +409,8 @@ export function SetupWizard() {
           </TextLink>
         )}
         {current === 'wifi' && <TextLink onClick={skipWifi}>{t`Skip`}</TextLink>}
-      </div>
+      </Links>
+      {skipSetup && <Links className='mt-8'>{skipSetup}</Links>}
     </div>
   );
 }

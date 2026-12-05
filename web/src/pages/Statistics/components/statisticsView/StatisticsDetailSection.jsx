@@ -8,7 +8,7 @@ import { PhaseStatistics } from '../PhaseStatistics';
 import { TrendChart } from '../TrendChart';
 import { ActivityHeatmap } from '../ActivityHeatmap';
 
-const STATISTICS_SECTION_TITLE_CLASS = 'text-xs font-semibold uppercase tracking-widest opacity-90';
+const STATISTICS_SECTION_TITLE_CLASS = 'text-[13px] font-normal opacity-90';
 
 function StatisticsDetailHeader({
   hasCompareStatistics,
@@ -30,7 +30,7 @@ function StatisticsDetailHeader({
 
   if (availableTabs.length > 1) {
     return (
-      <div role='tablist' className='tabs tabs-border'>
+      <div role='tablist' className='tabs tabs-border flex-wrap justify-center'>
         {availableTabs.map(tab => (
           <button
             key={tab.id}

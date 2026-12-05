@@ -1,5 +1,7 @@
-export const CHART_LABEL_FONT_FAMILY =
-  'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+import { FONTS } from '../../../../../ui/tokens.js';
+
+// Chart words in Nunito 400 like every v3 word (plan 2.6).
+export const CHART_LABEL_FONT_FAMILY = FONTS.sans;
 
 export function getChartLabelScale(chart) {
   const width = Number(chart?.width) || 0;

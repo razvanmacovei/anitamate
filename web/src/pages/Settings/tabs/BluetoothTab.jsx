@@ -5,7 +5,7 @@ import { msg } from '@lingui/core/macro';
 import { machine, updateScaleState } from '../../../services/ApiService.js';
 import { scaleModelName } from '../../../utils/scaleModels.js';
 import { Field, Select } from '../../../ui/Field.jsx';
-import { Pill, TextLink } from '../../../ui/Controls.jsx';
+import { Capsule, TextLink } from '../../../ui/Controls.jsx';
 import { Glyph } from '../../../ui/Glyph.jsx';
 import { ListRow } from '../../../ui/ListRow.jsx';
 import { Numeral } from '../../../ui/Numeral.jsx';
@@ -217,15 +217,8 @@ export function BluetoothTab() {
       title={t`Bluetooth scales`}
       help={t`Scan for scales near the machine to connect one. The list refreshes every 10 seconds.`}
     >
-      <div className='flex flex-wrap items-center gap-x-6 gap-y-3 py-4'>
-        <Pill onClick={onScan} disabled={isScanning || mode === 0}>
-          {scanning ? t`Scanning` : t`Scan`}
-        </Pill>
-        {scanning && <Caption role='status'>{t`Looking for scales nearby`}</Caption>}
-      </div>
-
       {mode > 0 && connectError && (
-        <div className='flex flex-wrap items-baseline gap-x-[22px] gap-y-2 py-2'>
+        <div className='flex flex-col items-center gap-2 py-2 text-center'>
           <InlineNotice tone='error'>
             {errorAddress ? t`Could not connect to ${errorAddress}.` : t`The scan failed.`}{' '}
             {errorMessage ? i18n._(errorMessage) : t`Connecting to the scale failed.`}
@@ -234,7 +227,7 @@ export function BluetoothTab() {
         </div>
       )}
       {mode > 0 && disconnected && (
-        <div className='flex flex-wrap items-baseline gap-x-[22px] gap-y-2 py-2'>
+        <div className='flex flex-col items-center gap-2 py-2 text-center'>
           <InlineNotice tone='warning'>
             {t`${scaleName} disconnected.`}{' '}
             {t`AnitaMate reconnects once the scale is switched on and in range.`}
@@ -261,7 +254,7 @@ export function BluetoothTab() {
           <Trans>Switch the scale on, keep it near the machine and scan.</Trans>
         </EmptyState>
       ) : (
-        <ul className='m-0 list-none p-0'>
+        <ul className='m-0 mt-2 list-none p-0'>
           {scaleData.map(scale => (
             <li key={scale.uuid}>
               <ScaleRow
@@ -275,10 +268,26 @@ export function BluetoothTab() {
           ))}
         </ul>
       )}
+
+      <Links className='pt-8 pb-2'>
+        <Capsule kind='glass' onClick={onScan} disabled={isScanning || mode === 0}>
+          {scanning ? t`Scanning` : t`Scan`}
+        </Capsule>
+      </Links>
+      {scanning && (
+        <Caption role='status' className='pb-2 text-center'>
+          {t`Looking for scales nearby`}
+        </Caption>
+      )}
     </Section>
   );
 }
 
+/**
+ * One scale. The saved or connected one is the centre of the tab: its name in Fraunces, centred,
+ * with a sage dot when connected, the facts in latte under it and the words below. Scales found by
+ * a scan are plain rows with "Connect" on the right.
+ */
 function ScaleRow({ scale, connectingUuid, forgettingUuid, onConnect, onForget }) {
   const { t } = useLingui();
   const model = scaleModelName(scale.name);
@@ -292,52 +301,54 @@ function ScaleRow({ scale, connectingUuid, forgettingUuid, onConnect, onForget }
       : scale.saved
         ? t({ message: 'Saved', context: 'scale state' })
         : null;
-  return (
-    <ListRow
-      align='start'
-      trailing={
-        <Links className='justify-end pt-1'>
-          {!scale.connected && !scale.outOfRange && (
-            <TextLink
-              tone='ink'
-              onClick={() => onConnect(scale.uuid)}
-              disabled={!!connectingUuid || !!forgettingUuid}
-            >
-              {connectingUuid === scale.uuid ? t`Connecting` : t`Connect`}
-            </TextLink>
-          )}
-          {scale.saved && (
-            <TextLink tone='rust' onClick={() => onForget(scale.uuid)} disabled={!!forgettingUuid}>
-              {forgettingUuid === scale.uuid ? t`Forgetting` : t`Forget`}
-            </TextLink>
-          )}
-        </Links>
-      }
+  const detail = model ? scale.name : scale.uuid;
+
+  const connect = !scale.connected && !scale.outOfRange && (
+    <TextLink
+      tone='cream'
+      onClick={() => onConnect(scale.uuid)}
+      disabled={!!connectingUuid || !!forgettingUuid}
     >
-      <span className='flex items-center gap-2'>
+      {connectingUuid === scale.uuid ? t`Connecting` : t`Connect`}
+    </TextLink>
+  );
+
+  if (!scale.saved) {
+    return (
+      <ListRow trailing={connect}>
+        <span className='text-body text-cream block truncate'>{name}</span>
+        <span className='text-small text-latte block break-all'>{detail}</span>
+      </ListRow>
+    );
+  }
+
+  return (
+    <div className='flex flex-col items-center pt-2 pb-6 text-center'>
+      <span className='inline-flex items-center gap-3'>
         {scale.connected && (
-          <span
-            className='bg-sage inline-block h-[7px] w-[7px] flex-none rounded-full'
-            aria-hidden='true'
-          />
+          <span className='bg-sage h-[7px] w-[7px] flex-none rounded-full' aria-hidden='true' />
         )}
-        <span className='font-display text-ink truncate text-[21px] leading-[1.2]'>{name}</span>
+        <span className='font-display text-section text-cream'>{name}</span>
       </span>
-      <span className='text-caption text-roast mt-1 block font-medium break-all'>
-        {model ? scale.name : scale.uuid}
-      </span>
+      <span className='text-small text-latte mt-2 break-all'>{detail}</span>
       {(state || battery !== null) && (
-        <span className='text-caption text-roast mt-1 flex flex-wrap items-center gap-x-3'>
+        <span className='text-small text-latte mt-1 flex flex-wrap items-baseline justify-center gap-x-3'>
           {state && <span>{state}</span>}
           {battery !== null && (
-            <span className='inline-flex items-center gap-1'>
-              {battery <= 9 && <Glyph name='alert' size={16} className='text-rust' />}
+            <span className='inline-flex items-baseline gap-1'>
+              {battery <= 9 && <Glyph name='alert' size={16} className='text-honey self-center' />}
               <span className='sr-only'>{t`Battery`}</span>
-              <Numeral value={battery} unit='%' className='text-figure-sm text-ink' />
+              <Numeral value={battery} unit='%' className='text-figure-sm text-cream' />
             </span>
           )}
         </span>
       )}
-    </ListRow>
+      <Links className='mt-4'>
+        {connect}
+        <TextLink tone='danger' onClick={() => onForget(scale.uuid)} disabled={!!forgettingUuid}>
+          {forgettingUuid === scale.uuid ? t`Forgetting` : t`Forget`}
+        </TextLink>
+      </Links>
+    </div>
   );
 }

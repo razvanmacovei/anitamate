@@ -53,7 +53,7 @@ export function AnalysisTableHeader({
 }) {
   return (
     <thead>
-      <tr className='border-base-content/10 border-b-2'>
+      <tr className='border-line border-b'>
         {!compareMode && (
           <th
             className={`w-10 border-r px-2 py-2 text-center select-none ${subtleDividerClass} ${tableHeaderTextClass}`}
@@ -90,7 +90,7 @@ export function AnalysisTableHeader({
               <span className='ml-auto flex max-w-[6.75rem] items-center justify-end gap-1.5 text-right leading-tight'>
                 <FontAwesomeIcon
                   icon={columnVisual.icon}
-                  className='shrink-0 text-xs'
+                  className='shrink-0 text-[13px]'
                   style={{ color: columnVisual.color }}
                 />
                 <span className='min-w-0 break-words whitespace-normal'>
@@ -183,13 +183,13 @@ export function StatusBadge({ label, colorClass = '', style = {}, details }) {
     isOpen && details ? (
       <div
         ref={popoverRef}
-        className='bg-base-100/95 border-base-content/10 text-base-content z-[10000] overflow-y-auto rounded-lg border p-2.5 text-xs leading-relaxed font-normal tracking-normal normal-case shadow-xl backdrop-blur-md'
+        className='bg-deep border-hair text-cream z-[10000] overflow-y-auto rounded-lg border p-2.5 text-[13px] leading-relaxed font-normal tracking-normal normal-case'
         style={popoverStyle || { position: 'absolute', visibility: 'hidden' }}
       >
-        <p className='text-base-content/90 mb-1 text-[12px] leading-tight font-medium tracking-normal'>
+        <p className='text-latte mb-1 text-[13px] leading-tight font-normal tracking-normal'>
           {label}
         </p>
-        <p className='text-base-content/55 leading-relaxed font-normal'>{details}</p>
+        <p className='text-latte leading-relaxed font-normal'>{details}</p>
       </div>
     ) : null;
 
@@ -198,13 +198,13 @@ export function StatusBadge({ label, colorClass = '', style = {}, details }) {
       <button
         ref={triggerRef}
         type='button'
-        className={`relative inline-flex items-center gap-1 rounded-t-md rounded-b-none border border-b-0 px-2.5 pt-1 pb-2 text-xs leading-none font-medium tracking-tight transition-[filter,background-color] duration-150 select-none hover:brightness-105 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none ${colorClass}`}
+        className={`relative inline-flex items-center gap-1 rounded-t-md rounded-b-none border border-b-0 px-2.5 pt-1 pb-2 text-[13px] leading-none font-normal tracking-tight transition-[filter,background-color] duration-150 select-none hover:brightness-105 focus-visible:ring-2 focus-visible:ring-current focus-visible:outline-none ${colorClass}`}
         style={style}
         aria-expanded={isOpen}
         onClick={() => setIsOpen(current => !current)}
       >
         <span>{label}</span>
-        <FontAwesomeIcon icon={faCircleInfo} className='text-[10px] opacity-80' />
+        <FontAwesomeIcon icon={faCircleInfo} className='text-[13px] opacity-80' />
       </button>
       {globalThis.document?.body ? createPortal(popoverContent, globalThis.document.body) : null}
     </>

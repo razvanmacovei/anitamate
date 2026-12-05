@@ -4,7 +4,7 @@ import { machine } from '../../services/ApiService.js';
 import { PHASE } from '../../components/PumpFlowCalibration/constants.js';
 import { usePumpFlowCalibration } from '../../components/PumpFlowCalibration/usePumpFlowCalibration.js';
 import { Field } from '../Field.jsx';
-import { TextLink } from '../Controls.jsx';
+import { Capsule, TextLink } from '../Controls.jsx';
 import { Glyph } from '../Glyph.jsx';
 import { Numeral } from '../Numeral.jsx';
 import { Caption, Links, Note } from './parts.jsx';
@@ -12,22 +12,22 @@ import { Caption, Links, Note } from './parts.jsx';
 const connected = computed(() => machine.value.connected);
 
 const TONE = {
-  err: 'text-rust',
-  ok: 'text-ink',
-  warn: 'text-roast',
+  err: 'text-honey',
+  ok: 'text-cream',
+  warn: 'text-latte',
 };
 
-/** The progress log as plain lines; failures carry the rust "!" (no terminal panel, no box). */
+/** The progress log as plain lines; failures carry the honey alert (no terminal panel, no box). */
 function Log({ logs }) {
   return (
     <ol
-      className='m-0 mt-3 flex max-h-56 list-none flex-col gap-1 overflow-auto p-0'
+      className='m-0 mx-auto mt-4 flex max-h-56 w-fit max-w-full list-none flex-col gap-1 overflow-auto p-0'
       aria-live='polite'
     >
       {logs.map(l => (
         <li
           key={l.key}
-          className={`text-caption flex items-start gap-2 font-medium ${TONE[l.tone] || 'text-roast'}`}
+          className={`text-small flex items-start gap-2 ${TONE[l.tone] || 'text-latte'}`}
         >
           {l.tone === 'err' ? (
             <Glyph name='alert' size={16} className='mt-[1px] flex-none' />
@@ -54,13 +54,13 @@ function parseCoeffs(value) {
 /** The pump coefficients as two figures with their pressure, never as one raw "X,Y" string. */
 function Coefficients({ value }) {
   const coeffs = parseCoeffs(value);
-  if (!coeffs) return <span className='text-label text-roast'>{value || '-'}</span>;
+  if (!coeffs) return <span className='text-body text-latte'>{value || '-'}</span>;
   const [low, high] = coeffs;
   const figure = v => (
-    <Numeral value={v} decimals={2} unit='ml/s' className='text-figure-sm text-ink' />
+    <Numeral value={v} decimals={2} unit='ml/s' className='text-figure-sm text-cream' />
   );
   return (
-    <span className='text-label text-roast flex flex-col items-end gap-1'>
+    <span className='text-body text-latte flex flex-col items-end gap-1 max-sm:items-center'>
       <span className='flex items-baseline gap-[0.35em]'>
         <Trans>{figure(low)} at 1 bar</Trans>
       </span>
@@ -77,8 +77,8 @@ function PressureResult({ title, a }) {
   const estimated = a.estimatedFlow.toFixed(3);
   return (
     <Field label={title} help={t`Measured ${actual} ml/s, estimated ${estimated} ml/s`}>
-      <span className='text-caption text-roast'>{t`factor`}</span>
-      <Numeral value={a.factor.toFixed(4)} className='text-figure-sm text-ink' />
+      <span className='text-small text-latte'>{t`factor`}</span>
+      <Numeral value={a.factor.toFixed(4)} className='text-figure-sm text-cream' />
     </Field>
   );
 }
@@ -100,7 +100,7 @@ export function PumpFlowCalibration({ currentCoeffs, onApplied }) {
     <div>
       {phase === PHASE.IDLE && (
         <>
-          <Note className='mt-1'>
+          <Note className='mx-auto mt-1 text-center text-balance'>
             <Trans>
               Put a cup on a scale under the steam wand. Close the steam valve just enough for the
               machine to reach the target pressure in each Build phase. During the shot, adjust the
@@ -115,7 +115,7 @@ export function PumpFlowCalibration({ currentCoeffs, onApplied }) {
       )}
 
       {busy && (
-        <Note role='status' className='mt-1'>
+        <Note role='status' className='mx-auto mt-1 text-center'>
           {phase === PHASE.RUNNING ? t`Running the calibration shot` : t`Analysing the shot`}
         </Note>
       )}
@@ -135,20 +135,20 @@ export function PumpFlowCalibration({ currentCoeffs, onApplied }) {
         </div>
       )}
 
-      <Links className='mt-4'>
+      <Links className='mt-6'>
         {phase === PHASE.IDLE && (
-          <TextLink tone='ink' disabled={!connected.value} onClick={start}>
+          <Capsule kind='glass' disabled={!connected.value} onClick={start}>
             {t`Start calibration`}
-          </TextLink>
+          </Capsule>
         )}
         {phase === PHASE.IDLE && !connected.value && (
           <Caption>{t`Not connected to the machine`}</Caption>
         )}
         {phase === PHASE.DONE && !saved && (
           <>
-            <TextLink tone='ink' disabled={saving} onClick={apply}>
+            <Capsule disabled={saving} onClick={apply}>
               {saving ? t`Saving` : t`Save to the machine`}
-            </TextLink>
+            </Capsule>
             <TextLink disabled={saving} onClick={() => reset()}>
               {t`Discard`}
             </TextLink>
@@ -162,9 +162,9 @@ export function PumpFlowCalibration({ currentCoeffs, onApplied }) {
         )}
         {phase === PHASE.ERROR && (
           <>
-            <TextLink tone='ink' onClick={start}>
+            <Capsule kind='glass' onClick={start}>
               {t`Try again`}
-            </TextLink>
+            </Capsule>
             <TextLink onClick={() => reset()}>{t`Back`}</TextLink>
           </>
         )}

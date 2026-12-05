@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { useLingui } from '@lingui/react/macro';
-import { GmLogoIcon } from '../../components/GmLogoIcon.jsx';
+import { BloomMark } from '../bloom/BloomMark.jsx';
 import { isApp } from '../../app/platform.js';
 import { MachineSwitcher } from '../../app/MachineSwitcher.jsx';
 import { Tabs } from '../Tabs.jsx';
@@ -28,15 +28,17 @@ export function sectionOf(path = '/') {
 }
 
 /**
- * Width of the centred page column for a route (tokens `--am-page-*`): wide (dashboard, profiles,
- * analyzer, statistics), split (settings index plus form), text (history, app settings), form
- * (setup wizard). The shell renders every page inside it, so pages only fill their column.
+ * Width of the centred page column for a route (tokens `--am-page-*`, plan 2.7): text 640 (the
+ * machine, profiles, history, settings), form 520 (setup wizard), wide 1120 (analyzer, statistics,
+ * the dev gallery). The machine's Stage (520) centres itself inside its 640 column, so the
+ * sections under it get the full 640. The shell renders every page inside the column, so pages
+ * only fill it.
  */
 export function pageWidthOf(path = '/', setup = false) {
   if (setup || path.startsWith('/setup')) return 'form';
-  if (path.startsWith('/app-settings') || path.startsWith('/history')) return 'text';
-  if (sectionOf(path) === 'settings') return 'split';
-  return 'wide';
+  if (path.startsWith('/analyzer') || path.startsWith('/statistics') || path.startsWith('/_ui'))
+    return 'wide';
+  return 'text';
 }
 
 function shotsViewOf(path) {
@@ -63,7 +65,8 @@ function useNavItems(update) {
 }
 
 /**
- * "Shots" title with the History / Analyzer / Statistics words (spec 5.5). Rendered by the shell
+ * The History / Analyzer / Statistics words, centred under the header (plan 6). The "Shots" h1 is
+ * visually hidden: the section word in the nav already says where you are. Rendered by the shell
  * above the three pages, so the pages themselves start below it.
  */
 export function ShotsNav({ path }) {
@@ -71,13 +74,12 @@ export function ShotsNav({ path }) {
   return (
     <PageTitle
       title={t`Shots`}
-      className='mb-6'
+      className='am-shots-nav'
       below={
         <Tabs
           variant='nav'
           ariaLabel={t`Shots`}
           value={shotsViewOf(path)}
-          className='gap-7'
           items={[
             { value: 'history', href: '/history', label: t`History` },
             { value: 'analyzer', href: '/analyzer', label: t`Analyzer` },
@@ -90,9 +92,10 @@ export function ShotsNav({ path }) {
 }
 
 /**
- * The app frame (spec 5.2): header with logo, wordmark, the four section words (desktop) and the
- * live status; a bottom word bar on phones; the page in <main> with the spec's gutters. The setup
- * wizard gets the bare header (no nav, no status).
+ * The app frame (plan 6): a quiet header with the static Bloom mark and "AnitaMate" (left), the
+ * four section words centred (from 600 px), and the status row of glyphs (right); under 600 px the
+ * words move to an opaque band at the bottom. The page sits in <main>, in one centred column. The
+ * setup wizard gets the bare frame (mark and wordmark centred, no nav, no status).
  *
  * @param {object} props
  * @param {boolean} [props.setup] force the bare setup frame (setup wizard is showing)
@@ -125,10 +128,10 @@ export function AppShell({ setup = false, children }) {
       </a>
       <header className='am-header'>
         <a href='/' className='am-brand' aria-label={t`AnitaMate, machine`}>
-          <span className='am-brand__logo'>
-            <GmLogoIcon />
+          <BloomMark size={28} fill={0.2} className='am-brand__mark' />
+          <span className='am-brand__word' aria-hidden='true'>
+            AnitaMate
           </span>
-          <span className='am-brand__word'>AnitaMate</span>
         </a>
         {!bare && (
           <Tabs
@@ -136,19 +139,13 @@ export function AppShell({ setup = false, children }) {
             ariaLabel={t`Sections`}
             items={items}
             value={section}
-            indexWidth={18}
             className='am-topnav'
           />
         )}
         {!bare && (
-          <>
-            <div className='am-header__status am-header__status--desk'>
-              <HeaderStatus status={status} />
-            </div>
-            <div className='am-header__status am-header__status--phone'>
-              <HeaderStatus status={status} compact />
-            </div>
-          </>
+          <div className='am-header__status'>
+            <HeaderStatus status={status} />
+          </div>
         )}
       </header>
 
@@ -175,7 +172,7 @@ export function AppShell({ setup = false, children }) {
             ariaLabel={t`Sections`}
             items={items}
             value={section}
-            indexWidth={18}
+            centered={false}
             className='am-bottom-nav__tabs'
           />
         </div>

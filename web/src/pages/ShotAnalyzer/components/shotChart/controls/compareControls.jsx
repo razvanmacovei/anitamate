@@ -19,10 +19,10 @@ function CompareShotLegend({ compareShotLegendItems, onCompareSwap }) {
         const shotNumber = item.shotNumber || '';
         return (
           <Fragment key={item.label}>
-            <div className='text-base-content/70 inline-flex min-w-0 items-center gap-1 text-xs font-normal'>
+            <div className='text-latte inline-flex min-w-0 items-center gap-1 text-[13px] font-normal'>
               <span
                 className={[
-                  'analyzer-compare-shot-badge inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs leading-none font-semibold tabular-nums',
+                  'analyzer-compare-shot-badge inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[13px] leading-none font-normal tabular-nums',
                   item.shotNumber === 2 ? 'analyzer-compare-shot-badge--striped' : '',
                 ]
                   .filter(Boolean)
@@ -66,10 +66,8 @@ function CompareAnnotationToggle({
         type='button'
         onClick={onCompareAnnotationsToggle}
         className={getAnalyzerTextButtonClasses({
-          className: `h-6 min-h-0 px-2 text-xs font-medium ${
-            compareAnnotationsEnabled
-              ? 'bg-base-content/8 text-base-content/80'
-              : 'text-base-content/55'
+          className: `h-6 min-h-0 px-2 text-[13px] font-normal ${
+            compareAnnotationsEnabled ? 'bg-glass-soft text-latte' : 'text-latte'
           }`,
         })}
         aria-pressed={compareAnnotationsEnabled}
@@ -93,7 +91,7 @@ export function CompareSelect({ onChange, options, title, value, widthClass }) {
           value={value}
           onChange={event => onChange(event.currentTarget.value)}
           className={getAnalyzerSurfaceTriggerClasses({
-            className: `${ANALYZER_COMPACT_CONTROL_HEIGHT_CLASS} ${widthClass} appearance-none rounded-md border-0 bg-transparent px-2.5 pr-6 text-xs font-medium shadow-none outline-none`,
+            className: `${ANALYZER_COMPACT_CONTROL_HEIGHT_CLASS} ${widthClass} appearance-none rounded-md border-0 bg-transparent px-2.5 pr-6 text-[13px] font-normal shadow-none outline-none`,
           })}
           title={title}
         >
@@ -103,7 +101,7 @@ export function CompareSelect({ onChange, options, title, value, widthClass }) {
             </option>
           ))}
         </select>
-        <span className='text-base-content/60 pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-xs'>
+        <span className='text-latte pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[13px]'>
           <FontAwesomeIcon icon={faChevronDown} />
         </span>
       </div>

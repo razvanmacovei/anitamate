@@ -3,7 +3,7 @@ import { computed } from '@preact/signals';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ApiServiceContext, machine } from '../../../services/ApiService.js';
 import { Field, Input } from '../../../ui/Field.jsx';
-import { TextLink } from '../../../ui/Controls.jsx';
+import { Capsule, TextLink } from '../../../ui/Controls.jsx';
 import { Numeral } from '../../../ui/Numeral.jsx';
 import { Ruler } from '../../../ui/Ruler.jsx';
 import { Sparkline } from '../../../ui/ListRow.jsx';
@@ -14,7 +14,7 @@ import { PumpFlowCalibration } from '../../../ui/settings/PumpFlowCalibration.js
 
 const temperature = computed(() => machine.value.status.currentTemperature);
 
-/** The boiler curve since autotune started, as a caramel trace: watch it rise and bend. */
+/** The boiler curve since autotune started, as a honey trace: watch it rise and bend. */
 function TemperatureTrace({ since, width }) {
   const { t } = useLingui();
   const samples = machine.value.history.filter(
@@ -30,7 +30,7 @@ function TemperatureTrace({ since, width }) {
       max={hi - lo}
       width={width}
       height={72}
-      tone='caramel'
+      tone='honey'
       label={t`Boiler temperature since the start, ${lo} to ${hi} °C`}
       className='mt-4 block'
     />
@@ -47,24 +47,23 @@ function AutotuneProgress({ startedAt, duration }) {
   }, []);
   const elapsed = Math.max(0, Math.round((now - startedAt) / 1000));
   return (
-    <div className='mt-3' role='status'>
-      <div className='flex flex-wrap items-end gap-x-8 gap-y-4'>
-        <Numeral
-          value={Number.isFinite(temperature.value) ? temperature.value : null}
-          decimals={1}
-          unit='°C'
-          className='text-h1 text-ink'
-          label={t`Boiler temperature`}
-        />
-        <Ruler
-          value={elapsed / duration}
-          width={desk ? 300 : 200}
-          label={<Numeral value={elapsed} unit='s' className='text-figure-sm text-roast' />}
-          ariaLabel={t`${elapsed} of at most ${duration} seconds`}
-        />
-      </div>
+    <div className='mt-3 flex flex-col items-center text-center' role='status'>
+      <Numeral
+        value={Number.isFinite(temperature.value) ? temperature.value : null}
+        decimals={1}
+        deg
+        className='text-hero text-cream'
+        label={t`Boiler temperature`}
+      />
+      <Ruler
+        value={elapsed / duration}
+        width={desk ? 300 : 220}
+        label={<Numeral value={elapsed} unit='s' className='text-figure-sm text-latte' />}
+        ariaLabel={t`${elapsed} of at most ${duration} seconds`}
+        className='mt-8'
+      />
       <TemperatureTrace since={startedAt} width={desk ? 420 : 300} />
-      <Note className='mt-4'>
+      <Note className='mt-6 text-balance'>
         <Trans>
           Tuning the heater. The boiler heats at full power until its temperature curve bends, then
           the SIMC rule works out the PID gains. This usually takes 1 to 3 minutes.
@@ -126,19 +125,21 @@ export function CalibrationTab({ form, commit }) {
   const idle = !autotuneActive && !autotuneResult && !autotuneFailed;
 
   return (
-    <div className='flex flex-col gap-7'>
+    <div className='desk:gap-12 flex flex-col gap-10'>
       <Section title={t`PID autotune`}>
         {autotuneActive && (
           <AutotuneProgress startedAt={autotuneStartedAt} duration={autotuneTime} />
         )}
 
         {autotuneResult && (
-          <div role='status'>
-            <Note className='mt-1'>
+          <div role='status' className='text-center'>
+            <Note className='mx-auto mt-1'>
               <Trans>Autotune finished and saved the new PID gains.</Trans>
             </Note>
             <Field label={t`New gains`} help={t`Kp, Ki, Kd`}>
-              <span className='font-display text-ink text-[21px] break-all'>{autotuneResult}</span>
+              <span className='font-display text-figure-sm text-cream break-all'>
+                {autotuneResult}
+              </span>
             </Field>
             <Links>
               <TextLink onClick={() => setAutotuneResult(null)}>{t`Done`}</TextLink>
@@ -154,7 +155,7 @@ export function CalibrationTab({ form, commit }) {
                 test, or start with a cold boiler.
               </Trans>
             </InlineNotice>
-            <Links className='mt-4'>
+            <Links className='mt-6'>
               <TextLink onClick={() => setAutotuneFailed(false)}>{t`Try again`}</TextLink>
             </Links>
           </div>
@@ -224,10 +225,10 @@ export function CalibrationTab({ form, commit }) {
                 />
               )}
             </Field>
-            <Links className='mt-2'>
-              <TextLink tone='ink' disabled={invalid} onClick={onStartAutotune}>
+            <Links className='mt-6'>
+              <Capsule kind='glass' disabled={invalid} onClick={onStartAutotune}>
                 {t`Start autotune`}
-              </TextLink>
+              </Capsule>
             </Links>
           </>
         )}

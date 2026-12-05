@@ -79,7 +79,7 @@ export function GeneralTab({ form, set, profiles }) {
   const standbyOn = !!form.standbyDisplayEnabled;
 
   return (
-    <div className='flex flex-col gap-7'>
+    <div className='desk:gap-12 flex flex-col gap-10'>
       {!headless.value && (
         <Section title={t`Display`}>
           <Field label={t`Brightness`} help={t`Main and standby, 1 to 16`}>
@@ -377,7 +377,7 @@ export function GeneralTab({ form, set, profiles }) {
 
       {isApp ? (
         <Section title={t`This phone`}>
-          <Note className='mt-2'>
+          <Note className='mx-auto mt-2 text-center'>
             <Trans>Settings for this phone, like notifications, are in the app settings.</Trans>
           </Note>
           <Links className='mt-4'>

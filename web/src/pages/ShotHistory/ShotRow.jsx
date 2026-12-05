@@ -1,10 +1,10 @@
 import { useCallback, useContext, useEffect, useId, useState } from 'preact/hooks';
-import { Trans, useLingui } from '@lingui/react/macro';
+import { useLingui } from '@lingui/react/macro';
 import { ApiServiceContext } from '../../services/ApiService.js';
 import { visualizerService } from '../../services/VisualizerService.js';
 import { downloadJson } from '../../utils/download.js';
 import { ListRow, Sparkline } from '../../ui/ListRow.jsx';
-import { Numeral, Pair } from '../../ui/Numeral.jsx';
+import { Pair } from '../../ui/Numeral.jsx';
 import { TextLink } from '../../ui/Controls.jsx';
 import { Choice } from '../../ui/Tabs.jsx';
 import { Field, Input, TextArea } from '../../ui/Field.jsx';
@@ -12,6 +12,7 @@ import { ErrorState, Loading } from '../../ui/States.jsx';
 import { useReducedMotion } from '../../ui/useMediaQuery.js';
 import { RecorderChart, RecorderLegend } from '../../ui/RecorderChart.jsx';
 import ConfirmDeleteModal from './ConfirmDeleteModal.jsx';
+import { FigureRow, RatingDots } from './FigureRow.jsx';
 import { VisualizerUploadDialog } from './VisualizerUploadDialog.jsx';
 import { toExportShot } from './exportShot.js';
 import { useShotNotes } from './useShotNotes.js';
@@ -54,13 +55,9 @@ function dateLabel(shot) {
   });
 }
 
-function upperFirst(text) {
-  return text ? text.charAt(0).toLocaleUpperCase() + text.slice(1) : text;
-}
-
 /**
- * One shot in the history (spec 5.5): caption "07:48, Classic 9 bar", figures "28 s  36.4 g" in
- * Fraunces 28 without a separator, an ink sparkline of the pressure trace on the right. A tap
+ * One shot in the history (plan 7.3): latte caption "07:48, Classic 9 bar" over cream figures
+ * "28 s  36.4 g" and the rating dots, a latte sparkline of the pressure trace on the right. A tap
  * expands it in place (grid rows 0fr to 1fr, 220 ms ease-out); only one row is open at a time.
  */
 export function ShotRow({
@@ -100,12 +97,7 @@ export function ShotRow({
   const profile = shot.profile || t`Unknown profile`;
   const time = timeLabel(shot, hour12);
   const when = grouped ? time : [dateLabel(shot), time].filter(Boolean).join(' ');
-  const caption = [
-    when || t`Shot ${shot.id}`,
-    profile,
-    shot.rating > 0 ? t`rated ${shot.rating} of 5` : null,
-    shot.incomplete ? t`incomplete` : null,
-  ]
+  const caption = [when || t`Shot ${shot.id}`, profile, shot.incomplete ? t`incomplete` : null]
     .filter(Boolean)
     .join(', ');
   const seconds = durationSeconds(shot);
@@ -122,13 +114,21 @@ export function ShotRow({
           <Sparkline
             points={shot.loaded ? sparkPoints(shot) : []}
             max={12}
-            tone='ink'
             label={shot.loaded ? t`Pressure trace` : undefined}
           />
         }
       >
-        <span className='text-caption text-roast block truncate'>{caption}</span>
-        <Pair separator={false} size={28} className='text-ink mt-1.5 block' items={figures} />
+        <span className='text-small text-latte block truncate'>{caption}</span>
+        <span className='mt-1.5 flex items-baseline gap-4'>
+          <Pair separator={false} size={desk ? 26 : 22} className='text-cream' items={figures} />
+          {shot.rating > 0 && (
+            <RatingDots
+              value={shot.rating}
+              label={t`rated ${shot.rating} of 5`}
+              className='self-center'
+            />
+          )}
+        </span>
       </ListRow>
       <div
         id={detailId}
@@ -221,16 +221,11 @@ function ShotDetail({ shot, desk, onLoad, onDelete, onNotesChanged }) {
   const dose = toNumber(notes?.doseIn);
   const ratio = toNumber(notes?.ratio);
   const peak = peakPressure(shot);
-  const summary = [];
-  if (dose) {
-    summary.push(
-      <Trans key='dose'>
-        From <Numeral value={dose} decimals={1} unit='g' className='text-ink text-[22px]' />
-      </Trans>,
-    );
-  }
-  if (ratio) summary.push(t`ratio 1 : ${ratio.toFixed(1)}`);
-  if (peak) summary.push(t`peak ${peak.toFixed(1)} bar`);
+  const summary = [
+    dose ? { label: t`Dose in`, value: dose, decimals: 1, unit: 'g' } : null,
+    ratio ? { label: t`Ratio`, value: `1:${ratio.toFixed(1)}` } : null,
+    peak ? { label: t`Peak`, value: peak, decimals: 1, unit: 'bar' } : null,
+  ].filter(Boolean);
 
   const meta = [
     t`Shot ${shot.id}`,
@@ -282,19 +277,9 @@ function ShotDetail({ shot, desk, onLoad, onDelete, onNotesChanged }) {
         </>
       )}
 
-      {summary.length > 0 && (
-        <p className='text-body text-roast mt-4'>
-          {summary.map((part, i) => (
-            <span key={i}>
-              {i > 0 && ', '}
-              {i === 0 && typeof part === 'string' ? upperFirst(part) : part}
-            </span>
-          ))}
-          .
-        </p>
-      )}
+      {summary.length > 0 && <FigureRow items={summary} size={22} className='mt-6' />}
 
-      <div className='mt-4'>
+      <div className='mt-6'>
         <TextArea
           aria-label={t`Notes`}
           placeholder={t`Notes on this shot`}
@@ -306,7 +291,7 @@ function ShotDetail({ shot, desk, onLoad, onDelete, onNotesChanged }) {
           onInput={e => update('notes', e.currentTarget.value)}
           onBlur={flush}
         />
-        <div className='mt-2 flex min-h-6 items-baseline justify-between gap-4'>
+        <div className='mt-3 flex min-h-6 flex-wrap items-baseline justify-center gap-x-6 gap-y-1'>
           <TextLink
             onClick={() => setDetails(v => !v)}
             disabled={!notes}
@@ -315,7 +300,7 @@ function ShotDetail({ shot, desk, onLoad, onDelete, onNotesChanged }) {
             {details ? t`Hide details` : t`Rating and details`}
           </TextLink>
           <span
-            className={`text-caption ${status === 'error' ? 'text-rust' : 'text-roast'}`}
+            className={`text-small ${status === 'error' ? 'text-coral' : 'text-latte'}`}
             aria-live='polite'
           >
             {statusText}
@@ -328,7 +313,7 @@ function ShotDetail({ shot, desk, onLoad, onDelete, onNotesChanged }) {
 
       {details && notes && <NotesFields notes={notes} update={update} flush={flush} />}
 
-      <div className='mt-5 flex flex-wrap items-baseline gap-x-8 gap-y-4'>
+      <div className='mt-6 flex flex-wrap items-baseline justify-center gap-x-8 gap-y-4'>
         <TextLink href={`/analyzer/internal/${shot.id}`}>{t`Open in analyzer`}</TextLink>
         <TextLink onClick={onExport} disabled={!shot.loaded}>
           {t`Export`}
@@ -336,11 +321,11 @@ function ShotDetail({ shot, desk, onLoad, onDelete, onNotesChanged }) {
         <TextLink onClick={() => setUploadOpen(true)} disabled={!canUpload}>
           {t`Upload to Visualizer`}
         </TextLink>
-        <TextLink tone='rust' onClick={() => setConfirmDelete(true)}>
+        <TextLink tone='danger' onClick={() => setConfirmDelete(true)}>
           {t`Delete`}
         </TextLink>
       </div>
-      <p className='text-caption text-roast mt-4'>{meta}</p>
+      <p className='text-small text-latte mt-4 text-center'>{meta}</p>
 
       <VisualizerUploadDialog
         open={uploadOpen}
@@ -377,7 +362,7 @@ function NotesFields({ notes, update, flush }) {
           className='gap-5'
           items={[1, 2, 3, 4, 5].map(n => ({
             value: n,
-            label: <span className='font-display text-[19px]'>{n}</span>,
+            label: <span className='font-display text-[20px]'>{n}</span>,
             ariaLabel: t`${n} of 5`,
           }))}
         />

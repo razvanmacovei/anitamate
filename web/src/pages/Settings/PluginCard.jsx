@@ -60,7 +60,7 @@ function MahlkonigRecipeProfiles({ form, set }) {
           </Field>
         );
       })}
-      <Note className='pt-1'>
+      <Note className='mx-auto pt-1 text-center'>
         {lastRecipe
           ? t`Your grinder last ground recipe ${lastRecipe}.`
           : t`Grind once with GbS to see which recipe number your grinder reports.`}{' '}
@@ -72,7 +72,7 @@ function MahlkonigRecipeProfiles({ form, set }) {
 
 const DAY_INDEXES = [0, 1, 2, 3, 4, 5, 6];
 
-/** Days of a wake-up time as words: on = ink with a rust index, off = roast. */
+/** Days of a wake-up time as letters: on = cream with the cream dot (like Tabs), off = latte. */
 function DayWords({ days, onToggle, disabled }) {
   const { t } = useLingui();
   const names = [
@@ -103,16 +103,16 @@ function DayWords({ days, onToggle, disabled }) {
           aria-label={names[i]}
           title={names[i]}
           disabled={disabled}
-          className={`relative inline-flex h-11 w-8 items-center justify-center border-0 bg-transparent p-0 font-sans text-[16px] font-semibold ${
-            days[i] ? 'text-ink' : 'text-roast'
-          } disabled:text-grad`}
+          className={`relative inline-flex h-11 w-8 items-center justify-center border-0 bg-transparent p-0 font-sans text-[16px] ${
+            days[i] ? 'text-cream' : 'text-latte'
+          } disabled:opacity-50`}
           onClick={() => onToggle(i)}
         >
           {letters[i]}
           {days[i] && (
             <span
               aria-hidden='true'
-              className='bg-rust absolute bottom-[4px] left-1/2 h-[3px] w-[12px] -translate-x-1/2 rounded-full'
+              className='bg-cream absolute bottom-[5px] left-1/2 h-[4px] w-[4px] -translate-x-1/2 rounded-full'
             />
           )}
         </button>
@@ -154,7 +154,7 @@ function WakeupSchedules({ enabled, schedules, setSchedules }) {
               />
               {schedules.length > 1 && (
                 <TextLink
-                  tone='rust'
+                  tone='danger'
                   disabled={!enabled}
                   onClick={() => setSchedules(schedules.filter((_, i) => i !== index))}
                 >
@@ -247,7 +247,7 @@ export function PluginCard({
   });
 
   return (
-    <div className='flex flex-col gap-7'>
+    <div className='desk:gap-12 flex flex-col gap-10'>
       <Section
         title={t`Wake up on a schedule`}
         toggle={toggle('autowakeupEnabled', t`Wake up on a schedule`)}
@@ -264,13 +264,16 @@ export function PluginCard({
 
       <Section title='HomeKit' toggle={toggle('homekit', t`HomeKit`)}>
         {form.homekit && (
-          <div className='flex flex-col items-start gap-4 pt-3'>
-            <img
-              src={homekitImage}
-              alt={t`HomeKit setup code`}
-              className='h-auto w-[180px] mix-blend-multiply'
-            />
-            <Note>
+          <div className='flex flex-col items-center gap-5 pt-3 text-center'>
+            {/* The black-on-white code label, drawn cream on a cream 7 % disc. */}
+            <span className='flex h-[220px] w-[220px] items-center justify-center rounded-full bg-[rgb(246_232_216/0.07)]'>
+              <img
+                src={homekitImage}
+                alt={t`HomeKit setup code`}
+                className='h-auto w-[160px] opacity-90 mix-blend-screen invert'
+              />
+            </span>
+            <Note className='text-balance'>
               <Trans>
                 Open the Home app on your iPhone or iPad, choose Add Accessory and enter the setup
                 code above.
@@ -351,25 +354,25 @@ export function PluginCard({
               label={t`Machine address for the grinder`}
               help={t`The grinder reaches AnitaMate here, so both must share a network (the E64 WS is 2.4 GHz only) and the address must not change: reserve it in your router.`}
             >
-              <span className='font-display text-ink text-[21px]'>
+              <span className='font-display text-figure-sm text-cream'>
                 {form.deviceIp || t`Not on Wi-Fi`}
               </span>
             </Field>
-            <Note className='pt-2'>
+            <Note className='mx-auto pt-2 text-center'>
               <Trans>
                 Pairing: AnitaMate shows up to the grinder as a Xenia machine. On the grinder, open
                 Settings, Connectivity, Machine To Machine, turn on Enable Xenia and type the
                 address above into Configuration. Automatic discovery does not find AnitaMate.
               </Trans>
             </Note>
-            <Note className='pt-3'>
+            <Note className='mx-auto pt-3 text-center'>
               <Trans>
                 Brewing: recipes with GbS on report each grind here; pressing the knob afterwards
                 starts the shot.
               </Trans>
             </Note>
             <MahlkonigRecipeProfiles form={form} set={set} />
-            <Caption className='pt-3 font-medium'>
+            <Caption className='mx-auto max-w-[60ch] pt-3 text-center'>
               <Trans>
                 AnitaMate is not affiliated with, endorsed by or supported by Mahlkönig or its
                 parent company, the Hemro Group. Mahlkönig, E64 WS, Grind-by-Sync and Xenia are
@@ -395,7 +398,7 @@ export function PluginCard({
             Publishes the machine's state to an MQTT broker, with Home Assistant discovery. For Home
             Assistant, the{' '}
             <a
-              className='am-link'
+              className='am-link am-link--inline'
               href='https://github.com/gaggimate/ha-integration'
               target='_blank'
               rel='noreferrer'

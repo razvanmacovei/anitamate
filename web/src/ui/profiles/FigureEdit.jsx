@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLingui } from '@lingui/react/macro';
-import { ActionCircle } from '../Controls.jsx';
+import { GlyphButton } from '../Controls.jsx';
 import { Numeral, formatFigure } from '../Numeral.jsx';
 import { roundTo } from './profileModel.js';
 
@@ -121,8 +121,8 @@ function TypeableFigure({
 }
 
 /**
- * Stepper with a typeable figure (spec 5.1: two 36 px secondary circles around a Fraunces 28
- * figure). Tap the figure to type an exact value.
+ * Stepper with a typeable figure (plan 3: bare − and + glyphs around a Fraunces 28 figure, a glass
+ * disc behind a glyph only while it is pressed). Tap the figure to type an exact value.
  *
  * @param {object} props
  * @param {number|null} props.value
@@ -136,7 +136,7 @@ function TypeableFigure({
  * @param {string} props.label accessible name of the value
  * @param {number} [props.size=28]
  * @param {number} [props.minWidth=84]
- * @param {number} [props.circle=36]
+ * @param {number} [props.circle=22] glyph size of − and +
  */
 export function FigureStepper({
   value,
@@ -150,7 +150,7 @@ export function FigureStepper({
   label,
   size = 28,
   minWidth = 64,
-  circle = 36,
+  circle = 22,
   disabled = false,
   autoEdit = false,
   onDone,
@@ -161,11 +161,10 @@ export function FigureStepper({
   const v = Number.isFinite(value) ? value : null;
   return (
     <span className={`am-stepper pf-stepper ${className}`}>
-      <ActionCircle
+      <GlyphButton
         glyph='minus'
-        kind='secondary'
         size={circle}
-        ariaLabel={t`Lower ${label}`}
+        label={t`Lower ${label}`}
         disabled={disabled || (v !== null && min != null && v <= min)}
         onClick={() => onChange(roundTo(clamp((v ?? 0) - step, min, max), step))}
       />
@@ -186,11 +185,10 @@ export function FigureStepper({
         disabled={disabled}
         id={id}
       />
-      <ActionCircle
+      <GlyphButton
         glyph='plus'
-        kind='secondary'
         size={circle}
-        ariaLabel={t`Raise ${label}`}
+        label={t`Raise ${label}`}
         disabled={disabled || (v !== null && max != null && v >= max)}
         onClick={() => onChange(roundTo(clamp((v ?? 0) + step, min, max), step))}
       />
@@ -199,8 +197,8 @@ export function FigureStepper({
 }
 
 /**
- * A figure inside a running sentence (the recipe sentence, spec 5.4): Fraunces with a 1.5 px
- * dashed scale underline that means "editable". Clicking it turns it into a stepper in place;
+ * A figure inside a running sentence (the recipe sentence, plan 7.2): Fraunces cream with a 1 px
+ * dashed `line` underline that means "editable". Clicking it turns it into a stepper in place;
  * it folds back when focus leaves, on Enter or on Escape.
  */
 export function InlineFigure({
@@ -252,7 +250,7 @@ export function InlineFigure({
           label={label}
           size={size}
           minWidth={0}
-          circle={30}
+          circle={20}
           autoEdit
           onDone={reason => {
             if (reason !== 'blur') close(reason);

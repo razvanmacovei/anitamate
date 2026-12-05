@@ -4,6 +4,7 @@ import { msg } from '@lingui/core/macro';
 import { ApiServiceContext } from '../../services/ApiService.js';
 import { Field, Input } from '../../ui/Field.jsx';
 import { TextLink } from '../../ui/Controls.jsx';
+import { Glyph } from '../../ui/Glyph.jsx';
 import { ListRow } from '../../ui/ListRow.jsx';
 import { Caption, Links, Note, PasswordInput } from '../../ui/settings/parts.jsx';
 import { InfoNote } from './InfoNote.jsx';
@@ -25,11 +26,13 @@ function signalLabel(rssi) {
 const signalBars = rssi => (rssi >= -60 ? 3 : rssi >= -72 ? 2 : 1);
 
 /** Signal as three small roast bars (spec 5.7); unlit bars in grad. */
-function SignalBars({ rssi, label }) {
+// Three bars: cream when lit, `hair` when not; the strength is read out, not written.
+function SignalBars({ rssi, label, secure, lockLabel }) {
   const lit = signalBars(rssi);
   return (
-    <span className='inline-flex items-center gap-3'>
-      <span className='text-caption text-roast'>{label}</span>
+    <span className='text-latte inline-flex items-center gap-3'>
+      <span className='sr-only'>{label}</span>
+      {secure && <Glyph name='lock' size={18} strokeWidth={1.5} title={lockLabel} />}
       <svg width='17' height='14' viewBox='0 0 17 14' aria-hidden='true'>
         {[0, 1, 2].map(i => (
           <rect
@@ -39,7 +42,7 @@ function SignalBars({ rssi, label }) {
             width='3.5'
             height={5 + i * 4.5}
             rx='1'
-            fill={i < lit ? 'var(--am-roast)' : 'var(--am-grad)'}
+            fill={i < lit ? 'var(--am-cream)' : 'var(--am-hair)'}
           />
         ))}
       </svg>
@@ -110,15 +113,15 @@ export function WifiStep({ wifi, onChange }) {
 
   return (
     <div>
-      <Note>
+      <Note className='mx-auto text-center text-balance'>
         <Trans>
           AnitaMate is running its own Wi-Fi network. Pick your home network so you can reach
           AnitaMate from any device. It connects when it restarts at the end of the setup.
         </Trans>
       </Note>
 
-      <div className='mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2'>
-        <h2 className='text-h3 text-ink m-0'>
+      <div className='mt-10 flex flex-col items-center gap-1 text-center'>
+        <h2 className='font-display text-section text-cream m-0'>
           <Trans>Networks nearby</Trans>
         </h2>
         <TextLink disabled={scanning} onClick={scan}>
@@ -132,7 +135,7 @@ export function WifiStep({ wifi, onChange }) {
         </InfoNote>
       )}
       {networks === null && scanning && (
-        <Caption role='status' className='py-3 font-medium'>
+        <Caption role='status' className='py-3 text-center'>
           {t`Searching for networks`}
         </Caption>
       )}
@@ -145,11 +148,16 @@ export function WifiStep({ wifi, onChange }) {
             aria-checked={wifi.selected === network.ssid ? 'true' : 'false'}
             selected={wifi.selected === network.ssid}
             onClick={() => select(network)}
-            trailing={<SignalBars rssi={network.rssi} label={i18n._(signalLabel(network.rssi))} />}
+            trailing={
+              <SignalBars
+                rssi={network.rssi}
+                label={i18n._(signalLabel(network.rssi))}
+                secure={network.secure}
+                lockLabel={t`Needs a password`}
+              />
+            }
           >
-            <span className='font-display text-ink block truncate text-[21px] leading-[1.2]'>
-              {network.ssid}
-            </span>
+            <span className='text-body text-cream block truncate'>{network.ssid}</span>
           </ListRow>
         ))}
         <ListRow
@@ -158,7 +166,7 @@ export function WifiStep({ wifi, onChange }) {
           selected={wifi.selected === OTHER}
           onClick={() => select(OTHER)}
         >
-          <span className='font-display text-roast block text-[21px] leading-[1.2]'>
+          <span className='text-body text-latte block'>
             <Trans>Another network</Trans>
           </span>
         </ListRow>
@@ -202,8 +210,8 @@ export function WifiStep({ wifi, onChange }) {
         </Field>
       )}
 
-      <Links className='mt-4'>
-        <Caption className='font-medium'>
+      <Links className='mt-6'>
+        <Caption className='text-center text-balance'>
           <Trans>
             Skip this to keep using the AnitaMate network. You can add your Wi-Fi later in the
             settings.

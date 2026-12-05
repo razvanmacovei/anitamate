@@ -2,17 +2,17 @@ import { Trans } from '@lingui/react/macro';
 import { TextLink } from '../Controls.jsx';
 
 /**
- * Project credits and community links, formerly in the sidebar footer. Not placed by the shell:
- * the Settings > System page shows it under "Version and updates".
+ * Project credits and community links, centred, latte. Not placed by the shell: the Settings >
+ * System page shows it at the bottom.
  */
 export function Credits({ className = '' }) {
   return (
     <div className={`am-credits ${className}`}>
-      <p className='text-caption text-roast font-medium'>
+      <p className='text-small text-latte m-0'>
         <Trans>
           AnitaMate is built on GaggiMate, crafted in Italy by{' '}
           <a
-            className='am-link'
+            className='am-link am-link--inline'
             href='https://gaggimate.eu'
             target='_blank'
             rel='noreferrer noopener'

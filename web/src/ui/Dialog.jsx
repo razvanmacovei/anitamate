@@ -54,8 +54,9 @@ function useModal(open, onClose, exitMs) {
 }
 
 /**
- * Centred modal on opaque paper (spec 5.3 brew confirm, delete confirmations). No translucent
- * scrim, no shadow: the paper covers the page and the content sits in a 440 px column.
+ * Centred modal (plan 3): deep at 96 % covers the page (a hint of the ground shows through), the
+ * content sits in the centred 520 px column, the title is Fraunces cream, centred. Actions go
+ * centred under the content: one solid Capsule plus words. No shadow, no border.
  * Enter: opacity 0 + scale .96 to 1, 200 ms ease-out; exit 140 ms. Reduced motion: opacity only.
  *
  * @param {object} props
@@ -105,9 +106,9 @@ export function Dialog({
 }
 
 /**
- * Bottom sheet for phone pickers (spec 5.3 favourites, choices): an opaque porcelain band rising
- * from the bottom edge, safe-area aware. Enter 320 ms drawer curve, exit 220 ms. On desktop use a
- * Popover or a Dialog instead.
+ * Bottom sheet for phone pickers (plan 3): an opaque deep band rising from the bottom edge, radius
+ * 24 on the top corners, a 28 x 2 cream handle, safe-area aware. Enter 320 ms drawer curve, exit
+ * 220 ms. On desktop use a Popover or a Dialog instead.
  *
  * @param {object} props
  * @param {boolean} props.open
@@ -134,6 +135,7 @@ export function Sheet({ open, onClose, title, ariaLabel, className = '', childre
     >
       {(open || state !== 'closed') && (
         <div className={`am-sheet__panel ${className}`}>
+          <span className='am-sheet__handle' aria-hidden='true' />
           {title && (
             <h3 id={titleId} className='am-sheet__title'>
               {title}

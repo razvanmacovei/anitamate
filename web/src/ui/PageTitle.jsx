@@ -1,23 +1,22 @@
 /**
- * Page title row (spec 5.4 to 5.6): h1 in Fraunces (36 phone, 40 desktop, 44 with size="lg") and
- * text links on the right, baseline aligned. Optional sub-navigation words under it.
+ * Page title (plan 3), centred. On section pages the nav already says where you are, so the h1 is
+ * visually hidden by default; `visible` shows it as a content title (Fraunces, the `title` token:
+ * a profile's name, the setup question). Actions (words) sit centred under it, then the optional
+ * sub-navigation.
  *
  * @param {object} props
  * @param {preact.ComponentChildren} props.title
- * @param {preact.ComponentChildren} [props.actions] TextLinks, gap handled here
+ * @param {boolean} [props.visible=false] draw the h1 (content titles); hidden otherwise
+ * @param {preact.ComponentChildren} [props.actions] TextLinks, centred, gap handled here
  * @param {preact.ComponentChildren} [props.below] e.g. <Tabs variant='nav' ... />
- * @param {'md'|'lg'} [props.size='md'] lg = profile editor name (44)
+ * @param {'md'|'lg'} [props.size] kept for old call sites; ignored
  * @param {string} [props.className]
  */
-export function PageTitle({ title, actions, below, size = 'md', className = '' }) {
+export function PageTitle({ title, visible = false, actions, below, className = '' }) {
   return (
     <header className={`am-page-title ${className}`}>
-      <div className='am-page-title__row'>
-        <h1 className={size === 'lg' ? 'text-h1-sm desk:text-h1-lg' : 'text-h1-sm desk:text-h1'}>
-          {title}
-        </h1>
-        {actions && <div className='am-page-title__actions'>{actions}</div>}
-      </div>
+      <h1 className={visible ? 'am-page-title__h1' : 'sr-only'}>{title}</h1>
+      {actions && <div className='am-page-title__actions'>{actions}</div>}
       {below && <div className='am-page-title__below'>{below}</div>}
     </header>
   );

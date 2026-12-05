@@ -3,7 +3,7 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { msg } from '@lingui/core/macro';
 import { ApiServiceContext, machine } from '../../services/ApiService.js';
 import { Field, Toggle } from '../../ui/Field.jsx';
-import { TextLink } from '../../ui/Controls.jsx';
+import { Capsule, TextLink } from '../../ui/Controls.jsx';
 import { Instrument } from '../../ui/Instrument.jsx';
 import { Numeral } from '../../ui/Numeral.jsx';
 import { Ruler } from '../../ui/Ruler.jsx';
@@ -114,14 +114,12 @@ function HeaterTest({ test }) {
             value={Math.min(rise, targetRise) / targetRise}
             width={240}
             label={
-              <Numeral value={rise} decimals={1} unit='°C' className='text-figure-sm text-ink' />
+              <Numeral value={rise} decimals={1} unit='°C' className='text-figure-sm text-cream' />
             }
             ariaLabel={t`Temperature rise: ${riseText} of ${targetText} °C`}
           />
           {status.phase === 'settling' && (
-            <Caption className='mt-2 font-medium'>
-              {t`Heater off, waiting for the temperature to rise`}
-            </Caption>
+            <Caption className='mt-2'>{t`Heater off, waiting for the temperature to rise`}</Caption>
           )}
         </div>
       )}
@@ -130,9 +128,9 @@ function HeaterTest({ test }) {
         {running ? (
           <TextLink onClick={abort}>{t`Stop`}</TextLink>
         ) : (
-          <TextLink tone='ink' onClick={() => start()}>
+          <Capsule kind='glass' onClick={() => start()}>
             {status ? t`Run it again` : t`Start the heating test`}
-          </TextLink>
+          </Capsule>
         )}
       </Links>
     </Section>
@@ -174,27 +172,30 @@ function PressureTest({ test }) {
         )}
       </Field>
       {running && (
-        <div className='flex flex-wrap items-baseline gap-x-6 gap-y-2 py-2' role='status'>
-          <Caption className='font-medium'>
+        <div
+          className='flex flex-wrap items-baseline justify-center gap-x-6 gap-y-2 py-2'
+          role='status'
+        >
+          <Caption>
             {status.phase === 'releasing'
               ? t`Valve open, releasing the pressure`
               : t`Building pressure`}
           </Caption>
           {status.maxPressure > 0 && (
             <span className='inline-flex items-baseline gap-2'>
-              <Caption className='font-medium'>{t`peak`}</Caption>
+              <Caption>{t`peak`}</Caption>
               <Numeral
                 value={Number(status.maxPressure)}
                 decimals={1}
                 unit='bar'
-                className='text-figure-sm text-ink'
+                className='text-figure-sm text-cream'
               />
             </span>
           )}
         </div>
       )}
       {status && !running && status.maxPressure !== undefined && status.state !== 'aborted' && (
-        <Note className='py-2'>
+        <Note className='mx-auto py-2 text-center'>
           {t`The pressure peaked at ${peak} bar and dropped to ${residual} bar after the release.`}
         </Note>
       )}
@@ -203,9 +204,9 @@ function PressureTest({ test }) {
         {running ? (
           <TextLink onClick={abort}>{t`Stop`}</TextLink>
         ) : (
-          <TextLink tone='ink' disabled={!acknowledged} onClick={() => start({ ack: true })}>
+          <Capsule kind='glass' disabled={!acknowledged} onClick={() => start({ ack: true })}>
             {status ? t`Run it again` : t`Start the pressure test`}
-          </TextLink>
+          </Capsule>
         )}
       </Links>
     </Section>
@@ -230,7 +231,7 @@ export function TestStep() {
 
   return (
     <div>
-      <Note>
+      <Note className='mx-auto text-center text-balance'>
         <Trans>
           Let's make sure everything is wired up correctly. Fill the water tank before you start.
         </Trans>
@@ -240,20 +241,29 @@ export function TestStep() {
           radius={140}
           left={{ value: tempValue, state: 'ok' }}
           right={{ value: barValue, state: hasPressure ? 'ok' : 'idle' }}
-          leftValue={
-            <Numeral value={tempValue} decimals={1} unit='°C' className='text-arc-sm text-ink' />
-          }
-          rightValue={
-            hasPressure ? (
-              <Numeral value={barValue} decimals={1} unit='bar' className='text-arc-sm text-ink' />
-            ) : null
-          }
           contentClassName='justify-center'
         >
-          <Caption className='text-center font-medium'>{running}</Caption>
+          <Numeral
+            value={tempValue}
+            decimals={1}
+            deg
+            size={60}
+            className='text-cream'
+            label={t`Boiler temperature`}
+          />
+          {hasPressure && (
+            <Numeral
+              value={barValue}
+              decimals={1}
+              unit='bar'
+              className='text-figure-sm text-latte mt-4'
+              label={t`Pressure`}
+            />
+          )}
+          <Caption className='mt-4 text-center'>{running}</Caption>
         </Instrument>
       </div>
-      <div className='flex flex-col gap-7'>
+      <div className='desk:gap-12 flex flex-col gap-10'>
         {hasPressure && <PressureTest test={pressure} />}
         <HeaterTest test={heater} />
       </div>

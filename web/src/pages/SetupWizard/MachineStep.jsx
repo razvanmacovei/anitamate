@@ -12,8 +12,8 @@ import {
 } from '../../utils/machineProfiles.js';
 import { getCachedSettings, updateSettingsCache } from '../../services/ApiService.js';
 import { requestSettings } from '../../utils/settingsRequest.js';
-import { Field } from '../../ui/Field.jsx';
-import { Pill, TextLink } from '../../ui/Controls.jsx';
+
+import { Capsule, TextLink } from '../../ui/Controls.jsx';
 import { Glyph } from '../../ui/Glyph.jsx';
 import { Caption, Links, Note } from '../../ui/settings/parts.jsx';
 import { MachineProfileControl } from '../../ui/settings/MachineProfileControl.jsx';
@@ -117,7 +117,7 @@ export function MachineStep({ onSaved, onDirty, onConfigure }) {
   };
   return (
     <div>
-      <Note>
+      <Note className='mx-auto mb-4 text-center'>
         <Trans>Pick your machine to apply its recommended settings.</Trans>
       </Note>
       <MachineProfileControl
@@ -128,12 +128,12 @@ export function MachineStep({ onSaved, onDirty, onConfigure }) {
         disabled={saving || loading}
       />
       <Links className='py-2'>
-        <TextLink disabled={saving} onClick={onConfigure}>
+        <TextLink disabled={saving} onClick={onConfigure} className='text-center text-balance'>
           {t`Machine not listed? Continue and configure it later`}
         </TextLink>
       </Links>
       {loading && (
-        <Caption role='status' className='py-2 font-medium'>
+        <Caption role='status' className='py-2 text-center'>
           {t`Waiting for the controller to report its configuration`}
         </Caption>
       )}
@@ -149,12 +149,12 @@ export function MachineStep({ onSaved, onDirty, onConfigure }) {
           <ul className='m-0 mt-1 list-none p-0'>
             {confirmation.map(([key, value]) => (
               <li key={key}>
-                {PROFILE_FIELDS[key].label}: <span className='text-ink'>{String(value)}</span>
+                {PROFILE_FIELDS[key].label}: <span className='text-cream'>{String(value)}</span>
               </li>
             ))}
           </ul>
           <Links className='mt-4'>
-            <TextLink tone='ink' disabled={saving} onClick={() => apply(true)}>
+            <TextLink tone='cream' disabled={saving} onClick={() => apply(true)}>
               {t`Replace them`}
             </TextLink>
             <TextLink disabled={saving} onClick={() => setConfirmation(null)}>
@@ -164,37 +164,33 @@ export function MachineStep({ onSaved, onDirty, onConfigure }) {
         </InfoNote>
       )}
       {!applied && (
-        <div className='flex flex-wrap items-center gap-x-6 gap-y-3 pt-4'>
-          <Pill
+        <Links className='pt-4'>
+          <Capsule
+            kind='glass'
             disabled={loading || saving || !!confirmation || !profile || problems.length > 0}
             onClick={() => apply()}
           >
             {saving ? t`Applying` : t`Apply the preset`}
-          </Pill>
-          {saving && (
-            <Caption role='status' className='font-medium'>
-              {t`Waiting for the controller to confirm`}
-            </Caption>
-          )}
-        </div>
+          </Capsule>
+          {saving && <Caption role='status'>{t`Waiting for the controller to confirm`}</Caption>}
+        </Links>
       )}
       {!loading && formData.machineProfileBoard && (
         <div className='mt-10'>
-          <Field label={t`Detected board`}>
-            <span className='text-body text-ink text-right'>
-              {machineBoardName(formData.machineProfileBoard, caps)}
-            </span>
-          </Field>
-          <ul className='m-0 grid list-none grid-cols-1 gap-x-6 gap-y-2 p-0 sm:grid-cols-2'>
+          <p className='text-small text-latte m-0 text-center'>{t`Detected board`}</p>
+          <p className='font-display text-section text-cream m-0 mt-1 text-center'>
+            {machineBoardName(formData.machineProfileBoard, caps)}
+          </p>
+          <ul className='m-0 mx-auto mt-6 grid w-fit list-none grid-cols-1 gap-x-10 gap-y-2 p-0 sm:grid-cols-2'>
             {detectedCapabilities.map(({ label, available }) => (
               <li
                 key={label}
-                className={`text-label flex items-center gap-2 ${available ? 'text-ink' : 'text-roast'}`}
+                className={`text-body flex items-center gap-2 ${available ? 'text-cream' : 'text-latte'}`}
               >
                 <Glyph
                   name={available ? 'check' : 'minus'}
                   size={18}
-                  className={available ? 'text-ink' : 'text-grad'}
+                  className={available ? 'text-cream' : 'text-faint'}
                 />
                 <span>{label}</span>
                 <span className='sr-only'>{available ? t`Available` : t`Not detected`}</span>

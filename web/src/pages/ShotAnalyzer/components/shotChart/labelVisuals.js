@@ -16,6 +16,7 @@ import {
   WATER_DRAWN_TOTAL_LABEL,
 } from './constants';
 import { readCssColorVar } from './helpers';
+import { COLORS } from '../../../../ui/tokens.js';
 
 // Series labels are internal keys; these are their translated display names.
 const DISPLAY_LABEL_BY_LABEL = {
@@ -82,14 +83,14 @@ export function getShotChartBrewModeMeta(results, colors) {
         label: BREW_BY_WEIGHT_LABEL,
         iconDef: faScaleBalanced,
         backgroundColor: readCssColorVar('--analyzer-brew-by-weight-label-bg', colors.weight),
-        textColor: readCssColorVar('--analyzer-brew-by-weight-label-text', '#ffffff'),
+        textColor: readCssColorVar('--analyzer-brew-by-weight-label-text', COLORS.cream),
         borderColor: readCssColorVar('--analyzer-brew-by-weight-label-border', colors.weight),
       }
     : {
         label: BREW_BY_TIME_LABEL,
         iconDef: faClock,
-        backgroundColor: readCssColorVar('--analyzer-brew-by-time-label-bg', '#475569'),
-        textColor: readCssColorVar('--analyzer-brew-by-time-label-text', '#ffffff'),
-        borderColor: readCssColorVar('--analyzer-brew-by-time-label-border', '#334155'),
+        backgroundColor: readCssColorVar('--analyzer-brew-by-time-label-bg', 'transparent'),
+        textColor: readCssColorVar('--analyzer-brew-by-time-label-text', COLORS.latte),
+        borderColor: readCssColorVar('--analyzer-brew-by-time-label-border', 'transparent'),
       };
 }

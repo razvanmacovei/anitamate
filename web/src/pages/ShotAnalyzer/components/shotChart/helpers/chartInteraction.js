@@ -3,10 +3,11 @@ import {
   EXTERNAL_TOOLTIP_POINTER_GAP,
   EXTERNAL_TOOLTIP_VERTICAL_OFFSET,
 } from '../constants';
+import { COLORS } from '../../../../../ui/tokens.js';
 
 export function resolveHoverPointColor(context) {
   const datasetColor = context?.dataset?.borderColor;
-  return typeof datasetColor === 'string' && datasetColor.length > 0 ? datasetColor : '#94a3b8';
+  return typeof datasetColor === 'string' && datasetColor.length > 0 ? datasetColor : COLORS.latte;
 }
 
 export function createChartPointElementConfig() {

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks';
 import { useLingui } from '@lingui/react/macro';
-import { SettingsFormField } from './SettingsFormField.jsx';
+import { Field, Select } from '../ui/Field.jsx';
 import { AUTO_LOCALE, LOCALES, getStoredLocale, setLocale } from '../i18n.js';
 
 // UI language, stored per browser/phone; 'Automatic' follows the system language.
@@ -9,14 +9,14 @@ export function LanguageSelect() {
   const [value, setValue] = useState(getStoredLocale);
 
   return (
-    <SettingsFormField label={t`Language`} htmlFor='ui-language' noMargin>
-      <select
+    <Field label={t`Language`} id='ui-language'>
+      <Select
         id='ui-language'
-        className='select select-bordered w-full'
+        width={200}
         value={value}
         onChange={async e => {
-          setValue(e.target.value);
-          await setLocale(e.target.value);
+          setValue(e.currentTarget.value);
+          await setLocale(e.currentTarget.value);
           // Messages are resolved when components render, so reload to apply everywhere.
           window.location.reload();
         }}
@@ -27,7 +27,7 @@ export function LanguageSelect() {
             {l.label}
           </option>
         ))}
-      </select>
-    </SettingsFormField>
+      </Select>
+    </Field>
   );
 }

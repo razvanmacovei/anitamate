@@ -268,7 +268,7 @@ function convertMeticulousProfile(input) {
   // - Meticulous/DE semantics would gate the global weight stop until after
   //   preinfusion frames (those platforms have their own safety nets that
   //   prevent overflow during pre-wet). Gaggia Classic and similar hardware
-  //   the firmware targets have no such safety nets — broadcasting the cap
+  //   the firmware targets have no such safety nets. Broadcasting the cap
   //   to every phase prevents the cup overflowing on a broken/missing puck
   //   or channeled shot where flow becomes excessive before reaching the
   //   final phase.
@@ -276,7 +276,7 @@ function convertMeticulousProfile(input) {
   //   (preinfusion typically produces 0-5 g of output), so the broader cap
   //   is invisible when things are working. It only kicks in as a failsafe.
   // - Profile authors who want per-phase weight stops can still set them via
-  //   per-frame `weight` exit_triggers (handled in buildTargets() above) —
+  //   per-frame `weight` exit_triggers (handled in buildTargets() above);
   //   those take precedence because they are placed first.
   if (isPositive(input.final_weight)) {
     for (const phase of profile.phases) {

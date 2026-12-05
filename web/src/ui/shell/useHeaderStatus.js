@@ -6,6 +6,25 @@ import { computeWaterLevel } from '../../utils/waterLevel.js';
 
 const connected = computed(() => machine.value.connected);
 const status = computed(() => machine.value.status);
+const scanning = computed(() => !!machine.value.scale?.scanning);
+
+// After this long without the socket the link glyph stops pulsing and shows the slash.
+const LINK_LOST_MS = 10000;
+
+/** 'on' while the WebSocket is up, 'busy' while it reconnects, 'off' after 10 s without it. */
+function useLinkState(isConnected) {
+  const [lost, setLost] = useState(false);
+  useEffect(() => {
+    if (isConnected) {
+      setLost(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setLost(true), LINK_LOST_MS);
+    return () => clearTimeout(timer);
+  }, [isConnected]);
+  if (isConnected) return 'on';
+  return lost ? 'off' : 'busy';
+}
 
 // "Eureka Precisa" reads as "Precisa" in the header (spec 5.2); brands without a model stay whole.
 const BRANDS = /^(Eureka|Acaia|Bookoo|Timemore|Varia|DiFluid|Felicita)\s+/;
@@ -17,14 +36,18 @@ export function shortScaleName(bleName) {
 }
 
 /**
- * Live header status, bound to the machine signal (spec 5.2):
- * - connected: false while the WebSocket is down ("Reconnecting")
+ * Live header status, bound to the machine signal (plan 6, spec v3.9 status row):
+ * - connected: false while the WebSocket is down
+ * - link: 'on' | 'busy' (reconnecting) | 'off' (down for more than 10 s)
  * - scale: { connected, name, weight } for a Bluetooth or hardware scale, null without one
- * - tank: { percent } with a calibrated level sensor, { low } with a tank switch, else null
+ * - scanning: a Bluetooth scale scan is running
+ * - tank: { percent, low } with a calibrated level sensor, { low } with a tank switch, else null
+ * - update: an update is available
  */
 export function useHeaderStatus() {
   const s = status.value;
   const isConnected = connected.value;
+  const link = useLinkState(isConnected);
   const source = s.activeScaleSource;
   const bluetooth = !!s.bluetoothConnected;
   const hardware = source === 'hardware';
@@ -61,7 +84,7 @@ export function useHeaderStatus() {
   let tank = null;
   if (albaLevel && calibration) {
     const percent = computeWaterLevel({ ...calibration, distance: s.tofDistance });
-    if (percent !== null) tank = { percent: Math.round(percent) };
+    if (percent !== null) tank = { percent: Math.round(percent), low: percent < 20 };
   } else if (s.hasTankLevel && s.tankLevelOK === false) {
     tank = { low: true };
   }
@@ -76,5 +99,12 @@ export function useHeaderStatus() {
         }
       : null;
 
-  return { connected: isConnected, scale, tank, update: !!s.update };
+  return {
+    connected: isConnected,
+    link,
+    scale,
+    scanning: scanning.value,
+    tank,
+    update: !!s.update,
+  };
 }

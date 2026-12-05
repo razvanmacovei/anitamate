@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { Trans } from '@lingui/react/macro';
 import { GmLogoIcon } from '../components/GmLogoIcon.jsx';
+import { Capsule, TextLink } from '../ui/Controls.jsx';
+import { Loading } from '../ui/States.jsx';
 import { activeMachine, showMachineSetup } from './machines.js';
 
 const SLOW_CONNECT_MS = 8000;
@@ -18,50 +20,38 @@ export function ConnectionGate() {
   }, []);
 
   return (
-    <div className='bg-base-300 fixed inset-0 flex items-center justify-center pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]'>
-      <div className='flex max-w-sm flex-col items-center gap-4 p-6 text-center'>
+    <div className='bg-ground fixed inset-0 flex items-center justify-center pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]'>
+      <div className='flex max-w-sm flex-col items-center gap-5 p-6 text-center'>
         <GmLogoIcon width={72} height={72} />
         {slow ? (
           <>
-            <h1 className='text-xl font-semibold'>
+            <h1 className='font-display text-section text-cream m-0'>
               <Trans>Can't reach {name}</Trans>
             </h1>
-            <p className='text-base-content/70 text-sm'>
+            <p className='text-small text-latte m-0'>
               <Trans>
                 {host} isn't answering. Make sure the machine is on and your phone is on the same
                 Wi-Fi network.
               </Trans>
             </p>
-            <div className='flex w-full flex-col gap-2'>
-              <button
-                type='button'
-                className='btn btn-primary'
-                onClick={() => window.location.reload()}
-              >
+            <div className='flex flex-col items-center gap-3'>
+              <Capsule onClick={() => window.location.reload()}>
                 <Trans>Try again</Trans>
-              </button>
-              <button
-                type='button'
-                className='btn btn-ghost'
-                onClick={() => (showMachineSetup.value = true)}
-              >
+              </Capsule>
+              <TextLink onClick={() => (showMachineSetup.value = true)}>
                 <Trans>Choose another machine</Trans>
-              </button>
+              </TextLink>
             </div>
           </>
         ) : (
           <>
-            <span className='loading loading-spinner loading-md text-primary' />
-            <p className='text-base-content/70'>
+            <Loading />
+            <p className='text-body text-cream m-0'>
               <Trans>Connecting to {name}…</Trans>
             </p>
-            <button
-              type='button'
-              className='btn btn-ghost btn-sm'
-              onClick={() => (showMachineSetup.value = true)}
-            >
+            <TextLink onClick={() => (showMachineSetup.value = true)}>
               <Trans>Cancel</Trans>
-            </button>
+            </TextLink>
           </>
         )}
       </div>

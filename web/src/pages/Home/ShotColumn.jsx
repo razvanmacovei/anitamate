@@ -1,65 +1,48 @@
 import { useState } from 'preact/hooks';
 import { useLingui } from '@lingui/react/macro';
-import { cleanName } from '../ShotAnalyzer/utils/formatting.js';
 import { clock24hSignal } from '../../utils/dashboardManager.js';
-import { EmptyState, ErrorState, ListRow, Loading, Pair, TextLink } from '../../ui/index.js';
+import { ErrorState, Loading, Pair, TextLink } from '../../ui/index.js';
 // Chart.js lives in this lazy page chunk only (ui/README rule 10).
 import { RecorderChart, RecorderLegend } from '../../ui/RecorderChart.jsx';
 import { shotWhen, temperatureRange } from './format.js';
 import { useShotSamples } from './useShotData.js';
 
-const fixed1 = v => (Number.isFinite(v) && v > 0 ? v : null);
+const fixed = v => (Number.isFinite(v) && v > 0 ? v : null);
+const MIN_LIVE_SAMPLES = 8;
 
-function Heading({ desk, title, aside }) {
+/** The section title, centred, with a quiet latte line under it (the date, or "Just now"). */
+function Heading({ title, aside }) {
   return (
-    <div className='flex items-baseline justify-between gap-4'>
-      <h2 className={desk ? 'text-h2' : 'text-h2-sm'}>{title}</h2>
-      {aside && <span className='text-caption text-roast truncate text-right'>{aside}</span>}
+    <div className='flex flex-col items-center gap-1 text-center'>
+      <h2 className='text-section font-display text-cream'>{title}</h2>
+      {aside && <div className='text-small text-latte'>{aside}</div>}
     </div>
   );
 }
 
-function EarlierRow({ shot, desk }) {
-  const { t } = useLingui();
-  const when = shotWhen(shot.timestamp, !clock24hSignal.value);
-  const name = cleanName(shot.profile) || t({ message: 'Unknown', context: 'profile' });
-  const figures = (
+/** "28 s  36.4 g  9.1 bar  2.1 ml/s": the shot in figures, small, centred. */
+function Figures({ seconds, grams, pressure, flow }) {
+  const items = [{ value: seconds, unit: 's' }];
+  if (fixed(grams)) items.push({ value: grams, decimals: 1, unit: 'g' });
+  if (fixed(pressure)) items.push({ value: pressure, decimals: 1, unit: 'bar' });
+  if (fixed(flow)) items.push({ value: flow, decimals: 1, unit: 'ml/s' });
+  return (
     <Pair
       separator={false}
-      className={`${desk ? 'text-figure' : 'text-figure-sm'} text-ink`}
-      items={[
-        { value: shot.duration > 0 ? Math.round(shot.duration / 1000) : null, unit: 's' },
-        ...(fixed1(shot.volume) ? [{ value: shot.volume, decimals: 1, unit: 'g' }] : []),
-      ]}
+      as='div'
+      className='text-figure text-cream mt-4 text-center'
+      unitScale={0.42}
+      items={items}
     />
-  );
-  return (
-    <ListRow href={`/history?shot=${shot.id}`} aria-label={t`Shot from ${when}, ${name}`}>
-      {desk ? (
-        <span className='grid grid-cols-[160px_150px_minmax(0,1fr)] items-baseline gap-4'>
-          <span className='text-caption text-roast'>{when}</span>
-          {figures}
-          <span className='text-label text-roast truncate'>{name}</span>
-        </span>
-      ) : (
-        <span className='flex items-baseline justify-between gap-4'>
-          <span className='min-w-0'>
-            <span className='text-label text-ink block truncate'>{name}</span>
-            <span className='text-caption text-roast block'>{when}</span>
-          </span>
-          {figures}
-        </span>
-      )}
-    </ListRow>
   );
 }
 
 /**
- * The right column (desktop) or the part under the instrument (phone), spec 5.3: "This shot" with
- * the live recorder chart while brewing, else "Last shot" with its figures and chart; the legend
- * sentence; "Earlier" with the shots before it. Both link to the shot in History.
+ * Under the Stage (plan 7.1): "Last shot" with its figures, the recorder chart and its legend,
+ * then one link to History. During a shot it is the live chart ("This shot"); the shots before
+ * it live in History.
  */
-export function ShotColumn({ ds, desk, live, recent, profileName, dose }) {
+export function ShotColumn({ ds, desk, live: liveShot, recent, stats }) {
   const { t } = useLingui();
   const [show, setShow] = useState({
     pressure: true,
@@ -69,87 +52,69 @@ export function ShotColumn({ ds, desk, live, recent, profileName, dose }) {
   });
   const toggle = key => setShow(s => ({ ...s, [key]: !s[key] }));
 
-  const shots = recent.shots;
-  const last = live ? null : shots[0];
+  // A finished shot the page only saw the end of (opened late, or reloaded) has one or two live
+  // points: show the stored record instead, which History saves once the scale has settled.
+  const live =
+    liveShot && (liveShot.active || liveShot.samples.length >= MIN_LIVE_SAMPLES) ? liveShot : null;
+
+  const last = live ? null : recent.shots[0];
   const stored = useShotSamples(last?.id ?? null);
-  const earlier = (
-    live ? shots.filter(s => s.timestamp * 1000 < live.start - 5000) : shots.slice(1)
-  ).slice(0, 3);
   const range = temperatureRange(ds.targetTemperature);
   const chartProps = {
     show,
     temperatureRange: range,
     size: desk ? 'full' : 'compact',
-    className: desk ? 'mt-6' : 'mt-4 -mx-1',
+    className: desk ? 'mt-8' : 'mt-6',
   };
 
-  let top;
-  if (live?.active) {
-    const doseText = dose > 0 ? dose.toFixed(1) : null;
-    const name = profileName || t({ message: 'Default', context: 'profile' });
-    top = (
+  let body;
+  if (live) {
+    const weight = live.samples.at(-1)?.weight;
+    body = (
       <>
         <Heading
-          desk={desk}
-          title={t`This shot`}
-          aside={doseText ? t`${name}, from ${doseText} g` : name}
+          title={live.active ? t`This shot` : t`Last shot`}
+          aside={live.active ? ds.selectedProfile : t`Just now`}
         />
+        {!live.active && (
+          <Figures
+            seconds={Math.floor(live.elapsed / 1000)}
+            grams={weight}
+            pressure={stats?.maxPressure}
+            flow={stats?.avgFlow}
+          />
+        )}
         <RecorderChart
           {...chartProps}
           samples={live.samples}
           phases={live.phases}
-          duration={Math.max(30, Math.ceil((live.elapsed / 1000 + 4) / 10) * 10)}
-          live
-          ariaLabel={t`Live chart of this shot`}
-        />
-      </>
-    );
-  } else if (live) {
-    const weight = live.samples.at(-1)?.weight;
-    top = (
-      <>
-        <Heading desk={desk} title={t`Last shot`} aside={t`Just now`} />
-        <Pair
-          separator={false}
-          as='div'
-          className='text-ink mt-4 text-[36px]'
-          items={[
-            { value: Math.floor(live.elapsed / 1000), unit: 's' },
-            ...(weight > 0 ? [{ value: weight, decimals: 1, unit: 'g' }] : []),
-          ]}
-        />
-        <RecorderChart
-          {...chartProps}
-          samples={live.samples}
-          phases={live.phases}
-          ariaLabel={t`Chart of the last shot`}
+          duration={
+            live.active ? Math.max(30, Math.ceil((live.elapsed / 1000 + 4) / 10) * 10) : undefined
+          }
+          live={live.active}
+          ariaLabel={live.active ? t`Live chart of this shot` : t`Chart of the last shot`}
         />
       </>
     );
   } else if (last) {
-    top = (
+    body = (
       <>
         <Heading
-          desk={desk}
           title={t`Last shot`}
           aside={
             <TextLink
               href={`/history?shot=${last.id}`}
               aria-label={t`Open the last shot in History`}
-              className='text-caption'
             >
               {shotWhen(last.timestamp, !clock24hSignal.value) || t`Open in History`}
             </TextLink>
           }
         />
-        <Pair
-          separator={false}
-          as='div'
-          className='text-ink mt-4 text-[36px]'
-          items={[
-            { value: last.duration > 0 ? Math.round(last.duration / 1000) : null, unit: 's' },
-            ...(fixed1(last.volume) ? [{ value: last.volume, decimals: 1, unit: 'g' }] : []),
-          ]}
+        <Figures
+          seconds={last.duration > 0 ? Math.round(last.duration / 1000) : null}
+          grams={last.volume}
+          pressure={last.maxPressure}
+          flow={last.avgFlow}
         />
         {stored?.samples.length ? (
           <RecorderChart
@@ -164,9 +129,9 @@ export function ShotColumn({ ds, desk, live, recent, profileName, dose }) {
       </>
     );
   } else if (recent.loading) {
-    top = <Loading />;
+    body = <Loading />;
   } else if (recent.error) {
-    top = (
+    body = (
       <ErrorState
         title={t`The recent shots could not be loaded`}
         action={<TextLink onClick={recent.reload}>{t`Try again`}</TextLink>}
@@ -175,34 +140,28 @@ export function ShotColumn({ ds, desk, live, recent, profileName, dose }) {
       </ErrorState>
     );
   } else {
-    top = (
-      <EmptyState title={t`No shots yet`}>
-        {t`Shots appear here as soon as one finishes.`}
-      </EmptyState>
-    );
+    // No shots yet: the Stage says enough, nothing to show here.
+    return null;
   }
 
   const charted = !!(live || (last && stored?.samples.length));
 
   return (
-    <section aria-label={t`Shots`}>
-      {top}
+    <section aria-label={t`Shots`} className='flex flex-col items-stretch'>
+      {body}
       {charted && (
         <RecorderLegend
-          className='mt-1'
+          className='mt-2 text-center'
           show={show}
           flow
           temperatureRange={range}
           onToggle={toggle}
         />
       )}
-      {earlier.length > 0 && (
-        <div className={desk ? 'mt-14' : 'mt-12'}>
-          <h3 className='text-h3 mb-3'>{t`Earlier`}</h3>
-          {earlier.map(shot => (
-            <EarlierRow key={shot.id} shot={shot} desk={desk} />
-          ))}
-        </div>
+      {(live || last) && (
+        <TextLink href='/history' className='mt-6 self-center'>
+          {t`All shots`}
+        </TextLink>
       )}
     </section>
   );

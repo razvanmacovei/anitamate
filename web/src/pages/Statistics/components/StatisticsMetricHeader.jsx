@@ -1,4 +1,5 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { Numeral } from '../../../ui/Numeral.jsx';
 import { STATISTICS_DENSE_VALUE_CLASS, STATISTICS_METRIC_LABEL_CLASS } from './statisticsUi';
 
 export function StatisticsMetricHeader({
@@ -7,7 +8,7 @@ export function StatisticsMetricHeader({
   label,
   unit = null,
   value,
-  valueClassName = 'text-lg leading-none sm:text-xl',
+  valueClassName = 'font-display text-cream text-[26px] leading-none',
 }) {
   return (
     <div className='flex items-center gap-2.5'>
@@ -17,15 +18,14 @@ export function StatisticsMetricHeader({
           color: accentColor,
         }}
       >
-        <FontAwesomeIcon icon={icon} className='text-xl sm:text-[1.35rem]' />
+        <FontAwesomeIcon icon={icon} className='text-lg' />
       </div>
 
       <div className='min-w-0 flex-1'>
-        <div className='flex items-baseline gap-1.5'>
-          <span className={`truncate ${valueClassName} ${STATISTICS_DENSE_VALUE_CLASS}`}>
-            {value}
-          </span>
-          {unit ? <span className='text-base-content/55 text-xs'>{unit}</span> : null}
+        {/* One Numeral, so the unit sits on the figures' baseline (a separate flex item with
+            overflow hidden aligned to its box instead). */}
+        <div className={`truncate ${valueClassName} ${STATISTICS_DENSE_VALUE_CLASS}`}>
+          <Numeral value={value} unit={unit || undefined} unitSize={14} />
         </div>
         <div className={`mt-1 truncate ${STATISTICS_METRIC_LABEL_CLASS}`}>{label}</div>
       </div>

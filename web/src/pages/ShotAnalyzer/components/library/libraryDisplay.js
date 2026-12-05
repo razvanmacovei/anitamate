@@ -20,8 +20,8 @@ import {
 
 // 'No Shot Loaded' / 'No Profile Loaded' are sentinel values; translate them only for display.
 export function getLoadedNameLabel(name) {
-  if (name === 'No Shot Loaded') return t`No Shot Loaded`;
-  if (name === 'No Profile Loaded') return t`No Profile Loaded`;
+  if (name === 'No Shot Loaded') return t`Choose a shot`;
+  if (name === 'No Profile Loaded') return t`Choose a profile`;
   return name;
 }
 

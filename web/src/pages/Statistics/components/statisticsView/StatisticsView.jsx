@@ -1,6 +1,4 @@
 import { useState, useEffect, useRef, useContext, useCallback } from 'preact/hooks';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlay } from '@fortawesome/free-solid-svg-icons/faPlay';
 import { Trans, useLingui } from '@lingui/react/macro';
 // Main StatisticsView orchestrator: wires hooks, toolbar, summary cards, and the detail section panel
 import { ApiServiceContext } from '../../../../services/ApiService';
@@ -15,10 +13,12 @@ import {
   toggleProfilePin,
   toggleShotPin,
 } from '../../../ShotAnalyzer/utils/analyzerUtils';
-import { StatisticsToolbar, STATISTICS_RUN_BUTTON_TONE_CLASS } from '../StatisticsToolbar';
+import { StatisticsToolbar } from '../StatisticsToolbar';
+import { Glyph } from '../../../../ui/Glyph.jsx';
+import { Ruler } from '../../../../ui/Ruler.jsx';
+import { EmptyState, InlineNotice } from '../../../../ui/States.jsx';
 import { SummaryCards } from '../SummaryCards';
 import { normalizeStatisticsSourceSelection } from '../../utils/statisticsRoute';
-import { STATISTICS_PANEL_CLASS } from './constants';
 import {
   getInitialProfileName,
   getStatisticsSelectionHint,
@@ -333,11 +333,10 @@ export function StatisticsView({ initialContext }) {
   const progressTotal = progress.total;
 
   return (
-    <div className={shouldShowEmptyStatisticsState ? 'space-y-6' : 'space-y-5'}>
-      <div
-        className='app-card-surface relative z-[80] rounded-xl lg:sticky lg:top-0'
-        data-statistics-toolbar-shell
-      >
+    <div
+      className={`statistics-page ${shouldShowEmptyStatisticsState ? 'space-y-6' : 'space-y-10'}`}
+    >
+      <div className='relative z-[80]' data-statistics-toolbar-shell>
         <div className='px-1.5 py-1.5 sm:px-2 sm:py-2'>
           <StatisticsToolbar
             shotSource={shotSource}
@@ -391,34 +390,31 @@ export function StatisticsView({ initialContext }) {
       </div>
 
       {loading && (
-        <div className={`${STATISTICS_PANEL_CLASS} p-6 text-center`}>
-          <div className='mb-2 text-sm font-semibold opacity-70'>
+        <div className='flex flex-col items-center gap-3 py-6 text-center' role='status'>
+          <p className='text-small text-latte'>
             {progress.total > 0
               ? t`Analyzing shot ${progressCurrent} of ${progressTotal}...`
               : t`Preparing statistics...`}
-          </div>
-          {progress.total > 0 ? (
-            <progress
-              className='progress progress-primary w-full max-w-xs'
-              value={progress.current}
-              max={progress.total}
-            />
-          ) : (
-            <progress className='progress progress-primary w-full max-w-xs' />
-          )}
+          </p>
+          <Ruler
+            value={progress.total > 0 ? progress.current / progress.total : 0}
+            width={280}
+            target={false}
+            ariaLabel={t`Preparing statistics...`}
+          />
         </div>
       )}
 
       {error && (
-        <div className='bg-error/10 border-error/20 rounded-lg border p-4 text-center'>
-          <p className='text-error text-sm'>{error}</p>
-        </div>
+        <InlineNotice tone='error' className='justify-center text-center'>
+          {error}
+        </InlineNotice>
       )}
 
       {!error && metadataError && (
-        <div className='bg-warning/10 border-warning/20 rounded-lg border p-4 text-center'>
-          <p className='text-warning text-sm'>{metadataError}</p>
-        </div>
+        <InlineNotice tone='warning' className='justify-center text-center'>
+          {metadataError}
+        </InlineNotice>
       )}
 
       {!loading && result && (
@@ -428,51 +424,34 @@ export function StatisticsView({ initialContext }) {
           {statisticsDetailSectionPanel}
 
           {result.summary.totalShots === 0 && (
-            <div className={`${STATISTICS_PANEL_CLASS} p-8 text-center`}>
-              <p className='text-sm opacity-50'>
-                <Trans>No shots found for the selected filters.</Trans>
-              </p>
-            </div>
+            <p className='text-small text-latte py-8 text-center'>
+              <Trans>No shots found for the selected filters.</Trans>
+            </p>
           )}
         </div>
       )}
 
       {shouldShowEmptyStatisticsState && (
-        <div className='w-full'>
-          <div className='app-card-surface w-full space-y-6 rounded-xl p-8 text-left'>
-            <div className='space-y-2 text-center'>
-              <h3 className='text-base-content text-2xl font-bold'>
-                <Trans>No Statistics Built Yet</Trans>
-              </h3>
-              <p className='text-base-content text-sm opacity-70'>
-                <Trans>
-                  Press{' '}
-                  <span
-                    className={`inline-flex h-5 w-5 items-center justify-center rounded-md ${STATISTICS_RUN_BUTTON_TONE_CLASS}`}
-                  >
-                    <FontAwesomeIcon icon={faPlay} className='text-[10px]' />
-                  </span>{' '}
-                  to build a statistic.
-                </Trans>
-              </p>
-              <div className='border-base-content/10 mt-5 border-t pt-4 text-center'>
-                <div className='text-base-content/60 flex flex-wrap items-center justify-center gap-3 text-xs'>
-                  <span>
-                    <span className='bg-base-content/8 border-base-content/10 mr-1.5 inline-flex min-w-10 items-center justify-center rounded-md border px-1.5 py-0.5 font-bold'>
-                      <Trans context='keyboard key'>Enter</Trans>
-                    </span>{' '}
-                    <Trans context='keyboard shortcut action'>Build</Trans>
-                  </span>
-                  <span>
-                    <span className='bg-base-content/8 border-base-content/10 mr-1.5 inline-flex min-w-6 items-center justify-center rounded-md border px-1.5 py-0.5 font-bold'>
-                      C
-                    </span>{' '}
-                    <Trans>Build and show Shot Charts</Trans>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div className='flex flex-col items-center text-center'>
+          <EmptyState title={t`No statistics yet`}>
+            <Trans>
+              Press <Glyph name='play' size={16} className='text-cream inline-block align-[-2px]' />{' '}
+              to build a statistic.
+            </Trans>
+          </EmptyState>
+          {/* The keys stay for screen readers and in the titles; no key boxes on the page. */}
+          <ul className='sr-only'>
+            <li className='flex items-center gap-2'>
+              <kbd>
+                <Trans context='keyboard key'>Enter</Trans>
+              </kbd>
+              <Trans context='keyboard shortcut action'>Build</Trans>
+            </li>
+            <li className='flex items-center gap-2'>
+              <kbd>C</kbd>
+              <Trans>Build and show Shot Charts</Trans>
+            </li>
+          </ul>
         </div>
       )}
     </div>

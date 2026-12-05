@@ -243,7 +243,7 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
                       }
                     >
                       <TextLink
-                        tone='ink'
+                        tone='cream'
                         disabled={
                           locked || !!formData.smartDoseAutomagic || !formData.smartDoseActive
                         }
@@ -256,7 +256,7 @@ export default function SmartDoseSettings({ formData, onSaved, onSaving, disable
                           value={weight}
                           decimals={1}
                           unit='g'
-                          className='text-figure text-ink'
+                          className='text-figure text-cream'
                         />
                       ) : (
                         <Caption>{t`Not calibrated`}</Caption>

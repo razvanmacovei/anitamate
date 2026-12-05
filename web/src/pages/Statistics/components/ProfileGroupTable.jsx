@@ -13,9 +13,9 @@ export function ProfileGroupTable({ profileGroups, showTitle = true }) {
         </h3>
       )}
       <div className='overflow-x-auto'>
-        <table className='table-xs table w-full'>
+        <table className='table w-full text-[14px]'>
           <thead>
-            <tr className='text-xs opacity-60'>
+            <tr className='text-latte text-[13px]'>
               <th>
                 <Trans>Profile</Trans>
               </th>
@@ -42,7 +42,7 @@ export function ProfileGroupTable({ profileGroups, showTitle = true }) {
           <tbody>
             {profileGroups.map(group => (
               <tr key={group.profileName}>
-                <td className='font-semibold'>{group.profileName}</td>
+                <td className='font-normal'>{group.profileName}</td>
                 <td className={STATISTICS_TABLE_NUMBER_CLASS}>{group.shotCount}</td>
                 <td className={STATISTICS_TABLE_NUMBER_CLASS}>{fmt(group.avgDuration)}s</td>
                 <td className={STATISTICS_TABLE_NUMBER_CLASS}>{fmt(group.avgWeight)}g</td>

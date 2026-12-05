@@ -25,3 +25,10 @@ export function useIsDesktop() {
 export function useReducedMotion() {
   return useMediaQuery('(prefers-reduced-motion: reduce)');
 }
+
+/** Phones: under 600 px (the bottom band, the phone type sizes). */
+export const PHONE_QUERY = '(max-width: 599px)';
+
+export function useIsPhone() {
+  return useMediaQuery(PHONE_QUERY);
+}

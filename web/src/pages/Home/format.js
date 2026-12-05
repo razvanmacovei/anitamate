@@ -1,29 +1,44 @@
-// Pure helpers for the Machine dashboard: profile facts, shot dates and chart ranges.
-import { plural, t } from '@lingui/core/macro';
+// Pure helpers for the Machine page: the boiler's way to its target, shot dates and chart ranges.
+import { t } from '@lingui/core/macro';
+import { BLOOM, READY_BAND } from '../../ui/index.js';
 
 const isNum = v => typeof v === 'number' && Number.isFinite(v);
 
+// The heating fraction starts from room temperature, as on the panel (prototype heatK, TMIN).
+const ROOM = 20;
+
 /**
- * What the dashboard reads from a loaded profile: the main pressure target (the rust index on the
- * pressure arc while idle) and where pre-infusion ends as a fraction of the total time (the phase
- * mark on the ruler for time-based shots).
+ * Where the boiler is against its target (plan 8, spec v3.3): 'ready' within READY_BAND degrees,
+ * 'warming' below, 'cooling' above, null when either value is missing.
  */
-export function profileFacts(profile) {
-  const phases = Array.isArray(profile?.phases) ? profile.phases : [];
-  let pressure = null;
-  let total = 0;
-  let preinfusion = 0;
-  for (const phase of phases) {
-    const pump = phase?.pump;
-    if (pump && typeof pump === 'object' && pump.target !== 'flow' && isNum(pump.pressure)) {
-      pressure = pressure === null ? pump.pressure : Math.max(pressure, pump.pressure);
-    }
-    const duration = isNum(phase?.duration) ? phase.duration : 0;
-    total += duration;
-    if (phase?.phase === 'preinfusion') preinfusion += duration;
-  }
-  const boundary = total > 0 && preinfusion > 0 && preinfusion < total ? preinfusion / total : null;
-  return { pressure: pressure > 0 ? pressure : null, boundary };
+export function boilerState(current, target) {
+  if (!isNum(current) || !isNum(target) || target <= 0) return null;
+  if (current < target - READY_BAND) return 'warming';
+  if (current > target + READY_BAND) return 'cooling';
+  return 'ready';
+}
+
+/** 0..1, how far the boiler has come from room temperature to its target (the disc's core). */
+export function heatFraction(current, target) {
+  if (!isNum(current) || !isNum(target) || target <= ROOM) return 0;
+  return Math.max(0, Math.min(1, (current - ROOM) / (target - ROOM)));
+}
+
+/** The Bloom's openness while heating: a bud that grows with the boiler (plan 4.2). */
+export function heatOpenness(current, target) {
+  return BLOOM.P_REST * Math.pow(heatFraction(current, target), 1 / 0.7);
+}
+
+/**
+ * The shot's verdict against its time window (target time minus 3 s to plus 4 s, plan 11.4):
+ * 'short' under 3 s, then 'fast', 'good', 'slow'; null without a target time.
+ */
+export function shotZone(seconds, targetSeconds) {
+  if (!isNum(seconds) || !isNum(targetSeconds) || targetSeconds <= 0) return null;
+  if (seconds < 3) return 'short';
+  if (seconds < targetSeconds - 3) return 'fast';
+  if (seconds <= targetSeconds + 4) return 'good';
+  return 'slow';
 }
 
 /** Temperature band of the chart: 80 to 100 °C around espresso, re-centred for other targets. */
@@ -81,28 +96,4 @@ export function slogToChart(shot) {
     .filter(p => p.t !== null);
   if (!phases.length && raw[0].phaseName) phases.push({ t: 0, name: raw[0].phaseName });
   return { samples, phases };
-}
-
-const MINUTE = 60000;
-
-/**
- * "Ready, steady for 6 minutes" / "Heating, 78 of 93 °C" for the boiler in the current mode. While
- * the firmware still flags the temperature as unstable, on target reads "Settling at 93 °C", never
- * "Ready".
- */
-export function boilerSentence(current, target, steadySince, now = Date.now(), unstable = false) {
-  if (!isNum(current) || !isNum(target) || target <= 0) return '';
-  const c = current.toFixed(0);
-  const tg = target.toFixed(0);
-  if (Math.abs(current - target) < 1) {
-    if (unstable) return t`Settling at ${tg} °C`;
-    const minutes = steadySince ? Math.floor((now - steadySince) / MINUTE) : 0;
-    return minutes >= 1
-      ? plural(minutes, {
-          one: 'Ready, steady for # minute',
-          other: 'Ready, steady for # minutes',
-        })
-      : t`Ready`;
-  }
-  return current < target ? t`Heating, ${c} of ${tg} °C` : t`Cooling, ${c} of ${tg} °C`;
 }

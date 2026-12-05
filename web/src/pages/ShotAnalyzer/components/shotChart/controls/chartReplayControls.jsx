@@ -25,7 +25,7 @@ function useReplayActionLabel({ isReplaying, isReplayPaused }) {
 }
 
 function ChartActionDivider() {
-  return <span className='bg-base-content/15 mx-1 h-4 w-px shrink-0' aria-hidden='true' />;
+  return <span className='bg-glass mx-1 h-4 w-px shrink-0' aria-hidden='true' />;
 }
 
 function ShotMediaExportMenu({
@@ -65,7 +65,7 @@ function ShotMediaExportMenu({
       <button
         type='button'
         onClick={onExportMenuToggle}
-        className={`${buttonClassName} ${exportMenuState.open ? 'text-base-content/90' : ''}`}
+        className={`${buttonClassName} ${exportMenuState.open ? 'text-latte' : ''}`}
         disabled={isControlsLocked}
         aria-label={t`Share`}
         aria-expanded={exportMenuState.open}
@@ -79,9 +79,9 @@ function ShotMediaExportMenu({
       </button>
       {exportMenuState.open ? (
         <div
-          className={`bg-base-100/95 border-base-content/10 w-[min(92vw,15rem)] rounded-xl border p-3 text-[12px] shadow-xl backdrop-blur-md ${menuClassName}`}
+          className={`bg-deep border-hair w-[min(92vw,15rem)] rounded-xl border p-3 text-[13px] ${menuClassName}`}
         >
-          <div className='mb-2 text-xs font-medium opacity-60'>
+          <div className='mb-2 text-[13px] font-normal opacity-60'>
             <Trans>Export Chart</Trans>
           </div>
           <div className='space-y-1'>
@@ -130,7 +130,7 @@ function ShotMediaExportMenu({
               <Trans>Include legend</Trans>
             </span>
           </label>
-          <div className='mt-3 mb-2 text-xs font-medium opacity-60'>
+          <div className='mt-3 mb-2 text-[13px] font-normal opacity-60'>
             <Trans>Export File</Trans>
           </div>
           {[
@@ -194,11 +194,11 @@ function ShotMediaExportMenu({
                   aria-expanded={exportMenuState.showFormatInfo}
                   title={t`Explain WebM export`}
                 >
-                  <FontAwesomeIcon icon={faCircleInfo} className='text-xs opacity-70' />
+                  <FontAwesomeIcon icon={faCircleInfo} className='text-[13px] opacity-70' />
                 </button>
               </div>
               {exportMenuState.showFormatInfo ? (
-                <p className='text-base-content/70 mt-2 pr-1 text-xs leading-relaxed'>
+                <p className='text-latte mt-2 pr-1 text-[13px] leading-relaxed'>
                   {shouldLockWebmToggle
                     ? t`This browser records replay video as WebM natively.`
                     : t`WebM is the recommended replay video format in browsers with native WebM recording support.`}
@@ -211,7 +211,7 @@ function ShotMediaExportMenu({
               type='button'
               onClick={onCloseExportMenu}
               className={getAnalyzerTextButtonClasses({
-                className: 'h-7 min-h-0 px-2.5 text-xs font-medium',
+                className: 'h-7 min-h-0 px-2.5 text-[13px] font-normal',
               })}
             >
               <Trans>Cancel</Trans>
@@ -549,14 +549,14 @@ export function ReplayExportStatus({
     return (
       <div className='min-w-[10rem] text-right'>
         <div
-          className={`text-xs font-medium ${
-            replayExportStatus.error ? 'text-error' : 'text-base-content/65'
+          className={`text-[13px] font-normal ${
+            replayExportStatus.error ? 'text-coral' : 'text-latte'
           }`}
         >
           {replayExportStatusLabel}
         </div>
         {replayExportStatusHint ? (
-          <div className='text-base-content/45 mt-0.5 text-[9px] leading-relaxed'>
+          <div className='text-latte mt-0.5 text-[13px] leading-relaxed'>
             {replayExportStatusHint}
           </div>
         ) : null}

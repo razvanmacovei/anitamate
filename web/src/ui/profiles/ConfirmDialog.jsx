@@ -3,8 +3,8 @@ import { Dialog } from '../Dialog.jsx';
 import { Pill, TextLink } from '../Controls.jsx';
 
 /**
- * A destructive confirmation on paper: the question as the headline, one sentence, the action as
- * the pill and "Cancel" as a link.
+ * A destructive confirmation (plan 3): the question as the headline, one latte sentence, the
+ * action as the solid capsule and "Cancel" as a word, all centred.
  *
  * @param {object} props
  * @param {boolean} props.open
@@ -25,8 +25,8 @@ export function ConfirmDialog({
 }) {
   return (
     <Dialog open={open} onClose={onClose} title={title}>
-      {children && <p className='text-body text-roast mt-3'>{children}</p>}
-      <div className='mt-8 flex items-center gap-6'>
+      {children && <p className='pf-confirm__body'>{children}</p>}
+      <div className='am-dialog__actions'>
         <Pill onClick={onConfirm}>{confirmLabel}</Pill>
         <TextLink onClick={onClose}>{cancelLabel ?? <Trans>Cancel</Trans>}</TextLink>
       </div>

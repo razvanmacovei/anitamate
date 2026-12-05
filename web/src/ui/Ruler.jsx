@@ -1,16 +1,16 @@
 import { COLORS } from './tokens.js';
 
 /**
- * Progress ruler (spec 2.3, 4.6, 5.3): a 2 px grad track, a 4 px ink lit part, quiet ticks below,
- * a 3 px rust target end and an optional ink phase mark above. Used for the brew progress, the
- * autotune and update progress, and the setup wizard steps.
+ * Progress ruler (plan 3): the remaining part a 1.5 px `hair` line, the done part 2 px cream, a 2 px
+ * honey tick at the target end and an optional cream phase mark above. No ticks unless asked. Used
+ * for the autotune, pump calibration and update progress.
  *
  * @param {object} props
  * @param {number} props.value 0..1 lit fraction (clamped)
  * @param {number} [props.width=300] track length in px (desktop 300, panel 240)
- * @param {number[]} [props.ticks=[0.25, 0.5, 0.75]]
+ * @param {number[]} [props.ticks=[]] quiet `hair` ticks under the line
  * @param {number|null} [props.phase] fraction of the phase boundary mark
- * @param {boolean} [props.target=true] draw the rust target end
+ * @param {boolean} [props.target=true] draw the honey target tick
  * @param {number} [props.k=1] stroke scale
  * @param {preact.ComponentChildren} [props.label] figure after the target, e.g. <Numeral 36 g>
  * @param {string} [props.ariaLabel] e.g. "31.2 of 36 g"; rendered as a progressbar
@@ -19,7 +19,7 @@ import { COLORS } from './tokens.js';
 export function Ruler({
   value,
   width = 300,
-  ticks = [0.25, 0.5, 0.75],
+  ticks = [],
   phase = null,
   target = true,
   k = 1,
@@ -54,8 +54,8 @@ export function Ruler({
           y1={y}
           x2={x1}
           y2={y}
-          stroke={COLORS.grad}
-          stroke-width={2 * k}
+          stroke={COLORS.hair}
+          stroke-width={1.5 * k}
           stroke-linecap='round'
         />
         {f > 0 && (
@@ -64,8 +64,8 @@ export function Ruler({
             y1={y}
             x2={lit}
             y2={y}
-            stroke={COLORS.ink}
-            stroke-width={4 * k}
+            stroke={COLORS.cream}
+            stroke-width={2 * k}
             stroke-linecap='round'
           />
         )}
@@ -78,8 +78,8 @@ export function Ruler({
               y1={y + 6 * k}
               x2={x}
               y2={y + 12 * k}
-              stroke={COLORS.scale}
-              stroke-width={2 * k}
+              stroke={COLORS.hair}
+              stroke-width={1 * k}
               stroke-linecap='round'
             />
           );
@@ -87,11 +87,11 @@ export function Ruler({
         {target && (
           <line
             x1={x1}
-            y1={y - 10 * k}
+            y1={y - 7 * k}
             x2={x1}
-            y2={y + 10 * k}
-            stroke={COLORS.rust}
-            stroke-width={3 * k}
+            y2={y + 7 * k}
+            stroke={COLORS.honey}
+            stroke-width={2 * k}
             stroke-linecap='round'
           />
         )}
@@ -101,8 +101,8 @@ export function Ruler({
             y1={y - 10 * k}
             x2={x0 + (x1 - x0) * phase}
             y2={y - 4 * k}
-            stroke={COLORS.ink}
-            stroke-width={2 * k}
+            stroke={COLORS.cream}
+            stroke-width={1.5 * k}
             stroke-linecap='round'
           />
         )}

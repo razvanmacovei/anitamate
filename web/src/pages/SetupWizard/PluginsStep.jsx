@@ -110,7 +110,7 @@ export function PluginsStep({ form }) {
   if (form.loading) return <Loading>{t`Loading the plugin settings`}</Loading>;
   if (form.loadError)
     return (
-      <div className='flex flex-col items-start gap-3'>
+      <div className='flex flex-col items-center gap-3 text-center'>
         <InlineNotice tone='error'>{form.loadError}</InlineNotice>
         <Links>
           <TextLink onClick={form.retry}>{t`Try again`}</TextLink>
@@ -119,7 +119,7 @@ export function PluginsStep({ form }) {
     );
   return (
     <div>
-      <Note className='mb-8'>
+      <Note className='mx-auto mb-10 text-center text-balance'>
         <Trans>
           AnitaMate can connect to your smart home, grinder and more. Turn on what you need now; you
           can change it any time in the settings.

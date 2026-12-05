@@ -244,7 +244,7 @@ function CompareDetailChartsToggle({
   return (
     <button
       type='button'
-      className='shot-chart-compare-detail-toggle app-card-surface hover:bg-base-200/60 transition-colors'
+      className='shot-chart-compare-detail-toggle app-card-surface hover:bg-glass-soft transition-colors'
       onClick={() => setIsMobileDetailExpanded(expanded => !expanded)}
       aria-expanded={isMobileDetailExpanded}
     >
@@ -257,7 +257,7 @@ function CompareDetailChartsToggle({
       </span>
       <FontAwesomeIcon
         icon={isMobileDetailExpanded ? faMinus : faPlus}
-        className='text-base-content/45 text-xs'
+        className='text-latte text-[13px]'
         aria-hidden='true'
       />
     </button>

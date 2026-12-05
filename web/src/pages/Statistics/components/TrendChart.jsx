@@ -7,11 +7,9 @@ import {
   formatTrendBucketTickLabel,
   formatTrendBucketTooltipTitle,
 } from '../utils/trendBuckets';
-import {
-  ANALYZER_COMPACT_CONTROL_HEIGHT_CLASS,
-  getAnalyzerSurfaceTriggerClasses,
-} from '../../ShotAnalyzer/components/analyzerControlStyles';
+import { getAnalyzerSurfaceTriggerClasses } from '../../ShotAnalyzer/components/analyzerControlStyles';
 import { CardTitle } from '../../../components/CardTitle';
+import { COLORS, FONTS } from '../../../ui/tokens.js';
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
 
@@ -22,44 +20,49 @@ const TREND_METRICS = [
     key: 'duration',
     label: msg`Duration (s)`,
     colorVar: '--statistics-trend-duration',
-    color: '#64748b',
+    color: COLORS.cream,
   },
-  { key: 'weight', label: msg`Weight (g)`, colorVar: '--analyzer-weight-text', color: '#8B5CF6' },
+  {
+    key: 'weight',
+    label: msg`Weight (g)`,
+    colorVar: '--analyzer-weight-text',
+    color: COLORS.honey,
+  },
   {
     key: 'water',
     label: msg`Pumped Water (ml)`,
     colorVar: '--statistics-trend-water',
-    color: '#0EA5E9',
+    color: COLORS.latte,
   },
   {
     key: 'shotCount',
     label: msg`Shots`,
     colorVar: '--statistics-trend-shots-brown',
-    color: '#8B5E3C',
+    color: COLORS.honey,
   },
   {
     key: 'avgPressure',
     label: msg`Avg Pressure (bar)`,
     colorVar: '--analyzer-pressure-text',
-    color: '#0066CC',
+    color: COLORS.cream,
   },
   {
     key: 'avgFlow',
     label: msg`Avg Pump Flow (ml/s)`,
     colorVar: '--analyzer-flow-text',
-    color: '#63993D',
+    color: COLORS.latte,
   },
   {
     key: 'avgTemp',
     label: msg`Avg Temp (℃)`,
     colorVar: '--analyzer-temp-text',
-    color: '#F0561D',
+    color: COLORS.latte,
   },
   {
     key: 'avgPuckFlow',
     label: msg`Avg Puck Flow (ml/s)`,
     colorVar: '--analyzer-puckflow-text',
-    color: '#059669',
+    color: COLORS.sage,
   },
 ];
 
@@ -99,7 +102,7 @@ function resolveCssColorVar(colorVar, fallback) {
 }
 
 function resolveMetricColor(metricDef) {
-  return resolveCssColorVar(metricDef?.colorVar, metricDef?.color || '#64748b');
+  return resolveCssColorVar(metricDef?.colorVar, metricDef?.color || COLORS.latte);
 }
 
 function withAlpha(color, alphaHex) {
@@ -127,10 +130,11 @@ function formatUniqueTrendMetricTick(value, index, ticks, metricKey) {
   return label === previousLabel ? '' : label;
 }
 
-const CHART_FONT_FAMILY = 'Montserrat, sans-serif';
-const CHART_TICK_FONT = { family: CHART_FONT_FAMILY, size: 10, weight: '400' };
-const CHART_TOOLTIP_TITLE_FONT = { family: CHART_FONT_FAMILY, size: 11, weight: '700' };
-const CHART_TOOLTIP_BODY_FONT = { family: CHART_FONT_FAMILY, size: 10, weight: '400' };
+// v3 chart type (plan 3, RecorderChart): Nunito 400, 13 px axes, deep tooltips.
+const CHART_FONT_FAMILY = FONTS.sans;
+const CHART_TICK_FONT = { family: CHART_FONT_FAMILY, size: 13, weight: '400' };
+const CHART_TOOLTIP_TITLE_FONT = { family: CHART_FONT_FAMILY, size: 14, weight: '400' };
+const CHART_TOOLTIP_BODY_FONT = { family: CHART_FONT_FAMILY, size: 13, weight: '400' };
 
 export function TrendChart({ trends }) {
   const { t, i18n } = useLingui();
@@ -173,9 +177,9 @@ export function TrendChart({ trends }) {
 
     const metricDef = TREND_METRICS.find(m => m.key === selectedMetric) || TREND_METRICS[0];
     const metricColor = resolveMetricColor(metricDef);
-    const tickColor = resolveCssColorVar('--statistics-trend-axis-tick', '#888');
-    const gridColor = resolveCssColorVar('--statistics-trend-grid', 'rgba(200, 200, 200, 0.1)');
-    const tooltipBg = resolveCssColorVar('--statistics-trend-tooltip-bg', 'rgba(20, 20, 20, 0.9)');
+    const tickColor = resolveCssColorVar('--statistics-trend-axis-tick', COLORS.latte);
+    const gridColor = resolveCssColorVar('--statistics-trend-grid', 'transparent');
+    const tooltipBg = resolveCssColorVar('--statistics-trend-tooltip-bg', COLORS.deep);
     const granularityLabel = i18n._(getGranularityLabel(selectedGranularity));
     const metricLabel =
       metricDef.key === 'shotCount' ? t`Shots / ${granularityLabel}` : i18n._(metricDef.label);
@@ -191,11 +195,28 @@ export function TrendChart({ trends }) {
               label: metricLabel,
               data,
               borderColor: metricColor,
-              backgroundColor: withAlpha(metricColor, '20'),
+              // The area fades from 28% under the line to nothing on the baseline (v3 curve area).
+              backgroundColor: context => {
+                const area = context.chart?.chartArea;
+                if (!area) return withAlpha(metricColor, '1F');
+                const gradient = context.chart.ctx.createLinearGradient(
+                  0,
+                  area.top,
+                  0,
+                  area.bottom,
+                );
+                gradient.addColorStop(0, withAlpha(metricColor, '47'));
+                gradient.addColorStop(1, withAlpha(metricColor, '00'));
+                return gradient;
+              },
               fill: true,
-              pointRadius: 3,
+              pointRadius: 2.5,
               pointHoverRadius: 5,
+              pointBackgroundColor: metricColor,
+              pointBorderWidth: 0,
               borderWidth: 2,
+              borderCapStyle: 'round',
+              borderJoinStyle: 'round',
               tension: 0,
             },
           ],
@@ -209,6 +230,12 @@ export function TrendChart({ trends }) {
             legend: { display: false },
             tooltip: {
               backgroundColor: tooltipBg,
+              titleColor: COLORS.cream,
+              bodyColor: COLORS.latte,
+              borderWidth: 0,
+              cornerRadius: 12,
+              padding: 12,
+              displayColors: false,
               titleFont: CHART_TOOLTIP_TITLE_FONT,
               bodyFont: CHART_TOOLTIP_BODY_FONT,
               callbacks: {
@@ -240,17 +267,19 @@ export function TrendChart({ trends }) {
                   }),
                 maxTicksLimit,
               },
-              grid: { color: gridColor },
+              grid: { color: gridColor, drawTicks: false },
+              border: { display: true, color: COLORS.line, width: 1 },
             },
             y: {
               min: metricDef.key === 'shotCount' ? 0 : undefined,
               ticks: {
                 font: CHART_TICK_FONT,
-                color: metricColor,
+                color: tickColor,
                 callback: (value, index, ticks) =>
                   formatUniqueTrendMetricTick(value, index, ticks, metricDef.key),
               },
-              grid: { color: gridColor },
+              grid: { color: gridColor, drawTicks: false },
+              border: { display: false },
             },
           },
         },
@@ -271,17 +300,15 @@ export function TrendChart({ trends }) {
 
   return (
     <div>
-      <div className='mb-2 flex items-center justify-between gap-2 px-1'>
-        <CardTitle className='px-0.5 py-1'>
+      <div className='mb-4 flex flex-col items-center gap-2'>
+        <CardTitle>
           <Trans>Trend Chart</Trans>
         </CardTitle>
-        <div className='ml-auto flex items-center gap-1.5'>
-          <div
-            className={`relative flex shrink-0 ${ANALYZER_COMPACT_CONTROL_HEIGHT_CLASS} items-center`}
-          >
+        <div className='flex items-center justify-center gap-3'>
+          <div className={`relative flex h-10 min-h-0 shrink-0 items-center`}>
             <select
               className={getAnalyzerSurfaceTriggerClasses({
-                className: `${ANALYZER_COMPACT_CONTROL_HEIGHT_CLASS} w-[8.75rem] max-w-[8.75rem] appearance-none rounded-md border-0 bg-transparent px-2.5 pr-6 text-xs font-medium shadow-none outline-none`,
+                className: `h-10 min-h-0 w-[8.75rem] max-w-[8.75rem] appearance-none rounded-md border-0 bg-transparent px-2.5 pr-6 text-[15px] font-normal shadow-none outline-none`,
               })}
               value={selectedMetric}
               onChange={e => setSelectedMetric(e.target.value)}
@@ -294,16 +321,14 @@ export function TrendChart({ trends }) {
                 </option>
               ))}
             </select>
-            <span className='text-base-content/60 pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[10px]'>
+            <span className='text-latte pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[13px]'>
               <FontAwesomeIcon icon={faChevronDown} />
             </span>
           </div>
-          <div
-            className={`relative flex shrink-0 ${ANALYZER_COMPACT_CONTROL_HEIGHT_CLASS} items-center`}
-          >
+          <div className={`relative flex h-10 min-h-0 shrink-0 items-center`}>
             <select
               className={getAnalyzerSurfaceTriggerClasses({
-                className: `${ANALYZER_COMPACT_CONTROL_HEIGHT_CLASS} w-[5rem] max-w-[5rem] appearance-none rounded-md border-0 bg-transparent px-2.5 pr-6 text-xs font-medium shadow-none outline-none`,
+                className: `h-10 min-h-0 w-[5rem] max-w-[5rem] appearance-none rounded-md border-0 bg-transparent px-2.5 pr-6 text-[15px] font-normal shadow-none outline-none`,
               })}
               value={selectedGranularity}
               onChange={e => setSelectedGranularity(e.target.value)}
@@ -316,13 +341,13 @@ export function TrendChart({ trends }) {
                 </option>
               ))}
             </select>
-            <span className='text-base-content/60 pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[10px]'>
+            <span className='text-latte pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 text-[13px]'>
               <FontAwesomeIcon icon={faChevronDown} />
             </span>
           </div>
         </div>
       </div>
-      <div ref={containerRef} className='relative h-52 w-full'>
+      <div ref={containerRef} className='relative h-56 w-full'>
         <canvas ref={canvasRef} />
       </div>
     </div>

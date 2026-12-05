@@ -14,18 +14,29 @@
   border-color: transparent;
 }
 
+/* v3 focus (plan 2.9): the honey ring, nothing else. */
 .shot-analyzer-page button:focus-visible,
 .shot-analyzer-page [role='button']:not([aria-disabled='true']):focus-visible,
 .shot-analyzer-page a[href]:focus-visible,
-.shot-analyzer-page select:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--color-primary) 72%, white 28%);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 18%, transparent);
+.shot-analyzer-page select:focus-visible,
+.shot-analyzer-page input:focus-visible,
+.shot-analyzer-page textarea:focus-visible {
+  outline: 2px solid var(--am-honey);
+  outline-offset: 3px;
+  box-shadow: none;
+}
+
+/* No boxes (plan 1, rule 3): the legacy card surfaces become bare ground; groups are separated by
+   space and hairlines only. */
+.shot-analyzer-page .app-card-surface {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
 }
 
 .shot-analyzer-page .shot-analyzer-action-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(100, 116, 139, 0.45) transparent;
+  scrollbar-color: var(--am-hair) transparent;
   scrollbar-gutter: stable both-edges;
 }
 
@@ -33,11 +44,16 @@
   scrollbar-gutter: auto;
 }
 
-.shot-analyzer-page .library-panel-dropdown-surface {
+/* The open library is an overlay: opaque deep, like dialogs and popovers (plan 3). */
+.shot-analyzer-page .library-panel-dropdown-surface,
+.shot-analyzer-page .app-card-surface.library-panel-dropdown-surface {
+  background: var(--am-deep);
   box-shadow: none;
 }
 
-.shot-analyzer-page .library-panel-statusbar-surface--open {
+.shot-analyzer-page .library-panel-statusbar-surface--open,
+.shot-analyzer-page .app-card-surface.library-panel-statusbar-surface--open {
+  background: var(--am-deep);
   box-shadow: none;
 }
 
@@ -83,9 +99,15 @@
 
 .shot-analyzer-page .shot-analyzer-action-scroll::-webkit-scrollbar-thumb {
   border-radius: 9999px;
-  background: rgba(100, 116, 139, 0.45);
+  background: var(--am-hair);
 }
 
 .shot-analyzer-page .shot-analyzer-action-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(100, 116, 139, 0.6);
+  background: var(--am-line);
+}
+
+/* The status bar pins to the top while scrolling (inline position: fixed); pinned, it floats over
+   content, so it gets the opaque deep of an overlay instead of the bare ground. */
+.shot-analyzer-page [style*='position: fixed'] > .app-card-surface {
+  background: var(--am-deep);
 }

@@ -1,10 +1,6 @@
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faArrowRightLong } from '@fortawesome/free-solid-svg-icons/faArrowRightLong';
-import { faCalendarDays } from '@fortawesome/free-solid-svg-icons/faCalendarDays';
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons/faChevronDown';
-import { faPlay } from '@fortawesome/free-solid-svg-icons/faPlay';
 import { faPlus } from '@fortawesome/free-solid-svg-icons/faPlus';
-import { faUndo } from '@fortawesome/free-solid-svg-icons/faUndo';
+import { Glyph } from '../../../../ui/Glyph.jsx';
 // Render-only sub-components for StatisticsToolbar: dropdown trigger buttons, profile/shot menu items, and search help trigger
 import { SourceMarker } from '../../../ShotAnalyzer/components/SourceMarker';
 import { StatisticsSearchHelp } from '../StatisticsSearchHelp';
@@ -28,33 +24,45 @@ import { i18n } from '../../../../i18n.js';
 
 const STATISTICS_DROPDOWN_PANEL_CLASSES = `dropdown-content mt-2 ${STATISTICS_DROPDOWN_PANEL_SURFACE_CLASS}`;
 
+// Where the shots and profiles come from, as dots: a cream dot for the machine, a hairline ring for
+// this browser, both for both (the menu says it in words).
+function SourceDot({ source }) {
+  const machine = source === 'gaggimate';
+  return (
+    <span
+      aria-hidden='true'
+      className={`inline-block h-[7px] w-[7px] shrink-0 rounded-full ${machine ? 'bg-cream' : 'border-cream border'}`}
+    />
+  );
+}
+
 function renderCompactSourceSummary(option) {
   if (!option) return null;
   if (option.value === 'both') {
     return (
       <span className='inline-flex items-center gap-0.5'>
-        <SourceMarker source='gaggimate' variant='compact' />
-        <SourceMarker source='browser' variant='compact' />
+        <SourceDot source='gaggimate' />
+        <SourceDot source='browser' />
       </span>
     );
   }
 
-  return <SourceMarker source={option.value} variant='compact' />;
+  return <SourceDot source={option.value} />;
 }
 
 function renderCombinedSourceSummary({ shotOption, profileOption }) {
   return (
     <span className='inline-flex min-w-0 items-center gap-1.5'>
       <span className='inline-flex min-w-0 items-center gap-1.5'>
-        <span className='shrink-0'>{renderCompactSourceSummary(shotOption)}</span>
-        <span className='text-base-content/70 min-w-0 truncate text-[11px] font-semibold'>
+        {renderCompactSourceSummary(shotOption)}
+        <span className='min-w-0 truncate font-normal'>
           <Trans>Shots</Trans>
         </span>
       </span>
-      <span className='text-base-content/35 shrink-0'>·</span>
+      <span className='text-latte shrink-0'>·</span>
       <span className='inline-flex min-w-0 items-center gap-1.5'>
-        <span className='shrink-0'>{renderCompactSourceSummary(profileOption)}</span>
-        <span className='text-base-content/70 min-w-0 truncate text-[11px] font-semibold'>
+        {renderCompactSourceSummary(profileOption)}
+        <span className='min-w-0 truncate font-normal'>
           <Trans>Profiles</Trans>
         </span>
       </span>
@@ -81,7 +89,7 @@ export function ToolbarBusyOverlay({ visible }) {
 
   return (
     <div className='pointer-events-none absolute inset-0 z-30 flex items-center justify-center'>
-      <span className='loading loading-spinner loading-md text-base-content/35' />
+      <span className='loading loading-spinner loading-md text-latte' />
     </div>
   );
 }
@@ -97,23 +105,23 @@ export function CollapsedToolbarStrip({
     <button
       type='button'
       onClick={onExpand}
-      className='text-base-content/70 hover:bg-base-content/4 hover:text-base-content -mx-1.5 -my-1.5 flex h-6 min-h-0 w-[calc(100%+0.75rem)] cursor-pointer items-center rounded-lg bg-transparent px-2 text-[10px] font-semibold transition-colors duration-150 sm:-mx-2 sm:-my-2 sm:w-[calc(100%+1rem)]'
+      className='text-latte hover:bg-glass-soft hover:text-cream -mx-1.5 -my-1.5 flex h-6 min-h-0 w-[calc(100%+0.75rem)] cursor-pointer items-center rounded-lg bg-transparent px-2 text-[13px] font-normal transition-colors duration-150 sm:-mx-2 sm:-my-2 sm:w-[calc(100%+1rem)]'
       aria-label={t`Expand statistics toolbar`}
       title={t`Expand statistics toolbar`}
     >
       <div className='flex h-6 w-full min-w-0 items-center gap-2 px-2'>
-        <div className='flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-left'>
+        <div className='flex min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden text-center'>
           <span className='shrink-0'>{collapsedShotCountLabel}</span>
-          <span className='text-base-content/25 shrink-0' aria-hidden='true'>
+          <span className='text-latte shrink-0' aria-hidden='true'>
             ·
           </span>
           <span className='shrink-0'>{collapsedProfileCountLabel}</span>
-          <span className='text-base-content/25 shrink-0' aria-hidden='true'>
+          <span className='text-latte shrink-0' aria-hidden='true'>
             ·
           </span>
           <span className='min-w-0 truncate'>{collapsedDateRangeText}</span>
         </div>
-        <span className='text-base-content/55 inline-flex h-4 w-4 shrink-0 items-center justify-center text-[10px]'>
+        <span className='text-latte inline-flex h-4 w-4 shrink-0 items-center justify-center text-[13px]'>
           <FontAwesomeIcon icon={faPlus} />
         </span>
       </div>
@@ -142,7 +150,7 @@ export function ModeSelectionDropdown({
         title={t`Select statistics mode`}
       >
         <span className='truncate'>{i18n._(currentModeOption.label)}</span>
-        <FontAwesomeIcon icon={faChevronDown} className='-ml-0.5 text-[10px] opacity-70' />
+        <Glyph name='chevD' size={16} className='text-latte shrink-0' />
       </summary>
 
       <div
@@ -154,7 +162,7 @@ export function ModeSelectionDropdown({
             <button
               key={opt.value}
               type='button'
-              className={`flex h-9 min-h-0 items-center justify-between rounded-lg px-3 text-xs font-semibold transition-colors ${getMenuItemClasses({ tone: 'primary', isActive: mode === opt.value })}`}
+              className={`flex h-9 min-h-0 items-center justify-between rounded-lg px-3 text-[13px] font-normal transition-colors ${getMenuItemClasses({ tone: 'primary', isActive: mode === opt.value })}`}
               onClick={e => {
                 onModeChange(opt.value);
                 closeParentDetails(e.currentTarget);
@@ -163,7 +171,7 @@ export function ModeSelectionDropdown({
             >
               <span>{i18n._(opt.label)}</span>
               {mode === opt.value && (
-                <span className='text-[10px] opacity-70'>
+                <span className='text-[13px] opacity-70'>
                   <Trans context='selected menu item'>Active</Trans>
                 </span>
               )}
@@ -290,7 +298,7 @@ export function SourceSelectionDropdown({
             profileOption: currentProfileSourceOption,
           })}
         </span>
-        <FontAwesomeIcon icon={faChevronDown} className='-ml-0.5 text-[10px] opacity-70' />
+        <Glyph name='chevD' size={16} className='text-latte shrink-0' />
       </summary>
 
       <div
@@ -300,13 +308,13 @@ export function SourceSelectionDropdown({
         <div className='grid gap-2'>
           {sourceGroups.map(group => (
             <div key={group.key} className='grid gap-1.5'>
-              <div className='text-base-content/55 px-1 text-xs font-medium'>{group.label}</div>
+              <div className='text-latte px-1 text-[13px] font-normal'>{group.label}</div>
               <div className='grid grid-cols-3 gap-1'>
                 {SOURCE_OPTIONS.map(opt => (
                   <button
                     key={`${group.key}-${opt.value}`}
                     type='button'
-                    className={`flex h-9 min-h-0 items-center justify-center rounded-lg px-2 text-xs font-medium transition-colors ${getMenuItemClasses({ tone: 'neutral', isActive: group.value === opt.value })}`}
+                    className={`flex h-9 min-h-0 items-center justify-center rounded-lg px-2 text-[13px] font-normal transition-colors ${getMenuItemClasses({ tone: 'neutral', isActive: group.value === opt.value })}`}
                     onClick={() => {
                       group.onChange(opt.value);
                     }}
@@ -326,7 +334,6 @@ export function SourceSelectionDropdown({
 
 export function DateRangeDropdown({
   dateTriggerClasses,
-  hasDateFilter,
   showDateRangeLabelInTrigger,
   dateRangeDisplay,
   dateFromLocal,
@@ -344,8 +351,9 @@ export function DateRangeDropdown({
     : t`Manual date filter is active.`;
 
   return (
+    // The full range on its own centred line: never cut to "04.12…".
     <details
-      className={`dropdown ${toolbarControlClass} ${busyDropdownClass}`.trim()}
+      className={`dropdown dropdown-center flex basis-full justify-center ${toolbarControlClass} ${busyDropdownClass}`.trim()}
       data-close-on-outside
     >
       <summary
@@ -353,28 +361,25 @@ export function DateRangeDropdown({
         aria-label={t`Edit date range filter`}
         title={t`Edit date range filter`}
       >
-        <FontAwesomeIcon
-          icon={faCalendarDays}
-          className={`shrink-0 ${hasDateFilter ? 'text-base-content/70' : 'text-base-content/45'}`}
-        />
         {showDateRangeLabelInTrigger && (
           <>
-            <span className='shrink-0 font-semibold tracking-wide'>{dateRangeDisplay.label}</span>
-            <span className='text-base-content/35 shrink-0'>·</span>
+            <span className='shrink-0 font-normal'>{dateRangeDisplay.label}</span>
+            <span className='text-latte shrink-0'>·</span>
           </>
         )}
-        <span className='min-w-0 flex-1 truncate'>
+        <span className='whitespace-nowrap'>
           {dateRangeDisplay.fromText || t`No dates`}
           {dateRangeDisplay.toText && (
             <>
-              <span className='text-base-content/35 mx-1.5 inline-block align-middle'>
-                <FontAwesomeIcon icon={faArrowRightLong} className='text-[9px]' />
+              <span className='text-latte mx-1.5' aria-hidden='true'>
+                →
               </span>
+              <span className='sr-only'> </span>
               {dateRangeDisplay.toText}
             </>
           )}
         </span>
-        <FontAwesomeIcon icon={faChevronDown} className='-ml-0.5 shrink-0 text-[9px] opacity-50' />
+        <Glyph name='chevD' size={16} className='text-latte shrink-0' />
       </summary>
 
       <div
@@ -382,7 +387,7 @@ export function DateRangeDropdown({
         style={STATISTICS_DROPDOWN_PANEL_SURFACE_STYLE}
       >
         <div className='grid gap-2'>
-          <label className='text-base-content/75 flex items-center gap-2 text-[11px] font-semibold'>
+          <label className='text-latte flex items-center gap-2 text-[13px] font-normal'>
             <span className='w-10 shrink-0'>
               <Trans context='date range start'>From</Trans>
             </span>
@@ -390,14 +395,14 @@ export function DateRangeDropdown({
               type='date'
               value={dateFromLocal}
               onInput={e => onDateFromChange(e.target.value)}
-              className='analyzer-statistics-datetime input input-bordered border-base-content/10 bg-base-100/50 h-9 min-h-0 w-full text-xs'
+              className='analyzer-statistics-datetime input input-bordered border-hair bg-glass-soft h-9 min-h-0 w-full text-[13px]'
               disabled={isBusy}
               aria-label={t`Start date`}
               title={t`Start date`}
             />
           </label>
 
-          <label className='text-base-content/75 flex items-center gap-2 text-[11px] font-semibold'>
+          <label className='text-latte flex items-center gap-2 text-[13px] font-normal'>
             <span className='w-10 shrink-0'>
               <Trans context='date range end'>To</Trans>
             </span>
@@ -405,7 +410,7 @@ export function DateRangeDropdown({
               type='date'
               value={dateToLocal}
               onInput={e => onDateToChange(e.target.value)}
-              className='analyzer-statistics-datetime input input-bordered border-base-content/10 bg-base-100/50 h-9 min-h-0 w-full text-xs'
+              className='analyzer-statistics-datetime input input-bordered border-hair bg-glass-soft h-9 min-h-0 w-full text-[13px]'
               disabled={isBusy}
               aria-label={t`End date`}
               title={t`End date`}
@@ -414,7 +419,7 @@ export function DateRangeDropdown({
         </div>
 
         <div className='mt-3 flex items-center justify-between gap-2'>
-          <div className='text-base-content/55 text-[10px]'>{dateModeText}</div>
+          <div className='text-latte text-[13px]'>{dateModeText}</div>
           <button
             type='button'
             onClick={() => {
@@ -447,12 +452,12 @@ export function AdvancedSearchControls({
 }) {
   const { t } = useLingui();
   const searchLayoutClass = showAdvancedSearch
-    ? 'basis-full flex-wrap md:ml-auto md:flex-1 md:basis-auto md:flex-nowrap'
-    : 'ml-auto';
+    ? 'basis-full flex-wrap justify-center md:flex-1 md:basis-auto md:flex-nowrap'
+    : '';
 
   return (
     <div
-      className={`flex min-w-0 items-center justify-end gap-2 ${searchLayoutClass} ${toolbarControlClass}`.trim()}
+      className={`flex min-w-0 items-center justify-center gap-2 ${searchLayoutClass} ${toolbarControlClass}`.trim()}
     >
       {showAdvancedSearch && (
         <div
@@ -469,7 +474,7 @@ export function AdvancedSearchControls({
             onFocus={() => setShowDslSelectionPreview(true)}
             onClick={() => setShowDslSelectionPreview(true)}
             placeholder='name:"325"; profile:3_0_25; date:>h-7d;'
-            className='input input-bordered border-base-content/10 bg-base-100/50 h-9 min-h-0 w-full text-xs'
+            className='input input-bordered border-hair bg-glass-soft h-9 min-h-0 w-full text-[13px]'
             disabled={isBusy}
           />
         </div>
@@ -570,7 +575,7 @@ export function ExpandedToolbarControls({
       ) : null}
 
       <div
-        className={`relative z-20 flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 ${toolbarPassiveLayerClass}`.trim()}
+        className={`relative z-20 flex w-full min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-2 ${toolbarPassiveLayerClass}`.trim()}
       >
         <ModeSelectionDropdown
           mode={mode}
@@ -596,7 +601,7 @@ export function ExpandedToolbarControls({
           toolbarControlClass={toolbarControlClass}
         />
 
-        <div className={`ml-auto flex items-center gap-2 ${toolbarControlClass}`.trim()}>
+        <div className={`flex items-center gap-3 ${toolbarControlClass}`.trim()}>
           <button
             type='button'
             onClick={onClearFilters}
@@ -605,8 +610,8 @@ export function ExpandedToolbarControls({
             aria-label={t`Clear filters and selections (${resetAriaCount})`}
             title={t`Clear filters and selections (${resetAriaCount})`}
           >
-            <FontAwesomeIcon icon={faUndo} className='text-lg leading-none' />
-            <span className='text-[10px] leading-none font-semibold tabular-nums'>
+            <Glyph name='restart' size={20} />
+            <span className='text-[13px] leading-none font-normal tabular-nums'>
               {candidateLabel}
             </span>
           </button>
@@ -622,13 +627,13 @@ export function ExpandedToolbarControls({
             aria-label={t`Play statistics`}
             title={t`Play statistics`}
           >
-            <FontAwesomeIcon icon={faPlay} className='text-[1.35rem]' />
+            <Glyph name='play' size={22} strokeWidth={2} />
           </button>
         </div>
       </div>
 
       <div
-        className={`relative z-10 flex w-full min-w-0 flex-wrap items-center gap-x-1.5 gap-y-1 pt-0.5 ${toolbarPassiveLayerClass}`.trim()}
+        className={`relative z-10 flex w-full min-w-0 flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-0.5 ${toolbarPassiveLayerClass}`.trim()}
       >
         <SourceSelectionDropdown
           sourceTriggerClasses={sourceTriggerClasses}
@@ -696,13 +701,13 @@ export function DateBasisWarning({
       }}
     >
       <div
-        className='min-w-[14rem] flex-1 text-[11px] leading-relaxed'
+        className='min-w-[14rem] flex-1 text-[13px] leading-relaxed'
         style={WARNING_ORANGE_TEXT_MUTED_STYLE}
       >
-        <span className='font-semibold' style={WARNING_ORANGE_TEXT_STYLE}>
+        <span className='font-normal' style={WARNING_ORANGE_TEXT_STYLE}>
           <Trans>Date Basis:</Trans>
         </span>{' '}
-        <span className='text-base-content/80'>
+        <span className='text-latte'>
           {dateBasisWarningMessage ||
             t`Some shots have no shot timestamp. Choose how date handling should treat them.`}
         </span>
@@ -743,12 +748,12 @@ export function ToolbarNotice({
 
   const moreErrorCount = parseErrors.length - 1;
   const moreWarningCount = parseWarnings.length - 1;
-  const messageClass = noticeTone === 'error' ? 'text-error font-semibold' : 'font-semibold';
+  const messageClass = noticeTone === 'error' ? 'text-coral font-normal' : 'font-normal';
   const messageStyle = noticeTone === 'error' ? undefined : WARNING_ORANGE_TEXT_STYLE;
 
   return (
     <div
-      className={`flex min-h-5 items-center gap-2 px-1 text-[11px] ${toolbarPassiveLayerClass}`.trim()}
+      className={`flex min-h-5 items-center gap-2 px-1 text-[13px] ${toolbarPassiveLayerClass}`.trim()}
     >
       <span className={messageClass} style={messageStyle}>
         {noticeMessage}
@@ -772,7 +777,7 @@ export function SelectionHint({ visible, selectionHint, toolbarPassiveLayerClass
 
   return (
     <div
-      className={`px-1 text-[11px] font-semibold ${toolbarPassiveLayerClass}`.trim()}
+      className={`px-1 text-[13px] font-normal ${toolbarPassiveLayerClass}`.trim()}
       style={{ color: 'var(--analyzer-warning-orange)' }}
     >
       {selectionHint}
@@ -793,11 +798,11 @@ export function DslSelectionPreview({
 
   return (
     <div
-      className={`bg-base-100/55 border-base-content/10 flex w-full min-w-0 flex-col gap-3 rounded-lg border p-3 shadow-sm ${toolbarPassiveLayerClass}`.trim()}
+      className={`bg-glass-soft border-hair flex w-full min-w-0 flex-col gap-3 rounded-lg border p-3 ${toolbarPassiveLayerClass}`.trim()}
     >
       {profilePreviewItems.length > 0 && (
         <div className='min-w-0 space-y-2'>
-          <div className='text-secondary text-xs font-medium'>
+          <div className='text-secondary text-[13px] font-normal'>
             <Trans>Profiles ({profilePreviewCount})</Trans>
           </div>
           <div className='max-h-24 overflow-auto'>
@@ -805,7 +810,7 @@ export function DslSelectionPreview({
               {profilePreviewItems.map(item => (
                 <span
                   key={item.id}
-                  className='border-secondary/20 bg-secondary/12 text-secondary inline-flex min-h-6 items-center rounded-md border px-2 py-1 text-[11px] font-semibold'
+                  className='border-secondary/20 bg-secondary/12 text-secondary inline-flex min-h-6 items-center rounded-md border px-2 py-1 text-[13px] font-normal'
                 >
                   {item.primary}
                 </span>
@@ -817,20 +822,20 @@ export function DslSelectionPreview({
 
       {shotPreviewItems.length > 0 && (
         <div className='min-w-0 space-y-2'>
-          <div className='text-primary text-xs font-medium'>
+          <div className='text-primary text-[13px] font-normal'>
             <Trans>Shots ({shotPreviewCount})</Trans>
           </div>
-          <div className='border-base-content/8 bg-base-100/40 max-h-40 overflow-auto rounded-md border'>
-            <div className='divide-base-content/8 divide-y'>
+          <div className='border-hair bg-glass-soft max-h-40 overflow-auto rounded-md border'>
+            <div className='divide-hair divide-y'>
               {shotPreviewItems.map(item => {
                 const shotId = item.shotId;
                 return (
                   <div key={item.id} className='flex min-w-0 flex-col gap-0.5 px-2.5 py-2'>
-                    <div className='text-base-content/85 truncate text-[11px] font-semibold'>
+                    <div className='text-latte truncate text-[13px] font-normal'>
                       {item.fileStem || item.primary}
                     </div>
                     {(item.shotId || item.secondary) && (
-                      <div className='text-base-content/55 truncate text-[10px]'>
+                      <div className='text-latte truncate text-[13px]'>
                         {item.shotId ? t`ID: ${shotId}` : ''}
                         {item.shotId && item.secondary ? ' • ' : ''}
                         {item.secondary || ''}

@@ -152,28 +152,28 @@ export function StatisticsToolbar({
     builtDateRangeEndMs,
   );
   const sourceTriggerClasses = getAnalyzerSurfaceTriggerClasses({
-    className: `flex h-9 min-h-0 w-[15rem] max-w-full list-none items-center justify-between gap-2 rounded-lg bg-transparent px-2 text-xs font-bold [&::-webkit-details-marker]:hidden ${getNeutralDropdownToneClasses()} ${isBusy ? 'pointer-events-none opacity-40' : ''}`,
+    className: `flex h-10 min-h-0 w-auto max-w-full list-none items-center justify-center gap-1.5 rounded-lg bg-transparent px-2 text-[15px] font-normal [&::-webkit-details-marker]:hidden ${getNeutralDropdownToneClasses()} ${isBusy ? 'pointer-events-none opacity-40' : ''}`,
   });
   const modeTriggerClasses = getAnalyzerSurfaceTriggerClasses({
-    className: `${STATISTICS_TOP_ROW_CONTROL_HEIGHT_CLASS} w-[7rem] list-none justify-between rounded-lg px-2 text-sm font-semibold [&::-webkit-details-marker]:hidden ${getPrimaryDropdownToneClasses()} ${isBusy ? 'pointer-events-none opacity-40' : ''}`,
+    className: `${STATISTICS_TOP_ROW_CONTROL_HEIGHT_CLASS} w-auto list-none justify-center gap-1 rounded-lg px-2 text-[15px] font-normal [&::-webkit-details-marker]:hidden ${getPrimaryDropdownToneClasses()} ${isBusy ? 'pointer-events-none opacity-40' : ''}`,
   });
   const resetButtonClasses = getAnalyzerSurfaceTriggerClasses({
-    className: `inline-flex ${STATISTICS_TOP_ROW_CONTROL_HEIGHT_CLASS} w-12 flex-col items-center justify-center gap-0.5 rounded-lg bg-base-content/4 px-0 text-base-content/70 hover:bg-base-content/7 hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40`,
+    className: `inline-flex h-12 min-h-12 min-w-12 flex-col items-center justify-center gap-0.5 !rounded-full bg-transparent px-1 text-latte hover:bg-glass-soft hover:text-cream disabled:cursor-not-allowed disabled:opacity-40`,
   });
   const runButtonClasses = getAnalyzerSurfaceTriggerClasses({
-    className: `inline-flex ${STATISTICS_TOP_ROW_CONTROL_HEIGHT_CLASS} w-[6rem] items-center justify-center rounded-lg px-0 ${STATISTICS_RUN_BUTTON_TONE_CLASS} disabled:cursor-not-allowed disabled:opacity-40`,
+    className: `inline-flex h-12 min-h-12 w-12 items-center justify-center !rounded-full px-0 ${STATISTICS_RUN_BUTTON_TONE_CLASS} disabled:cursor-not-allowed disabled:opacity-60`,
   });
   const compactNeutralButtonClasses = getAnalyzerTextButtonClasses({
     className:
-      'h-9 min-h-0 rounded-lg bg-transparent px-2 text-xs font-semibold text-base-content/65 hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40',
+      'h-10 min-h-0 rounded-lg bg-transparent px-2 text-[15px] font-normal text-latte hover:text-cream disabled:cursor-not-allowed disabled:opacity-40',
   });
   const activeCompactNeutralButtonClasses = getAnalyzerTextButtonClasses({
     className:
-      'h-9 min-h-0 rounded-lg bg-transparent px-2 text-xs font-semibold text-base-content hover:text-base-content disabled:cursor-not-allowed disabled:opacity-40',
+      'h-10 min-h-0 rounded-lg bg-transparent px-2 text-[15px] font-normal text-cream hover:text-cream disabled:cursor-not-allowed disabled:opacity-40',
   });
   const dateTriggerClasses = getAnalyzerSurfaceTriggerClasses({
-    className: `flex h-9 min-h-0 w-[11.25rem] list-none items-center gap-1.5 rounded-lg bg-transparent px-2 text-left text-xs sm:w-[12.5rem] md:w-[15rem] [&::-webkit-details-marker]:hidden ${
-      hasDateFilter ? 'text-base-content' : 'text-base-content/70 hover:text-base-content'
+    className: `flex h-10 min-h-0 w-auto max-w-full list-none items-center justify-center gap-1.5 rounded-lg bg-transparent px-2 text-center text-[15px] [&::-webkit-details-marker]:hidden ${
+      hasDateFilter ? 'text-cream' : 'text-latte hover:text-cream'
     } ${busyDropdownClass}`,
   });
 

@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
+const DOT = 4;
+
 /**
- * Words with a rust index under the selected one (spec 5.1, 5.2): nav, mode words (Brew, Steam,
- * Water, Flush), sub-views (History, Analyzer, Statistics) and choices (Pressure / Flow,
- * Progress / Chart). Selected = ink, others roast. No boxes, no segmented controls.
- * The index slides with transform (220 ms ease-in-out) and jumps under reduced motion.
+ * Words with a cream dot under the selected one (plan 3, the prototype's Adjust row): nav, mode
+ * words, sub-views (History, Analyzer, Statistics) and choices. Selected = cream, the others latte
+ * (never dimmed cream). No boxes, no segmented controls. The dot slides with transform (220 ms
+ * ease-in-out) and jumps under reduced motion. Rows are centred and wrap by default.
  *
  * Semantics follow `variant`:
  * - 'nav': <nav> of links (items need `href`), `aria-current="page"` on the active one
@@ -15,15 +17,15 @@ import { useLayoutEffect, useRef, useState } from 'preact/hooks';
  * @param {object} props
  * @param {{value: string|number, label: preact.ComponentChildren, href?: string,
  *   disabled?: boolean, ariaLabel?: string, after?: preact.ComponentChildren}[]} props.items
- * @param {string|number|null} props.value selected item's value (null = none, no index)
+ * @param {string|number|null} props.value selected item's value (null = none, no dot)
  * @param {(value: any) => void} [props.onChange]
  * @param {'nav'|'tabs'|'choice'} [props.variant='tabs']
  * @param {string} [props.ariaLabel]
- * @param {number} [props.indexWidth=16] nav 18, mode words 16, choices 16 to 18
- * @param {number} [props.indexOffset=-2] offset of the index from the word's box; the default puts it
- *   12 px under the text, as in the mockups
- * @param {string} [props.className] layout of the row, e.g. 'gap-8' or 'justify-between'
- * @param {string} [props.itemClassName] e.g. 'text-[15px]' for the phone bottom nav
+ * @param {boolean} [props.centered=true] centre the row (and wrap it); false = start-aligned
+ * @param {number} [props.indexOffset=-6] dot top relative to the bottom of the word's box; the
+ *   default puts it about 10 px under the baseline
+ * @param {string} [props.className] layout of the row, e.g. 'gap-8'
+ * @param {string} [props.itemClassName] e.g. 'text-[15px]'
  * @param {'auto'|'manual'} [props.activation='auto'] manual: arrow keys move focus only
  */
 export function Tabs({
@@ -32,8 +34,8 @@ export function Tabs({
   onChange,
   variant = 'tabs',
   ariaLabel,
-  indexWidth = 16,
-  indexOffset = -2,
+  centered = true,
+  indexOffset = -6,
   className = '',
   itemClassName = '',
   activation = 'auto',
@@ -52,7 +54,7 @@ export function Tabs({
         return;
       }
       setPos({
-        x: Math.round(active.offsetLeft + active.offsetWidth / 2 - indexWidth / 2),
+        x: Math.round(active.offsetLeft + active.offsetWidth / 2 - DOT / 2),
         y: Math.round(active.offsetTop + active.offsetHeight + indexOffset),
       });
     };
@@ -63,7 +65,7 @@ export function Tabs({
     if (active) ro?.observe(active);
     document.fonts?.ready.then(measure).catch(() => {});
     return () => ro?.disconnect();
-  }, [value, items.length, indexWidth, indexOffset]);
+  }, [value, items.length, indexOffset]);
 
   // The first placement must not slide in from the corner.
   const animate = placed.current;
@@ -136,7 +138,6 @@ export function Tabs({
       aria-hidden='true'
       className='am-tabs__index'
       style={{
-        width: `${indexWidth}px`,
         opacity: pos ? 1 : 0,
         transform: pos ? `translate(${pos.x}px, ${pos.y}px)` : undefined,
         transition: animate ? undefined : 'none',
@@ -146,7 +147,11 @@ export function Tabs({
 
   if (variant === 'nav') {
     return (
-      <nav ref={root} aria-label={ariaLabel} className={`am-tabs ${className}`}>
+      <nav
+        ref={root}
+        aria-label={ariaLabel}
+        className={`am-tabs ${centered ? 'am-tabs--centered' : ''} ${className}`}
+      >
         {children}
         {index}
       </nav>
@@ -157,7 +162,7 @@ export function Tabs({
       ref={root}
       role={variant === 'tabs' ? 'tablist' : 'radiogroup'}
       aria-label={ariaLabel}
-      className={`am-tabs ${className}`}
+      className={`am-tabs ${centered ? 'am-tabs--centered' : ''} ${className}`}
       onKeyDown={onKeyDown}
     >
       {children}

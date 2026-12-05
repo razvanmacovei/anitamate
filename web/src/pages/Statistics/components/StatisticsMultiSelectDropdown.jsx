@@ -54,21 +54,21 @@ function getSingularLabel(label) {
 
 function getAccentTriggerClasses(accentTone, hasSelection = false) {
   if (accentTone === 'secondary') {
-    return 'bg-press text-ink hover:bg-well';
+    return 'bg-glass text-cream hover:bg-glass-soft';
   }
   if (accentTone === 'primary') {
-    return 'bg-well text-ink hover:bg-press';
+    return 'bg-glass-soft text-cream hover:bg-glass';
   }
   return hasSelection
-    ? 'bg-base-content/10 text-base-content hover:bg-base-content/14'
-    : 'bg-base-content/4 text-base-content/70 hover:bg-base-content/7 hover:text-base-content';
+    ? 'bg-glass text-cream hover:bg-glass'
+    : 'bg-glass-soft text-latte hover:bg-glass-soft hover:text-cream';
 }
 
 function getAccentCircleClasses(accentTone, selected) {
-  if (!selected) return 'border-base-content/20 bg-base-100/40';
+  if (!selected) return 'border-hair bg-glass-soft';
   if (accentTone === 'secondary') return 'border-secondary/70 bg-secondary/20';
   if (accentTone === 'primary') return 'border-primary/70 bg-primary/20';
-  return 'border-base-content/45 bg-base-content/10';
+  return 'border-hair bg-glass';
 }
 
 function getAccentSelectionDotClasses(accentTone, isSelected) {
@@ -95,7 +95,7 @@ function StatisticsMultiSelectRow({
     <div
       data-stat-multi-item-id={item.id}
       className={`group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 transition-colors ${
-        isSelected ? 'bg-base-content/6' : 'hover:bg-base-content/4'
+        isSelected ? 'bg-glass-soft' : 'hover:bg-glass-soft'
       }`}
     >
       <button
@@ -120,9 +120,9 @@ function StatisticsMultiSelectRow({
         onClick={event => onRowClick(item.id, index, event)}
       >
         <div className='min-w-0'>
-          <div className='truncate text-xs font-semibold'>{item.primary || item.id}</div>
+          <div className='truncate text-[13px] font-normal'>{item.primary || item.id}</div>
           {item.secondary ? (
-            <div className='truncate text-[10px] opacity-65'>{item.secondary}</div>
+            <div className='truncate text-[13px] opacity-65'>{item.secondary}</div>
           ) : null}
         </div>
       </button>
@@ -138,7 +138,7 @@ function StatisticsMultiSelectRow({
           }
           className={getAnalyzerIconButtonClasses({
             tone: item.isPinned ? 'primary' : 'subtle',
-            className: `h-5 w-5 shrink-0 bg-transparent p-0 text-[11px] ${
+            className: `h-5 w-5 shrink-0 bg-transparent p-0 text-[13px] ${
               item.isPinned ? 'text-primary hover:text-primary' : ''
             } ${!item.isPinned && item.pinDisabledReason ? 'cursor-not-allowed opacity-35' : ''}`,
           })}
@@ -450,11 +450,11 @@ export function StatisticsMultiSelectDropdown({
         aria-haspopup='menu'
         onClick={() => setOpen(v => !v)}
         className={getAnalyzerSurfaceTriggerClasses({
-          className: `inline-flex ${triggerClassName} max-w-[15rem] min-w-[8.5rem] items-center justify-between gap-1 rounded-lg px-2 text-xs font-semibold ${getAccentTriggerClasses(accentTone, selectedCount > 0)} disabled:cursor-not-allowed disabled:opacity-40`,
+          className: `inline-flex ${triggerClassName} max-w-[15rem] min-w-[8.5rem] items-center justify-between gap-1 rounded-lg px-2 text-[13px] font-normal ${getAccentTriggerClasses(accentTone, selectedCount > 0)} disabled:cursor-not-allowed disabled:opacity-40`,
         })}
       >
         <span className='truncate text-left'>{triggerText}</span>
-        <span className='text-[10px] opacity-65'>
+        <span className='text-[13px] opacity-65'>
           <FontAwesomeIcon
             icon={faChevronDown}
             className={open ? 'rotate-180 transition-transform' : 'transition-transform'}
@@ -468,14 +468,14 @@ export function StatisticsMultiSelectDropdown({
           className={STATISTICS_MULTISELECT_PANEL_CLASS}
           style={STATISTICS_DROPDOWN_PANEL_SURFACE_STYLE}
         >
-          <div className='border-base-content/8 border-b p-2'>
+          <div className='border-hair border-b p-2'>
             <div className='flex items-center gap-2'>
               <input
                 type='text'
                 value={searchTerm}
                 onInput={e => setSearchTerm(e.target.value)}
                 placeholder={t`Search ${labelLower}...`}
-                className='input input-sm input-bordered border-base-content/10 bg-base-100/70 h-8 min-h-0 w-full flex-1 text-xs'
+                className='input input-sm input-bordered border-hair bg-glass-soft h-8 min-h-0 w-full flex-1 text-[13px]'
               />
               {onTogglePin ? (
                 <button
@@ -485,7 +485,7 @@ export function StatisticsMultiSelectDropdown({
                   onClick={() => setShowPinnedOnly(value => !value)}
                   className={getAnalyzerIconButtonClasses({
                     tone: showPinnedOnly ? 'primary' : 'subtle',
-                    className: `h-8 w-8 shrink-0 bg-transparent text-xs ${
+                    className: `h-8 w-8 shrink-0 bg-transparent text-[13px] ${
                       showPinnedOnly ? 'text-primary hover:text-primary' : ''
                     }`,
                   })}
@@ -501,7 +501,7 @@ export function StatisticsMultiSelectDropdown({
             style={{ maxHeight: `${panelMaxHeight}px`, overflowY: 'auto' }}
           >
             {filteredItems.length === 0 ? (
-              <div className='px-2 py-3 text-xs opacity-60'>
+              <div className='px-2 py-3 text-[13px] opacity-60'>
                 {showPinnedOnly ? t`No pinned items found.` : t`No items found.`}
               </div>
             ) : (
@@ -530,7 +530,7 @@ export function StatisticsMultiSelectDropdown({
             )}
           </div>
 
-          <div className='border-base-content/8 flex items-center justify-between border-t px-2 py-1.5 text-[10px] opacity-60'>
+          <div className='border-hair flex items-center justify-between border-t px-2 py-1.5 text-[13px] opacity-60'>
             <span>
               <Trans>Shift = Range</Trans>
             </span>

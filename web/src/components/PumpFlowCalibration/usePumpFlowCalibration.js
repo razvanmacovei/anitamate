@@ -26,15 +26,15 @@ import { t } from '@lingui/core/macro';
  * @param {(newCoeffs: string) => void} [opts.onApplied] - Called after a successful save.
  *
  * Returns:
- * - phase: PHASE — current state (use the exported PHASE enum to compare)
- * - logs: Array<{ key, msg, tone }> — append-only progress log
- * - results: { oneBar, nineBar, newCoeffs } | null — populated when phase is DONE
- * - saving: boolean — true while POST /api/settings is in flight
- * - saved: boolean — true after a successful save
- * - busy: boolean — convenience: phase === RUNNING || ANALYZING
- * - start: () => Promise<void> — kick off a calibration run
- * - apply: () => Promise<void> — write `results.newCoeffs` to the machine
- * - reset: () => void — return to IDLE and clear logs/results
+ * - phase: PHASE: current state (use the exported PHASE enum to compare)
+ * - logs: Array<{ key, msg, tone }>: append-only progress log
+ * - results: { oneBar, nineBar, newCoeffs } | null: populated when phase is DONE
+ * - saving: boolean: true while POST /api/settings is in flight
+ * - saved: boolean: true after a successful save
+ * - busy: boolean: convenience: phase === RUNNING || ANALYZING
+ * - start: () => Promise<void>: kick off a calibration run
+ * - apply: () => Promise<void>: write `results.newCoeffs` to the machine
+ * - reset: () => void: return to IDLE and clear logs/results
  */
 export function usePumpFlowCalibration({ currentCoeffs, onApplied }) {
   const apiService = useContext(ApiServiceContext);
@@ -246,7 +246,7 @@ export function usePumpFlowCalibration({ currentCoeffs, onApplied }) {
     } finally {
       // Best-effort cleanup: put the user back on their previous profile and
       // remove the calibration profile from the machine. Failures here are
-      // surfaced as warnings — they don't undo a successful calibration.
+      // surfaced as warnings; they don't undo a successful calibration.
       try {
         pushLog(t`Restoring previous profile...`);
         let profileToRestore = restoreProfileRef.current;

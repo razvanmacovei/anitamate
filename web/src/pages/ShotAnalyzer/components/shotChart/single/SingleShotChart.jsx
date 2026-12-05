@@ -874,7 +874,7 @@ export function SingleShotChart({ shotData, profileData, results, desktopCardHei
         >
           <FontAwesomeIcon
             icon={isMobileSeriesLegendExpanded ? faMinus : faPlus}
-            className='text-xs'
+            className='text-[13px]'
             aria-hidden='true'
           />
           <span>

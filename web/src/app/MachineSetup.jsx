@@ -33,9 +33,8 @@ import {
 } from './discovery.js';
 
 const SECTION_TITLE =
-  'text-base-content/60 flex items-center gap-2 px-1 text-xs font-medium tracking-wide uppercase';
-const CORNER_BUTTON =
-  'btn btn-ghost btn-circle btn-xs text-base-content/50 absolute top-1.5 right-1.5 z-[1]';
+  'text-small text-latte m-0 flex items-center justify-center gap-2 px-1 text-center';
+const CORNER_BUTTON = 'btn btn-ghost btn-circle btn-xs text-latte absolute top-1.5 right-1.5 z-[1]';
 
 // App-only screen for adding a machine or picking a saved one; mandatory while none is active.
 export function MachineSetup({ mandatory = false }) {
@@ -82,12 +81,12 @@ export function MachineSetup({ mandatory = false }) {
   };
 
   return (
-    <div className='bg-base-300 fixed inset-0 z-[10000] overflow-y-auto pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]'>
+    <div className='bg-ground fixed inset-0 z-[10000] overflow-y-auto pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]'>
       <div className='mx-auto flex max-w-md flex-col gap-6 p-6'>
         {!mandatory && (
           <button
             type='button'
-            className='btn btn-ghost self-start'
+            className='am-link inline-flex items-center gap-2 self-start'
             onClick={() => (showMachineSetup.value = false)}
             disabled={connecting}
           >
@@ -97,10 +96,10 @@ export function MachineSetup({ mandatory = false }) {
         )}
         <div className='flex flex-col items-center gap-3 text-center'>
           <GmLogoIcon width={72} height={72} />
-          <h1 className='text-2xl font-semibold'>
+          <h1 className='font-display text-title text-cream m-0'>
             <Trans>Connect to your AnitaMate</Trans>
           </h1>
-          <p className='text-base-content/70 text-sm'>
+          <p className='text-latte text-body'>
             <Trans>Your phone needs to be on the same Wi-Fi network as the machine.</Trans>
           </p>
         </div>
@@ -136,7 +135,7 @@ export function MachineSetup({ mandatory = false }) {
               <span className='loading loading-dots loading-xs' aria-label={t`Searching`} />
             </h2>
             {newlyFound.length === 0 ? (
-              <p className='text-base-content/60 px-1 text-sm'>
+              <p className='text-latte text-body px-1'>
                 {found.length === 0
                   ? t`Looking for machines… If yours doesn't show up, add it by its address.`
                   : t`No other machines found.`}
@@ -187,13 +186,13 @@ function SavedMachineCard({ machine, state, onNetwork, disabled, onRemove }) {
   const isActive = machine.id === activeMachineId.value;
   const live = state.value.connected;
 
-  let dot = 'bg-base-content/30';
+  let dot = 'bg-hair';
   let status = t`Not found`;
   if (live) {
-    dot = 'bg-success';
+    dot = 'bg-sage';
     status = formatMachineStatus(state.value.status);
   } else if (onNetwork) {
-    dot = 'bg-success';
+    dot = 'bg-sage';
     status = t`On this network`;
   } else if (onNetwork === null) {
     status = t({ message: 'Saved', context: 'machine status' });
@@ -204,7 +203,9 @@ function SavedMachineCard({ machine, state, onNetwork, disabled, onRemove }) {
   }
 
   return (
-    <div className={`card bg-base-100 relative shadow-sm ${isActive ? 'ring-primary ring-2' : ''}`}>
+    <div
+      className={`bg-glass-soft relative rounded-2xl ${isActive ? 'ring-cream ring-[1.5px]' : ''}`}
+    >
       <button
         type='button'
         className={CORNER_BUTTON}
@@ -221,9 +222,9 @@ function SavedMachineCard({ machine, state, onNetwork, disabled, onRemove }) {
         onClick={() => selectMachine(machine.id)}
         disabled={disabled}
       >
-        <span className='w-full truncate font-medium'>{machine.name}</span>
-        <span className='text-base-content/60 w-full truncate text-xs'>{machine.host}</span>
-        <span className='mt-auto flex items-center gap-1.5 pt-2 text-xs'>
+        <span className='w-full truncate'>{machine.name}</span>
+        <span className='text-latte text-small w-full truncate'>{machine.host}</span>
+        <span className='text-small mt-auto flex items-center gap-1.5 pt-2'>
           <span className='flex w-3 shrink-0 justify-center'>
             <span className={`h-2 w-2 rounded-full ${dot}`} />
           </span>
@@ -233,7 +234,7 @@ function SavedMachineCard({ machine, state, onNetwork, disabled, onRemove }) {
       </button>
       <button
         type='button'
-        className='btn btn-ghost btn-circle btn-xs text-base-content/50 absolute right-1.5 bottom-1.5'
+        className='btn btn-ghost btn-circle btn-xs text-latte absolute right-1.5 bottom-1.5'
         aria-label={t`Rename ${name}`}
         title={t`Rename`}
         onClick={() => setEditing(true)}
@@ -259,7 +260,7 @@ function RenameCard({ machine, onDone }) {
 
   return (
     <form
-      className='card bg-base-100 flex min-h-24 flex-col gap-2 p-3 shadow-sm'
+      className='bg-glass-soft flex min-h-24 flex-col gap-2 rounded-2xl p-3'
       onSubmit={async event => {
         event.preventDefault();
         await renameMachine(machine.id, draft);
@@ -278,7 +279,7 @@ function RenameCard({ machine, onDone }) {
       <div className='mt-auto flex justify-end gap-1'>
         <button
           type='button'
-          className='btn btn-ghost btn-square btn-sm text-base-content/50'
+          className='btn btn-ghost btn-square btn-sm text-latte'
           aria-label={t`Cancel renaming`}
           title={t`Cancel`}
           onClick={onDone}
@@ -287,7 +288,7 @@ function RenameCard({ machine, onDone }) {
         </button>
         <button
           type='submit'
-          className='btn btn-ghost btn-square btn-sm text-primary'
+          className='btn btn-ghost btn-square btn-sm text-cream'
           aria-label={t`Save name`}
           title={t`Save`}
           disabled={!draft.trim()}
@@ -306,22 +307,22 @@ function DiscoveredMachineCard({ machine, connecting, disabled, onAdd }) {
   return (
     <button
       type='button'
-      className='card bg-base-100 relative flex min-h-24 flex-col items-start gap-1 p-3 pr-8 text-left shadow-sm disabled:opacity-50'
+      className='bg-glass-soft relative flex min-h-24 flex-col items-start gap-1 rounded-2xl p-3 pr-8 text-left disabled:opacity-50'
       onClick={onAdd}
       disabled={disabled}
       aria-label={t`Add ${name}`}
     >
-      <span className='text-primary absolute top-2.5 right-2.5'>
+      <span className='text-cream absolute top-2.5 right-2.5'>
         {connecting ? (
           <span className='loading loading-spinner loading-xs' />
         ) : (
           <FontAwesomeIcon icon={faPlus} />
         )}
       </span>
-      <span className='w-full truncate font-medium'>{machine.name}</span>
-      <span className='text-base-content/60 w-full truncate text-xs'>{machine.host}</span>
+      <span className='w-full truncate'>{machine.name}</span>
+      <span className='text-latte text-small w-full truncate'>{machine.host}</span>
       {machine.version && (
-        <span className='text-base-content/60 mt-auto pt-2 text-xs'>{machine.version}</span>
+        <span className='text-latte text-small mt-auto pt-2'>{machine.version}</span>
       )}
       <FirmwareWarning version={machine.version} compact />
     </button>
@@ -349,21 +350,21 @@ function AddByAddress({ collapsible, connectingHost, onConnect, onInvalid }) {
   };
 
   return (
-    <section className='card bg-base-100 shadow-sm'>
+    <section className='bg-glass-soft rounded-2xl'>
       {collapsible && (
         <button
           type='button'
-          className='flex w-full items-center gap-3 p-4 text-left text-sm font-medium'
+          className='text-body flex w-full items-center gap-3 p-4 text-left'
           onClick={() => setOpen(!open)}
           aria-expanded={expanded}
         >
-          <FontAwesomeIcon icon={faPlus} className='text-primary' />
+          <FontAwesomeIcon icon={faPlus} className='text-cream' />
           <span className='flex-1'>
             <Trans>Add machine by address</Trans>
           </span>
           <FontAwesomeIcon
             icon={faChevronDown}
-            className={`text-base-content/50 h-3 w-3 transition-transform ${expanded ? 'rotate-180' : ''}`}
+            className={`text-latte h-3 w-3 transition-transform ${expanded ? 'rotate-180' : ''}`}
           />
         </button>
       )}
@@ -377,7 +378,7 @@ function AddByAddress({ collapsible, connectingHost, onConnect, onInvalid }) {
             inert={!expanded}
           >
             <label className='flex flex-col gap-1.5'>
-              <span className='text-sm font-medium'>
+              <span className='text-body'>
                 <Trans>Address</Trans>
               </span>
               <input
@@ -395,9 +396,9 @@ function AddByAddress({ collapsible, connectingHost, onConnect, onInvalid }) {
               />
             </label>
             <label className='flex flex-col gap-1.5'>
-              <span className='text-sm font-medium'>
+              <span className='text-body'>
                 <Trans>
-                  Name <span className='text-base-content/50 font-normal'>(optional)</span>
+                  Name <span className='text-latte'>(optional)</span>
                 </Trans>
               </span>
               <input
@@ -409,7 +410,7 @@ function AddByAddress({ collapsible, connectingHost, onConnect, onInvalid }) {
                 disabled={connecting}
               />
             </label>
-            <button type='submit' className='btn btn-primary' disabled={connecting}>
+            <button type='submit' className='am-pill am-pill--solid' disabled={connecting}>
               {connectingHere && <span className='loading loading-spinner loading-sm' />}
               {connectingHere ? t`Connecting…` : t`Connect`}
             </button>
@@ -433,10 +434,10 @@ function RemoveMachineModal({ machine, onCancel, onConfirm }) {
       aria-labelledby='remove-machine-title'
     >
       <div className='modal-box'>
-        <h3 id='remove-machine-title' className='text-lg font-bold'>
+        <h3 id='remove-machine-title' className='text-lg'>
           <Trans>Remove {name}?</Trans>
         </h3>
-        <p className='text-base-content/70 py-2 text-sm'>
+        <p className='text-latte text-body py-2'>
           <Trans>
             The app forgets {host}. Nothing changes on the machine, and you can add it again any
             time.

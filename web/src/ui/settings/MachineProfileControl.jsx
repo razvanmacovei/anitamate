@@ -325,16 +325,19 @@ export function MachineProfileControl({
               {t`Export the saved configuration`}
             </TextLink>
             {canDelete && (
-              <TextLink tone='rust' disabled={locked} onClick={deleteImportedProfile}>
+              <TextLink tone='danger' disabled={locked} onClick={deleteImportedProfile}>
                 {t`Delete this imported configuration`}
               </TextLink>
             )}
           </>
         )}
       </Links>
-      <div className='flex flex-col gap-3 pt-2'>
+      <div className='flex flex-col items-center gap-3 pt-2'>
         {updated && (
-          <div role='status' className='flex flex-wrap items-baseline gap-x-[22px] gap-y-2'>
+          <div
+            role='status'
+            className='flex flex-wrap items-baseline justify-center gap-x-7 gap-y-2 text-center'
+          >
             <InlineNotice tone='warning'>
               <Trans>This configuration has a newer version.</Trans>
             </InlineNotice>
@@ -354,7 +357,10 @@ export function MachineProfileControl({
           </InlineNotice>
         )}
         {!wizard && selected && modified && (
-          <div role='status' className='flex flex-wrap items-baseline gap-x-[22px] gap-y-2'>
+          <div
+            role='status'
+            className='flex flex-wrap items-baseline justify-center gap-x-7 gap-y-2 text-center'
+          >
             <Note>
               <Trans>Settings differ from this configuration.</Trans>
             </Note>
@@ -377,13 +383,13 @@ export function MachineProfileControl({
                 const changed = changedKeys.has(key) && currentValues[key] !== undefined;
                 return (
                   <Fragment key={key}>
-                    <dt className='text-caption text-roast font-medium'>
+                    <dt className='text-small text-latte'>
                       {(PROFILE_FIELDS[key]?.label || key).replace('(Ω)', '(kΩ)')}
                     </dt>
-                    <dd className={`text-caption m-0 ${changed ? 'text-rust' : 'text-ink'}`}>
+                    <dd className={`text-small m-0 ${changed ? 'text-honey' : 'text-cream'}`}>
                       {formatValue(key, value)}
                       {changed && (
-                        <span className='text-roast'>
+                        <span className='text-latte'>
                           {', '}
                           {t`now ${formatValue(key, currentValues[key])}`}
                         </span>
@@ -402,7 +408,7 @@ export function MachineProfileControl({
         ))}
         {error && <InlineNotice tone='error'>{error}</InlineNotice>}
         {libraryError && (
-          <div className='flex flex-wrap items-baseline gap-x-[22px] gap-y-2'>
+          <div className='flex flex-wrap items-baseline justify-center gap-x-7 gap-y-2 text-center'>
             <InlineNotice tone='error'>{libraryError}</InlineNotice>
             <TextLink disabled={locked} onClick={() => setLibraryReload(value => value + 1)}>
               {t`Try again`}

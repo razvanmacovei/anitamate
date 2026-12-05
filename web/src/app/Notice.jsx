@@ -1,23 +1,21 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCircleInfo } from '@fortawesome/free-solid-svg-icons/faCircleInfo';
-import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons/faTriangleExclamation';
-import { faCircleExclamation } from '@fortawesome/free-solid-svg-icons/faCircleExclamation';
+import { Glyph } from '../ui/Glyph.jsx';
 
 const VARIANTS = {
-  info: { icon: faCircleInfo, color: 'text-info' },
-  warning: { icon: faTriangleExclamation, color: 'text-warning' },
-  error: { icon: faCircleExclamation, color: 'text-error' },
+  info: { glyph: 'info', color: 'text-latte' },
+  warning: { glyph: 'alert', color: 'text-honey' },
+  error: { glyph: 'alert', color: 'text-coral' },
 };
 
-// Readable inline note: regular text on a neutral surface, the variant only colours the icon.
+// Readable inline note in the v3 language: a hairline glyph and latte text, no box; the variant
+// only colours the glyph. Centred on the column as a block.
 export function Notice({ variant = 'info', children }) {
-  const { icon, color } = VARIANTS[variant];
+  const { glyph, color } = VARIANTS[variant];
   return (
     <div
       role={variant === 'info' ? undefined : 'alert'}
-      className='bg-base-200 text-base-content rounded-box flex items-start gap-3 p-3 text-sm'
+      className='text-small text-latte mx-auto flex w-fit max-w-full items-start gap-3 py-2'
     >
-      <FontAwesomeIcon icon={icon} className={`${color} mt-0.5 shrink-0`} />
+      <Glyph name={glyph} size={20} className={`${color} mt-[1px] shrink-0`} />
       <span>{children}</span>
     </div>
   );

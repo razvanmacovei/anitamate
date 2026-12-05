@@ -30,9 +30,9 @@ function getLibrarySectionVisibilityClass(activeSection, section) {
 
 function LibraryMobileSectionTabs({ activeSection, onSectionChange }) {
   const getTabClassName = section =>
-    `flex-1 rounded-md px-3 py-1.5 text-xs font-semibold transition-all ${
+    `flex-1 rounded-md px-3 py-1.5 text-[13px] font-normal transition-all ${
       activeSection === section
-        ? 'bg-base-100 text-base-content shadow-sm'
+        ? 'bg-base-100 text-cream'
         : getAnalyzerTextButtonClasses({
             className: 'justify-center',
           })
@@ -40,7 +40,7 @@ function LibraryMobileSectionTabs({ activeSection, onSectionChange }) {
 
   return (
     <div className='px-4 pt-4 lg:hidden'>
-      <div className='bg-base-200/60 flex items-center gap-1 rounded-lg p-1'>
+      <div className='bg-glass-soft flex items-center gap-1 rounded-lg p-1'>
         <button
           type='button'
           className={getTabClassName('shots')}
@@ -71,7 +71,7 @@ export function LibraryDropdown({
     <>
       <button
         type='button'
-        className='fixed inset-0 cursor-pointer border-0 bg-black/20 p-0'
+        className='bg-rim/60 fixed inset-0 cursor-pointer border-0 p-0'
         style={{ zIndex: 40 }}
         onClick={onClose}
         aria-label={t`Close library`}

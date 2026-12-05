@@ -73,13 +73,14 @@ export function AnalysisTable({
   // --- Styles ---
   const touchInteractionStyle = getAnalysisTouchInteractionStyle(isTouchOptimized);
 
-  const subtleDividerClass = 'border-base-content/5';
-  const strongDividerClass = 'border-base-content/12 border-r-2';
-  const tableHeaderTextClass = 'text-base-content leading-tight font-medium tracking-normal';
-  const tableHeaderSubtextClass = 'text-base-content/55 leading-tight font-medium tracking-normal';
-  const primaryTableTextClass = 'text-base-content/90 font-medium';
-  const tableSubtextClass = 'text-base-content/55 leading-tight font-medium';
-  const tableLegendTextClass = 'text-base-content/75 text-xs font-normal tracking-normal';
+  const subtleDividerClass = 'border-transparent';
+  // No vertical rules (plan 7.3): rows are separated by hairlines only.
+  const strongDividerClass = 'border-transparent';
+  const tableHeaderTextClass = 'text-latte leading-tight font-normal tracking-normal';
+  const tableHeaderSubtextClass = 'text-latte leading-tight font-normal tracking-normal';
+  const primaryTableTextClass = 'text-cream font-normal';
+  const tableSubtextClass = 'text-latte leading-tight font-normal';
+  const tableLegendTextClass = 'text-latte text-[13px] font-normal tracking-normal';
   const analysisWarningBadges = buildAnalysisWarningBadges(
     results,
     compareMode ? compareEntries : [],
@@ -151,8 +152,8 @@ export function AnalysisTable({
         >
           {/* Dynamic Font Size applied to Table */}
           <table
-            className='text-base-content w-full border-collapse transition-all duration-200'
-            style={{ fontSize: '12px', lineHeight: '1.4' }}
+            className='text-cream w-full border-collapse transition-all duration-200'
+            style={{ fontSize: '13px', lineHeight: '1.4' }}
           >
             <AnalysisTableHeader
               compareMode={compareMode}
@@ -168,10 +169,10 @@ export function AnalysisTable({
               <tbody>
                 {Array.from({ length: maxComparePhaseCount }, (_, phaseIndex) => (
                   <Fragment key={`phase-group-${phaseIndex}`}>
-                    <tr className='bg-base-200/55'>
+                    <tr>
                       <td
                         colSpan={compareTableColumnCount}
-                        className={`border-base-content/10 px-3 py-2 text-left text-xs ${tableHeaderTextClass}`}
+                        className={`border-hair px-3 py-2 text-left text-[13px] ${tableHeaderTextClass}`}
                       >
                         {getPhaseHeading(phaseIndex + 1)}
                       </td>
@@ -182,7 +183,7 @@ export function AnalysisTable({
                       return (
                         <tr
                           key={`${entry.key}-phase-${phaseIndex}`}
-                          className='analysis-table-compare-row border-base-content/5 group border-b align-top transition-colors'
+                          className='analysis-table-compare-row border-hair group border-b align-top transition-colors'
                           style={getCompareRowStyle(entry, compareIndex)}
                         >
                           <td
@@ -191,7 +192,7 @@ export function AnalysisTable({
                             <div className='flex min-w-0 items-center gap-1.5'>
                               <span
                                 className={[
-                                  'analyzer-compare-shot-badge analysis-table-compare-badge inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs leading-none font-semibold tabular-nums',
+                                  'analyzer-compare-shot-badge analysis-table-compare-badge inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[13px] leading-none font-normal tabular-nums',
                                   compareIndex === 1 ? 'analyzer-compare-shot-badge--striped' : '',
                                 ]
                                   .filter(Boolean)
@@ -207,7 +208,7 @@ export function AnalysisTable({
                               </div>
                             </div>
                             {entry.profileName && entry.profileName !== 'No Profile Loaded' ? (
-                              <div className={`text-xs ${tableSubtextClass}`}>
+                              <div className={`text-[13px] ${tableSubtextClass}`}>
                                 {cleanName(entry.profileName)}
                               </div>
                             ) : null}
@@ -246,10 +247,10 @@ export function AnalysisTable({
                   </Fragment>
                 ))}
 
-                <tr className='bg-base-200/75'>
+                <tr>
                   <td
                     colSpan={compareTableColumnCount}
-                    className={`border-base-content/10 border-t-2 px-3 py-2 text-left text-xs ${tableHeaderTextClass}`}
+                    className={`border-hair border-t px-3 py-2 text-left text-[13px] ${tableHeaderTextClass}`}
                   >
                     <Trans>Totals</Trans>
                   </td>
@@ -257,14 +258,14 @@ export function AnalysisTable({
                 {compareTableEntries.map((entry, compareIndex) => (
                   <tr
                     key={`${entry.key}-total`}
-                    className='analysis-table-compare-row border-base-content/5 group border-b align-top transition-colors'
+                    className='analysis-table-compare-row border-hair group border-b align-top transition-colors'
                     style={getCompareRowStyle(entry, compareIndex)}
                   >
                     <td className={`px-2 py-2 text-left whitespace-nowrap ${subtleDividerClass}`}>
                       <div className='flex min-w-0 items-center gap-1.5'>
                         <span
                           className={[
-                            'analyzer-compare-shot-badge analysis-table-compare-badge inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-xs leading-none font-semibold tabular-nums',
+                            'analyzer-compare-shot-badge analysis-table-compare-badge inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[13px] leading-none font-normal tabular-nums',
                             compareIndex === 1 ? 'analyzer-compare-shot-badge--striped' : '',
                           ]
                             .filter(Boolean)
@@ -319,7 +320,7 @@ export function AnalysisTable({
                           .filter(value => value !== null && value !== undefined && value !== '')
                           .join('-')
                       }
-                      className='border-base-content/5 hover:bg-base-content/5 group border-b align-top transition-colors'
+                      className='border-hair hover:bg-glass-soft group border-b align-top transition-colors'
                     >
                       <td
                         className={`border-r pt-2.5 text-center select-none ${subtleDividerClass} ${tableHeaderTextClass}`}
@@ -356,7 +357,7 @@ export function AnalysisTable({
                   ))}
                 </tbody>
 
-                <tfoot className='border-base-content/10 text-base-content border-t-2'>
+                <tfoot className='border-line text-cream border-t'>
                   <tr>
                     <td className={`border-r ${subtleDividerClass}`} />
                     <td
@@ -381,8 +382,8 @@ export function AnalysisTable({
         </div>
 
         {/* C. Footer legend */}
-        <div className='bg-base-100 border-base-content/10 flex rounded-b-lg border-t py-2 text-xs sm:justify-end'>
-          <div className='text-base-content grid w-full grid-cols-3 gap-x-3 gap-y-1 select-none sm:ml-auto sm:flex sm:w-auto sm:items-center sm:gap-4'>
+        <div className='flex py-2 text-[13px] sm:justify-end'>
+          <div className='text-cream grid w-full grid-cols-3 gap-x-3 gap-y-1 select-none sm:ml-auto sm:flex sm:w-auto sm:items-center sm:gap-4'>
             <span className={`leading-tight whitespace-normal ${tableLegendTextClass}`}>
               Avg = Average (time weighted)
             </span>

@@ -4,7 +4,8 @@ import { ApiServiceContext, machine } from '../../../services/ApiService.js';
 import { downloadJson } from '../../../utils/download.js';
 import { Field } from '../../../ui/Field.jsx';
 import { Choice } from '../../../ui/Tabs.jsx';
-import { TextLink } from '../../../ui/Controls.jsx';
+import { Capsule, TextLink } from '../../../ui/Controls.jsx';
+import { Dialog } from '../../../ui/Dialog.jsx';
 import { Glyph } from '../../../ui/Glyph.jsx';
 import { Numeral } from '../../../ui/Numeral.jsx';
 import { Ruler } from '../../../ui/Ruler.jsx';
@@ -40,11 +41,16 @@ const linkQuality = (link, rssi) => {
   return 'ok';
 };
 
-function OtaProgressView({ phase, progress, headless }) {
+/**
+ * OTA progress (plan 7.5): the prototype's progress capsule (300 x 76, glass 10 % with a glass
+ * 22 % fill, the percentage in Fraunces 36) centred in a Dialog that cannot be dismissed while
+ * flashing. Once finished or failed it offers the way back.
+ */
+function OtaProgressDialog({ phase, progress, headless, onClose }) {
   const { t } = useLingui();
-  const desk = useIsDesktop();
   const finished = phase === 4;
   const failed = phase === 5;
+  const done = finished || failed;
   const getOtaPhaseText = p => {
     switch (p) {
       case 1:
@@ -61,37 +67,60 @@ function OtaProgressView({ phase, progress, headless }) {
         return t`Update finished`;
     }
   };
-  const percent = finished ? 100 : Number(progress) || 0;
+  const percent = finished ? 100 : Math.max(0, Math.min(100, Number(progress) || 0));
 
   return (
-    <div className='flex flex-col items-start gap-6 py-6'>
-      <h2 className='text-h2-sm desk:text-h2 text-ink m-0' role='status'>
-        {getOtaPhaseText(phase)}
-      </h2>
-      {failed ? (
-        <InlineNotice tone='error'>
-          <Trans>
-            The update could not be completed and the device kept its current firmware. Check the
-            network connection and start the update again.
-          </Trans>
-        </InlineNotice>
-      ) : (
-        <>
-          <Ruler
-            value={percent / 100}
-            width={desk ? 300 : 220}
-            label={<Numeral value={percent} unit='%' className='text-figure text-ink' />}
-            ariaLabel={t`${percent} percent`}
-          />
-          {!finished && (
-            <Note>
-              <Trans>Keep the machine on and this page open.</Trans>
-            </Note>
-          )}
-        </>
+    <Dialog
+      open={phase > 0}
+      onClose={done ? onClose : () => {}}
+      dismissible={done}
+      title={<span role='status'>{getOtaPhaseText(phase)}</span>}
+    >
+      <div className='flex flex-col items-center gap-6 text-center'>
+        {failed ? (
+          <InlineNotice tone='error'>
+            <Trans>
+              The update could not be completed and the device kept its current firmware. Check the
+              network connection and start the update again.
+            </Trans>
+          </InlineNotice>
+        ) : (
+          <>
+            <div
+              role='progressbar'
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(percent)}
+              aria-label={t`${percent} percent`}
+              className='relative flex h-[76px] w-[300px] max-w-full items-center justify-center overflow-hidden rounded-full bg-[rgb(246_232_216/0.1)]'
+            >
+              <span
+                aria-hidden='true'
+                className='absolute inset-y-0 left-0 rounded-full bg-[rgb(246_232_216/0.22)] transition-[width] duration-500 ease-out motion-reduce:transition-none'
+                style={{ width: `${percent}%` }}
+              />
+              <Numeral
+                value={Math.round(percent)}
+                unit='%'
+                size={36}
+                className='text-cream relative'
+              />
+            </div>
+            {!finished && (
+              <Note>
+                <Trans>Keep the machine on and this page open.</Trans>
+              </Note>
+            )}
+          </>
+        )}
+      </div>
+      {done && (
+        <div className='am-dialog__actions'>
+          <Capsule href='/'>{t`Back to the machine`}</Capsule>
+          <TextLink onClick={onClose}>{t`Close`}</TextLink>
+        </div>
       )}
-      {(finished || failed) && <TextLink href='/'>{t`Back to the machine`}</TextLink>}
-    </div>
+    </Dialog>
   );
 }
 
@@ -108,7 +137,7 @@ function StorageField({ label, used, total, unit, divisor, percent, extra }) {
         value={Number(percent) || 0}
         decimals={0}
         unit='%'
-        className='text-figure text-ink'
+        className='text-figure text-cream'
       />
     </Field>
   );
@@ -119,6 +148,7 @@ function StorageAndMemorySection({ info }) {
   const heapUsed = info.heapTotal - info.heapFree || 0;
   const heapPct = info.heapTotal > 0 ? (heapUsed / info.heapTotal) * 100 : 0;
   const frag = (info.heapFree > 0 ? 100 - (info.heapLargest * 100) / info.heapFree : 0).toFixed(1);
+  if ([info.spiffsTotal, info.sdTotal, info.heapTotal].every(v => v === undefined)) return null;
   return (
     <Section title={t`Storage and memory`}>
       {info.spiffsTotal !== undefined && (
@@ -179,8 +209,10 @@ function MaintenanceSection({
         label={t`Settings file`}
         help={t`Back up these settings, or load them from a file. Loaded settings apply when you save.`}
       >
-        <TextLink onClick={onExport}>{t`Export`}</TextLink>
-        <TextLink onClick={onImport}>{t`Import`}</TextLink>
+        <span className='flex gap-x-7'>
+          <TextLink onClick={onExport}>{t`Export`}</TextLink>
+          <TextLink onClick={onImport}>{t`Import`}</TextLink>
+        </span>
       </Field>
       <Field label={t`Shot history`} help={t`Rebuilds the history index from the shot files`}>
         <TextLink onClick={onHistoryRebuild} disabled={rebuilding}>
@@ -188,7 +220,7 @@ function MaintenanceSection({
         </TextLink>
       </Field>
       {rebuilding && (
-        <div className='pb-3' role='status'>
+        <div className='flex flex-col items-center pb-3 text-center' role='status'>
           <Ruler
             value={total > 0 ? current / total : 0}
             width={desk ? 300 : 220}
@@ -196,13 +228,13 @@ function MaintenanceSection({
             target={false}
             ariaLabel={t`Rebuilding the shot history`}
           />
-          <Caption className='mt-2 font-medium'>
+          <Caption className='mt-2'>
             {scanning ? t`Looking for shot files` : t`Processing shot file ${current} of ${total}`}
           </Caption>
         </div>
       )}
       {rebuilt && !rebuilding && (
-        <Caption role='status' className='pb-3'>
+        <Caption role='status' className='pb-3 text-center'>
           {t`The shot history was rebuilt.`}
         </Caption>
       )}
@@ -227,9 +259,9 @@ function VersionField({ label, version, available, latest, disabled, onUpdate, u
   return (
     <Field label={label} help={<span className='break-all'>{version || '-'}</span>}>
       {available ? (
-        <TextLink tone='ink' disabled={disabled} onClick={onUpdate}>
+        <Capsule kind='glass' disabled={disabled} onClick={onUpdate}>
           {updateLabel || t`Update to ${latest}`}
-        </TextLink>
+        </Capsule>
       ) : (
         <Caption>{t`Up to date`}</Caption>
       )}
@@ -346,10 +378,6 @@ export function SystemTab({ onExport, onImport }) {
     apiService.send({ tp: 'req:history:rebuild' });
   }, [apiService]);
 
-  if (phase > 0) {
-    return <OtaProgressView phase={phase} progress={progress} headless={headless} />;
-  }
-
   const maintenance = (
     <MaintenanceSection
       downloadSupportData={downloadSupportData}
@@ -362,13 +390,23 @@ export function SystemTab({ onExport, onImport }) {
     />
   );
 
+  const otaDialog = (
+    <OtaProgressDialog
+      phase={phase}
+      progress={progress}
+      headless={headless}
+      onClose={() => setPhase(0)}
+    />
+  );
+
   if (isLoading) {
     return (
-      <div className='flex flex-col gap-7'>
+      <div className='desk:gap-12 flex flex-col gap-10'>
         <Section title={t`Version and updates`}>
           <Loading />
         </Section>
         {maintenance}
+        {otaDialog}
       </div>
     );
   }
@@ -376,9 +414,10 @@ export function SystemTab({ onExport, onImport }) {
   const quality = linkQuality(controllerLink, rssi);
   const channel = formData.channel === 'nightly' ? 'nightly' : 'latest';
   const anyUpdate = formData.controllerUpdateAvailable || formData.displayUpdateAvailable;
+  const bothUpdates = formData.controllerUpdateAvailable && formData.displayUpdateAvailable;
 
   return (
-    <div className='flex flex-col gap-7'>
+    <div className='desk:gap-12 flex flex-col gap-10'>
       <Section title={t`Version and updates`}>
         <Field
           label={t`Update channel`}
@@ -420,9 +459,11 @@ export function SystemTab({ onExport, onImport }) {
           onUpdate={() => onUpdate('controller')}
         />
         <Links className='py-3'>
-          <TextLink tone='ink' disabled={!anyUpdate || submitting} onClick={() => onUpdate('both')}>
-            {t`Update both`}
-          </TextLink>
+          {bothUpdates && (
+            <TextLink tone='cream' disabled={submitting} onClick={() => onUpdate('both')}>
+              {t`Update both`}
+            </TextLink>
+          )}
           <TextLink disabled={submitting} onClick={() => checkChannel(channel)}>
             {t`Check for updates`}
           </TextLink>
@@ -437,20 +478,27 @@ export function SystemTab({ onExport, onImport }) {
             latestVersion={formData.latestVersion}
           />
         </Links>
-        <InlineNotice tone='warning' className='py-2'>
-          <Trans>Export your profiles from the profiles page before updating the display.</Trans>
-        </InlineNotice>
+        {anyUpdate && (
+          <InlineNotice tone='warning' className='py-2'>
+            <Trans>Export your profiles from the profiles page before updating the display.</Trans>
+          </InlineNotice>
+        )}
         <Field label={t`Hardware`}>
-          <span className='text-body text-ink text-right'>{formData.hardware || '-'}</span>
+          <span className='text-body text-cream text-right'>{formData.hardware || '-'}</span>
         </Field>
         <Field
           label={t`Controller connection`}
           help={
             controllerLink === 'none'
               ? t`Not connected`
-              : controllerLink === 'uart'
-                ? t`Wired, roundtrip ${lat} ms, ${rtx} resends`
-                : t`Bluetooth, ${rssi} dB, roundtrip ${lat} ms, ${rtx} resends`
+              : [
+                  controllerLink === 'uart' ? t`Wired` : t`Bluetooth`,
+                  controllerLink !== 'uart' && Number.isFinite(rssi) ? t`${rssi} dB` : null,
+                  Number.isFinite(lat) ? t`roundtrip ${lat} ms` : null,
+                  Number.isFinite(rtx) ? t`${rtx} resends` : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')
           }
         >
           {quality === 'ok' ? (
@@ -460,19 +508,21 @@ export function SystemTab({ onExport, onImport }) {
             </span>
           ) : (
             <span
-              className={`inline-flex items-center gap-1 ${quality === 'bad' ? 'text-rust' : 'text-roast'}`}
+              className={`inline-flex items-center gap-1 ${quality === 'bad' ? 'text-honey' : 'text-latte'}`}
             >
               <Glyph name='alert' size={16} />
-              <span className='text-caption'>{quality === 'bad' ? t`No link` : t`Weak`}</span>
+              <span className='text-small'>{quality === 'bad' ? t`No link` : t`Weak`}</span>
             </span>
           )}
         </Field>
-        <Credits className='pt-6' />
       </Section>
 
       <StorageAndMemorySection info={formData} />
 
       {maintenance}
+
+      <Credits className='border-hair border-t pt-10' />
+      {otaDialog}
     </div>
   );
 }

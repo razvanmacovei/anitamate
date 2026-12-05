@@ -180,15 +180,15 @@ export function LibrarySection({
 
   return (
     <div
-      className='library-section bg-base-100/30 border-base-content/5 relative flex h-full flex-col rounded-lg border'
+      className='library-section relative flex h-full flex-col'
       style={sectionHeight ? { height: sectionHeight } : undefined}
     >
       {/* Toolbar */}
-      <div className='border-base-content/5 space-y-3 border-b p-3'>
+      <div className='border-hair space-y-3 border-b p-3'>
         <div className='flex items-center justify-between'>
-          <h3 className='text-base-content flex items-center gap-2 text-base font-bold'>
+          <h3 className='text-cream flex items-center gap-2 text-base font-normal'>
             {title}{' '}
-            <span className='bg-base-content/10 rounded-full px-1.5 py-0.5 text-[10px] font-normal'>
+            <span className='bg-glass rounded-full px-1.5 py-0.5 text-[13px] font-normal'>
               {items.length}
             </span>
           </h3>
@@ -216,7 +216,7 @@ export function LibrarySection({
             placeholder={isShot ? t`Search shots...` : t`Search profiles...`}
             value={searchValue}
             onInput={e => onSearchChange(e.target.value)}
-            className='library-toolbar-field bg-base-100/50 border-base-content/10 focus:border-primary h-9 min-w-0 flex-1 rounded-md border px-3 text-sm outline-none'
+            className='library-toolbar-field bg-glass-soft border-hair focus:border-primary h-9 min-w-0 flex-1 rounded-md border px-3 text-sm outline-none'
           />
           <select
             value={`${sortKey}-${sortOrder}`}
@@ -224,7 +224,7 @@ export function LibrarySection({
               const [k, o] = e.target.value.split('-');
               onSortChange(k, o);
             }}
-            className='library-toolbar-field bg-base-100/50 border-base-content/10 hover:bg-base-content/5 hover:border-base-content/20 focus:border-primary h-9 max-w-[8.5rem] shrink-0 cursor-pointer rounded-md border px-2 text-xs transition-colors outline-none sm:max-w-none'
+            className='library-toolbar-field bg-glass-soft border-hair hover:bg-glass-soft hover:border-hair focus:border-primary h-9 max-w-[8.5rem] shrink-0 cursor-pointer rounded-md border px-2 text-[13px] transition-colors outline-none sm:max-w-none'
           >
             {isShot && <option value='shotDate-desc'>{t`Date (New)`}</option>}
             {isShot && <option value='shotDate-asc'>{t`Date (Old)`}</option>}
@@ -243,13 +243,13 @@ export function LibrarySection({
         style={{ scrollbarGutter: 'stable' }}
       >
         {isLoading && (
-          <div className='bg-base-100/90 absolute inset-0 z-20 flex items-center justify-center'>
+          <div className='bg-deep absolute inset-0 z-20 flex items-center justify-center'>
             <FontAwesomeIcon icon={faCircleNotch} spin className='text-primary text-3xl' />
           </div>
         )}
 
         <table className='relative w-full border-separate border-spacing-0'>
-          <thead className='sticky top-0 z-20 text-xs font-medium tracking-normal'>
+          <thead className='sticky top-0 z-20 text-[13px] font-normal tracking-normal'>
             <tr>
               <th colSpan={columnCount} className='library-table-header-cell relative z-20 p-0'>
                 <div
@@ -259,7 +259,7 @@ export function LibrarySection({
                     type='button'
                     className={getAnalyzerSurfaceTriggerClasses({
                       className:
-                        'library-row-grid__name flex h-full w-full min-w-0 cursor-pointer items-center gap-1 p-0 text-left text-xs font-medium tracking-normal',
+                        'library-row-grid__name flex h-full w-full min-w-0 cursor-pointer items-center gap-1 p-0 text-left text-[13px] font-normal tracking-normal',
                     })}
                     onClick={() => onSortChange('name')}
                   >
@@ -273,7 +273,7 @@ export function LibrarySection({
                       type='button'
                       className={getAnalyzerIconButtonClasses({
                         tone: pinnedFirstEnabled ? 'primary' : 'subtle',
-                        className: `library-row-grid__pin h-full min-h-full w-5 shrink-0 justify-self-end rounded-none bg-transparent p-0 text-xs ${
+                        className: `library-row-grid__pin h-full min-h-full w-5 shrink-0 justify-self-end rounded-none bg-transparent p-0 text-[13px] ${
                           pinnedFirstEnabled ? 'text-primary hover:text-primary' : ''
                         }`,
                       })}
@@ -295,7 +295,7 @@ export function LibrarySection({
                     <summary
                       className={getAnalyzerSurfaceTriggerClasses({
                         className:
-                          'flex h-full w-full cursor-pointer list-none items-center justify-center gap-1 px-1 py-2 text-xs font-medium outline-none [&::-webkit-details-marker]:hidden',
+                          'flex h-full w-full cursor-pointer list-none items-center justify-center gap-1 px-1 py-2 text-[13px] font-normal outline-none [&::-webkit-details-marker]:hidden',
                       })}
                       aria-label={t`Filter library source`}
                       title={t`Filter library source`}
@@ -303,7 +303,7 @@ export function LibrarySection({
                       {renderLibrarySourceHeaderContent(sourceFilter)}
                       <FontAwesomeIcon
                         icon={faChevronDown}
-                        className='library-source-filter-chevron text-[10px] opacity-60'
+                        className='library-source-filter-chevron text-[13px] opacity-60'
                       />
                     </summary>
 
@@ -314,12 +314,19 @@ export function LibrarySection({
                             key={option.value}
                             type='button'
                             className={getAnalyzerSurfaceTriggerClasses({
-                              className: `flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[10px] font-bold ${
+                              className: `flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-[13px] font-normal ${
                                 sourceFilter === option.value
-                                  ? 'bg-base-content/6 text-base-content'
-                                  : 'text-base-content/70'
+                                  ? 'bg-glass-soft text-cream'
+                                  : 'text-latte'
                               }`,
                             })}
+                            title={
+                              option.value === 'gaggimate'
+                                ? t`Your saved shots and profiles directly from the AnitaMate internal storage.`
+                                : option.value === 'browser'
+                                  ? t`Stores imported external shots and profiles locally in this browser on this device. They are not automatically available in other browsers or on other devices.`
+                                  : undefined
+                            }
                             onClick={event => {
                               onSourceFilterChange(option.value);
                               closeParentDetails(event.currentTarget);
@@ -336,7 +343,7 @@ export function LibrarySection({
                       type='button'
                       className={getAnalyzerSurfaceTriggerClasses({
                         className:
-                          'library-row-grid__date flex h-full w-full cursor-pointer items-center gap-1 p-0 text-left text-xs font-medium tracking-normal',
+                          'library-row-grid__date flex h-full w-full cursor-pointer items-center gap-1 p-0 text-left text-[13px] font-normal tracking-normal',
                       })}
                       onClick={() => onSortChange('shotDate')}
                     >
@@ -347,7 +354,7 @@ export function LibrarySection({
                     </button>
                   ) : null}
                   {isShot ? (
-                    <span className='library-row-grid__profile text-base-content/70 text-left text-xs font-medium tracking-normal'>
+                    <span className='library-row-grid__profile text-latte text-left text-[13px] font-normal tracking-normal'>
                       <Trans>Profile</Trans>
                     </span>
                   ) : null}
