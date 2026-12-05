@@ -1,7 +1,7 @@
 # AnitaMate screen v3: "Copper, minimal" (revision 5 of the v2 Copper design; revision 3 replaced the cup with a full-screen circle field)
 
 Status: proposal for the owner. Replaces the look of `docs/design/final/spec.md` (v1 "Manometer") on the round panel.
-Prototype: `docs/design/v2/prototype/index.html`, one self-contained page with a live simulator, 53 states, a flow map, a Romanian summary of the owner's requests and the web-page note. Published as an artifact (private to the owner until shared): https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de. Where this text and the prototype disagree, this text wins. Every number below was read back from the prototype code.
+Prototype: `docs/design/v2/prototype/index.html`, one self-contained page with a live simulator, 59 states, a flow map, a Romanian summary of the owner's requests and the web-page note. Published as an artifact (private to the owner until shared): https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de. Where this text and the prototype disagree, this text wins. Every number below was read back from the prototype code.
 
 The web UI (anitamate.local) is a separate pass. The owner's complaint that the settings page "is not centred and must work on mobile" is answered there; section 10 lists the layout rules and the prototype page shows the renders from that pass (`docs/design/impl/web-v2/settings-general-*.png`).
 
@@ -10,6 +10,8 @@ The web UI (anitamate.local) is a separate pass. The owner's complaint that the 
 Owner feedback on revision 3 (verbatim): "Arata mai bine dar tot mi se pare cam incarcara interfata, as vrea ceva mai minimalist, nu asa mult text sau border pentru tot si asa gross, iar animatia de cand o cafea ii frumoasa dar merge cam sacadad, poate ceva mai smoth in miscare. Trebuie sa fie totul frumos de cand se da drumu la aparat pana sd opreste, sa vedem cand se încălzește, ca ii la temperatura ok sa facem o cafea sau intre cafele. Tot"
 
 Read as: less text, no outlines around everything, nothing thick; the Bloom stays but must move smoothly; the whole day is one story (power on, heating, ready, between coffees, brewing, done, steam, cooling, sleep, off) and "is it ready?" must be visible from across the kitchen.
+
+Round 6 (second owner message the same day) changes the power flow, adds the status row, makes the menu a mode switch, shows the live boiler on Steam, gates Start on the brew temperature after a shot and removes Undo. It is summarised in v3.9 and folded into the tables below; where an older line disagrees, v3.9 wins.
 
 Revision 5 is revision 4 after two critiques (minimalism, lifecycle) and the on-device performance pass. The biggest changes: the Bloom is fill-only, the rim has no gauge marks, one disc in one place carries the whole lifecycle, and the prototype now animates at the cadence the T-RGB measured.
 
@@ -25,19 +27,20 @@ Prototype source: `/private/tmp/claude-501/s/319674302753/scratchpad/v2/src.html
 | Hero, travelling | the same at 55% cream | the boiler is heating or cooling (also steam heating). It turns 100% on arrival over 600 ms: the ready moment |
 | Name | Nunito Regular 22, baseline 152 | profile name (ellipsis past 290 px) or the screen word |
 | Line | Nunito Regular 20 latte, baseline 316 | "↑ 93°" / "↓ 93°" (arrow 20 px box, honey); ready: "36 g" (target); with something on the scale: the live weight in cream, one decimal, tap to tare |
-| Top | Nunito Regular 18, baseline 80 | only when worth a glance: message, "Starts at 93°" (queued), first warning, else the last shot "• 27 s 36.2 g" on the ready screen |
+| Status row | hairline glyphs 17 px, 1.5 px, centre y 42, 35 px apart, centred on x 240 | Wi-Fi and scale (Bluetooth) always, update only when one is waiting (v3.9) |
+| Top | Nunito Regular 18, baseline 80 | only when worth a glance: message ("Ready at 93°", "Saved"), first warning, else the last shot "• 27 s 36.2 g" on the ready screen; on the menu the boiler line "58° ↑ 93°" or "• Ready" |
 | Pair | Fraunces 64, baseline 328 | brewing and done: "27 s │ 31.0 g", units Nunito 20 latte, divider 1.5 px cream 35% |
 | Disc | centre (240, 394), drawn d 72, touch d 88 | the one action, on every screen, never moves (v3.3) |
 | Sides | bare glyphs 26 px, 1.6 px, x 54 and 426, y 228, touch d 88 | ‹ › at 35% on ready only; − + on Adjust, Steam, Water, Grind |
 | Handle | 28 x 2 px cream 45%, y 454 | back (or swipe up or down) |
 | Arcs | r 228, 2 px, value only | left 130° to 230° = 20 to 160 °C; right 50° to -50° = 0 to 12 bar, opacity (bar - 0.3) / 0.5 |
 | Strokes | 1.5 to 2 px | nothing thicker anywhere; no tracks, no ticks, no outlines around text or controls |
-| Colour | cream, latte, honey, sage, coral, deep (1.1) | honey = "moving toward a target" (rising arc, arrow, queued core, searching glyph, warnings, Undo, cold shot) |
+| Colour | cream, latte, honey, sage, coral, deep (1.1) | honey = "moving toward a target" (rising arc, arrow, menu progress ring, searching glyph, setup mode, update waiting, warnings, cold shot); sage dot = "• Ready" |
 
 - Every word is Nunito Regular 400 (16, 18, 20, 22). Numerals Fraunces Soft 400 (120, 64, 36, 30). Nothing bold.
-- The only hairline circles are the three menu buttons (d 124, 1.5 px cream 50%), Meraki's own grammar.
+- The only hairline circles are the three menu buttons (d 124, 1.5 px; cream 40%, the current mode cream 90% or its progress ring), Meraki's own grammar.
 - Pressed state: a cream 14% disc or capsule while the finger is down (deep 14% on a solid disc).
-- Bluetooth glyph: only when the scale is not connected (struck, latte), being searched for (honey, 1.6 s pulse) or lost mid-shot (struck, honey). Connected needs no glyph: "g" already says it.
+- Bluetooth glyph: in the status row (v3.9) with its state; during a shot, beside the phase word only when the scale is lost (struck, honey) or absent (struck, latte).
 - Removed in revision 5: petal outlines, the ghost destination bloom, the 12 o'clock window arc, side-arc tracks and target ticks, the pressure arc at 0 bar, arcs on menu, Adjust, Profiles, Info, update, tuning, welcome, link and mismatch errors, the ratio on Adjust, the "Save" word, "Updating", the profile page dots, Sleep on Info, the always-on Bluetooth glyph, the black overlay over text.
 
 ### v3.2 The disc
@@ -45,27 +48,30 @@ One disc, same place, same size, on every screen; only its glyph and its fill ch
 
 | Kind | Look | Means |
 |---|---|---|
-| Solid | cream 100%, glyph deep (2 px) | the next step: ▶ Start, ✓, ↻, ›, (i) |
+| Solid | cream 100%, glyph deep (2 px) | the next step: ▶ Start, ✓, ↻, ›, (i), ⏻ power on (Standby awake) |
 | Glass, outlined square | cream 14%, a 10 px square outline in cream (1.8 px) | Stop (shot, flush, steam, water, grind). Owner 2026-12-05: a white Stop was too loud |
-| Glass | cream 14%, glyph cream (1.8 px) | not ready yet, but you can act: ⏻ heat up (Standby), shower head = flush to cool faster (cooling) |
+| Glass | cream 14%, glyph cream (1.8 px) | a quiet option, not the next step: ⏻ power back on (Turning off), shower head = flush to cool faster (cooling) |
 | Glass, glyph 55% | | disabled: ↻ while "Too hot" (above 100°) |
-| Glass with core | cream 14% plus a solid cream core at 50%, radius 36 x h, h = (T - 20) / (target - 20) | heating progress. Tap: the shot is queued, the core turns honey 75% and the top line says "Starts at 93°"; tap again cancels |
+| Glass with core | cream 14% plus a solid cream core at 50%, radius 36 x h, h = (T - 20) / (target - 20); after a shot h = (T - T_dip) / (target - 1.5 - T_dip), T_dip = the boiler at Done, so the core empties and refills with the recovery | heating progress (brew screen, Done, Steam, Water below its temperature). Tap: nothing starts; the top line says "Ready at 93°" for 2.2 s (round 6: the queued shot is gone) |
 
 Units: a unit is small Nunito on the numerals' baseline; a unit with a descender (g) is lifted by 0.24 of its size so nothing drops below the line (owner 2026-12-05).
 
-Glyph boxes: play 30, stop 30, stopLine 28, check, chevron, restart, power, info 28, flush 32. Transitions: glyph cross-fade tau 0.05 s (about 150 ms), glass to solid tau 0.08 s, core radius tau 0.3 s, appear and leave: opacity and scale 0.92 to 1, tau 0.07 s. The ready moment adds one 600 ms swell of the disc to 108% (sin²).
+Glyph boxes: play 30, stop 30, stopLine 28, check, chevron, restart, power, info 28, flush 32. Centring (round 6, measured in a 480 px render): the play triangle is drawn as M7.8 5.8 v12.4 L18 12 z, filled and stroked 2.2 with round joins, with no extra x offset (revision 5 had +2 px in code on top of a path whose box was 2.5 grid units right: the glyph sat 5 px right of the disc centre). Now its box is 1 px right and its ink centroid 1 px left of centre. The chevron is centred on its box; ✓, ⏻, ■ and (i) measure within 1 px. Transitions: glyph cross-fade tau 0.05 s (about 150 ms), glass to solid tau 0.08 s, core radius tau 0.3 s, appear and leave: opacity and scale 0.92 to 1, tau 0.07 s. The ready moment adds one 600 ms swell of the disc to 108% (sin²).
 
 | Screen | Disc |
 |---|---|
-| Heating | glass with core (act: queue) |
+| Heating, and after a shot until the boiler is back in the band | glass with core (act: hint) |
 | Ready, between, resting | solid ▶ |
 | Cooling after steam | glass, flush glyph (act: flush; returns here, cools 5x faster) |
-| Brewing | solid ■ |
-| Done | solid ▶ from 1.5 s after Done (so a late Stop tap never starts a new shot); tap starts the next shot, a tap elsewhere dismisses |
-| Standby (awake) | glass ⏻; hidden when dim |
-| Steam, Water, Grind | solid ▶ / ■ |
-| Flush | solid ■ |
-| Adjust, Profiles | solid ✓ (Adjust: save to the profile, Undo 5 s on the top line) |
+| Brewing | glass, outlined square (Stop) |
+| Done | nothing for 1.5 s (so a late Stop tap never starts a new shot); then glass with core while the boiler recovers, solid ▶ once it is within 1.5° of the target; a tap elsewhere dismisses |
+| Standby (awake) | solid ⏻ (power on, the one next step); hidden while asleep |
+| Turning off | glass ⏻ (power back on, a quiet option while it cools) |
+| Steam | glass with core while heating (tap: "Ready at 135°"); none at the steam temperature: steaming is the machine's knob, and no tap can end Steam mode by accident. Back to Brew is the menu |
+| Water | glass with core (hint) while the boiler is below the water temperature; then solid ▶ (hotter is allowed: pouring cools it) / glass ■ while pouring |
+| Grind | solid ▶ / glass ■ |
+| Flush | glass, outlined square (Stop) |
+| Adjust, Profiles | solid ✓ (Adjust: save to the profile; "Saved" on the top line for 2.5 s, no Undo) |
 | Welcome | solid › |
 | Errors | Too hot: glass ↻ at 55% until below 100°, then solid. Link (after 60 s) and sensor: solid ↻. Mismatch: solid (i). Connecting: none |
 | Menu, Info, update, tuning | none (tuning keeps a bare ×) |
@@ -77,29 +83,34 @@ The Bloom is one object all day: one openness p (0 = bud, reach 64 px; 1 = reach
 | State | Words | Bloom | Disc | Left arc | Leaves by |
 |---|---|---|---|---|---|
 | Off | none | none | none | none | power switch (or a tap): Boot |
-| Boot | "AnitaMate" Fraunces 30 at 384, fades in 900 ms after 500 ms | bud fades in from black (tau 0.55 s), breathing, turning | none | none | 2.4 s: Heating |
+| Boot (mains switch) | "AnitaMate" Fraunces 30 at 384, fades in 900 ms after 500 ms | bud fades in from black (tau 0.55 s), breathing, turning | none | none | 2.4 s: Standby, awake (GaggiMate's Startup mode default: Standby) |
+| Standby, asleep | the clock only: Fraunces 92 at baseline 272, 55%; ground under 50% black | none | none | none | a touch: awake |
+| Standby, awake | status row (acts in place only: Wi-Fi off reconnects, the scale searches; nothing leads into the machine's screens); the clock grows to 120 and turns 100% (wk eases 0 to 1, tau 0.16 s) | none | solid ⏻ | none | ⏻: power on, Menu heating in Brew mode; 8 s untouched: asleep |
+| Menu, heating | status row; "58° ↑ 93°" at 80; the current mode's circle: fill cream 8%, word cream, ring cream 22% with a honey 1.5 px arc from 12 o'clock, sweep 360 x h | none | none | none | the arc closes: "• Ready" ("• Steam ready", "• Water ready" away from Brew), ring cream 90% |
 | Heating | name; hero = boiler at 55%; "↑ 93°" | p = 0.36 x h^(1/0.7): reach grows linearly with temperature from the bud to the resting flower; breathes 6% over 4 s; turns 1.2°/s | glass, core = h | honey | target - 1.5°: Ready moment |
-| Ready moment | hero snaps to the target and brightens 55% to 100% (600 ms); the line becomes "36 g" (500 ms) | one swell: +6% size, +40% strength, sin² over 1.4 s; the turn eases out (tau 0.8 s) | core completes, glass turns solid, ▶ fades in, disc swells once | honey melts to cream (900 ms) | a queued shot starts 0.9 s after arrival |
-| Ready, between coffees | name, hero, "36 g", ‹ › at 35%, handle; last shot on top | still, p 0.36 | ▶ | cream | Start; 5 min untouched: Resting; 15 min: Standby |
+| Ready moment | hero snaps to the target and brightens 55% to 100% (600 ms); the line becomes "36 g" (500 ms) | one swell: +6% size, +40% strength, sin² over 1.4 s; the turn eases out (tau 0.8 s) | core completes, glass turns solid, ▶ fades in, disc swells once | honey melts to cream (900 ms) | Start becomes live (▶) |
+| Ready, between coffees | name, hero, "36 g", ‹ › at 35%, handle; last shot on top | still, p 0.36 | ▶ | cream | Start; 5 min untouched: Resting; 15 min: Turning off |
 | Resting | hero "93°" at 60%, clock "7:42" in the line at 60%; nothing else | still, under a 35% black layer that covers only the ground and the bloom | ▶, solid, live on the first tap | 50% | Start starts; any other touch wakes |
-| Brewing | phase word at 72 ("Cold 78°" in honey if started more than 3° below target; "Scale lost" in honey); pair; glyph only without a scale | closes from where it is to the bud in 450 ms (ease-in-out, same turn), then p = grams / target; breathes during preinfusion; turns 1.2°/s | ■ | cream; pressure arc on the right | Stop or target weight: Done |
-| Done | dot and one word at 72 (Good, Fast, Slow, Short, Timed, Cold); pair | the turn eases out (tau 0.4 s) | ▶ after 1.5 s | | tap elsewhere or 30 s: Ready, the bloom closes from p 1 to 0.36 in 1.2 s (ease-in-out). Swipe left: chart |
-| Steam | "Steam"; idle: setpoint latte 75% with − +; on: live temperature at 55% with "↑ 135°", 100% at target | heating bud while on | ▶ / ■ | honey while heating | handle or swipe: steam off, Cooling |
+| Brewing | phase word at 72 ("Cold 78°" in honey if started more than 3° below target, which the device no longer allows: only a remote start can do it; "Scale lost" in honey); pair; glyph only without a scale | closes from where it is to the bud in 450 ms (ease-in-out, same turn), then p = grams / target; breathes during preinfusion; turns 1.2°/s | ■ | cream; pressure arc on the right | Stop or target weight: Done |
+| Done | dot and one word at 72 (Good, Fast, Slow, Short, Timed, Cold); pair; while the boiler recovers "87° ↑ 93°" (16 px) at 46, above the word | the turn eases out (tau 0.4 s) | nothing for 1.5 s; then glass with core until within 1.5° of the target, then ▶ | | tap elsewhere or 30 s: Ready, the bloom closes from p 1 to 0.36 in 1.2 s (ease-in-out). Swipe left: chart |
+| Steam (mode) | status row; top line (hint, warnings); "Steam"; hero = live boiler, 55% while heating with "↑ 135°", from the ready moment it snaps to the target (as Brew) at 100% with "• Ready" (sage dot); − + change the target | heating bud, then still | glass with core, then none | honey while heating | handle or swipe: Menu (still in Steam mode); Brew in the menu: Brew mode, Cooling |
+| After a shot | the brew screen: hero = live boiler at 55%, "↑ 93°" | resting flower | glass with core | honey | back within 1.5°: the ready moment, ▶ |
+| Turning off | status row; "Turning off" at 152; hero = live boiler at 55%; "↓ 50°" | closes with the temperature, p = 0.36 x k^(1/0.7), k = (T - 50) / (target - 50); fades out over the last 10° | glass ⏻ | honey | below 50°: Standby, asleep |
 | Cooling | name; hero = boiler at 55%; "↓ 93°" | p 0.36 to 0.42 (at most +6% reach), breathing, settles as it cools | glass flush | honey | target: Ready moment |
-| Standby | clock 120; awake: "41°" and the glass ⏻; after 8 s: clock only at 60%, ground under 50% black | the flower closes and fades (p 0, strength 0) | glass ⏻, hidden when dim | none | a touch wakes; ⏻ heats: Heating. Never dims while Undo is live |
-| Water, Grind, Flush | word, hero, mode words (Grind), − + when idle, handle | none | ▶ / ■ | Water and Flush only | handle or swipe: menu; Flush returns where it came from |
+| Water, Grind, Flush | word, hero, mode words (Grind), − + when idle, handle; Water as Steam (live boiler, snaps to the target when ready) | none | Water: glass with core below its temperature, then ▶ / ■; Grind ▶ / ■; Flush ■ | Water and Flush only | handle or swipe: menu; Flush returns where it came from |
 | Errors | one glyph, one line | none | per v3.2 | Too hot and sensor only | |
 | Update, tuning | label at 152, translucent pill with % in Fraunces 36 | none | none | none | Boot or Ready |
 
 Dimming darkens only the ground and the bloom; words stay cream at 60%, the Start disc stays solid. "Off" is a separate black layer over everything (tau 0.55 s on power on and off).
 
 ### v3.4 Navigation and behaviour
-- The coffee screen is first; the menu (Brew, Steam, Water in hairline circles, the clock, then flush, (i), moon) is one swipe up or down or a tap on the handle away. Grind joins the glyph row when a grinder is configured.
-- Sleep is the moon in the menu (Undo 10 s). Info no longer carries a power glyph; ⏻ means only "heat up".
+- Round 6: the menu is the hub once the machine is on. Power on lands on the menu; Brew, Steam and Water switch the machine's mode and open their screen; the coffee screen's handle (or a swipe up or down) goes back to the menu, and a swipe on the menu opens the current mode's screen. The menu: the status row, the boiler line at 80, Brew, Steam, Water in hairline circles, the clock at 398, then flush, (i), ⏻. Grind joins the glyph row when a grinder is configured.
+- ⏻ in the menu turns the machine off (replaces the moon and its Undo). ⏻ elsewhere means only "power on" (Standby awake, Turning off).
 - Profiles: ‹ › or swipe left and right (name slides 22 px, 260 ms ease-out); tap the name for the list (art, name, "36 g in 30 s", ✓; no page dots).
-- Adjust: tap "36 g". Temp, Dose, Yield, Time as bare words, − +, ✓ saves into the profile with Undo. The per-shot override is gone (open decision 2).
+- Adjust: tap "36 g". Temp, Dose, Yield, Time as bare words, − +, ✓ saves into the profile ("Saved", no Undo). The per-shot override is gone.
 - Scale: when the scale reads above 0.3 g, the line shows the live weight; a tap tares (the line shows "0.0 g" for 1.4 s, then the target). Tare also happens at Start. Firmware: if the weight jumps by more than 20 g within the first 3 s of a shot, re-tare (a cup placed after Start).
-- The brew switch works at any temperature; a cold start is named, not blocked.
+- Start exists only within 1.5° of the brew temperature, also for the next shot after Done (round 6). The brew switch on the machine obeys the same rule: in Brew mode within the band it starts a shot; otherwise the pump stays off and the top line says "Ready at 93°" (or "Brew mode first" in Steam or Water mode; from a screen without a top line it opens the coffee screen or the menu to say it). A shot started remotely (web, Home Assistant) below the band is still named "Cold 78°" (open decision 8). Hot water pours only once the boiler is at least at the water temperature.
+- Info returns to the screen it was opened from. With the machine off (Standby, Turning off) the status row never navigates, so the menu cannot be reached without ⏻. The steam switch is the same mode switch as the menu's Steam circle; off again, the machine goes back to Brew mode.
 - Screen changes: the old words fade out (120 ms, ease-out), then the new words fade in (200 ms, ease-out), never both at once. Ground, arcs, disc and bloom never fade.
 
 ### v3.5 The Bloom, final recipe
@@ -150,17 +161,33 @@ Rejected from the critiques, with the reason:
 - 1.3 and 1.4: SemiBold labels, 24 to 28 px words, outline pills and circles, 2.5 px strokes, 4 px arcs.
 - 2.1 side arcs: tracks, target ticks and graduations are gone (v3.1).
 - 2.2 status row and 2.3 message line: replaced by the top line.
-- 3.1 to 3.16 layouts: replaced by v3.1 to v3.4. Their behaviour (scale lost estimates, Restart below 100°, undo timers) stays.
+- 3.1 to 3.16 layouts: replaced by v3.1 to v3.4. Their behaviour (scale lost estimates, Restart below 100°) stays.
 - 3.7: Ripples and Orbit retired; 3.7.1 Bloom replaced by v3.5 (no edges, no ghost, no window arc, rim 212, new scrims); 3.7.5 ambient motif replaced by v3.3.
 - 4.1 to 4.3 cadences and the scratchpad recipe `anim-bloom-lvgl.md` (10 fps, "do not raise it", old scrims): replaced by v3.5 and v3.6.
 
 ### v3.8 Open decisions (replace section 8)
-1. While heating, a tap on the disc queues the shot to start at the target (prototype), or the disc only shows progress.
-2. Adjust: ✓ saves into the profile with Undo (prototype), or changes only the next shot.
-3. First screen: the coffee screen with the menu one swipe away (prototype), or Meraki's three-circle menu first.
-4. Times: Resting after 5 min, Sleep after 15 min, Done back after 30 s.
+Settled in round 6: the heating tap no longer queues a shot (it only hints); the brew switch is gated like Start; Adjust ✓ saves into the profile without Undo; the menu is the hub after power on; Steam at temperature has no disc.
+1. Turning off: back to the clock below 50° (prototype), or at once.
+2. Steam ready: no disc, the user leaves through the menu (prototype, after review: a solid ✓ that ended Steam mode was one tap from cooling the boiler before steaming), or a quieter shortcut back to Brew on the Steam screen.
+3. Mains switch: boots to the clock (prototype, Startup mode Standby) or straight to the menu, heating.
+4. Times: Resting after 5 min, automatic power off after 15 min, Done back after 30 s.
 5. Numerals: Fraunces Soft (prototype) or a thin sans closer to Meraki.
 6. A "Calm screen" setting: no breath, no turn, growth only.
+7. A Home Assistant (MQTT) glyph in the status row when configured (GaggiMate had none).
+8. A remote start (web, Home Assistant) below the brew band: blocked like the device (rule 6), or allowed and named "Cold" (prototype).
+
+### v3.9 Round 6 (owner, 2026-12-05, second message)
+Owner, verbatim: "in standby trebuie sa arate ceasul, dupa daca ii dai un touch, de deschide ecranul mai mare si apare butonul de oprneste aparat, apare Meniu, aparatul intepe sa se incalzeaza default in brew mode, user selecteaza brew si face cafea, din meniu prinpial sa poata sa inchida aparul si dupa el incepe sa se raceasa si sa se opreasca". With it: the play triangle is not centred; "why does Undo exist?"; the status icons GaggiMate had; the menu switches the machine's mode; Steam must show the real boiler and say when it is ready; after a coffee, Start only once the boiler is back at temperature.
+
+1. **Power flow.** Standby asleep: the clock only (Fraunces 92, 55%, ground under 50% black), no temperature, no disc. A touch: the clock grows to 120 and brightens (wk 0 to 1, tau 0.16 s), the status row and the solid ⏻ appear; 8 s untouched, asleep again. ⏻: the machine turns on in Brew mode and the menu opens, heating. Brew: the coffee screen. ⏻ in the menu: Turning off (heater off, the boiler cools, the bloom closes with it); below 50° the clock, asleep. The mains switch boots to Standby awake. 15 min untouched: Turning off.
+2. **Machine mode.** `mode` is brew, steam or water while the machine is on; the target is the profile temperature, the steam temperature (135) or the water temperature (90), as `Controller::getTargetTemp()`. The menu's circles call setMode and open the screen, as GaggiMate's mode switch. The current mode's circle is marked (fill cream 8%, word cream) and its ring is the boiler's progress.
+3. **Steam.** Hero = live boiler (55% travelling, 100% at target), line "↑ 135°" then "• Ready" (the device's `steamReady` when within 5° could drive it; the prototype uses the 1.5° band of the other modes). − + change the target. At temperature the hero snaps to the target and the disc goes away (no ✓: it ended Steam mode in one tap); the top line shows the hint while heating. Water follows the same grammar with its ▶ / ■ pour, ▶ only once the boiler is at least at the water temperature. The menu says "• Steam ready" or "• Water ready" away from Brew.
+4. **Second shot.** The simulator now drops the boiler during a shot by 7 x (1 - e^(-grams / 22))° (about 6° at 36 g) and climbs back slowly: heating rate 2.2°/s x clamp((target - T) / 16, 0.12, 1), so roughly 10 s from 87° to the band at normal speed. Done and the coffee screen show the glass disc with core until the ready moment (the core empties to the dip and refills, and Done shows "87° ↑ 93°" above its word); Start never exists below the band, and the brew switch obeys the same rule. The heating tap only hints "Ready at 93°".
+5. **Status row.** GaggiMate's EEZ screens (standbyIcons on Standby, Info and Welcome, statusIcons on the menu) showed Wi-Fi (`system.wifi`), Bluetooth (`system.bluetooth`, the controller link) and refresh (`system.update_available`) as 20 px icons at y 30, each only when true; the brew screen also had a scale icon (`system.bluetooth_scales`). AnitaMate: a centred row at y 42 (the round panel is 238 px wide there), 17 px hairlines 1.5 px, 35 px apart: Wi-Fi and scale always with their state, update only when waiting. Connected cream 50%; not connected latte 30% with a slash; searching honey with a 1.6 s pulse (30% to 80%); setup mode and update waiting honey. Tap: Wi-Fi off reconnects, Wi-Fi on or setup opens Info; scale off searches, scale on shows its battery; update opens Info ("1.7.0, update 1.8.0 ready"). On Standby and Turning off the row acts in place only (reconnect, search): it never opens Info there, so the machine cannot be reached without ⏻; Info returns to where it was opened. Shown on brew (not resting), menu, Standby awake, Steam, Water, Flush, Grind, Info and Turning off; not while brewing, Done, Adjust or Profiles. The controller link keeps its own "Connecting" screen. The Bluetooth glyph beside "36 g" is gone.
+6. **Undo removed** everywhere (Adjust save, Sleep). Adjust ✓ saves; the top line says "Saved".
+7. **Presets added:** standby-awake, home-heating, home-steam, home-update, shutdown, heating-hint, after-shot, done-recovering, ready-wifi-off, ready-wifi-search, and after review home-steam-ready, water-heating. Removed: standby-dim (now "standby" is asleep), standby-undo, heating-queued, steam-heating (now "steam" is heating). Page toggles: Wi-Fi "Se conectează", Update "Disponibil".
+8. **Firmware notes.** `deactivateStandby()` already sets MODE_BREW; the menu needs `setMode(MODE_STEAM / MODE_WATER / MODE_BREW)` on its circles and `activateStandby()` behind ⏻, then a display-side "turning off" state that ends at 50°. Start gating: `controller->getWarnings().isTemperatureStable()` or the 1.5° band. Status row inputs: `WiFi.status()`, `apActive`, `isScaleSourceHealthy(...)` plus the BLE scale plugin's scanning state, `updateAvailable`.
+9. **Review fixes (same round).** The status row on Standby and Turning off acts in place only, Info returns to its opener (the clock if the machine is off), and the menu shows the bare temperature with no arrow and an empty ring if it is ever drawn with the heater off. Standby awake's ⏻ is solid (the one next step). Steam at temperature: no ✓ (it ended Steam mode in one tap); hero snaps to the target as on Brew; the hint now shows on Steam and Water (top line added). The brew switch follows rule 6. Done shows "87° ↑ 93°" while recovering and its core refills from the dip. The menu's ready word names the mode away from Brew. Water ▶ waits for the water temperature.
 
 ## 0. Owner requests and how they are answered
 
@@ -594,11 +621,13 @@ Images: `img_ground` 460.8 KB (or 0 if generated at boot), a Standby ground vari
 9. Back gesture: swipe up or down (prototype) or only up, as in GaggiMate today.
 
 ## 9. Romanian summary (rezumat)
+- Runda 6: în standby e doar ceasul, mic și stins. O atingere îl face mare și aduce cercul ⏻; ⏻ pornește aparatul în meniu, încălzind în modul Brew. Brew, Steam și Water schimbă modul aparatului; cercul modului curent e marcat și arată încălzirea. ⏻ din meniu oprește aparatul: cifra coboară, floarea se închide, sub 50° rămâne ceasul.
+- Runda 6: sus, un rând mic de iconițe, ca în GaggiMate: Wi-Fi și cântarul mereu (conectat, tăiat, pulsând cât caută), săgeata de update doar când există; cât aparatul e oprit, iconițele doar se reconectează sau caută, nu duc nicăieri. Undo a dispărut. Triunghiul din Start e centrat (era cu 5 px la dreapta). La abur cifra mare e boilerul, live, cu „↑ 135°” și apoi „• Ready”, fără niciun cerc de apăsat. După o cafea, ▶ revine doar când boilerul e iar la 93°; pe Done scrie sus „87° ↑ 93°”; atingerea cercului cât nu e gata arată doar „Ready at 93°”, iar comutatorul brew respectă aceeași regulă. Cercul ⏻ de pe ceasul treaz e plin.
 - v3 (revizia 5): și mai puțin. Floarea nu mai are contururi, doar cercuri pline translucide; fără floarea-fantomă, fără arcul de sus, fără șine și semne pe margine. Arcul de presiune apare doar cât curge apa. Bluetooth apare doar când e o problemă.
-- v3: un singur cerc, în același loc pe toate ecranele (72 px). Plin = apasă aici; de sticlă = încă nu e gata. Cât se încălzește, cercul se umple din centru; la 93° devine plin cu ▶, cifra se aprinde și floarea se umflă o dată. O atingere cât se încălzește pornește cafeaua singură la 93°.
-- v3: toată ziua: mugur la pornire; floarea se deschide odată cu temperatura; între cafele stă deschisă; în repaus se stinge doar fundalul și Start merge din prima; la Start se strânge în mugur și se deschide după grame; după Done se închide la loc; la răcirea după abur cercul e un duș (flush); Sleep (luna din meniu) o închide de tot; oprit e negru.
+- v3: un singur cerc, în același loc pe toate ecranele (72 px). Plin = apasă aici; de sticlă = încă nu e gata. Cât se încălzește, cercul se umple din centru; la 93° devine plin cu ▶, cifra se aprinde și floarea se umflă o dată. O atingere cât se încălzește arată doar „Ready at 93°” (runda 6; înainte programa cafeaua).
+- v3: toată ziua: mugur la pornire; floarea se deschide odată cu temperatura; între cafele stă deschisă; în repaus se stinge doar fundalul și Start merge din prima; la Start se strânge în mugur și se deschide după grame; după Done se închide la loc; la răcirea după abur cercul e un duș (flush); oprirea din meniu (⏻, runda 6) o închide de tot.
 - v3: animația pe placă: înainte 8 cadre pe secundă (floarea 4); acum 20, apoi lin spre 15 când floarea acoperă aproape tot ecranul, 12 după Stop, cu procesorul sub 60%. Petalele se opresc la 212 px, înăuntrul arcelor. Simulatorul arată exact acest ritm.
-- v3: Adjust salvează în profil cu Undo; Sleep e în meniu; cântarul arată greutatea când pui ceva pe el (atingi: tare). Ripples și Orbit au ieșit.
+- v3: Adjust salvează în profil (fără Undo, runda 6); oprirea e în meniu; cântarul arată greutatea când pui ceva pe el (o atingere face tara). Ripples și Orbit au ieșit.
 - Mai jos, rezumatul reviziei 3 (unele detalii de aspect sunt înlocuite de v3):
 - Centrat și pe mobil: pagina de design e o coloană centrată; pagina de setări web se repară în lucrul pe web (secțiunea 10).
 - Meraki: disc cupru, scris crem, un singur accent miere; culorile secundare trec de 4,5:1 și în centrul discului.
