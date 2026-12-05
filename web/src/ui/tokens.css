@@ -83,6 +83,12 @@
   --am-gutter: 24px; /* phone */
   --am-gutter-desk: 64px; /* desktop, min-width 900 */
   --am-bottom-nav: 76px;
+  /* Page containers: every route sits in one centred column of one of these widths (the shell
+     picks it, see pageWidthOf in shell/AppShell.jsx). Phones use the full width minus gutters. */
+  --am-page-wide: 1312px; /* dashboard, profiles, analyzer, statistics */
+  --am-page-split: 936px; /* settings: 232 index + 64 gap + 640 form */
+  --am-page-text: 640px; /* history, app settings */
+  --am-page-form: 520px; /* setup wizard */
   --am-control-min: 44px; /* smallest hit area on the web */
 
   /* Motion (2.5) */

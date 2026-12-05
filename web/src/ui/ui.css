@@ -347,12 +347,26 @@
     margin-left: auto;
     max-width: 100%;
   }
-  /* Phones: a control that wraps under its label starts at the left edge instead of hanging
-     right (space-between still keeps an unwrapped control on the right) */
+  /* Phones: the label (and help) sits above its control, the control starts at the left edge.
+     A switch stays on the right of its label, as on every phone settings screen. */
   @media (max-width: 899px) {
+    .am-field__text {
+      flex-basis: 100%;
+    }
     .am-field__control {
       margin-left: 0;
       justify-content: flex-start;
+    }
+    .am-field:has(> .am-field__control > .am-switch):not(
+        :has(> .am-field__control > :not(.am-switch, input[type='hidden']))
+      ) {
+      flex-wrap: nowrap;
+    }
+    .am-field:has(> .am-field__control > .am-switch):not(
+        :has(> .am-field__control > :not(.am-switch, input[type='hidden']))
+      )
+      .am-field__text {
+      flex: 1 1 auto;
     }
   }
   .am-field--stack .am-field__text,
@@ -855,6 +869,26 @@
     padding: 28px var(--am-gutter) calc(var(--am-bottom-nav) + 32px + env(safe-area-inset-bottom));
     outline: none;
   }
+  /* One centred column per page (the shell picks the width from the route). min-width 0 keeps a
+     wide child (a chart, a table) from pushing the page sideways on phones. */
+  .am-page {
+    width: 100%;
+    min-width: 0;
+    max-width: var(--am-page-max, var(--am-page-wide));
+    margin-inline: auto;
+  }
+  .am-page--wide {
+    --am-page-max: var(--am-page-wide);
+  }
+  .am-page--split {
+    --am-page-max: var(--am-page-split);
+  }
+  .am-page--text {
+    --am-page-max: var(--am-page-text);
+  }
+  .am-page--form {
+    --am-page-max: var(--am-page-form);
+  }
   .am-shell--bare .am-main {
     padding-bottom: calc(48px + env(safe-area-inset-bottom));
   }
@@ -866,24 +900,29 @@
     bottom: 0;
     z-index: 50;
     height: calc(var(--am-bottom-nav) + env(safe-area-inset-bottom));
-    padding: 0 max(30px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
-      max(30px, env(safe-area-inset-left));
+    padding: 0 max(8px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+      max(8px, env(safe-area-inset-left));
     background: var(--am-paper);
     display: flex;
     align-items: center;
   }
+  /* Four equal cells: every word fits from 320 px up, each cell is a full-width hit area, and
+     the index sits under the word because the word is centred in its cell. */
   .am-bottom-nav__tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
-    justify-content: space-between;
-    gap: 8px;
+    max-width: 520px;
+    margin-inline: auto;
+    gap: 0;
   }
   .am-bottom-nav__tabs .am-tab {
     font-size: 15px;
-    /* Hit area at least 44 px wide ("Shots" is 40 px) without moving the words */
-    min-width: 44px;
+    min-width: 0;
+    min-height: 44px;
     justify-content: center;
-    padding-inline: 8px;
-    margin-inline: -8px;
+    align-items: center;
+    padding: 12px 2px;
   }
 
   .am-credits__links {
@@ -893,9 +932,12 @@
   }
 
   @media (min-width: 900px) {
+    /* The header lines up with the widest page column, centred like it. */
     .am-header {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
+      max-width: calc(var(--am-page-wide) + 2 * var(--am-gutter-desk));
+      margin-inline: auto;
       padding: max(34px, env(safe-area-inset-top)) var(--am-gutter-desk) 0;
     }
     .am-brand {
@@ -919,6 +961,8 @@
       display: none;
     }
     .am-app-bar {
+      max-width: calc(var(--am-page-wide) + 2 * var(--am-gutter-desk));
+      margin-inline: auto;
       padding: 16px var(--am-gutter-desk) 0;
     }
     .am-main {

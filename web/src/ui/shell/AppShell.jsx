@@ -27,6 +27,18 @@ export function sectionOf(path = '/') {
   return null;
 }
 
+/**
+ * Width of the centred page column for a route (tokens `--am-page-*`): wide (dashboard, profiles,
+ * analyzer, statistics), split (settings index plus form), text (history, app settings), form
+ * (setup wizard). The shell renders every page inside it, so pages only fill their column.
+ */
+export function pageWidthOf(path = '/', setup = false) {
+  if (setup || path.startsWith('/setup')) return 'form';
+  if (path.startsWith('/app-settings') || path.startsWith('/history')) return 'text';
+  if (sectionOf(path) === 'settings') return 'split';
+  return 'wide';
+}
+
 function shotsViewOf(path) {
   if (path.startsWith('/analyzer')) return 'analyzer';
   if (path.startsWith('/statistics')) return 'statistics';
@@ -150,8 +162,10 @@ export function AppShell({ setup = false, children }) {
       )}
 
       <main id='main' ref={main} className='am-main' tabIndex={-1}>
-        {section === 'shots' && <ShotsNav path={path} />}
-        {children}
+        <div className={`am-page am-page--${pageWidthOf(path, setup)}`}>
+          {section === 'shots' && <ShotsNav path={path} />}
+          {children}
+        </div>
       </main>
 
       {!bare && (

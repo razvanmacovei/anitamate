@@ -130,9 +130,13 @@ export function MachinePanel({
   systemState,
 }) {
   const { t } = useLingui();
-  // Phones under 380 px get a smaller dial so the arcs stay on screen (R 166 needs 356 px).
+  // Phones under 380 px get a smaller dial so the arcs stay on screen (R 166 needs 356 px), and
+  // under 350 px (320 px phones) a smaller one again so the arc-end values keep a margin.
   const narrow = useMediaQuery('(max-width: 379px)');
-  const radius = desk ? 300 : narrow ? 146 : 166;
+  const tiny = useMediaQuery('(max-width: 349px)');
+  // Desktops from 1100 to 1319 px put the shot column beside a smaller dial (see Home).
+  const midDesk = useMediaQuery('(min-width: 1100px) and (max-width: 1319px)');
+  const radius = desk ? (midDesk ? 250 : 300) : tiny ? 134 : narrow ? 146 : 166;
   const p = ds.processInfo;
   const ready = connected && ds.systemReady;
   const standby = !ready || ds.mode === 0;

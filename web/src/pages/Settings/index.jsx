@@ -547,7 +547,7 @@ export function Settings() {
   const formProps = { form: formData, set, setFields, commit, profiles };
 
   return (
-    <div className='desk:grid desk:grid-cols-[292px_minmax(0,640px)] desk:gap-x-16'>
+    <div className='desk:grid desk:grid-cols-[232px_minmax(0,640px)] desk:gap-x-16'>
       <aside className='desk:block desk:sticky desk:top-12 hidden self-start pt-[2px]'>
         <SettingsIndex items={settingsTabs} value={tab} ariaLabel={pageTitle} />
       </aside>

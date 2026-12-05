@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useQuery } from 'preact-fetching';
 import { useLingui } from '@lingui/react/macro';
 import { machine } from '../../services/ApiService.js';
-import { useIsDesktop } from '../../ui/index.js';
+import { useIsDesktop, useMediaQuery } from '../../ui/index.js';
 import { BrewConfirmHost } from './BrewConfirmHost.jsx';
 import { MachinePanel } from './MachinePanel.jsx';
 import { ShotColumn } from './ShotColumn.jsx';
@@ -23,12 +23,17 @@ const RECENT = 4;
 
 /**
  * The Machine dashboard (spec 5.3, mockups web-dashboard-desktop/phone): the instrument with the
- * live arcs on the left, the shot column on the right; stacked on phones.
+ * live arcs on the left, the shot column on the right; stacked on phones and narrow desktops
+ * (900 to 1099 px), where the shot column is centred under the instrument.
  */
 export function Home() {
   const { t } = useLingui();
   const ds = useDashboardState();
   const desk = useIsDesktop();
+  // Side by side once the instrument (R 250 from 1100 px, R 300 from 1320 px) and the shot column
+  // both fit; below that they stack in one centred column.
+  const split = useMediaQuery('(min-width: 1100px)');
+  const roomy = useMediaQuery('(min-width: 1320px)');
   const { connected, status, history } = machine.value;
   const [view, setView] = useState('brew'); // 'brew' | 'flush', inside the machine's Brew mode
   const [adjusting, setAdjusting] = useState(false);
@@ -65,10 +70,18 @@ export function Home() {
   }, [ds.mode, ds.isActive, ds.isFinished]);
 
   return (
-    <div className='desk:grid desk:max-w-[1312px] desk:grid-cols-[minmax(0,1fr)_500px] desk:gap-x-14'>
+    <div
+      className={
+        split
+          ? `grid ${roomy ? 'grid-cols-[minmax(0,1fr)_460px] gap-x-14' : 'grid-cols-[minmax(0,1fr)_380px] gap-x-10'}`
+          : ''
+      }
+    >
       <h1 className='sr-only'>{t`Machine`}</h1>
       <BrewConfirmHost />
-      <div className='desk:pt-[134px] flex min-w-0 flex-col items-center'>
+      <div
+        className={`flex min-w-0 flex-col items-center ${split ? 'pt-[134px]' : desk ? 'pt-6' : ''}`}
+      >
         <MachinePanel
           ds={ds}
           desk={desk}
@@ -96,7 +109,9 @@ export function Home() {
           className={`w-full ${desk ? 'mt-14 max-w-[440px]' : 'mt-12'}`}
         />
       </div>
-      <div className={`min-w-0 ${desk ? 'pt-[52px]' : 'mt-14'}`}>
+      <div
+        className={`min-w-0 ${split ? 'pt-[52px]' : desk ? 'max-w-text mx-auto mt-16' : 'mt-14'}`}
+      >
         <ShotColumn
           ds={ds}
           desk={desk}

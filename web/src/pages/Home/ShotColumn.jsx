@@ -182,7 +182,7 @@ export function ShotColumn({ ds, desk, live, recent, profileName, dose }) {
     );
   }
 
-  const charted = live || (last && stored?.samples.length);
+  const charted = !!(live || (last && stored?.samples.length));
 
   return (
     <section aria-label={t`Shots`}>
