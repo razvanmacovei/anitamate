@@ -2,31 +2,94 @@
 // cooperative loop on the main thread (LVGL/SDL must stay on the main thread on
 // macOS), driving the firmware's loop methods directly since the FreeRTOS tasks
 // are no-ops in the simulator.
+#include "AnitaPreview.h"
 #include "ESPAsyncWebServer.h"
 #include "SdlDriver.h"
 #include <Arduino.h>
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <display/core/Controller.h>
 #include <display/plugins/ShotHistoryPlugin.h>
-#include <display/ui/default/DefaultUI.h>
+#include <display/ui/DisplayUI.h>
+#include <SDL.h>
+#include <vector>
 
 // The generated UI event handlers reference this global (see main.h on device).
 Controller controller;
+
+namespace {
+
+// Scripted input for screenshots: `--tap X,Y@MS` (touch) and `--button N@MS` (controller board button
+// 0 = brew, 1 = steam), each pressed for 120 ms starting MS after launch.
+struct ScriptedInput {
+    bool tap;
+    int x, y; // tap position, or button index in x
+    unsigned long at;
+    int stage; // 0 pending, 1 pressed, 2 done
+};
+
+void pumpScriptedInput(std::vector<ScriptedInput> &inputs, unsigned long elapsed) {
+    constexpr unsigned long HOLD_MS = 120;
+    for (ScriptedInput &in : inputs) {
+        const bool press = in.stage == 0 && elapsed >= in.at;
+        const bool release = in.stage == 1 && elapsed >= in.at + HOLD_MS;
+        if (!press && !release)
+            continue;
+        in.stage++;
+        if (!in.tap) {
+            controller.getClientController()->simulateButton(in.x, press);
+            continue;
+        }
+        SDL_Event e{};
+        e.type = press ? SDL_MOUSEBUTTONDOWN : SDL_MOUSEBUTTONUP;
+        e.button.button = SDL_BUTTON_LEFT;
+        e.button.x = in.x;
+        e.button.y = in.y;
+        SDL_PushEvent(&e);
+    }
+}
+
+} // namespace
 
 int main(int argc, char **argv) {
     // Optional: `--screenshot <path> [delayMs]` renders for a bit, saves a BMP, exits.
     const char *shotPath = nullptr;
     unsigned long shotDelayMs = 4000;
     bool apMode = false; // `--ap`: no Wi-Fi credentials, so setupWifi() falls back to the access point
+    const char *previewState = nullptr; // `--screen <state>`: freeze the Anita UI on a fixed state (see README)
+    std::vector<ScriptedInput> inputs;
     for (int i = 1; i < argc; i++) {
+        int x = 0, y = 0;
+        unsigned long at = 0;
+        if (strcmp(argv[i], "--tap") == 0 && i + 1 < argc && sscanf(argv[i + 1], "%d,%d@%lu", &x, &y, &at) == 3) {
+            inputs.push_back({true, x, y, at, 0});
+            i++;
+            continue;
+        }
+        if (strcmp(argv[i], "--button") == 0 && i + 1 < argc && sscanf(argv[i + 1], "%d@%lu", &x, &at) == 2) {
+            inputs.push_back({false, x, 0, at, 0});
+            i++;
+            continue;
+        }
         if (strcmp(argv[i], "--ap") == 0)
             apMode = true;
         if (strcmp(argv[i], "--screenshot") == 0 && i + 1 < argc) {
             shotPath = argv[++i];
-            if (i + 1 < argc)
-                shotDelayMs = strtoul(argv[i + 1], nullptr, 10);
+            if (i + 1 < argc && argv[i + 1][0] != '-')
+                shotDelayMs = strtoul(argv[++i], nullptr, 10);
+        }
+        if (strcmp(argv[i], "--screen") == 0 && i + 1 < argc)
+            previewState = argv[++i];
+        if (strcmp(argv[i], "--list-screens") == 0) {
+#ifndef ANITA_LEGACY_UI
+            anita_preview::list();
+            return 0;
+#else
+            fprintf(stderr, "--list-screens needs the Anita UI (env display-sim)\n");
+            return 2;
+#endif
         }
     }
 
@@ -48,7 +111,19 @@ int main(int argc, char **argv) {
     }
 
     SdlDriver *drv = SdlDriver::getInstance();
-    DefaultUI *ui = controller.getUI();
+    DisplayUI *ui = controller.getUI();
+    if (previewState != nullptr) {
+#ifndef ANITA_LEGACY_UI
+        if (!anita_preview::apply(ui, previewState)) {
+            fprintf(stderr, "Unknown --screen state '%s'. Known states:\n", previewState);
+            anita_preview::list();
+            return 2;
+        }
+#else
+        fprintf(stderr, "--screen needs the Anita UI (env display-sim)\n");
+        return 2;
+#endif
+    }
     const unsigned long start = millis();
     bool shotTaken = false;
 
@@ -103,6 +178,7 @@ int main(int argc, char **argv) {
             }
         }
 
+        pumpScriptedInput(inputs, millis() - start);
         drv->pumpAndRender();
 
         if (shotPath && !shotTaken && millis() - start >= shotDelayMs) {

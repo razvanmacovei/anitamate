@@ -53,6 +53,32 @@ IDE (CLion/VSCode) it shows up under the `display-sim` environment as the
   # convert to PNG on macOS: sips -s format png shot.bmp --out shot.png
   ```
 
+- **Fixed screen states** (Anita UI only): `--screen <state>` freezes the UI on one screen with a
+  hand-made view model, so a screenshot shows the same picture on every run (no clock, network or
+  mock-controller timing involved). Controller events no longer change the screen in this mode.
+
+  ```shell
+  ./.pio/build/display-sim/program --list-screens                      # known states
+  ./.pio/build/display-sim/program --screen brewing --screenshot out.bmp 2500
+  sips -s format png out.bmp --out out.png
+  ```
+
+  States (defined in `sim/AnitaPreview.cpp`, add more there): `standby`, `standby-warming`, `menu`,
+  `brew`, `brew-adjust`, `brew-confirm`, `brew-hint` (first-run swipe hint), `brewing` (24 s / 31.2 g), `brew-done` (40.2 g in 31 s),
+  `brew-chart` (chart mode with a synthetic 24 s shot), `steam` (dual boiler heating, 128 of 135 °C; `steam-knob` is the single-boiler variant), `water`,
+  `grind`, `info`, `profiles`, `welcome`, `error` (fault T1, temperature runaway), `updating` (64 %),
+  `waiting` (no controller), plus the variants that `--list-screens` prints. Every screenshot of the current build:
+
+  ```shell
+  for s in $(./.pio/build/display-sim/program --list-screens | awk '!/^\[/ {print $1}'); do
+    ./.pio/build/display-sim/program --screen $s --screenshot /tmp/$s.bmp 2500 >/dev/null
+    sips -s format png /tmp/$s.bmp --out docs/design/impl/screen/$s.png >/dev/null
+  done
+  ```
+
+- **Legacy EEZ UI**: `pio run -e display-sim-legacy-ui` builds the simulator with the old UI
+  (`-DANITA_LEGACY_UI`, see `src/display/ui/DisplayUI.h`) for side-by-side comparisons; `--screen` is
+  not available there.
 - **SD card**: start with `GAGGIMATE_SIM_SD=1` to mount a simulated card backed by `sim_data/sdcard`
   (profile images, history on SD). Without it the sim behaves like a panel without a card.
 - **Bluetooth scale**: keys `3` (empty scale), `4` (empty dosing cup, 62.4 g), `5` / `6` (cup with 18.0 g / 20.5 g),
@@ -75,6 +101,7 @@ unchanged except for a few small `#ifndef GAGGIMATE_SIM` guards.
 | `sim/driver/` | `SdlDriver` — an SDL2 window wired into LVGL as the display + mouse-as-touch input, plus a screenshot helper. |
 | `sim/web/` | Host shim of `ESPAsyncWebServer`/`AsyncWebSocket`/`DNSServer` over a tiny non-blocking HTTP/1.1 + WebSocket server (pumped from the main loop, so handlers never race the firmware). OTA / BLE-scale endpoints are stubbed. |
 | `sim/main.cpp` | Entry point: builds the `Controller`, then runs one cooperative loop (controller + UI + web server + SDL) on the main thread. |
+| `sim/AnitaPreview.cpp` | The `--screen` states: one hand-made `anita::ViewModel` per state, applied with `AnitaUI::setPreview()`. |
 
 The PlatformIO env is `[env:display-sim]` (`platform = native`) in `platformio.ini`.
 

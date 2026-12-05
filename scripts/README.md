@@ -116,3 +116,20 @@ server or the gh-pages flasher directory; those remain CI-only.
 ```
 
 Run `./scripts/release.sh --help` for all options (`--skip-web`, `--allow-dirty`, `--no-prerelease`, `--repo`, `--notes-file`).
+
+## Panel Fonts
+
+### `gen_anita_fonts.sh` / `anita_font_cells.py`
+
+Regenerates the seven LVGL fonts of the Anita touch UI (`src/display/ui/anita/fonts/`) from Fraunces Soft and
+Nunito SemiBold, with only the glyphs and sizes listed in `docs/design/final/spec.md` section 6 (4 bpp,
+uncompressed, `npx lv_font_conv@1.5.3`). `anita_font_cells.py` then gives the Fraunces digits fixed advance
+widths (0.56 em, and 0.26 em for "." and ":" in the 112 and 92 px fonts) so live numbers do not jitter.
+
+```bash
+# Fonts from the Crema repo next to this workspace (default) or from a given folder
+./scripts/gen_anita_fonts.sh
+./scripts/gen_anita_fonts.sh ~/fonts
+```
+
+To add glyphs (another unit, a symbol), edit the ranges at the top of the script and run it again.

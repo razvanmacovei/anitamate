@@ -119,8 +119,9 @@
     /* Set number of maximally cached circle data.
     * The circumference of 1/4 circle are saved for anti-aliasing
     * radius * 4 bytes are used per circle (the most often used radiuses are saved)
-    * 0: to disable caching */
-    #define LV_CIRCLE_CACHE_SIZE 4
+    * 0: to disable caching
+    * 12 for the Anita UI: side arcs, control rings and round caps use many radii per frame. */
+    #define LV_CIRCLE_CACHE_SIZE 12
 #endif /*LV_DRAW_COMPLEX*/
 
 /**
@@ -361,6 +362,9 @@
 
 /*Montserrat fonts with ASCII range and some symbols using bpp = 4
  *https://fonts.google.com/specimen/Montserrat*/
+/* The Anita UI (default) brings its own fonts (src/display/ui/anita/fonts); Montserrat is only
+ * compiled in for the legacy EEZ UI (-DANITA_LEGACY_UI). */
+#ifdef ANITA_LEGACY_UI
 #define LV_FONT_MONTSERRAT_8 0
 #define LV_FONT_MONTSERRAT_10 0
 #define LV_FONT_MONTSERRAT_12 0
@@ -382,6 +386,29 @@
 #define LV_FONT_MONTSERRAT_44 0
 #define LV_FONT_MONTSERRAT_46 0
 #define LV_FONT_MONTSERRAT_48 0
+#else
+#define LV_FONT_MONTSERRAT_8 0
+#define LV_FONT_MONTSERRAT_10 0
+#define LV_FONT_MONTSERRAT_12 0
+#define LV_FONT_MONTSERRAT_14 0
+#define LV_FONT_MONTSERRAT_16 0
+#define LV_FONT_MONTSERRAT_18 0
+#define LV_FONT_MONTSERRAT_20 0
+#define LV_FONT_MONTSERRAT_22 0
+#define LV_FONT_MONTSERRAT_24 0
+#define LV_FONT_MONTSERRAT_26 0
+#define LV_FONT_MONTSERRAT_28 0
+#define LV_FONT_MONTSERRAT_30 0
+#define LV_FONT_MONTSERRAT_32 0
+#define LV_FONT_MONTSERRAT_34 0
+#define LV_FONT_MONTSERRAT_36 0
+#define LV_FONT_MONTSERRAT_38 0
+#define LV_FONT_MONTSERRAT_40 0
+#define LV_FONT_MONTSERRAT_42 0
+#define LV_FONT_MONTSERRAT_44 0
+#define LV_FONT_MONTSERRAT_46 0
+#define LV_FONT_MONTSERRAT_48 0
+#endif
 
 /*Demonstrate special features*/
 #define LV_FONT_MONTSERRAT_12_SUBPX      0
@@ -396,10 +423,24 @@
 /*Optionally declare custom fonts here.
  *You can use these fonts as default font too and they will be available globally.
  *E.g. #define LV_FONT_CUSTOM_DECLARE   LV_FONT_DECLARE(my_font_1) LV_FONT_DECLARE(my_font_2)*/
+#ifdef ANITA_LEGACY_UI
 #define LV_FONT_CUSTOM_DECLARE
 
 /*Always set a default font*/
 #define LV_FONT_DEFAULT &lv_font_montserrat_14
+#else
+#define LV_FONT_CUSTOM_DECLARE                                                                                                   \
+    LV_FONT_DECLARE(am_fraunces_112)                                                                                             \
+    LV_FONT_DECLARE(am_fraunces_92)                                                                                              \
+    LV_FONT_DECLARE(am_fraunces_34)                                                                                              \
+    LV_FONT_DECLARE(am_fraunces_26)                                                                                              \
+    LV_FONT_DECLARE(am_nunito_22)                                                                                                \
+    LV_FONT_DECLARE(am_nunito_18)                                                                                                \
+    LV_FONT_DECLARE(am_nunito_32u)
+
+/*Always set a default font*/
+#define LV_FONT_DEFAULT &am_nunito_18
+#endif
 
 /*Enable handling large font and/or fonts with a lot of characters.
  *The limit depends on the font size, font face and bpp.
@@ -469,21 +510,30 @@
  *  WIDGET USAGE
  *================*/
 
+/* The Anita UI (default) is built from lv_obj, label, line, img, canvas and qrcode with its own empty theme. The
+ * other widgets, the stock themes, the image decoders and lv_msg are only compiled in for the legacy EEZ UI
+ * (-DANITA_LEGACY_UI); without them the display firmware is about 94 KB smaller. */
+#ifdef ANITA_LEGACY_UI
+    #define LV_LEGACY_UI_ONLY 1
+#else
+    #define LV_LEGACY_UI_ONLY 0
+#endif
+
 /*Documentation of the widgets: https://docs.lvgl.io/latest/en/html/widgets/index.html*/
 
-#define LV_USE_ARC        1
+#define LV_USE_ARC        LV_LEGACY_UI_ONLY
 
-#define LV_USE_BAR        1
+#define LV_USE_BAR        LV_LEGACY_UI_ONLY
 
-#define LV_USE_BTN        1
+#define LV_USE_BTN        LV_LEGACY_UI_ONLY
 
-#define LV_USE_BTNMATRIX  1
+#define LV_USE_BTNMATRIX  LV_LEGACY_UI_ONLY
 
 #define LV_USE_CANVAS     1
 
-#define LV_USE_CHECKBOX   1
+#define LV_USE_CHECKBOX   LV_LEGACY_UI_ONLY
 
-#define LV_USE_DROPDOWN   1   /*Requires: lv_label*/
+#define LV_USE_DROPDOWN   LV_LEGACY_UI_ONLY   /*Requires: lv_label*/
 
 #define LV_USE_IMG        1   /*Requires: lv_label*/
 
@@ -495,21 +545,21 @@
 
 #define LV_USE_LINE       1
 
-#define LV_USE_ROLLER     1   /*Requires: lv_label*/
+#define LV_USE_ROLLER     LV_LEGACY_UI_ONLY   /*Requires: lv_label*/
 #if LV_USE_ROLLER
     #define LV_ROLLER_INF_PAGES 7 /*Number of extra "pages" when the roller is infinite*/
 #endif
 
-#define LV_USE_SLIDER     1   /*Requires: lv_bar*/
+#define LV_USE_SLIDER     LV_LEGACY_UI_ONLY   /*Requires: lv_bar*/
 
-#define LV_USE_SWITCH     1
+#define LV_USE_SWITCH     LV_LEGACY_UI_ONLY
 
-#define LV_USE_TEXTAREA   1   /*Requires: lv_label*/
+#define LV_USE_TEXTAREA   LV_LEGACY_UI_ONLY   /*Requires: lv_label*/
 #if LV_USE_TEXTAREA != 0
     #define LV_TEXTAREA_DEF_PWD_SHOW_TIME 1500    /*ms*/
 #endif
 
-#define LV_USE_TABLE      1
+#define LV_USE_TABLE      LV_LEGACY_UI_ONLY
 
 /*==================
  * EXTRA COMPONENTS
@@ -518,9 +568,9 @@
 /*-----------
  * Widgets
  *----------*/
-#define LV_USE_ANIMIMG    1
+#define LV_USE_ANIMIMG    LV_LEGACY_UI_ONLY
 
-#define LV_USE_CALENDAR   1
+#define LV_USE_CALENDAR   LV_LEGACY_UI_ONLY
 #if LV_USE_CALENDAR
     #define LV_CALENDAR_WEEK_STARTS_MONDAY 0
     #if LV_CALENDAR_WEEK_STARTS_MONDAY
@@ -534,35 +584,35 @@
     #define LV_USE_CALENDAR_HEADER_DROPDOWN 1
 #endif  /*LV_USE_CALENDAR*/
 
-#define LV_USE_CHART      1
+#define LV_USE_CHART      LV_LEGACY_UI_ONLY
 
-#define LV_USE_COLORWHEEL 1
+#define LV_USE_COLORWHEEL LV_LEGACY_UI_ONLY
 
-#define LV_USE_IMGBTN     1
+#define LV_USE_IMGBTN     LV_LEGACY_UI_ONLY
 
-#define LV_USE_KEYBOARD   1
+#define LV_USE_KEYBOARD   LV_LEGACY_UI_ONLY
 
 #define LV_USE_LED        0
 
-#define LV_USE_LIST       1
+#define LV_USE_LIST       LV_LEGACY_UI_ONLY
 
 #define LV_USE_MENU       0
 
-#define LV_USE_METER      1
+#define LV_USE_METER      LV_LEGACY_UI_ONLY
 
 #define LV_USE_MSGBOX     0
 
-#define LV_USE_SPAN       1
+#define LV_USE_SPAN       LV_LEGACY_UI_ONLY
 #if LV_USE_SPAN
     /*A line text can contain maximum num of span descriptor */
     #define LV_SPAN_SNIPPET_STACK_SIZE 64
 #endif
 
-#define LV_USE_SPINBOX    1
+#define LV_USE_SPINBOX    LV_LEGACY_UI_ONLY
 
-#define LV_USE_SPINNER    1
+#define LV_USE_SPINNER    LV_LEGACY_UI_ONLY
 
-#define LV_USE_TABVIEW    1
+#define LV_USE_TABVIEW    LV_LEGACY_UI_ONLY
 
 #define LV_USE_TILEVIEW   0
 
@@ -573,7 +623,7 @@
  *----------*/
 
 /*A simple, impressive and very complete theme*/
-#define LV_USE_THEME_DEFAULT 1
+#define LV_USE_THEME_DEFAULT LV_LEGACY_UI_ONLY
 #if LV_USE_THEME_DEFAULT
 
     /*0: Light mode; 1: Dark mode*/
@@ -587,10 +637,10 @@
 #endif /*LV_USE_THEME_DEFAULT*/
 
 /*A very simple theme that is a good starting point for a custom theme*/
-#define LV_USE_THEME_BASIC 1
+#define LV_USE_THEME_BASIC LV_LEGACY_UI_ONLY
 
 /*A theme designed for monochrome displays*/
-#define LV_USE_THEME_MONO 1
+#define LV_USE_THEME_MONO LV_LEGACY_UI_ONLY
 
 /*-----------
  * Layouts
@@ -647,14 +697,14 @@
 #endif
 
 /*PNG decoder library*/
-#define LV_USE_PNG 1
+#define LV_USE_PNG LV_LEGACY_UI_ONLY
 
 /*BMP decoder library*/
-#define LV_USE_BMP 1
+#define LV_USE_BMP LV_LEGACY_UI_ONLY
 
 /* JPG + split JPG decoder library.
  * Split JPG is a custom format optimized for embedded systems. */
-#define LV_USE_SJPG 1
+#define LV_USE_SJPG LV_LEGACY_UI_ONLY
 
 /*GIF decoder library*/
 #define LV_USE_GIF 0
@@ -717,7 +767,7 @@
 #define LV_USE_IMGFONT 0
 
 /*1: Enable a published subscriber based messaging system */
-#define LV_USE_MSG 1
+#define LV_USE_MSG LV_LEGACY_UI_ONLY
 
 /*1: Enable Pinyin input method*/
 /*Requires: lv_keyboard*/
