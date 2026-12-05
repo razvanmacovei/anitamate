@@ -1,9 +1,166 @@
-# AnitaMate screen v2: "Copper" (revision 3: the cup is replaced by a full-screen circle field)
+# AnitaMate screen v3: "Copper, minimal" (revision 5 of the v2 Copper design; revision 3 replaced the cup with a full-screen circle field)
 
 Status: proposal for the owner. Replaces the look of `docs/design/final/spec.md` (v1 "Manometer") on the round panel.
-Prototype: `docs/design/v2/prototype/index.html`, one self-contained page with a live simulator, 50 states, a flow map, a Romanian summary of the owner's requests and the web-page note. Published as an artifact (private to the owner until shared): https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de. Where this text and the prototype disagree, this text wins. Every number below was read back from the prototype code.
+Prototype: `docs/design/v2/prototype/index.html`, one self-contained page with a live simulator, 53 states, a flow map, a Romanian summary of the owner's requests and the web-page note. Published as an artifact (private to the owner until shared): https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de. Where this text and the prototype disagree, this text wins. Every number below was read back from the prototype code.
 
 The web UI (anitamate.local) is a separate pass. The owner's complaint that the settings page "is not centred and must work on mobile" is answered there; section 10 lists the layout rules and the prototype page shows the renders from that pass (`docs/design/impl/web-v2/settings-general-*.png`).
+
+## v3 "Minimal" (revision 5; overrides sections 2 to 5 and 8 where they differ)
+
+Owner feedback on revision 3 (verbatim): "Arata mai bine dar tot mi se pare cam incarcara interfata, as vrea ceva mai minimalist, nu asa mult text sau border pentru tot si asa gross, iar animatia de cand o cafea ii frumoasa dar merge cam sacadad, poate ceva mai smoth in miscare. Trebuie sa fie totul frumos de cand se da drumu la aparat pana sd opreste, sa vedem cand se încălzește, ca ii la temperatura ok sa facem o cafea sau intre cafele. Tot"
+
+Read as: less text, no outlines around everything, nothing thick; the Bloom stays but must move smoothly; the whole day is one story (power on, heating, ready, between coffees, brewing, done, steam, cooling, sleep, off) and "is it ready?" must be visible from across the kitchen.
+
+Revision 5 is revision 4 after two critiques (minimalism, lifecycle) and the on-device performance pass. The biggest changes: the Bloom is fill-only, the rim has no gauge marks, one disc in one place carries the whole lifecycle, and the prototype now animates at the cadence the T-RGB measured.
+
+Kept from v2: the copper ground, cream type, the Bloom language, the thin unlabelled side arcs (left boiler, right pressure), Fraunces numerals with small units, the Bluetooth scale glyph (now only when something is wrong). Ripples and Orbit are retired: the owner chose Bloom.
+
+Prototype source: `/private/tmp/claude-501/s/319674302753/scratchpad/v2/src.html` and `anim-bloom.js` (revision 4 backups `src_v3a.html`, `anim-bloom_v3a.js`), built by `build.py` into `docs/design/v2/prototype/index.html`. The page has "Ciclul complet" (the whole day in about 75 s), "Doar ecranul" (the device alone on black, no captions; also `?solo`) and "Ritmul plăcii" (device cadence, on by default; `?fluid` turns it off).
+
+### v3.1 Tokens (minimal)
+
+| Token | Value | Use |
+|---|---|---|
+| Hero | Fraunces Soft 120, baseline 272 | the one big number. Temperatures carry a degree ring r 5.5 (0.046 x size), 1.5 px, centre 0.655 x size above the baseline, 4 px right of the digits |
+| Hero, travelling | the same at 55% cream | the boiler is heating or cooling (also steam heating). It turns 100% on arrival over 600 ms: the ready moment |
+| Name | Nunito Regular 22, baseline 152 | profile name (ellipsis past 290 px) or the screen word |
+| Line | Nunito Regular 20 latte, baseline 316 | "↑ 93°" / "↓ 93°" (arrow 20 px box, honey); ready: "36 g" (target); with something on the scale: the live weight in cream, one decimal, tap to tare |
+| Top | Nunito Regular 18, baseline 80 | only when worth a glance: message, "Starts at 93°" (queued), first warning, else the last shot "• 27 s 36.2 g" on the ready screen |
+| Pair | Fraunces 64, baseline 328 | brewing and done: "27 s │ 31.0 g", units Nunito 20 latte, divider 1.5 px cream 35% |
+| Disc | centre (240, 394), drawn d 72, touch d 88 | the one action, on every screen, never moves (v3.3) |
+| Sides | bare glyphs 26 px, 1.6 px, x 54 and 426, y 228, touch d 88 | ‹ › at 35% on ready only; − + on Adjust, Steam, Water, Grind |
+| Handle | 28 x 2 px cream 45%, y 454 | back (or swipe up or down) |
+| Arcs | r 228, 2 px, value only | left 130° to 230° = 20 to 160 °C; right 50° to -50° = 0 to 12 bar, opacity (bar - 0.3) / 0.5 |
+| Strokes | 1.5 to 2 px | nothing thicker anywhere; no tracks, no ticks, no outlines around text or controls |
+| Colour | cream, latte, honey, sage, coral, deep (1.1) | honey = "moving toward a target" (rising arc, arrow, queued core, searching glyph, warnings, Undo, cold shot) |
+
+- Every word is Nunito Regular 400 (16, 18, 20, 22). Numerals Fraunces Soft 400 (120, 64, 36, 30). Nothing bold.
+- The only hairline circles are the three menu buttons (d 124, 1.5 px cream 50%), Meraki's own grammar.
+- Pressed state: a cream 14% disc or capsule while the finger is down (deep 14% on a solid disc).
+- Bluetooth glyph: only when the scale is not connected (struck, latte), being searched for (honey, 1.6 s pulse) or lost mid-shot (struck, honey). Connected needs no glyph: "g" already says it.
+- Removed in revision 5: petal outlines, the ghost destination bloom, the 12 o'clock window arc, side-arc tracks and target ticks, the pressure arc at 0 bar, arcs on menu, Adjust, Profiles, Info, update, tuning, welcome, link and mismatch errors, the ratio on Adjust, the "Save" word, "Updating", the profile page dots, Sleep on Info, the always-on Bluetooth glyph, the black overlay over text.
+
+### v3.2 The disc
+One disc, same place, same size, on every screen; only its glyph and its fill change. Its layer never cross-fades with the words.
+
+| Kind | Look | Means |
+|---|---|---|
+| Solid | cream 100%, glyph deep (2 px) | the next step: ▶ Start, ✓, ↻, ›, (i) |
+| Glass, outlined square | cream 14%, a 10 px square outline in cream (1.8 px) | Stop (shot, flush, steam, water, grind). Owner 2026-12-05: a white Stop was too loud |
+| Glass | cream 14%, glyph cream (1.8 px) | not ready yet, but you can act: ⏻ heat up (Standby), shower head = flush to cool faster (cooling) |
+| Glass, glyph 55% | | disabled: ↻ while "Too hot" (above 100°) |
+| Glass with core | cream 14% plus a solid cream core at 50%, radius 36 x h, h = (T - 20) / (target - 20) | heating progress. Tap: the shot is queued, the core turns honey 75% and the top line says "Starts at 93°"; tap again cancels |
+
+Units: a unit is small Nunito on the numerals' baseline; a unit with a descender (g) is lifted by 0.24 of its size so nothing drops below the line (owner 2026-12-05).
+
+Glyph boxes: play 30, stop 30, stopLine 28, check, chevron, restart, power, info 28, flush 32. Transitions: glyph cross-fade tau 0.05 s (about 150 ms), glass to solid tau 0.08 s, core radius tau 0.3 s, appear and leave: opacity and scale 0.92 to 1, tau 0.07 s. The ready moment adds one 600 ms swell of the disc to 108% (sin²).
+
+| Screen | Disc |
+|---|---|
+| Heating | glass with core (act: queue) |
+| Ready, between, resting | solid ▶ |
+| Cooling after steam | glass, flush glyph (act: flush; returns here, cools 5x faster) |
+| Brewing | solid ■ |
+| Done | solid ▶ from 1.5 s after Done (so a late Stop tap never starts a new shot); tap starts the next shot, a tap elsewhere dismisses |
+| Standby (awake) | glass ⏻; hidden when dim |
+| Steam, Water, Grind | solid ▶ / ■ |
+| Flush | solid ■ |
+| Adjust, Profiles | solid ✓ (Adjust: save to the profile, Undo 5 s on the top line) |
+| Welcome | solid › |
+| Errors | Too hot: glass ↻ at 55% until below 100°, then solid. Link (after 60 s) and sensor: solid ↻. Mismatch: solid (i). Connecting: none |
+| Menu, Info, update, tuning | none (tuning keeps a bare ×) |
+
+### v3.3 The day, state by state
+
+The Bloom is one object all day: one openness p (0 = bud, reach 64 px; 1 = reach 212 px), one turn, one strength, one canvas. Resting flower P_REST = 0.36 (reach 136 px). Quiet screens use fill 6% per petal with the hero hollow; the shot uses fill 10% with the pair and phase scrims; the two blend (tau 0.35 s).
+
+| State | Words | Bloom | Disc | Left arc | Leaves by |
+|---|---|---|---|---|---|
+| Off | none | none | none | none | power switch (or a tap): Boot |
+| Boot | "AnitaMate" Fraunces 30 at 384, fades in 900 ms after 500 ms | bud fades in from black (tau 0.55 s), breathing, turning | none | none | 2.4 s: Heating |
+| Heating | name; hero = boiler at 55%; "↑ 93°" | p = 0.36 x h^(1/0.7): reach grows linearly with temperature from the bud to the resting flower; breathes 6% over 4 s; turns 1.2°/s | glass, core = h | honey | target - 1.5°: Ready moment |
+| Ready moment | hero snaps to the target and brightens 55% to 100% (600 ms); the line becomes "36 g" (500 ms) | one swell: +6% size, +40% strength, sin² over 1.4 s; the turn eases out (tau 0.8 s) | core completes, glass turns solid, ▶ fades in, disc swells once | honey melts to cream (900 ms) | a queued shot starts 0.9 s after arrival |
+| Ready, between coffees | name, hero, "36 g", ‹ › at 35%, handle; last shot on top | still, p 0.36 | ▶ | cream | Start; 5 min untouched: Resting; 15 min: Standby |
+| Resting | hero "93°" at 60%, clock "7:42" in the line at 60%; nothing else | still, under a 35% black layer that covers only the ground and the bloom | ▶, solid, live on the first tap | 50% | Start starts; any other touch wakes |
+| Brewing | phase word at 72 ("Cold 78°" in honey if started more than 3° below target; "Scale lost" in honey); pair; glyph only without a scale | closes from where it is to the bud in 450 ms (ease-in-out, same turn), then p = grams / target; breathes during preinfusion; turns 1.2°/s | ■ | cream; pressure arc on the right | Stop or target weight: Done |
+| Done | dot and one word at 72 (Good, Fast, Slow, Short, Timed, Cold); pair | the turn eases out (tau 0.4 s) | ▶ after 1.5 s | | tap elsewhere or 30 s: Ready, the bloom closes from p 1 to 0.36 in 1.2 s (ease-in-out). Swipe left: chart |
+| Steam | "Steam"; idle: setpoint latte 75% with − +; on: live temperature at 55% with "↑ 135°", 100% at target | heating bud while on | ▶ / ■ | honey while heating | handle or swipe: steam off, Cooling |
+| Cooling | name; hero = boiler at 55%; "↓ 93°" | p 0.36 to 0.42 (at most +6% reach), breathing, settles as it cools | glass flush | honey | target: Ready moment |
+| Standby | clock 120; awake: "41°" and the glass ⏻; after 8 s: clock only at 60%, ground under 50% black | the flower closes and fades (p 0, strength 0) | glass ⏻, hidden when dim | none | a touch wakes; ⏻ heats: Heating. Never dims while Undo is live |
+| Water, Grind, Flush | word, hero, mode words (Grind), − + when idle, handle | none | ▶ / ■ | Water and Flush only | handle or swipe: menu; Flush returns where it came from |
+| Errors | one glyph, one line | none | per v3.2 | Too hot and sensor only | |
+| Update, tuning | label at 152, translucent pill with % in Fraunces 36 | none | none | none | Boot or Ready |
+
+Dimming darkens only the ground and the bloom; words stay cream at 60%, the Start disc stays solid. "Off" is a separate black layer over everything (tau 0.55 s on power on and off).
+
+### v3.4 Navigation and behaviour
+- The coffee screen is first; the menu (Brew, Steam, Water in hairline circles, the clock, then flush, (i), moon) is one swipe up or down or a tap on the handle away. Grind joins the glyph row when a grinder is configured.
+- Sleep is the moon in the menu (Undo 10 s). Info no longer carries a power glyph; ⏻ means only "heat up".
+- Profiles: ‹ › or swipe left and right (name slides 22 px, 260 ms ease-out); tap the name for the list (art, name, "36 g in 30 s", ✓; no page dots).
+- Adjust: tap "36 g". Temp, Dose, Yield, Time as bare words, − +, ✓ saves into the profile with Undo. The per-shot override is gone (open decision 2).
+- Scale: when the scale reads above 0.3 g, the line shows the live weight; a tap tares (the line shows "0.0 g" for 1.4 s, then the target). Tare also happens at Start. Firmware: if the weight jumps by more than 20 g within the first 3 s of a shot, re-tare (a cup placed after Start).
+- The brew switch works at any temperature; a cold start is named, not blocked.
+- Screen changes: the old words fade out (120 ms, ease-out), then the new words fade in (200 ms, ease-out), never both at once. Ground, arcs, disc and bloom never fade.
+
+### v3.5 The Bloom, final recipe
+Source of truth: `anim-bloom.js` (`paintBloom`) and, on the device, `src/display/ui/anita/widgets/BloomField.cpp`.
+
+| Parameter | Value |
+|---|---|
+| Petals | 7 circles, fill only, cream `#F6E8D8` at 10% each while brewing (7 overlaps = 52%), 6% on the quiet screens |
+| Heart | a second 7-circle rosette, R 84, half open, turning -0.6x, fill 6% x min(1, 1.6 p) x (fill / 10%). Optional on the device (saves 2 to 3 ms per frame) |
+| Reach | 64 + 148 x p^0.7 px from (240, 240). p = grams / target while brewing. At the target the petals reach r 212, inside the side arcs (r 228); required by the renderer: at r 240 the field repaints under the arcs every frame (81 to 97 ms frames) |
+| Shape | petal offset k = 0.24 + 0.50 p of the petal radius; before the target the petals spiral (offset, size, angle lag scaled by (1 - p)^1.5: 50%, 12%, 0.4 rad) and align into an even rosette only at the target |
+| Turn | 1.2°/s all day (0.06° per frame at 20 fps); angular velocity eases with tau 0.8 s, and 0.4 s after Stop |
+| Breath | 6% of reach over 4 s: the bud while heating and booting, the puck during preinfusion (fades out as the first 5% of the target lands) |
+| Grams | critically damped toward the 100 ms reading, tau 0.18 s; numbers still change only on the 100 ms tick (seconds at 1 Hz) |
+| Scrims (destination-out on the petals only) | quiet screens: (240, 250) 139 x 96 at 60%. Brewing: (240, 304) 200 x 84 at 55% behind the pair, (240, 64) 124 x 30 at 60% behind the phase word. Soft radial falloff, no hard edge |
+| Removed | petal edges, heart edges, the ghost destination, the 12 o'clock window arc. Time is read from the seconds numeral (cream, sage in the window, coral after) and from Done's dot and word |
+| Transitions | Start: p tweens from its current value to the shot's p over 450 ms ease-in-out, keeping the turn. Done to Ready: 1.2 s ease-in-out to 0.36. Everywhere else p follows its target with tau 0.7 s, strength tau 0.5 s |
+| Reduced motion | no turn, no breath, no swell; growth stays |
+
+Device overlay positions changed by revision 5 (update the bench's sprite and protected-area rectangles): the pair baseline moves from 352 to 328, Stop moves from (240, 418) d 72 to (240, 394) d 72, the phase word stays at 72, the window arc is gone, the side arcs lose their tracks and ticks (`ANITA_NO_GRADUATIONS` becomes the default).
+
+### v3.6 Smooth motion: measured cadence
+Measured on the T-RGB (ESP32-S3 240 MHz, IDF 4.4.7, LVGL 8.4, Wi-Fi, BLE and web running), full 36 s shot, adaptive governor (busy time at or under 55%, floor 12 fps):
+
+| Shot time (s) | 0-8 | 8-12 | 12-17 | 17-22 | 22-25 | 25-29.3 | 29.3-32 (after Stop) | 32-36 |
+|---|---|---|---|---|---|---|---|---|
+| Field fps | 19.8 | 19.3 | 18.4 | 17.2 | 15.3 | 14.7 | 11.1 | still |
+| CPU core 1 | 18% | 32% | 46% | 53% | 53% | 59% | 62% | 4% |
+
+Before the performance pass: 8 fps overall, the field about 4 fps, 46% CPU. The recipe that got there: LVGL direct mode on the panel frame buffer, the BloomField delta renderer (only pixels whose coverage changed), overlay sprites for the words and Stop, FastArc for the arcs, `LV_INV_BUF_SIZE` 96, rim 212, no graduations. 0 wrong pixels in 26 on-device checks against a full render.
+
+The prototype animates at exactly this cadence by default ("Ritmul plăcii"): the page presents only on a 23.5 Hz grid (the panel's scan-out), the bloom is re-rendered on its own timer at 20 fps easing to 15 fps as p goes from 0.25 to 0.7, 12 fps after Stop, 20 fps for the heating bud, and each picture is sampled at its own frame time (so the 20-on-23.5 beat is visible as on the panel). Turning it off shows 60 fps for comparison.
+
+Remaining device work, in order:
+1. Present on the panel's vsync or bounce-buffer callback when integrating, so frames never tear across moving circles (direct mode today is a single buffer without vsync).
+2. Keep the governor gradual (it already is: 20, 19, 18, 17, 15); never switch cadence in one step mid-shot.
+3. Shorten the post-Stop settle: the turn now eases out with tau 0.4 s (was 0.8 s).
+4. The first full repaint on screen entry costs 100 to 130 ms; it is hidden by the 120 ms word fade-out.
+5. Check the internal heap after integration (BloomField uses about 18 KB; the LUT can move to PSRAM).
+
+Rejected from the critiques, with the reason:
+- "Stop the turn above p 0.6 or drop it on the device": measured, the turn costs about 10% and the governor holds 15 fps or more with it; it is what makes the bloom read as alive.
+- "Show the live temperature as the hero on Steam and Water while idle": there the − + sit beside the hero, so the hero must be the value they change. Running, the hero becomes the live value and the target moves to the line.
+- "Step the presentation to 11.75 fps so every frame lasts two refreshes": 20 fps with sub-pixel motion (at most 0.7 px per frame) reads smoother than an even 11.75; the beat costs one repeated refresh about 3.5 times a second.
+- "Text that stays in the same slot changes in place": the sequential fade already removes the double exposure; per-element diffing is left for the firmware, where labels are reused anyway.
+
+### v3.7 Superseded in sections 2 to 5
+- 1.3 and 1.4: SemiBold labels, 24 to 28 px words, outline pills and circles, 2.5 px strokes, 4 px arcs.
+- 2.1 side arcs: tracks, target ticks and graduations are gone (v3.1).
+- 2.2 status row and 2.3 message line: replaced by the top line.
+- 3.1 to 3.16 layouts: replaced by v3.1 to v3.4. Their behaviour (scale lost estimates, Restart below 100°, undo timers) stays.
+- 3.7: Ripples and Orbit retired; 3.7.1 Bloom replaced by v3.5 (no edges, no ghost, no window arc, rim 212, new scrims); 3.7.5 ambient motif replaced by v3.3.
+- 4.1 to 4.3 cadences and the scratchpad recipe `anim-bloom-lvgl.md` (10 fps, "do not raise it", old scrims): replaced by v3.5 and v3.6.
+
+### v3.8 Open decisions (replace section 8)
+1. While heating, a tap on the disc queues the shot to start at the target (prototype), or the disc only shows progress.
+2. Adjust: ✓ saves into the profile with Undo (prototype), or changes only the next shot.
+3. First screen: the coffee screen with the menu one swipe away (prototype), or Meraki's three-circle menu first.
+4. Times: Resting after 5 min, Sleep after 15 min, Done back after 30 s.
+5. Numerals: Fraunces Soft (prototype) or a thin sans closer to Meraki.
+6. A "Calm screen" setting: no breath, no turn, growth only.
 
 ## 0. Owner requests and how they are answered
 
@@ -437,6 +594,12 @@ Images: `img_ground` 460.8 KB (or 0 if generated at boot), a Standby ground vari
 9. Back gesture: swipe up or down (prototype) or only up, as in GaggiMate today.
 
 ## 9. Romanian summary (rezumat)
+- v3 (revizia 5): și mai puțin. Floarea nu mai are contururi, doar cercuri pline translucide; fără floarea-fantomă, fără arcul de sus, fără șine și semne pe margine. Arcul de presiune apare doar cât curge apa. Bluetooth apare doar când e o problemă.
+- v3: un singur cerc, în același loc pe toate ecranele (72 px). Plin = apasă aici; de sticlă = încă nu e gata. Cât se încălzește, cercul se umple din centru; la 93° devine plin cu ▶, cifra se aprinde și floarea se umflă o dată. O atingere cât se încălzește pornește cafeaua singură la 93°.
+- v3: toată ziua: mugur la pornire; floarea se deschide odată cu temperatura; între cafele stă deschisă; în repaus se stinge doar fundalul și Start merge din prima; la Start se strânge în mugur și se deschide după grame; după Done se închide la loc; la răcirea după abur cercul e un duș (flush); Sleep (luna din meniu) o închide de tot; oprit e negru.
+- v3: animația pe placă: înainte 8 cadre pe secundă (floarea 4); acum 20, apoi lin spre 15 când floarea acoperă aproape tot ecranul, 12 după Stop, cu procesorul sub 60%. Petalele se opresc la 212 px, înăuntrul arcelor. Simulatorul arată exact acest ritm.
+- v3: Adjust salvează în profil cu Undo; Sleep e în meniu; cântarul arată greutatea când pui ceva pe el (atingi: tare). Ripples și Orbit au ieșit.
+- Mai jos, rezumatul reviziei 3 (unele detalii de aspect sunt înlocuite de v3):
 - Centrat și pe mobil: pagina de design e o coloană centrată; pagina de setări web se repară în lucrul pe web (secțiunea 10).
 - Meraki: disc cupru, scris crem, un singur accent miere; culorile secundare trec de 4,5:1 și în centrul discului.
 - Pagina de start: ceas de 120 px, starea în cuvinte, un cerc „Heat up” de 132 px; o atingere în altă parte doar aprinde ecranul.

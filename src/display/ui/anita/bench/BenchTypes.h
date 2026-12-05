@@ -36,8 +36,19 @@ struct Variant {
 
 // Time spent in a variant's own pixel loop during the current frame (bloom's span renderer), microseconds.
 extern volatile int64_t g_spanUs;
+// Pixels the delta path wrote in the current frame, and whether it repainted the whole field.
+extern volatile uint32_t g_deltaPx;
+extern volatile uint32_t g_fullFrames;
+
+// Knobs of the optimised Bloom (BloomFieldAnim.cpp), set by AnimBench before each run.
+struct BloomFieldConfig {
+    bool rotate = true;
+    float rim = 240;
+};
+extern BloomFieldConfig g_fieldConfig;
 
 extern const Variant BLOOM;
+extern const Variant BLOOM_FIELD;
 extern const Variant BLOOM_OBJS;
 extern const Variant RIPPLES;
 extern const Variant ORBIT;

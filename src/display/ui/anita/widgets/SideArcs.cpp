@@ -2,6 +2,9 @@
 
 #include "../theme.h"
 #include <algorithm>
+#ifdef ANITA_FAST_ARCS
+#include "FastArc.h"
+#endif
 
 namespace anita {
 
@@ -192,7 +195,8 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
     const float bottom = side_ == Side::Left ? LEFT_BOTTOM : RIGHT_BOTTOM;
     const float dir = side_ == Side::Left ? 1.0f : -1.0f; // angle direction from bottom to top
 
-    // 1. Printed graduations.
+    // 1. Printed graduations (v3 turns them off: -DANITA_NO_GRADUATIONS, bench only for now).
+#ifndef ANITA_NO_GRADUATIONS
     lv_draw_line_dsc_t line;
     lv_draw_line_dsc_init(&line);
     line.color = theme::SCALE;
@@ -203,6 +207,7 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
         const lv_point_t p2 = polar(a, R_GRAD_OUT);
         lv_draw_line(ctx, &line, &p1, &p2);
     }
+#endif
 
     lv_draw_arc_dsc_t arc;
     lv_draw_arc_dsc_init(&arc);
@@ -216,7 +221,11 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
         for (int i = 0; i < FAULT_DASHES; i++) {
             const float a1 = bottom + dir * part * (2 * i);
             const float a2 = bottom + dir * part * (2 * i + 1);
+#ifdef ANITA_FAST_ARCS
+            fastArc(ctx, CX, CY, R_ARC, arc.width, std::min(a1, a2), std::max(a1, a2), arc.color, LV_OPA_COVER, false);
+#else
             lv_draw_arc(ctx, &arc, &center, outerRadius(R_ARC, arc.width), norm(std::min(a1, a2)), norm(std::max(a1, a2)));
+#endif
         }
         return;
     }
@@ -226,7 +235,11 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
     arc.width = 2;
     arc.rounded = 1;
     const float top = bottom + dir * SWEEP;
+#ifdef ANITA_FAST_ARCS
+    fastArc(ctx, CX, CY, R_ARC, arc.width, std::min(bottom, top), std::max(bottom, top), arc.color, LV_OPA_COVER, true);
+#else
     lv_draw_arc(ctx, &arc, &center, outerRadius(R_ARC, arc.width), norm(std::min(bottom, top)), norm(std::max(bottom, top)));
+#endif
 
     if (mode_ != Mode::Ok)
         return;
@@ -236,6 +249,9 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
     if (drawnValue_ > 0.0f) {
         const lv_color_t color = side_ == Side::Left ? theme::CARAMEL : theme::ROAST;
         const float end = angleFor(drawnValue_);
+#ifdef ANITA_FAST_ARCS // fractional angles directly: the end moves smoothly without the arc + chord trick
+        fastArc(ctx, CX, CY, R_ARC, 4, std::min(bottom, end), std::max(bottom, end), color, LV_OPA_COVER, true);
+#else
         const float whole = side_ == Side::Left ? floorf(end) : ceilf(end);
         arc.color = color;
         arc.width = 4;
@@ -254,6 +270,7 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
         const lv_point_t p1 = polar(from, R_ARC);
         const lv_point_t p2 = polar(end, R_ARC);
         lv_draw_line(ctx, &chord, &p1, &p2);
+#endif
     }
 
     // 4. Setpoint index.
