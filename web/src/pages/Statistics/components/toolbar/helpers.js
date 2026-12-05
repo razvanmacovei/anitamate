@@ -9,7 +9,7 @@ import { plural, t } from '@lingui/core/macro';
 import { formatTimestamp } from '../../../ShotAnalyzer/utils/analyzerUtils';
 
 export function getPrimaryDropdownToneClasses() {
-  return 'bg-primary text-primary-content hover:bg-primary/92';
+  return 'bg-well text-ink hover:bg-press';
 }
 
 export function getNeutralDropdownToneClasses() {
@@ -19,8 +19,8 @@ export function getNeutralDropdownToneClasses() {
 export function getMenuItemClasses({ tone = 'neutral', isActive = false } = {}) {
   if (tone === 'primary') {
     return isActive
-      ? 'bg-primary text-primary-content hover:bg-primary/92'
-      : 'text-primary hover:bg-primary/12';
+      ? 'bg-well text-ink hover:bg-press'
+      : 'text-roast hover:bg-porcelain hover:text-ink';
   }
 
   return isActive
@@ -35,9 +35,9 @@ export function getSegmentButtonClasses({
   compact = false,
 }) {
   const baseClass = compact ? COMPACT_SEGMENT_BUTTON_BASE_CLASS : SEGMENT_BUTTON_BASE_CLASS;
-  let activeClass = 'bg-primary text-primary-content';
+  let activeClass = 'bg-well text-ink';
   if (activeTone === 'secondary') {
-    activeClass = 'bg-secondary text-secondary-content';
+    activeClass = 'bg-press text-ink';
   } else if (activeTone === 'calc') {
     activeClass = 'bg-base-100/70 text-base-content';
   } else if (activeTone === 'neutral') {

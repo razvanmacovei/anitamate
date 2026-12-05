@@ -164,7 +164,7 @@ export function usePumpFlowCalibration({ currentCoeffs, onApplied }) {
       });
       savedWakeRef.current = null;
     }
-    throw new Error(t`New shot did not appear in history — was it cancelled?`);
+    throw new Error(t`The new shot did not appear in history. Was it cancelled?`);
   }, []);
 
   const start = useCallback(async () => {
@@ -207,7 +207,7 @@ export function usePumpFlowCalibration({ currentCoeffs, onApplied }) {
       const before = await fetchShotIndex();
       const preIds = new Set(before.map(e => e.id));
 
-      pushLog(t`Starting shot — adjust the steam valve to reach 1 bar, then 9 bar.`, 'ok');
+      pushLog(t`Starting the shot. Adjust the steam valve to reach 1 bar, then 9 bar.`, 'ok');
       // Subscribe to evt:status BEFORE activating so a fast a:0→1→0 transition
       // (or a status arriving in the same tick) can't slip past the listener.
       const shotEnd = waitForShotEnd();

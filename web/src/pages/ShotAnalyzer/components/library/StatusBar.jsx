@@ -18,7 +18,7 @@ import { getLoadedNameLabel } from './libraryDisplay';
 function getProfileBadgeClasses({ isMismatch, currentProfile, badgeBaseClass, loadedShadowClass }) {
   if (isMismatch) return `${badgeBaseClass} ${loadedShadowClass} border-transparent text-white`;
   if (currentProfile) {
-    return `${badgeBaseClass} ${loadedShadowClass} bg-primary border-primary text-primary-content`;
+    return `${badgeBaseClass} ${loadedShadowClass} bg-well border-transparent text-ink`;
   }
   return `${badgeBaseClass} border-base-content/15 bg-transparent text-base-content/70 shadow-none hover:bg-base-content/5`;
 }
@@ -28,7 +28,7 @@ function getShotBadgeClasses({ ghosted, badgeBaseClass, currentShot }) {
     return getGhostedBadgeClasses(badgeBaseClass, Boolean(currentShot));
   }
   if (currentShot) {
-    return `${badgeBaseClass} bg-primary border-primary text-primary-content`;
+    return `${badgeBaseClass} bg-well border-transparent text-ink`;
   }
   return `${badgeBaseClass} border-base-content/15 bg-transparent text-base-content/70 shadow-none hover:bg-base-content/5`;
 }
@@ -79,7 +79,7 @@ function getStatusBarIconButtonClassSet({ compact, ghosted }) {
       className: `${compact ? 'h-5 w-5' : 'h-6 w-6'} flex-shrink-0 rounded-full text-current ${
         ghosted
           ? 'opacity-90 hover:bg-primary/12 hover:text-current hover:opacity-100'
-          : 'opacity-75 hover:bg-black/10 hover:text-current hover:opacity-100'
+          : 'opacity-75 hover:bg-press hover:text-current hover:opacity-100'
       }`,
     }),
   };

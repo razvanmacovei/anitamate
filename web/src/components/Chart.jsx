@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Chart } from 'chart.js';
 import annotationPlugin from 'chartjs-plugin-annotation';
+import { applyChartTheme } from '../ui/chartTheme.js';
 
 Chart.register(annotationPlugin);
+applyChartTheme(Chart);
 
 export function ChartComponent({ data, className, chartClassName, style }) {
   const [chart, setChart] = useState(null);

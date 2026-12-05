@@ -20,6 +20,15 @@ export const CHECKBOX_KEYS = [
   'smartGrindToggle',
 ];
 
+// Plugins the firmware only registers at boot; changing one needs a restart.
+export const BOOT_PLUGIN_KEYS = [
+  'homekit',
+  'boilerFillActive',
+  'smartGrindActive',
+  'mahlkonigActive',
+  'homeAssistant',
+];
+
 export function splitPidString(pidString) {
   if (!pidString) return { pid: pidString, kf: '0.000' };
   const parts = pidString.split(',');

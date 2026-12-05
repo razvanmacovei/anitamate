@@ -1,0 +1,261 @@
+/*
+ * AnitaMate "Manometer" design tokens (docs/design/final/spec.md, section 2).
+ *
+ * One source of truth: the --am-* custom properties below. Tailwind 4 reads them through
+ * `@theme inline`, so `bg-paper`, `text-ink`, `font-display`, `text-h1`, `rounded-input`,
+ * `ease-out`, `desk:` etc. all resolve to these values. Canvas code (Chart.js) cannot read CSS
+ * variables cheaply, so src/ui/tokens.js mirrors the hex values; keep the two in sync.
+ *
+ * Imported once from src/style.css, right after `@import 'tailwindcss'`.
+ */
+
+/* ── Fonts: self-hosted Latin subsets (see src/assets/fonts/README.md) ─────────────────────── */
+/* Declared weight ranges stop the browser from synthesising bold: a 700 request from legacy
+   markup renders the 600 (or the single Fraunces) face instead of a smeared fake bold. */
+@font-face {
+  font-family: 'Fraunces Soft';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('../assets/fonts/FrauncesSoft-Regular.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 100 500;
+  font-display: swap;
+  src: url('../assets/fonts/Nunito-Medium.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Nunito';
+  font-style: normal;
+  font-weight: 600 900;
+  font-display: swap;
+  src: url('../assets/fonts/Nunito-SemiBold.woff2') format('woff2');
+}
+
+:root {
+  /* Palette (2.1). Every value is RGB565-exact so web and panel match. */
+  --am-paper: #f7efe6; /* ground: page */
+  --am-porcelain: #fbf8f2; /* hovered row, open sheet, popover */
+  --am-well: #ede5d9; /* input fill, notes field */
+  --am-press: #e6dbce; /* pressed fill inside an outline control */
+  --am-ink: #292019; /* text, numerals, glyphs, weight trace */
+  --am-roast: #5a493a; /* secondary text, captions, links, pressure */
+  --am-haze: #8c7d6b; /* units only, never body text */
+  --am-grad: #cebead; /* arc tracks, baselines, separators, disabled */
+  --am-scale: #ad9a84; /* graduations, secondary rings, pair separator, flow */
+  --am-caramel: #ad7942; /* temperature arc and trace, focus ring */
+  --am-caramel-text: #8c6338; /* caramel as words on paper (4.7:1), e.g. the chart legend */
+  --am-scale-text: #7f6f5f; /* scale as words on paper (4.3:1, 15 px semibold) */
+  --am-rust: #8c3d21; /* the mark: setpoint, selection, primary, faults */
+  --am-cream: #f7e7d6; /* logo bean only */
+  --am-sage: #6b7d63; /* connected dot only */
+  --am-link-underline: rgb(90 73 58 / 0.35); /* the only translucency allowed: 35% roast */
+  --am-link-underline-rust: rgb(140 61 33 / 0.35);
+
+  /* Families (2.2). ja and zh fall back to system CJK faces; numerals stay Fraunces. */
+  --am-font-display:
+    'Fraunces Soft', Georgia, 'Hiragino Mincho ProN', 'Songti SC', 'Noto Serif CJK SC', serif;
+  --am-font-sans:
+    'Nunito', 'Hiragino Sans', 'PingFang SC', 'Noto Sans CJK SC', system-ui, -apple-system,
+    'Segoe UI', sans-serif;
+
+  /* Numeral cells (2.2): Fraunces has no tabular figures, so digits sit in fixed cells. */
+  --am-digit-cell: 0.56em;
+  --am-punct-cell: 0.26em;
+  --am-unit-gap: 0.14em;
+  --am-unit-size: max(0.36em, 12px);
+
+  /* Strokes (2.3), in px at scale 1. SVG primitives read the JS mirror in tokens.js. */
+  --am-stroke-track: 2px;
+  --am-stroke-value: 4px;
+  --am-stroke-graduation: 2px;
+  --am-stroke-index: 4px;
+  --am-stroke-fault: 3px;
+  --am-stroke-ring-primary: 2px;
+  --am-stroke-ring-secondary: 1.5px;
+  --am-stroke-glyph: 2px;
+  --am-stroke-baseline: 1.5px;
+  --am-stroke-link: 1.5px;
+
+  /* Layout (2.4) */
+  --am-gutter: 24px; /* phone */
+  --am-gutter-desk: 64px; /* desktop, min-width 900 */
+  --am-bottom-nav: 76px;
+  --am-control-min: 44px; /* smallest hit area on the web */
+
+  /* Motion (2.5) */
+  --am-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --am-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --am-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --am-dur-press: 160ms; /* :active scale .97 */
+  --am-dur-route: 140ms; /* route change: opacity only */
+  --am-dur-hover: 150ms; /* row background, tooltips */
+  --am-dur-popover: 180ms;
+  --am-dur-modal-in: 200ms;
+  --am-dur-modal-out: 140ms;
+  --am-dur-index: 220ms; /* rust index slide, row expand */
+  --am-dur-sheet-in: 320ms;
+  --am-dur-sheet-out: 220ms;
+  --am-press-scale: 0.97;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --am-dur-route: 120ms;
+    --am-dur-modal-in: 120ms;
+    --am-dur-modal-out: 120ms;
+    --am-dur-sheet-in: 120ms;
+    --am-dur-sheet-out: 120ms;
+    --am-dur-index: 0ms;
+    --am-press-scale: 1;
+  }
+}
+
+/* ── Tailwind mapping ─────────────────────────────────────────────────────────────────────── */
+@theme inline {
+  --color-paper: var(--am-paper);
+  --color-porcelain: var(--am-porcelain);
+  --color-well: var(--am-well);
+  --color-press: var(--am-press);
+  --color-ink: var(--am-ink);
+  --color-roast: var(--am-roast);
+  --color-haze: var(--am-haze);
+  --color-grad: var(--am-grad);
+  --color-scale: var(--am-scale);
+  --color-caramel: var(--am-caramel);
+  --color-rust: var(--am-rust);
+  --color-cream: var(--am-cream);
+  --color-sage: var(--am-sage);
+
+  --font-display: var(--am-font-display);
+  --font-sans: var(--am-font-sans);
+
+  /* Type scale (2.2, web). Fraunces sizes: use with font-display. Nunito: font-sans (default). */
+  --text-hero: 92px; /* live pair, desktop */
+  --text-hero--line-height: 1;
+  --text-hero-sm: 76px; /* phone, single value */
+  --text-hero-sm--line-height: 1;
+  --text-pair-sm: 56px; /* phone, live pair */
+  --text-pair-sm--line-height: 1;
+  --text-arc: 34px; /* arc-end value, desktop */
+  --text-arc--line-height: 1;
+  --text-arc-sm: 22px; /* arc-end value, phone */
+  --text-arc-sm--line-height: 1;
+  --text-h1: 40px;
+  --text-h1--line-height: 1.05;
+  --text-h1--letter-spacing: -0.01em;
+  --text-h1-lg: 44px; /* profile editor name */
+  --text-h1-lg--line-height: 1.05;
+  --text-h1-lg--letter-spacing: -0.01em;
+  --text-h1-sm: 36px; /* phone */
+  --text-h1-sm--line-height: 1.05;
+  --text-h1-sm--letter-spacing: -0.01em;
+  --text-h2: 26px;
+  --text-h2--line-height: 1.1;
+  --text-h2-sm: 22px;
+  --text-h2-sm--line-height: 1.1;
+  --text-h3: 21px;
+  --text-h3--line-height: 1.2;
+  --text-figure: 26px; /* list figures, ruler target */
+  --text-figure--line-height: 1;
+  --text-figure-sm: 19px; /* profile row figures */
+  --text-figure-sm--line-height: 1;
+  --text-body: 16px;
+  --text-body--line-height: 1.5;
+  --text-label: 16px; /* nav, mode words, field names: Nunito 600 */
+  --text-label--line-height: 1.25;
+  --text-label--font-weight: 600;
+  --text-link: 15px; /* text links: Nunito 600 */
+  --text-link--line-height: 1.25;
+  --text-link--font-weight: 600;
+  --text-caption: 14px; /* group names, dates; help text uses font-medium */
+  --text-caption--line-height: 1.35;
+  --text-caption--font-weight: 600;
+  --text-axis: 12px;
+  --text-axis--line-height: 1;
+  --text-axis--font-weight: 600;
+  --text-wordmark: 25px;
+  --text-wordmark--line-height: 1;
+  --text-wordmark-sm: 22px;
+  --text-wordmark-sm--line-height: 1;
+
+  /* Radii (2.3): inputs 12, switch 14, pills = height / 2. Nothing else is rounded. */
+  --radius-input: 12px;
+  --radius-switch: 14px;
+  --radius-pill: 22px;
+
+  /* Layout */
+  --spacing-gutter: var(--am-gutter);
+  --spacing-gutter-desk: var(--am-gutter-desk);
+  --spacing-bottom-nav: var(--am-bottom-nav);
+  --container-text: 640px; /* settings column */
+  --container-form: 520px; /* forms on phone, setup wizard */
+  --breakpoint-desk: 900px; /* `desk:` = the desktop layout of the spec */
+
+  /* Motion */
+  --ease-out: var(--am-ease-out);
+  --ease-in-out: var(--am-ease-in-out);
+  --ease-drawer: var(--am-ease-drawer);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    background: var(--am-paper);
+    color: var(--am-ink);
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--am-paper);
+    color: var(--am-ink);
+    font: 500 16px/1.5 var(--am-font-sans);
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--am-font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: var(--am-grad);
+    color: var(--am-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--am-caramel);
+    outline-offset: 2px;
+  }
+
+  /* Controls never select their label text on a long press. */
+  button,
+  [role='button'],
+  [role='tab'],
+  [role='radio'],
+  [role='switch'],
+  label {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+}

@@ -1,12 +1,11 @@
 import { useState } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCircleCheck } from '@fortawesome/free-solid-svg-icons/faCircleCheck';
-import Card from '../../components/Card.jsx';
-import { Spinner } from '../../components/Spinner.jsx';
 import { getCachedSettings } from '../../services/ApiService.js';
 import { useApiService, useProfileList } from '../../services/hooks.js';
+import { Pill, TextLink } from '../../ui/Controls.jsx';
+import { ListRow } from '../../ui/ListRow.jsx';
+import { Caption, Links, Note } from '../../ui/settings/parts.jsx';
 import { serializeAutoWakeupSchedules } from '../Settings/settingsForm.js';
 import { InfoNote } from './InfoNote.jsx';
 import { MachineStep } from './MachineStep.jsx';
@@ -21,6 +20,57 @@ import {
   savedSetupStep,
 } from './setupState.js';
 
+/**
+ * The steps as a ruler (spec 5.7): a 2 px grad track with a tick per step, lit in 4 px ink up to
+ * the current step, the step words under the ticks; the current word in ink with the rust index.
+ */
+function StepRuler({ steps, current, ariaLabel }) {
+  const n = steps.length;
+  const half = 50 / n;
+  return (
+    <ol
+      aria-label={ariaLabel}
+      className='relative m-0 grid list-none p-0'
+      style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}
+    >
+      <span
+        aria-hidden='true'
+        className='bg-grad absolute top-[11px] h-[2px]'
+        style={{ left: `${half}%`, right: `${half}%` }}
+      />
+      {current > 0 && (
+        <span
+          aria-hidden='true'
+          className='bg-ink absolute top-[10px] h-[4px] rounded-full'
+          style={{ left: `${half}%`, width: `${(current / n) * 100}%` }}
+        />
+      )}
+      {steps.map((step, i) => (
+        <li
+          key={step.id}
+          aria-current={i === current ? 'step' : undefined}
+          className='relative flex flex-col items-center pt-[20px]'
+        >
+          <span
+            aria-hidden='true'
+            className={`absolute top-[6px] h-[12px] w-[2px] rounded-full ${i <= current ? 'bg-ink' : 'bg-scale'}`}
+          />
+          <span
+            className={`desk:text-[16px] text-center text-[14px] leading-[1.25] font-semibold ${
+              i === current ? 'text-ink' : 'text-roast'
+            }`}
+          >
+            {step.label}
+          </span>
+          {i === current && (
+            <span aria-hidden='true' className='bg-rust mt-2 h-[3px] w-[16px] rounded-full' />
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function FinishStep({ joinSsid, pluginsPending, configureLater }) {
   const { t } = useLingui();
   const apiService = useApiService();
@@ -31,9 +81,9 @@ function FinishStep({ joinSsid, pluginsPending, configureLater }) {
     apiService.request({ tp: 'req:profiles:select', id }).catch(() => {});
   };
   return (
-    <div className='space-y-4'>
+    <div>
       {joinSsid && (
-        <InfoNote title={t`Restart`}>
+        <InfoNote title={t`AnitaMate restarts`}>
           <Trans>
             AnitaMate restarts when you finish so it can connect to {joinSsid}. Plugins you enabled
             start with it.
@@ -45,90 +95,63 @@ function FinishStep({ joinSsid, pluginsPending, configureLater }) {
           <Trans>The plugins you enabled start the next time the machine is switched on.</Trans>
         </InfoNote>
       )}
-      <p className='text-lg'>
-        {configureLater ? (
-          <Trans>Thank you for installing AnitaMate!</Trans>
-        ) : (
-          <Trans>
-            Thank you for installing AnitaMate! Your machine is ready for its first shot.
-          </Trans>
-        )}
-      </p>
-      <p>
+      <Note className='mt-2'>
         {configureLater ? (
           <Trans>
-            A few brew profiles come pre-installed for use after configuring your machine:
+            Thank you for installing AnitaMate! A few brew profiles come pre-installed for when your
+            machine is configured.
           </Trans>
         ) : (
           <Trans>
-            A few profiles come pre-installed so you can start right away, from a classic 9 bar shot
-            to lever-style pressure curves:
+            Thank you for installing AnitaMate! A few profiles come pre-installed so you can start
+            right away, from a classic 9 bar shot to lever-style pressure curves. Tap one to select
+            it.
           </Trans>
         )}
-      </p>
+      </Note>
       {featured.length > 0 && (
-        <div className='flex flex-col gap-2' role='radiogroup' aria-label={t`Selected profile`}>
+        <div className='mt-4 pl-5' role='radiogroup' aria-label={t`Selected profile`}>
           {featured.map(profile => (
-            <button
+            <ListRow
               key={profile.id}
-              type='button'
               role='radio'
-              aria-checked={!!profile.selected}
-              className={`flex w-full cursor-pointer items-center gap-3 rounded-lg border p-3 text-left transition-colors ${
-                profile.selected
-                  ? 'bg-primary/10 border-primary'
-                  : 'bg-base-200 hover:bg-base-300 border-transparent'
-              }`}
+              aria-checked={profile.selected ? 'true' : 'false'}
+              selected={!!profile.selected}
               onClick={() => selectProfile(profile.id)}
             >
-              <span className='min-w-0 flex-1'>
-                <span className='block font-medium'>{profile.label}</span>
-                {profile.description && (
-                  <span className='block text-sm opacity-70'>{profile.description}</span>
-                )}
+              <span className='font-display text-ink block truncate text-[22px] leading-[1.2]'>
+                {profile.label}
               </span>
-              {profile.selected && (
-                <FontAwesomeIcon icon={faCircleCheck} className='text-primary shrink-0 text-lg' />
+              {profile.description && (
+                <span className='text-caption text-roast mt-1 block truncate font-medium'>
+                  {profile.description}
+                </span>
               )}
-            </button>
+            </ListRow>
           ))}
         </div>
       )}
-      {featured.length > 0 && (
-        <p className='text-sm opacity-70'>
-          <Trans>Tap a profile to select it.</Trans>
-        </p>
-      )}
-      <p className='text-lg'>
-        <Trans>Further Resources</Trans>
-      </p>
-      <p>
-        <Trans>
-          For further information on how to use and configure AnitaMate please consult our
-          documentation and guides!
-        </Trans>
-      </p>
-      <p className='flex flex-row gap-2'>
-        <a
-          className='btn'
+      <h2 className='text-h3 text-ink m-0 mt-10'>
+        <Trans>Learn more</Trans>
+      </h2>
+      <Note className='mt-2'>
+        <Trans>The guides explain how to use and configure AnitaMate.</Trans>
+      </Note>
+      <Links className='mt-4'>
+        <TextLink
           href='https://docs.gaggimate.eu/docs/usage-touchscreen/'
           target='_blank'
           rel='noreferrer'
         >
-          <Trans>Touch Screen Guide</Trans>
-        </a>
-        <a
-          className='btn'
-          href='https://docs.gaggimate.eu/docs/profiles/'
-          target='_blank'
-          rel='noreferrer'
-        >
-          <Trans>Profile Creation</Trans>
-        </a>
-      </p>
-      <p className='text-sm opacity-70'>
-        <Trans>You can run this wizard again any time from Settings → System.</Trans>
-      </p>
+          {t`Touch screen guide`}
+        </TextLink>
+        <TextLink href='https://docs.gaggimate.eu/docs/profiles/' target='_blank' rel='noreferrer'>
+          {t`Creating profiles`}
+        </TextLink>
+      </Links>
+      <Caption className='mt-6 font-medium'>
+        <Trans>You can run this wizard again any time from Settings, System.</Trans>
+      </Caption>
       {configureLater && <MachineSetupReminder reconnect={!!joinSsid} />}
     </div>
   );
@@ -136,16 +159,18 @@ function FinishStep({ joinSsid, pluginsPending, configureLater }) {
 
 function MachineSetupReminder({ reconnect }) {
   return (
-    <InfoNote tone='warning' title={<Trans>Machine configuration required</Trans>}>
-      {reconnect ? (
-        <Trans>
-          After the restart, reconnect to your Wi-Fi network and open Settings → Machine to
-          configure your machine before use.
-        </Trans>
-      ) : (
-        <Trans>Open Settings → Machine to configure your machine before use.</Trans>
-      )}
-    </InfoNote>
+    <div className='mt-6'>
+      <InfoNote tone='warning' title={<Trans>Configure your machine before you use it</Trans>}>
+        {reconnect ? (
+          <Trans>
+            After the restart, reconnect to your Wi-Fi network and open Settings, Machine to
+            configure your machine.
+          </Trans>
+        ) : (
+          <Trans>Open Settings, Machine to configure your machine.</Trans>
+        )}
+      </InfoNote>
+    </div>
   );
 }
 
@@ -153,23 +178,23 @@ function MachineSetupReminder({ reconnect }) {
 function JoiningWifi({ ssid, configureLater }) {
   const host = `${getCachedSettings()?.mdnsName || 'gaggimate'}.local`;
   return (
-    <div className='mx-auto flex w-full max-w-xl flex-col gap-4 py-8'>
-      <h1 className='text-2xl font-bold'>
+    <div className='max-w-form mx-auto w-full'>
+      <h1 className='text-h1-sm desk:text-h1 text-ink m-0'>
         <Trans>AnitaMate is joining {ssid}</Trans>
       </h1>
-      <p>
+      <Note className='mt-4'>
         <Trans>
           The machine restarts and connects to your network. Connect this device to {ssid} as well,
-          then open <span className='font-mono'>http://{host}</span> or scan the QR code on the
+          then open <span className='text-ink'>http://{host}</span> or scan the QR code on the
           machine's display.
         </Trans>
-      </p>
-      <p className='text-sm opacity-70'>
+      </Note>
+      <Note className='mt-3'>
         <Trans>
           If it can't connect, AnitaMate opens its own network again so you can correct the password
           in the settings.
         </Trans>
-      </p>
+      </Note>
       {configureLater && <MachineSetupReminder reconnect />}
     </div>
   );
@@ -225,6 +250,13 @@ export function SetupWizard() {
     done: t`Done`,
   };
   const current = stepIds[Math.min(step, stepIds.length - 1)];
+  const headlines = {
+    machine: t`Which machine is AnitaMate in?`,
+    tests: t`Is everything wired up?`,
+    plugins: t`What should AnitaMate connect to?`,
+    wifi: t`Which Wi-Fi should AnitaMate join?`,
+    done: configureLater ? t`AnitaMate is installed` : t`Ready for the first shot`,
+  };
 
   const savePlugins = async () => {
     const fields = Object.fromEntries(PLUGIN_KEYS.map(key => [key, pluginForm.formData[key]]));
@@ -320,91 +352,73 @@ export function SetupWizard() {
 
   if (joining) return <JoiningWifi ssid={joining} configureLater={configureLater} />;
 
+  const steps = stepIds.map(id => ({ id, label: stepLabels[id] }));
+  const continueDisabled =
+    busy ||
+    pluginForm.saving ||
+    (current === 'plugins' && (pluginForm.loading || !!pluginForm.loadError)) ||
+    (current === 'machine' && !machineSaved) ||
+    (current === 'wifi' && !isWifiChoiceValid(wifi));
+
   return (
-    <div className='mx-auto flex w-full max-w-3xl flex-col gap-4 py-4'>
-      <div className='flex flex-wrap items-center justify-between gap-2'>
-        <h1 className='text-2xl font-bold'>
-          <Trans>Welcome to AnitaMate</Trans>
-        </h1>
+    <div className='max-w-form mx-auto w-full'>
+      <div className='mb-8 flex items-baseline justify-end'>
         {current !== 'done' && (
-          <button
-            type='button'
-            className='btn btn-ghost btn-sm'
-            disabled={busy || pluginForm.saving}
-            onClick={() => skip()}
-          >
-            <Trans>Skip setup</Trans>
-          </button>
+          <TextLink disabled={busy || pluginForm.saving} onClick={() => skip()}>
+            {t`Skip setup`}
+          </TextLink>
         )}
       </div>
-      <ul className='steps w-full'>
-        {stepIds.map((id, i) => (
-          <li key={id} className={`step ${i <= step ? 'step-primary' : ''}`}>
-            {stepLabels[id]}
-          </li>
-        ))}
-      </ul>
-      <Card title={stepLabels[current]}>
-        {current === 'tests' && <TestStep />}
-        {current === 'machine' && (
-          <MachineStep
-            onSaved={applyPresetPlugins}
-            onDirty={() => setMachineSaved(false)}
-            onConfigure={configureMachineLater}
-          />
-        )}
-        {current === 'plugins' && <PluginsStep form={pluginForm} />}
-        {current === 'wifi' && <WifiStep wifi={wifi} onChange={setWifi} />}
-        {current === 'done' && (
-          <FinishStep
-            joinSsid={joinWifi ? wifi.ssid : null}
-            pluginsPending={pluginsPending}
-            configureLater={configureLater}
-          />
-        )}
-        {error && (
+      <StepRuler
+        steps={steps}
+        current={Math.min(step, stepIds.length - 1)}
+        ariaLabel={t`Setup steps`}
+      />
+      <h1 className='text-h1-sm desk:text-h1 text-ink m-0 mt-10 mb-6'>{headlines[current]}</h1>
+
+      {current === 'tests' && <TestStep />}
+      {current === 'machine' && (
+        <MachineStep
+          onSaved={applyPresetPlugins}
+          onDirty={() => setMachineSaved(false)}
+          onConfigure={configureMachineLater}
+        />
+      )}
+      {current === 'plugins' && <PluginsStep form={pluginForm} />}
+      {current === 'wifi' && <WifiStep wifi={wifi} onChange={setWifi} />}
+      {current === 'done' && (
+        <FinishStep
+          joinSsid={joinWifi ? wifi.ssid : null}
+          pluginsPending={pluginsPending}
+          configureLater={configureLater}
+        />
+      )}
+
+      {error && (
+        <div className='mt-6'>
           <InfoNote tone='error' title={t`Saving failed`}>
             <Trans>Check the connection to your machine and try again.</Trans>
           </InfoNote>
-        )}
-        <div className='mt-4 flex justify-between gap-2'>
-          <button
-            type='button'
-            className='btn btn-ghost'
-            disabled={step === 0 || busy || pluginForm.saving}
-            onClick={() => setStep(step - 1)}
-          >
-            <Trans>Back</Trans>
-          </button>
-          {current === 'wifi' && (
-            <button type='button' className='btn btn-ghost ml-auto' onClick={skipWifi}>
-              <Trans>Skip</Trans>
-            </button>
-          )}
-          {current !== 'done' ? (
-            <button
-              type='button'
-              className='btn btn-primary'
-              disabled={
-                busy ||
-                pluginForm.saving ||
-                (current === 'plugins' && (pluginForm.loading || !!pluginForm.loadError)) ||
-                (current === 'machine' && !machineSaved) ||
-                (current === 'wifi' && !isWifiChoiceValid(wifi))
-              }
-              onClick={next}
-            >
-              {busy && <Spinner size={4} />}
-              <Trans>Next</Trans>
-            </button>
-          ) : (
-            <button type='button' className='btn btn-primary' disabled={busy} onClick={finish}>
-              {busy && <Spinner size={4} />}
-              {joinWifi ? <Trans>Finish and restart</Trans> : <Trans>Start brewing</Trans>}
-            </button>
-          )}
         </div>
-      </Card>
+      )}
+
+      <div className='mt-12 flex flex-wrap items-center gap-x-6 gap-y-3'>
+        {current !== 'done' ? (
+          <Pill disabled={continueDisabled} onClick={next}>
+            {busy ? t`Saving` : t`Continue`}
+          </Pill>
+        ) : (
+          <Pill disabled={busy} onClick={finish}>
+            {busy ? t`Saving` : joinWifi ? t`Finish and restart` : t`Start brewing`}
+          </Pill>
+        )}
+        {step > 0 && (
+          <TextLink disabled={busy || pluginForm.saving} onClick={() => setStep(step - 1)}>
+            {t`Back`}
+          </TextLink>
+        )}
+        {current === 'wifi' && <TextLink onClick={skipWifi}>{t`Skip`}</TextLink>}
+      </div>
     </div>
   );
 }

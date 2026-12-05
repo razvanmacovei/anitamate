@@ -1,13 +1,17 @@
-import { useCallback, useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useContext, useEffect, useState } from 'preact/hooks';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ApiServiceContext, machine } from '../../../services/ApiService.js';
 import { downloadJson } from '../../../utils/download.js';
-import { SystemTabSkeleton } from '../../../components/skeletons/SettingsSkeletons.jsx';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck';
-import { faCaretRight } from '@fortawesome/free-solid-svg-icons/faCaretRight';
-import { Spinner } from '../../../components/Spinner.jsx';
-import Section from '../../../components/Card.jsx';
+import { Field } from '../../../ui/Field.jsx';
+import { Choice } from '../../../ui/Tabs.jsx';
+import { TextLink } from '../../../ui/Controls.jsx';
+import { Glyph } from '../../../ui/Glyph.jsx';
+import { Numeral } from '../../../ui/Numeral.jsx';
+import { Ruler } from '../../../ui/Ruler.jsx';
+import { InlineNotice, Loading } from '../../../ui/States.jsx';
+import { useIsDesktop } from '../../../ui/useMediaQuery.js';
+import { Credits } from '../../../ui/shell/Credits.jsx';
+import { Caption, Links, Note, Section } from '../../../ui/settings/parts.jsx';
 import { PatchNotes } from '../PatchNotes.jsx';
 
 const imageUrlToBase64 = async blob => {
@@ -27,131 +31,127 @@ const imageUrlToBase64 = async blob => {
   });
 };
 
-const getRssiStatusClass = rssi => {
-  if (rssi < -90) return 'status-error';
-  if (rssi < -80) return 'status-warning';
-  return 'status-success';
-};
-
-// A wire has no signal strength to grade; only BLE can be weak.
-const getLinkStatusClass = (link, rssi) => {
-  if (link === 'none') return 'status-error';
-  return link === 'ble' ? getRssiStatusClass(rssi) : 'status-success';
+// A wire has no signal strength to grade; only BLE can be weak. 'ok' | 'weak' | 'bad'.
+const linkQuality = (link, rssi) => {
+  if (link === 'none') return 'bad';
+  if (link !== 'ble') return 'ok';
+  if (rssi < -90) return 'bad';
+  if (rssi < -80) return 'weak';
+  return 'ok';
 };
 
 function OtaProgressView({ phase, progress, headless }) {
   const { t } = useLingui();
+  const desk = useIsDesktop();
   const finished = phase === 4;
   const failed = phase === 5;
   const getOtaPhaseText = p => {
     switch (p) {
       case 1:
-        return headless ? t`Updating Headless firmware` : t`Updating Display firmware`;
+        return headless ? t`Updating the headless firmware` : t`Updating the display firmware`;
       case 2:
-        return headless ? t`Updating Headless filesystem` : t`Updating Display filesystem`;
+        return headless
+          ? t`Updating the headless file system`
+          : t`Updating the display file system`;
       case 3:
-        return t`Updating controller firmware`;
+        return t`Updating the controller firmware`;
       case 5:
-        return t`Update failed`;
+        return t`The update failed`;
       default:
-        return t`Finished`;
+        return t`Update finished`;
     }
   };
+  const percent = finished ? 100 : Number(progress) || 0;
 
   return (
-    <div className='flex flex-col items-center gap-4 py-12'>
-      {!failed && <Spinner size={8} />}
-      <span className='text-base-content text-xl font-medium'>{getOtaPhaseText(phase)}</span>
+    <div className='flex flex-col items-start gap-6 py-6'>
+      <h2 className='text-h2-sm desk:text-h2 text-ink m-0' role='status'>
+        {getOtaPhaseText(phase)}
+      </h2>
       {failed ? (
-        <span role='alert' className='text-base-content/70 max-w-md text-center'>
+        <InlineNotice tone='error'>
           <Trans>
             The update could not be completed and the device kept its current firmware. Check the
             network connection and start the update again.
           </Trans>
-        </span>
+        </InlineNotice>
       ) : (
-        <span className='text-base-content text-lg font-medium'>{finished ? 100 : progress}%</span>
+        <>
+          <Ruler
+            value={percent / 100}
+            width={desk ? 300 : 220}
+            label={<Numeral value={percent} unit='%' className='text-figure text-ink' />}
+            ariaLabel={t`${percent} percent`}
+          />
+          {!finished && (
+            <Note>
+              <Trans>Keep the machine on and this page open.</Trans>
+            </Note>
+          )}
+        </>
       )}
-      {(finished || failed) && (
-        <a href='/' className='btn btn-primary'>
-          <Trans>Back</Trans>
-        </a>
-      )}
+      {(finished || failed) && <TextLink href='/'>{t`Back to the machine`}</TextLink>}
     </div>
   );
 }
 
-function StorageAndMemorySection({ formData }) {
+function StorageField({ label, used, total, unit, divisor, percent, extra }) {
   const { t } = useLingui();
+  const u = ((used || 0) / divisor).toFixed(1);
+  const tot = (total / divisor).toFixed(1);
   return (
-    <Section title={t`Storage & Memory`} className='h-full'>
-      <div className='grid grid-cols-1 gap-6'>
-        {formData.spiffsTotal !== undefined && (
-          <div className='flex flex-col space-y-2'>
-            <span className='text-base-content/70 text-sm font-medium'>
-              <Trans>Storage (LittleFS)</Trans>
-            </span>
-            <div className='bg-base-300 h-3 w-full overflow-hidden rounded'>
-              <div
-                className='bg-primary h-full transition-all'
-                style={{ width: `${formData.spiffsUsedPct || 0}%` }}
-              />
-            </div>
-            <div className='text-base-content/60 text-xs'>
-              {((formData.spiffsUsed || 0) / 1024).toFixed(1)} KB /{' '}
-              {(formData.spiffsTotal / 1024).toFixed(1)} KB ({formData.spiffsUsedPct}%)
-            </div>
-          </div>
-        )}
+    <Field
+      label={label}
+      help={extra ? `${t`${u} of ${tot} ${unit} used`}, ${extra}` : t`${u} of ${tot} ${unit} used`}
+    >
+      <Numeral
+        value={Number(percent) || 0}
+        decimals={0}
+        unit='%'
+        className='text-figure text-ink'
+      />
+    </Field>
+  );
+}
 
-        {formData.sdTotal !== undefined && (
-          <div className='flex flex-col space-y-2'>
-            <span className='text-base-content/70 text-sm font-medium'>
-              <Trans>Storage (SD-Card)</Trans>
-            </span>
-            <div className='bg-base-300 h-3 w-full overflow-hidden rounded'>
-              <div
-                className='bg-primary h-full transition-all'
-                style={{ width: `${formData.sdUsedPct || 0}%` }}
-              />
-            </div>
-            <div className='text-base-content/60 text-xs'>
-              {((formData.sdUsed || 0) / 1024 / 1024).toFixed(1)} MB /{' '}
-              {(formData.sdTotal / 1024 / 1024).toFixed(1)} MB ({formData.sdUsedPct}%)
-            </div>
-          </div>
-        )}
-
-        {formData.heapTotal !== undefined && (
-          <div className='flex flex-col space-y-2'>
-            <span className='text-base-content/70 text-sm font-medium'>
-              <Trans>Free Memory (Heap)</Trans>
-            </span>
-            <div className='bg-base-300 h-3 w-full overflow-hidden rounded'>
-              <div
-                className='bg-primary h-full transition-all'
-                style={{
-                  width: `${formData.heapTotal > 0 ? ((formData.heapTotal - formData.heapFree) / formData.heapTotal) * 100 : 0}%`,
-                }}
-              />
-            </div>
-            <div className='text-base-content/60 text-xs'>
-              {((formData.heapTotal - formData.heapFree || 0) / 1024).toFixed(1)} kB /{' '}
-              {(formData.heapTotal / 1024).toFixed(1)} kB (
-              {(formData.heapTotal > 0
-                ? ((formData.heapTotal - formData.heapFree) / formData.heapTotal) * 100
-                : 0
-              ).toFixed(2)}
-              %) ({t`Frag:`}{' '}
-              {(formData.heapFree > 0
-                ? 100 - (formData.heapLargest * 100) / formData.heapFree
-                : 0
-              ).toFixed(2)}
-              %)
-            </div>
-          </div>
-        )}
-      </div>
+function StorageAndMemorySection({ info }) {
+  const { t } = useLingui();
+  const heapUsed = info.heapTotal - info.heapFree || 0;
+  const heapPct = info.heapTotal > 0 ? (heapUsed / info.heapTotal) * 100 : 0;
+  const frag = (info.heapFree > 0 ? 100 - (info.heapLargest * 100) / info.heapFree : 0).toFixed(1);
+  return (
+    <Section title={t`Storage and memory`}>
+      {info.spiffsTotal !== undefined && (
+        <StorageField
+          label={t`Internal storage`}
+          used={info.spiffsUsed}
+          total={info.spiffsTotal}
+          unit='KB'
+          divisor={1024}
+          percent={info.spiffsUsedPct}
+        />
+      )}
+      {info.sdTotal !== undefined && (
+        <StorageField
+          label={t`SD card`}
+          used={info.sdUsed}
+          total={info.sdTotal}
+          unit='MB'
+          divisor={1024 * 1024}
+          percent={info.sdUsedPct}
+        />
+      )}
+      {info.heapTotal !== undefined && (
+        <StorageField
+          label={t`Memory`}
+          used={heapUsed}
+          total={info.heapTotal}
+          unit='kB'
+          divisor={1024}
+          percent={heapPct}
+          extra={t`fragmentation ${frag} %`}
+        />
+      )}
     </Section>
   );
 }
@@ -162,75 +162,82 @@ function MaintenanceSection({
   rebuilding,
   rebuilt,
   rebuildProgress,
+  onExport,
+  onImport,
 }) {
   const { t } = useLingui();
+  const desk = useIsDesktop();
   const current = rebuildProgress.current;
   const total = rebuildProgress.total;
+  const scanning =
+    rebuildProgress.status === 'starting' ||
+    rebuildProgress.status === 'scanning' ||
+    rebuildProgress.total === 0;
   return (
-    <Section title={t`Maintenance & Support`} className='h-full'>
-      <div className='flex flex-col flex-wrap gap-4 sm:flex-row'>
-        <button type='button' className='btn btn-outline btn-sm' onClick={downloadSupportData}>
-          <Trans>Download Support Data</Trans>
-        </button>
-
-        <a href='/setup' className='btn btn-outline btn-sm'>
-          <Trans>Run Setup Wizard</Trans>
-        </a>
-
-        <button
-          type='button'
-          className='btn btn-outline btn-sm'
-          onClick={onHistoryRebuild}
-          disabled={rebuilding}
-        >
-          <Trans>Rebuild Shot History</Trans>
-          {rebuilding && (
-            <>
-              <Spinner size={4} className='ml-2' />
-              {rebuildProgress.total > 0 && (
-                <span className='ml-2 text-xs'>
-                  {rebuildProgress.current}/{rebuildProgress.total}
-                </span>
-              )}
-            </>
-          )}
-          {rebuilt && (
-            <span className='text-success ml-2'>
-              <FontAwesomeIcon icon={faCheck} />
-            </span>
-          )}
-        </button>
-      </div>
-
+    <Section title={t`Maintenance and support`}>
+      <Field
+        label={t`Settings file`}
+        help={t`Back up these settings, or load them from a file. Loaded settings apply when you save.`}
+      >
+        <TextLink onClick={onExport}>{t`Export`}</TextLink>
+        <TextLink onClick={onImport}>{t`Import`}</TextLink>
+      </Field>
+      <Field label={t`Shot history`} help={t`Rebuilds the history index from the shot files`}>
+        <TextLink onClick={onHistoryRebuild} disabled={rebuilding}>
+          {rebuilding ? t`Rebuilding` : t`Rebuild`}
+        </TextLink>
+      </Field>
       {rebuilding && (
-        <div className='mt-4 max-w-md'>
-          <div className='text-base-content/70 mb-1 text-xs'>
-            {rebuildProgress.status === 'starting' ||
-            rebuildProgress.status === 'scanning' ||
-            rebuildProgress.total === 0
-              ? t`Scanning shot history files...`
-              : t`Processing shot history files (${current}/${total})`}
-          </div>
-          <div className='bg-base-300 h-2 w-full overflow-hidden rounded'>
-            <div
-              className={`h-full transition-all duration-300 ${
-                rebuildProgress.total === 0 ? 'bg-primary animate-pulse' : 'bg-primary'
-              }`}
-              style={{
-                width:
-                  rebuildProgress.total > 0
-                    ? `${(rebuildProgress.current / rebuildProgress.total) * 100}%`
-                    : '30%',
-              }}
-            />
-          </div>
+        <div className='pb-3' role='status'>
+          <Ruler
+            value={total > 0 ? current / total : 0}
+            width={desk ? 300 : 220}
+            ticks={[]}
+            target={false}
+            ariaLabel={t`Rebuilding the shot history`}
+          />
+          <Caption className='mt-2 font-medium'>
+            {scanning ? t`Looking for shot files` : t`Processing shot file ${current} of ${total}`}
+          </Caption>
         </div>
       )}
+      {rebuilt && !rebuilding && (
+        <Caption role='status' className='pb-3'>
+          {t`The shot history was rebuilt.`}
+        </Caption>
+      )}
+      <Field
+        label={t`Support data`}
+        help={t`Settings without passwords, versions and the crash dump, for a bug report`}
+      >
+        <TextLink onClick={downloadSupportData}>{t`Download`}</TextLink>
+      </Field>
+      <Field
+        label={t`Setup wizard`}
+        help={t`Walks through Wi-Fi, machine, plugins and the tests again`}
+      >
+        <TextLink href='/setup'>{t`Run it again`}</TextLink>
+      </Field>
     </Section>
   );
 }
 
-export function SystemTab() {
+function VersionField({ label, version, available, latest, disabled, onUpdate, updateLabel }) {
+  const { t } = useLingui();
+  return (
+    <Field label={label} help={<span className='break-all'>{version || '-'}</span>}>
+      {available ? (
+        <TextLink tone='ink' disabled={disabled} onClick={onUpdate}>
+          {updateLabel || t`Update to ${latest}`}
+        </TextLink>
+      ) : (
+        <Caption>{t`Up to date`}</Caption>
+      )}
+    </Field>
+  );
+}
+
+export function SystemTab({ onExport, onImport }) {
   const { t } = useLingui();
   const apiService = useContext(ApiServiceContext);
   const [isLoading, setIsLoading] = useState(true);
@@ -287,6 +294,10 @@ export function SystemTab() {
     };
   }, [apiService]);
 
+  const [rebuilding, setRebuilding] = useState(false);
+  const [rebuilt, setRebuilt] = useState(false);
+  const [rebuildProgress, setRebuildProgress] = useState({ total: 0, current: 0, status: '' });
+
   useEffect(() => {
     const listenerId = apiService.on('evt:history-rebuild-progress', msg => {
       setRebuildProgress({
@@ -311,15 +322,12 @@ export function SystemTab() {
     }, 500);
   }, [apiService]);
 
-  const formRef = useRef();
-
-  const onSubmit = useCallback(
-    async e => {
-      e.preventDefault();
+  // Saves the channel and asks the device to check that channel for updates.
+  const checkChannel = useCallback(
+    channel => {
       setSubmitting(true);
-      const form = formRef.current;
-      const data = new FormData(form);
-      apiService.send({ tp: 'req:ota-settings', update: true, channel: data.get('channel') });
+      setFormData(previous => ({ ...previous, channel }));
+      apiService.send({ tp: 'req:ota-settings', update: true, channel });
     },
     [apiService],
   );
@@ -330,10 +338,6 @@ export function SystemTab() {
     },
     [apiService],
   );
-
-  const [rebuilding, setRebuilding] = useState(false);
-  const [rebuilt, setRebuilt] = useState(false);
-  const [rebuildProgress, setRebuildProgress] = useState({ total: 0, current: 0, status: '' });
 
   const onHistoryRebuild = useCallback(async () => {
     setRebuilt(false);
@@ -346,161 +350,129 @@ export function SystemTab() {
     return <OtaProgressView phase={phase} progress={progress} headless={headless} />;
   }
 
+  const maintenance = (
+    <MaintenanceSection
+      downloadSupportData={downloadSupportData}
+      onHistoryRebuild={onHistoryRebuild}
+      rebuilding={rebuilding}
+      rebuilt={rebuilt}
+      rebuildProgress={rebuildProgress}
+      onExport={onExport}
+      onImport={onImport}
+    />
+  );
+
   if (isLoading) {
-    return <SystemTabSkeleton />;
+    return (
+      <div className='flex flex-col gap-7'>
+        <Section title={t`Version and updates`}>
+          <Loading />
+        </Section>
+        {maintenance}
+      </div>
+    );
   }
 
+  const quality = linkQuality(controllerLink, rssi);
+  const channel = formData.channel === 'nightly' ? 'nightly' : 'latest';
+  const anyUpdate = formData.controllerUpdateAvailable || formData.displayUpdateAvailable;
+
   return (
-    <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
-      {/* Firmware updates channel */}
-      <Section title={t`System Version & Updates`} className='h-full'>
-        <form ref={formRef} onSubmit={onSubmit} className='space-y-4'>
-          <div className='form-control max-w-md'>
-            <label htmlFor='channel' className='mb-2 block text-sm font-medium'>
-              <Trans>Update Channel</Trans>
-            </label>
-            <div className='mb-2 flex w-full items-center gap-2'>
-              <select id='channel' name='channel' className='select select-bordered grow'>
-                <option value='latest' selected={formData.channel === 'latest'}>
-                  {t({ message: 'Stable', context: 'update channel' })}
-                </option>
-                <option value='nightly' selected={formData.channel === 'nightly'}>
-                  {t({ message: 'Nightly', context: 'update channel' })}
-                </option>
-              </select>
-              <button type='submit' className='btn btn-secondary' disabled={submitting}>
-                <Trans>Save Channel & Refresh</Trans>
-              </button>
-            </div>
-          </div>
-        </form>
-
-        <div className='border-base-content/5 mt-6 grid grid-cols-1 gap-6 border-t pt-6 md:grid-cols-2'>
-          <div className='flex flex-col space-y-1'>
-            <span className='text-base-content/70 text-sm font-medium'>
-              <Trans>Hardware</Trans>
+    <div className='flex flex-col gap-7'>
+      <Section title={t`Version and updates`}>
+        <Field
+          label={t`Update channel`}
+          help={submitting ? t`Checking for updates` : t`Nightly builds are newer and less tested`}
+        >
+          <Choice
+            ariaLabel={t`Update channel`}
+            value={channel}
+            onChange={value => !submitting && checkChannel(value)}
+            className='gap-[22px]'
+            items={[
+              {
+                value: 'latest',
+                label: t({ message: 'Stable', context: 'update channel' }),
+                disabled: submitting,
+              },
+              {
+                value: 'nightly',
+                label: t({ message: 'Nightly', context: 'update channel' }),
+                disabled: submitting,
+              },
+            ]}
+          />
+        </Field>
+        <VersionField
+          label={headless ? t`Headless firmware` : t`Display firmware`}
+          version={formData.displayVersion}
+          available={formData.displayUpdateAvailable}
+          latest={formData.latestVersion}
+          disabled={submitting}
+          onUpdate={() => onUpdate('display')}
+        />
+        <VersionField
+          label={t`Controller firmware`}
+          version={formData.controllerVersion}
+          available={formData.controllerUpdateAvailable}
+          latest={formData.latestVersion}
+          disabled={submitting}
+          onUpdate={() => onUpdate('controller')}
+        />
+        <Links className='py-3'>
+          <TextLink tone='ink' disabled={!anyUpdate || submitting} onClick={() => onUpdate('both')}>
+            {t`Update both`}
+          </TextLink>
+          <TextLink disabled={submitting} onClick={() => checkChannel(channel)}>
+            {t`Check for updates`}
+          </TextLink>
+          <PatchNotes
+            channel={formData.channel}
+            // shortcut: when both are behind, the display wins even if the controller is older; both share one build.
+            installedVersion={
+              formData.displayUpdateAvailable || !formData.controllerUpdateAvailable
+                ? formData.displayVersion
+                : formData.controllerVersion
+            }
+            latestVersion={formData.latestVersion}
+          />
+        </Links>
+        <InlineNotice tone='warning' className='py-2'>
+          <Trans>Export your profiles from the profiles page before updating the display.</Trans>
+        </InlineNotice>
+        <Field label={t`Hardware`}>
+          <span className='text-body text-ink text-right'>{formData.hardware || '-'}</span>
+        </Field>
+        <Field
+          label={t`Controller connection`}
+          help={
+            controllerLink === 'none'
+              ? t`Not connected`
+              : controllerLink === 'uart'
+                ? t`Wired, roundtrip ${lat} ms, ${rtx} resends`
+                : t`Bluetooth, ${rssi} dB, roundtrip ${lat} ms, ${rtx} resends`
+          }
+        >
+          {quality === 'ok' ? (
+            <span className='inline-flex items-center gap-2'>
+              <span aria-hidden='true' className='bg-sage h-[7px] w-[7px] rounded-full' />
+              <Caption>{t`Good`}</Caption>
             </span>
-            <span className='text-base-content font-semibold'>{formData.hardware}</span>
-          </div>
-
-          <div className='flex flex-col space-y-1'>
-            <span className='text-base-content/70 text-sm font-medium'>
-              <Trans>Controller Connection</Trans>
-            </span>
-            <span className='text-base-content flex items-center gap-2 font-semibold'>
-              {controllerLink === 'uart' && (
-                <Trans>
-                  UART (Roundtrip: {lat} ms, Resends: {rtx})
-                </Trans>
-              )}
-              {controllerLink === 'ble' && (
-                <Trans>
-                  Bluetooth, {rssi}dB (Roundtrip: {lat} ms, Resends: {rtx})
-                </Trans>
-              )}
-              {controllerLink === 'none' && <Trans>Not connected</Trans>}
-              <span
-                className={`indicator-item status ${getLinkStatusClass(controllerLink, rssi)}`}
-              />
-            </span>
-          </div>
-
-          <div className='flex flex-col space-y-2'>
-            <span className='text-base-content/70 text-sm font-medium'>
-              <Trans>Controller Version</Trans>
-            </span>
-            <div className='flex flex-wrap items-center gap-2'>
-              <span className='text-base-content font-semibold break-all'>
-                {formData.controllerVersion}
-              </span>
-              {formData.controllerUpdateAvailable && (
-                <>
-                  <FontAwesomeIcon icon={faCaretRight} className='text-primary' />
-                  <span className='text-primary text-sm font-bold'>{formData.latestVersion}</span>
-                </>
-              )}
-            </div>
-          </div>
-
-          <div className='flex flex-col space-y-2'>
-            <span className='text-base-content/70 text-sm font-medium'>
-              {headless ? <Trans>Headless Version</Trans> : <Trans>Display Version</Trans>}
-            </span>
-            <div className='flex flex-wrap items-center gap-2'>
-              <span className='text-base-content font-semibold break-all'>
-                {formData.displayVersion}
-              </span>
-              {formData.displayUpdateAvailable && (
-                <>
-                  <FontAwesomeIcon icon={faCaretRight} className='text-primary' />
-                  <span className='text-primary text-sm font-bold'>{formData.latestVersion}</span>
-                </>
-              )}
-            </div>
-          </div>
-          {/* Own grid row, so the update buttons below stay on one line */}
-          <div className='flex md:col-span-2'>
-            <PatchNotes
-              channel={formData.channel}
-              // shortcut: when both are behind, the display wins even if the controller is older; both share one build.
-              installedVersion={
-                formData.displayUpdateAvailable || !formData.controllerUpdateAvailable
-                  ? formData.displayVersion
-                  : formData.controllerVersion
-              }
-              latestVersion={formData.latestVersion}
-            />
-          </div>
-          <button
-            type='button'
-            className='btn btn-secondary btn-sm'
-            disabled={!formData.controllerUpdateAvailable || submitting}
-            onClick={() => onUpdate('controller')}
-          >
-            <Trans>Update Controller</Trans>
-          </button>
-          <button
-            type='button'
-            className='btn btn-secondary btn-sm'
-            disabled={!formData.displayUpdateAvailable || submitting}
-            onClick={() => onUpdate('display')}
-          >
-            {headless ? <Trans>Update Headless</Trans> : <Trans>Update Display</Trans>}
-          </button>
-          <div className='flex flex-col space-y-2 md:col-span-2'>
-            <button
-              type='button'
-              className='btn btn-secondary btn-sm flex-auto'
-              disabled={
-                (!formData.controllerUpdateAvailable && !formData.displayUpdateAvailable) ||
-                submitting
-              }
-              onClick={() => onUpdate('both')}
+          ) : (
+            <span
+              className={`inline-flex items-center gap-1 ${quality === 'bad' ? 'text-rust' : 'text-roast'}`}
             >
-              <Trans>Update both</Trans>
-            </button>
-          </div>
-        </div>
-
-        <div className='alert alert-warning mt-6'>
-          <span>
-            <Trans>
-              Make sure to backup your profiles from the profiles screen before updating the
-              display.
-            </Trans>
-          </span>
-        </div>
+              <Glyph name='alert' size={16} />
+              <span className='text-caption'>{quality === 'bad' ? t`No link` : t`Weak`}</span>
+            </span>
+          )}
+        </Field>
+        <Credits className='pt-6' />
       </Section>
 
-      <StorageAndMemorySection formData={formData} />
+      <StorageAndMemorySection info={formData} />
 
-      <MaintenanceSection
-        downloadSupportData={downloadSupportData}
-        onHistoryRebuild={onHistoryRebuild}
-        rebuilding={rebuilding}
-        rebuilt={rebuilt}
-        rebuildProgress={rebuildProgress}
-      />
+      {maintenance}
     </div>
   );
 }

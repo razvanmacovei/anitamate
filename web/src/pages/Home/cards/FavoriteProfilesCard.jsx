@@ -99,7 +99,7 @@ export function FavoriteProfilesCard({ selectedProfileId, inCard = false, compac
         <div className='text-base-content/50 flex flex-col items-center gap-1 py-3 text-center text-sm'>
           <span className='text-lg'>★</span>
           <span>
-            <Trans>No favorites — mark profiles as ★ in the profile list</Trans>
+            <Trans>No favourites yet. Mark profiles as favourites in the profile list.</Trans>
           </span>
         </div>
       </div>

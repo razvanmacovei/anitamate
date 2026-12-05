@@ -1,13 +1,10 @@
-import { confirmProfileApply, waitForMachineHardware } from '../../utils/machineProfiles.js';
-import { requestSettings } from '../../utils/settingsRequest.js';
-import { faFileExport } from '@fortawesome/free-solid-svg-icons/faFileExport';
-import { faFileImport } from '@fortawesome/free-solid-svg-icons/faFileImport';
-import { faEllipsisVertical } from '@fortawesome/free-solid-svg-icons/faEllipsisVertical';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useLocation, useRoute } from 'preact-iso';
+import lazy from 'preact-iso/lazy';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { t } from '@lingui/core/macro';
+import { confirmProfileApply, waitForMachineHardware } from '../../utils/machineProfiles.js';
+import { requestSettings } from '../../utils/settingsRequest.js';
 import {
   machine,
   prefetchSettings,
@@ -21,23 +18,20 @@ import {
 } from '../../utils/dashboardManager.js';
 import { downloadJson } from '../../utils/download.js';
 import { validateTankCalibration } from '../../utils/waterLevel.js';
-import { getStoredTheme, handleThemeChange } from '../../utils/themeManager.js';
-
-import PageLayout from '../../components/PageLayout.jsx';
-import PageHeader from '../../components/PageHeader.jsx';
 import { useProfileList } from '../../services/hooks.js';
-import TabBar from '../../components/TabBar.jsx';
-
-import lazy from 'preact-iso/lazy';
-
-import { StickyFormFooter } from './StickyFormFooter.jsx';
+import { isApp } from '../../app/platform.js';
+import { Pill, TextLink } from '../../ui/Controls.jsx';
+import { PageTitle } from '../../ui/PageTitle.jsx';
+import { ErrorState, InlineNotice, Loading } from '../../ui/States.jsx';
+import { Caption, TabTitle } from '../../ui/settings/parts.jsx';
+import { SettingsIndex, SettingsWordRow } from '../../ui/settings/SettingsNav.jsx';
 import {
-  GeneralTabSkeleton,
-  MachineTabSkeleton,
-  PluginsTabSkeleton,
-  BluetoothTabSkeleton,
-  SystemTabSkeleton,
-} from '../../components/skeletons/SettingsSkeletons.jsx';
+  BOOT_PLUGIN_KEYS,
+  CHECKBOX_KEYS,
+  parseAutoWakeupSchedules,
+  serializeAutoWakeupSchedules,
+  splitPidString,
+} from './settingsForm.js';
 import { GeneralTab } from './tabs/GeneralTab.jsx';
 
 const LazyMachineTab = lazy(() => import('./tabs/MachineTab.jsx').then(m => m.MachineTab));
@@ -46,28 +40,10 @@ const LazyCalibrationTab = lazy(() =>
 );
 const LazyPluginsTab = lazy(() => import('./tabs/PluginsTab.jsx').then(m => m.PluginsTab));
 const LazyBluetoothTab = lazy(() => import('./tabs/BluetoothTab.jsx').then(m => m.BluetoothTab));
+const LazyScaleSourceSection = lazy(() =>
+  import('./tabs/BluetoothTab.jsx').then(m => m.ScaleSourceSection),
+);
 const LazySystemTab = lazy(() => import('./tabs/SystemTab.jsx').then(m => m.SystemTab));
-
-const loadMachineTab = () => import('./tabs/MachineTab.jsx');
-const loadCalibrationTab = () => import('./tabs/CalibrationTab.jsx');
-const loadPluginsTab = () => import('./tabs/PluginsTab.jsx');
-const loadBluetoothTab = () => import('./tabs/BluetoothTab.jsx');
-const loadSystemTab = () => import('./tabs/SystemTab.jsx');
-
-// Icons
-import { faSliders } from '@fortawesome/free-solid-svg-icons/faSliders';
-import { faTemperatureHalf } from '@fortawesome/free-solid-svg-icons/faTemperatureHalf';
-import { faCrosshairs } from '@fortawesome/free-solid-svg-icons/faCrosshairs';
-import { faPuzzlePiece } from '@fortawesome/free-solid-svg-icons/faPuzzlePiece';
-import { faBluetoothB } from '@fortawesome/free-brands-svg-icons/faBluetoothB';
-import { faRotate } from '@fortawesome/free-solid-svg-icons/faRotate';
-import { isApp } from '../../app/platform.js';
-import {
-  CHECKBOX_KEYS,
-  parseAutoWakeupSchedules,
-  serializeAutoWakeupSchedules,
-  splitPidString,
-} from './settingsForm.js';
 
 // Device facts GET /api/settings reports for display only; never saved, exported or imported.
 const READ_ONLY_KEYS = [
@@ -98,10 +74,28 @@ const FORM_ONLY_KEYS = [
 // Owned by the Bluetooth pairing flow; only a settings import may write them (GM-288).
 const IMPORT_ONLY_KEYS = ['savedScale', 'savedScaleName'];
 
+// Changes the firmware only picks up after a restart: Wi-Fi, time zone and the boot-time plugins.
+const RESTART_KEYS = [
+  'wifiSsid',
+  'wifiPassword',
+  'apPassword',
+  'mdnsName',
+  'timezone',
+  ...BOOT_PLUGIN_KEYS,
+  'haIP',
+  'haPort',
+  'haUser',
+  'haPassword',
+  'haTopic',
+  'smartGrindIp',
+  'smartGrindMode',
+];
+
 const DEFAULT_SCALE_FACTOR_1 = -2500.0;
 const DEFAULT_SCALE_FACTOR_2 = 2500.0;
 const DEFAULT_HARDWARE_SCALE_SAMPLE_RATE_SPS = 10;
 const DEFAULT_HARDWARE_SCALE_FILTER_ALPHA = 0.8;
+const DEFAULT_SCHEDULES = [{ time: '07:00', days: [true, true, true, true, true, true, true] }];
 
 function splitButtons(buttonBehavior) {
   if (!buttonBehavior) return {};
@@ -232,32 +226,89 @@ function buildSubmitFormData(formData, autowakeupSchedules, restart, importedKey
   return formDataToSubmit;
 }
 
+// Values compare as text: an edited number input yields "16" where the machine sent 16.
+const sameValue = (a, b) => String(a ?? '') === String(b ?? '');
+
+function changedKeys(form, base) {
+  const keys = new Set([...Object.keys(form), ...Object.keys(base)]);
+  return [...keys].filter(key => !READ_ONLY_KEYS.includes(key) && !sameValue(form[key], base[key]));
+}
+
+const FORM_TABS = ['general', 'machine', 'plugins', 'bluetooth'];
+
+/**
+ * The save band (spec 5.6): opaque paper at the bottom of the viewport, shown only while the form
+ * has unsaved edits. "Save and restart" takes the pill when a change needs a restart.
+ */
+function SaveFooter({
+  formId,
+  dirty,
+  restartNeeded,
+  submitting,
+  justSaved,
+  error,
+  onRequest,
+  onDiscard,
+}) {
+  const { t } = useLingui();
+  if (!dirty && !justSaved && !error) return null;
+  return (
+    <div className='bg-paper desk:bottom-0 desk:py-6 sticky bottom-[calc(var(--am-bottom-nav)+env(safe-area-inset-bottom))] z-20 mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 py-4 transition-[opacity,translate] duration-(--am-dur-modal-in) ease-out starting:translate-y-2 starting:opacity-0 motion-reduce:starting:translate-y-0'>
+      {dirty ? (
+        <>
+          <Pill type='submit' form={formId} disabled={submitting}>
+            {submitting ? t`Saving` : restartNeeded ? t`Save and restart` : t`Save changes`}
+          </Pill>
+          <TextLink disabled={submitting} onClick={() => onRequest(!restartNeeded)}>
+            {restartNeeded ? t`Save without restarting` : t`Save and restart`}
+          </TextLink>
+          <TextLink disabled={submitting} onClick={onDiscard}>
+            {t`Discard`}
+          </TextLink>
+          <Caption className={`basis-full font-medium ${restartNeeded ? '' : 'desk:block hidden'}`}>
+            {t`Wi-Fi, time zone and plugin changes apply after a restart.`}
+          </Caption>
+        </>
+      ) : (
+        justSaved && <Caption role='status'>{t`Saved`}</Caption>
+      )}
+      {error && (
+        <InlineNotice tone='error' className='basis-full'>
+          {t`The settings could not be saved: ${error}`}
+        </InlineNotice>
+      )}
+    </div>
+  );
+}
+
 export function Settings() {
   const { t } = useLingui();
   const { params } = useRoute();
   const { route } = useLocation();
   const tab = params.tab || 'general';
-  const isFormTab = ['general', 'machine', 'plugins'].includes(tab);
+  const isFormTab = FORM_TABS.includes(tab);
 
   const { profiles } = useProfileList();
   const [submitting, setSubmitting] = useState(false);
   const [smartDoseSaving, setSmartDoseSaving] = useState(false);
   const [formData, setFormData] = useState({});
-  const [currentTheme, setCurrentTheme] = useState('light');
-  const [showWifiPassword, setShowWifiPassword] = useState(false);
-  const [showApPassword, setShowApPassword] = useState(false);
-  const [autowakeupSchedules, setAutoWakeupSchedules] = useState([
-    { time: '07:00', days: [true, true, true, true, true, true, true] },
-  ]);
+  const [autowakeupSchedules, setAutoWakeupSchedules] = useState(DEFAULT_SCHEDULES);
+  // What the machine holds, to tell unsaved edits apart.
+  const [base, setBase] = useState({ data: {}, schedules: '' });
+  const [saveError, setSaveError] = useState('');
+  const [justSaved, setJustSaved] = useState(false);
 
   const [importNotice, setImportNotice] = useState(null);
   const [importedKeys, setImportedKeys] = useState(() => new Set());
 
   const [fetchedSettings, setFetchedSettings] = useState(() => getCachedSettings());
   const [isLoading, setIsLoading] = useState(!fetchedSettings);
+  const [loadError, setLoadError] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     if (!fetchedSettings) {
+      setLoadError(false);
       prefetchSettings()
         .then(data => {
           setFetchedSettings(data);
@@ -265,27 +316,16 @@ export function Settings() {
         })
         .catch(err => {
           console.error('Failed to prefetch settings:', err);
+          setLoadError(true);
           setIsLoading(false);
         });
     }
-  }, [fetchedSettings]);
+  }, [fetchedSettings, loadAttempt]);
 
   const formRef = useRef();
-  const dropdownRef = useRef(null);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-
-  useEffect(() => {
-    if (!dropdownOpen) return;
-
-    const handleOutsideClick = event => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setDropdownOpen(false);
-      }
-    };
-
-    document.addEventListener('click', handleOutsideClick);
-    return () => document.removeEventListener('click', handleOutsideClick);
-  }, [dropdownOpen]);
+  const importInput = useRef();
+  // "Save and restart" / "Save without restarting" choose the restart flag for the next submit.
+  const restartChoice = useRef(null);
 
   useEffect(() => {
     if (fetchedSettings) {
@@ -294,89 +334,64 @@ export function Settings() {
       setAutoWakeupSchedules(parsedSchedules);
       setClock24h(!!fetchedSettings.clock24hFormat);
       setFormData(settingsWithToggle);
+      setBase({
+        data: settingsWithToggle,
+        schedules: serializeAutoWakeupSchedules(parsedSchedules),
+      });
     } else {
       setFormData({});
-      setAutoWakeupSchedules([{ time: '07:00', days: [true, true, true, true, true, true, true] }]);
+      setAutoWakeupSchedules(DEFAULT_SCHEDULES);
     }
   }, [fetchedSettings]);
 
   useEffect(() => {
-    setCurrentTheme(getStoredTheme());
-  }, []);
+    if (!justSaved) return undefined;
+    const timer = setTimeout(() => setJustSaved(false), 2500);
+    return () => clearTimeout(timer);
+  }, [justSaved]);
 
-  const onChange = key => {
-    return e => {
-      let value = e.currentTarget.value;
-      if (CHECKBOX_KEYS.includes(key)) {
-        value = !formData[key];
-      }
-      if (key === 'clock24hFormat') {
-        setClock24h(value);
-      }
-      if (key === 'standbyDisplayEnabled') {
-        value = !formData.standbyDisplayEnabled;
-        const newFormData = {
-          ...formData,
-          [key]: value,
-        };
-        if (!value) {
-          newFormData.standbyBrightness = 0;
-        }
-        setFormData(newFormData);
-        return;
-      }
-      if (key === 'dashboardLayout') {
-        setDashboardLayout(value);
-      }
-      setFormData({
-        ...formData,
-        [key]: value,
-      });
-    };
-  };
-
-  const setField = useCallback((key, value) => {
-    setFormData(prev => ({ ...prev, [key]: value }));
-  }, []);
-
-  const onSmartDoseSaved = useCallback((key, value, settings) => {
-    updateSettingsCache(settings);
-    setFormData(prev => ({ ...prev, [key]: value }));
-  }, []);
-
-  const addAutoWakeupSchedule = () => {
-    setAutoWakeupSchedules([
-      ...autowakeupSchedules,
-      {
-        time: '07:00',
-        days: [true, true, true, true, true, true, true],
-      },
-    ]);
-  };
-
-  const removeAutoWakeupSchedule = index => {
-    if (autowakeupSchedules.length > 1) {
-      const newSchedules = autowakeupSchedules.filter((_, i) => i !== index);
-      setAutoWakeupSchedules(newSchedules);
+  // One field, with the side effects the old form had (local clock and layout, standby display).
+  const set = useCallback((key, value) => {
+    if (key === 'clock24hFormat') setClock24h(value);
+    if (key === 'dashboardLayout') {
+      // Stored in this browser right away; nothing to save on the machine.
+      setDashboardLayout(value);
+      setBase(prev => ({ ...prev, data: { ...prev.data, dashboardLayout: value } }));
     }
-  };
+    setFormData(prev => {
+      const next = { ...prev, [key]: value };
+      if (key === 'standbyDisplayEnabled' && !value) next.standbyBrightness = 0;
+      return next;
+    });
+  }, []);
 
-  const updateAutoWakeupTime = (index, value) => {
-    const newSchedules = [...autowakeupSchedules];
-    newSchedules[index].time = value;
-    setAutoWakeupSchedules(newSchedules);
-  };
+  const setFields = useCallback(values => {
+    setFormData(prev => ({ ...prev, ...values }));
+  }, []);
 
-  const updateAutoWakeupDay = (scheduleIndex, dayIndex, enabled) => {
-    const newSchedules = [...autowakeupSchedules];
-    newSchedules[scheduleIndex].days[dayIndex] = enabled;
-    setAutoWakeupSchedules(newSchedules);
-  };
+  // A value the machine already stored by itself (autosave, calibration, cleaning).
+  const commit = useCallback((key, value) => {
+    setFormData(prev => ({ ...prev, [key]: value }));
+    setBase(prev => ({ ...prev, data: { ...prev.data, [key]: value } }));
+  }, []);
+
+  const onSmartDoseSaved = useCallback(
+    (key, value, settings) => {
+      updateSettingsCache(settings);
+      commit(key, value);
+    },
+    [commit],
+  );
+
+  const changed = useMemo(() => changedKeys(formData, base.data), [formData, base.data]);
+  const schedulesChanged = serializeAutoWakeupSchedules(autowakeupSchedules) !== base.schedules;
+  const dirty = !isLoading && (changed.length > 0 || schedulesChanged);
+  const restartNeeded = changed.some(key => RESTART_KEYS.includes(key));
 
   const onSubmit = useCallback(
     async (e, restart = false) => {
       if (e) e.preventDefault();
-      // Save & Restart and imports skip native validation, and the tank fields are only mounted on the Machine tab.
+      // Imports skip native validation, and the tank fields are only mounted on the Machine tab.
       const tankErrors = validateTankCalibration(
         formData.emptyTankDistance,
         formData.fullTankDistance,
@@ -392,6 +407,7 @@ export function Settings() {
       }
       if (smartDoseSaving || submitting) return;
       setSubmitting(true);
+      setSaveError('');
       const formDataToSubmit = buildSubmitFormData(
         formData,
         autowakeupSchedules,
@@ -416,15 +432,21 @@ export function Settings() {
           ...buttonFields,
           standbyDisplayEnabled:
             data.standbyBrightness > 0 ? formData.standbyDisplayEnabled : false,
+          dashboardLayout: getDashboardLayout(),
         };
 
         updateSettingsCache(data);
         setFormData(updatedData);
+        setBase({
+          data: updatedData,
+          schedules: serializeAutoWakeupSchedules(autowakeupSchedules),
+        });
         setImportNotice(null);
         setImportedKeys(new Set());
+        setJustSaved(true);
       } catch (error) {
         console.error('Failed to save settings:', error);
-        window.alert(error.message);
+        setSaveError(error.message);
       } finally {
         setSubmitting(false);
       }
@@ -440,6 +462,19 @@ export function Settings() {
       submitting,
     ],
   );
+
+  const onFormSubmit = e => {
+    const restart = restartChoice.current ?? restartNeeded;
+    restartChoice.current = null;
+    onSubmit(e, restart);
+  };
+
+  // Submit through the form so native validation runs, with an explicit restart choice.
+  const requestSave = restart => {
+    restartChoice.current = restart;
+    formRef.current?.requestSubmit();
+    restartChoice.current = null;
+  };
 
   const onExport = useCallback(() => {
     const autowakeupSchedulesStr = serializeAutoWakeupSchedules(autowakeupSchedules);
@@ -479,216 +514,156 @@ export function Settings() {
     }
   };
 
-  const onDiscardImport = useCallback(() => {
+  const onDiscard = useCallback(() => {
     const current = getCachedSettings() ?? fetchedSettings;
-    setFormData(transformFetchedSettings(current));
-    setAutoWakeupSchedules(parseAutoWakeupSchedules(current?.autowakeupSchedules));
+    const data = transformFetchedSettings(current);
+    const schedules = parseAutoWakeupSchedules(current?.autowakeupSchedules);
+    setFormData(data);
+    setAutoWakeupSchedules(schedules);
+    setBase({ data, schedules: serializeAutoWakeupSchedules(schedules) });
     setClock24h(!!current?.clock24hFormat);
+    setDashboardLayout(data.dashboardLayout);
     setImportNotice(null);
     setImportedKeys(new Set());
+    setSaveError('');
   }, [fetchedSettings]);
 
   const settingsTabs = [
-    { id: 'general', label: t`General`, icon: faSliders },
-    {
-      id: 'machine',
-      label: t({ message: 'Machine', context: 'settings tab' }),
-      icon: faTemperatureHalf,
-      preload: loadMachineTab,
-    },
-    { id: 'calibration', label: t`Calibration`, icon: faCrosshairs, preload: loadCalibrationTab },
-    { id: 'plugins', label: t`Plugins`, icon: faPuzzlePiece, preload: loadPluginsTab },
-    { id: 'bluetooth', label: 'Bluetooth', icon: faBluetoothB, preload: loadBluetoothTab },
-    { id: 'system', label: t`System & Updates`, icon: faRotate, preload: loadSystemTab },
-  ];
+    { value: 'general', label: t`General` },
+    { value: 'machine', label: t({ message: 'Machine', context: 'settings tab' }) },
+    { value: 'calibration', label: t`Calibration` },
+    { value: 'bluetooth', label: t`Scales` },
+    { value: 'plugins', label: t`Plugins` },
+    { value: 'system', label: t`System` },
+  ].map(item => ({ ...item, href: `/settings/${item.value}` }));
+  const tabLabel = settingsTabs.find(item => item.value === tab)?.label ?? t`Settings`;
+  const pageTitle = isApp ? t`Device settings` : t`Settings`;
 
   const importName = importNotice?.name;
   const importMessage = importNotice?.message;
   const importCount = importNotice?.count ?? 0;
   const ignoredEntries = importNotice?.ignored?.join(', ');
 
-  return (
-    <PageLayout>
-      <PageHeader
-        title={isApp ? t`Device Settings` : t`Settings`}
-        noStack={true}
-        tabs={<TabBar tabs={settingsTabs} activeTab={tab} basePath='/settings' />}
-        actions={
-          <div
-            className={`action-dropdown relative ${dropdownOpen ? 'action-dropdown-open' : ''}`}
-            ref={dropdownRef}
-          >
-            <button
-              onClick={() => setDropdownOpen(open => !open)}
-              className='btn btn-ghost btn-circle text-base-content/85 hover:bg-base-content/10'
-              aria-label={t`More options`}
-              aria-expanded={dropdownOpen}
-            >
-              <FontAwesomeIcon icon={faEllipsisVertical} size='lg' />
-            </button>
-            <ul className='menu action-dropdown-menu bg-base-100 rounded-box border-base-content/10 right-0 z-50 mt-1 w-52 border p-2 shadow-lg'>
-              <li>
-                <button
-                  type='button'
-                  onClick={() => {
-                    onExport();
-                    setDropdownOpen(false);
-                  }}
-                  className='justify-start gap-2 font-medium'
-                  aria-label={t`Export settings`}
-                >
-                  <FontAwesomeIcon icon={faFileExport} />
-                  <span>
-                    <Trans>Export Settings</Trans>
-                  </span>
-                </button>
-              </li>
-              <li>
-                <button
-                  type='button'
-                  onClick={() => {
-                    document.getElementById('settingsImport')?.click();
-                    setDropdownOpen(false);
-                  }}
-                  className='justify-start gap-2 font-medium'
-                  aria-label={t`Import settings`}
-                >
-                  <FontAwesomeIcon icon={faFileImport} />
-                  <span>
-                    <Trans>Import Settings</Trans>
-                  </span>
-                </button>
-              </li>
-            </ul>
-            <input
-              onChange={onUpload}
-              className='hidden'
-              id='settingsImport'
-              type='file'
-              accept='.json,application/json'
-            />
-          </div>
-        }
-      />
+  const formProps = { form: formData, set, setFields, commit, profiles };
 
-      {importNotice && (
-        <div
-          role='alert'
-          className={`alert alert-vertical sm:alert-horizontal mb-4 ${importNotice.error ? 'alert-error' : 'alert-info'}`}
-        >
-          <div className='text-sm'>
+  return (
+    <div className='desk:grid desk:grid-cols-[292px_minmax(0,640px)] desk:gap-x-16'>
+      <aside className='desk:block desk:sticky desk:top-12 hidden self-start pt-[2px]'>
+        <SettingsIndex items={settingsTabs} value={tab} ariaLabel={pageTitle} />
+      </aside>
+
+      <div className='min-w-0'>
+        <div className='desk:hidden mb-6'>
+          <PageTitle
+            title={pageTitle}
+            below={<SettingsWordRow items={settingsTabs} value={tab} ariaLabel={pageTitle} />}
+          />
+        </div>
+        <TabTitle>{tabLabel}</TabTitle>
+
+        {importNotice && (
+          <div className='mb-8 flex flex-col items-start gap-3'>
             {importNotice.error ? (
-              <span>
+              <InlineNotice tone='error'>
                 <Trans>
                   Could not import {importName}: {importMessage}
                 </Trans>
-              </span>
+              </InlineNotice>
             ) : (
-              <>
-                <span>
-                  <Trans>
-                    Loaded <Plural value={importCount} one='# setting' other='# settings' /> from{' '}
-                    {importName}. All other settings are kept. Save to apply.
-                  </Trans>
-                </span>
+              <InlineNotice tone='info' className='text-ink'>
+                <Trans>
+                  Loaded <Plural value={importCount} one='# setting' other='# settings' /> from{' '}
+                  {importName}. All other settings are kept. Save to apply.
+                </Trans>
                 {importNotice.ignored.length > 0 && (
-                  <span className='block text-xs opacity-80'>
+                  <span className='text-roast mt-1 block'>
                     <Trans>Ignored unknown entries: {ignoredEntries}</Trans>
                   </span>
                 )}
-              </>
+              </InlineNotice>
             )}
+            <TextLink onClick={importNotice.error ? () => setImportNotice(null) : onDiscard}>
+              {importNotice.error ? t`Dismiss` : t`Discard the import`}
+            </TextLink>
           </div>
-          <div className='flex shrink-0 gap-2'>
-            {!importNotice.error && (
-              <button
-                type='button'
-                className='btn btn-sm btn-primary'
-                disabled={submitting}
-                onClick={() => onSubmit()}
-              >
-                <Trans>Save Settings</Trans>
-              </button>
-            )}
-            <button
-              type='button'
-              className='btn btn-sm btn-ghost'
-              onClick={importNotice.error ? () => setImportNotice(null) : onDiscardImport}
-            >
-              {importNotice.error ? t`Dismiss` : t`Discard`}
-            </button>
-          </div>
-        </div>
-      )}
-
-      <form
-        id='settings-page-form'
-        key='settings'
-        ref={formRef}
-        method='post'
-        action='/api/settings'
-        onSubmit={onSubmit}
-        className={isFormTab ? '' : 'hidden'}
-      >
-        {tab === 'general' &&
-          (isLoading ? (
-            <GeneralTabSkeleton />
-          ) : (
-            <GeneralTab
-              formData={formData}
-              onChange={onChange}
-              profiles={profiles}
-              currentTheme={currentTheme}
-              setCurrentTheme={setCurrentTheme}
-              handleThemeChange={handleThemeChange}
-              showWifiPassword={showWifiPassword}
-              setShowWifiPassword={setShowWifiPassword}
-              showApPassword={showApPassword}
-              setShowApPassword={setShowApPassword}
-            />
-          ))}
-        {tab === 'machine' &&
-          (isLoading ? (
-            <MachineTabSkeleton />
-          ) : (
-            <LazyMachineTab
-              formData={formData}
-              onChange={onChange}
-              setField={setField}
-              profiles={profiles}
-            />
-          ))}
-        {tab === 'plugins' &&
-          (isLoading ? (
-            <PluginsTabSkeleton />
-          ) : (
-            <LazyPluginsTab
-              onSmartDoseSaved={onSmartDoseSaved}
-              onSmartDoseSaving={setSmartDoseSaving}
-              settingsDisabled={submitting}
-              formData={formData}
-              onChange={onChange}
-              autowakeupSchedules={autowakeupSchedules}
-              addAutoWakeupSchedule={addAutoWakeupSchedule}
-              removeAutoWakeupSchedule={removeAutoWakeupSchedule}
-              updateAutoWakeupTime={updateAutoWakeupTime}
-              updateAutoWakeupDay={updateAutoWakeupDay}
-            />
-          ))}
-
-        {isFormTab && (
-          <StickyFormFooter
-            submitting={submitting || smartDoseSaving}
-            onRestart={e => onSubmit(e, true)}
-          />
         )}
-      </form>
 
-      {tab === 'calibration' && (
-        <LazyCalibrationTab formData={formData} onChange={onChange} setField={setField} />
-      )}
-      {tab === 'bluetooth' && (isLoading ? <BluetoothTabSkeleton /> : <LazyBluetoothTab />)}
-      {tab === 'system' && (isLoading ? <SystemTabSkeleton /> : <LazySystemTab />)}
-    </PageLayout>
+        {loadError && !fetchedSettings ? (
+          <ErrorState
+            title={t`The settings could not be loaded`}
+            action={
+              <TextLink
+                onClick={() => {
+                  setIsLoading(true);
+                  setLoadAttempt(n => n + 1);
+                }}
+              >
+                {t`Try again`}
+              </TextLink>
+            }
+          >
+            <Trans>Check that the machine is on and on the same network.</Trans>
+          </ErrorState>
+        ) : (
+          <>
+            <form
+              id='settings-page-form'
+              key='settings'
+              ref={formRef}
+              method='post'
+              action='/api/settings'
+              onSubmit={onFormSubmit}
+              className={isFormTab ? '' : 'hidden'}
+            >
+              {isFormTab && isLoading && <Loading />}
+              {tab === 'general' && !isLoading && <GeneralTab {...formProps} />}
+              {tab === 'machine' && !isLoading && <LazyMachineTab {...formProps} />}
+              {tab === 'plugins' && !isLoading && (
+                <LazyPluginsTab
+                  {...formProps}
+                  schedules={autowakeupSchedules}
+                  setSchedules={setAutoWakeupSchedules}
+                  onSmartDoseSaved={onSmartDoseSaved}
+                  onSmartDoseSaving={setSmartDoseSaving}
+                  settingsDisabled={submitting}
+                />
+              )}
+              {tab === 'bluetooth' && (
+                <div className='flex flex-col gap-7'>
+                  {!isLoading && machine.value.capabilities.hardwareScale && (
+                    <LazyScaleSourceSection {...formProps} />
+                  )}
+                  <LazyBluetoothTab />
+                </div>
+              )}
+            </form>
+
+            {tab === 'calibration' && <LazyCalibrationTab {...formProps} />}
+            {tab === 'system' && (
+              <LazySystemTab onExport={onExport} onImport={() => importInput.current?.click()} />
+            )}
+          </>
+        )}
+
+        <input
+          ref={importInput}
+          onChange={onUpload}
+          className='hidden'
+          type='file'
+          accept='.json,application/json'
+        />
+
+        <SaveFooter
+          formId='settings-page-form'
+          dirty={dirty}
+          restartNeeded={restartNeeded}
+          submitting={submitting || smartDoseSaving}
+          justSaved={justSaved}
+          error={saveError}
+          onRequest={requestSave}
+          onDiscard={onDiscard}
+        />
+      </div>
+    </div>
   );
 }

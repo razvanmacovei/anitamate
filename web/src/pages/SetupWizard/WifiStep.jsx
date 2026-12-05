@@ -1,12 +1,11 @@
 import { useCallback, useContext, useEffect, useState } from 'preact/hooks';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { msg } from '@lingui/core/macro';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faLock } from '@fortawesome/free-solid-svg-icons/faLock';
-import { faRotate } from '@fortawesome/free-solid-svg-icons/faRotate';
 import { ApiServiceContext } from '../../services/ApiService.js';
-import { Spinner } from '../../components/Spinner.jsx';
-import { SettingsFormField } from '../../components/SettingsFormField.jsx';
+import { Field, Input } from '../../ui/Field.jsx';
+import { TextLink } from '../../ui/Controls.jsx';
+import { ListRow } from '../../ui/ListRow.jsx';
+import { Caption, Links, Note, PasswordInput } from '../../ui/settings/parts.jsx';
 import { InfoNote } from './InfoNote.jsx';
 
 const OTHER = '\u0000other'; // can never collide with a real SSID
@@ -21,6 +20,31 @@ function signalLabel(rssi) {
   if (rssi >= -60) return msg`Strong`;
   if (rssi >= -72) return msg`Good`;
   return msg`Weak`;
+}
+
+const signalBars = rssi => (rssi >= -60 ? 3 : rssi >= -72 ? 2 : 1);
+
+/** Signal as three small roast bars (spec 5.7); unlit bars in grad. */
+function SignalBars({ rssi, label }) {
+  const lit = signalBars(rssi);
+  return (
+    <span className='inline-flex items-center gap-3'>
+      <span className='text-caption text-roast'>{label}</span>
+      <svg width='17' height='14' viewBox='0 0 17 14' aria-hidden='true'>
+        {[0, 1, 2].map(i => (
+          <rect
+            key={i}
+            x={i * 6.5}
+            y={9 - i * 4.5}
+            width='3.5'
+            height={5 + i * 4.5}
+            rx='1'
+            fill={i < lit ? 'var(--am-roast)' : 'var(--am-grad)'}
+          />
+        ))}
+      </svg>
+    </span>
+  );
 }
 
 // A network is chosen and, for WPA, has a password of 8+ characters; skipping has its own button.
@@ -82,125 +106,110 @@ export function WifiStep({ wifi, onChange }) {
   const errorText =
     error && (SCAN_ERRORS[error] ? i18n._(SCAN_ERRORS[error]) : t`Scanning failed.`);
   const needsPassword = wifi.selected && wifi.secure;
+  const tooShort = wifi.password.length > 0 && wifi.password.length < WPA_MIN_PASSWORD;
 
   return (
-    <div className='space-y-4'>
-      <p>
+    <div>
+      <Note>
         <Trans>
           AnitaMate is running its own Wi-Fi network. Pick your home network so you can reach
           AnitaMate from any device. It connects when it restarts at the end of the setup.
         </Trans>
-      </p>
+      </Note>
 
-      <div className='flex items-center justify-between gap-2'>
-        <span className='font-medium'>
+      <div className='mt-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2'>
+        <h2 className='text-h3 text-ink m-0'>
           <Trans>Networks nearby</Trans>
-        </span>
-        <button type='button' className='btn btn-ghost btn-sm' disabled={scanning} onClick={scan}>
-          {scanning ? <Spinner size={4} /> : <FontAwesomeIcon icon={faRotate} />}
-          <Trans>Search again</Trans>
-        </button>
+        </h2>
+        <TextLink disabled={scanning} onClick={scan}>
+          {scanning ? t`Searching` : t`Search again`}
+        </TextLink>
       </div>
 
       {errorText && (
-        <InfoNote tone='warning' title={t`Search failed`}>
+        <InfoNote tone='warning' title={t`The search failed`}>
           {errorText}
         </InfoNote>
       )}
       {networks === null && scanning && (
-        <div className='flex items-center gap-2 text-sm opacity-70'>
-          <Spinner size={4} />
-          <Trans>Searching for networks…</Trans>
-        </div>
+        <Caption role='status' className='py-3 font-medium'>
+          {t`Searching for networks`}
+        </Caption>
       )}
 
-      <div className='space-y-2'>
+      <div role='radiogroup' aria-label={t`Networks nearby`} className='mt-2 pl-5'>
         {(networks || []).map(network => (
-          <label
+          <ListRow
             key={network.ssid}
-            className={`bg-base-200 flex cursor-pointer items-center gap-3 rounded-lg border-2 p-3 ${
-              wifi.selected === network.ssid ? 'border-primary' : 'border-transparent'
-            }`}
+            role='radio'
+            aria-checked={wifi.selected === network.ssid ? 'true' : 'false'}
+            selected={wifi.selected === network.ssid}
+            onClick={() => select(network)}
+            trailing={<SignalBars rssi={network.rssi} label={i18n._(signalLabel(network.rssi))} />}
           >
-            <input
-              type='radio'
-              name='setupWifi'
-              className='radio radio-primary'
-              checked={wifi.selected === network.ssid}
-              onChange={() => select(network)}
-            />
-            <span className='flex-1 truncate font-medium'>{network.ssid}</span>
-            {network.secure && <FontAwesomeIcon icon={faLock} className='opacity-60' />}
-            <span className='text-sm opacity-70'>{i18n._(signalLabel(network.rssi))}</span>
-          </label>
+            <span className='font-display text-ink block truncate text-[21px] leading-[1.2]'>
+              {network.ssid}
+            </span>
+          </ListRow>
         ))}
-        <label
-          className={`bg-base-200 flex cursor-pointer items-center gap-3 rounded-lg border-2 p-3 ${
-            wifi.selected === OTHER ? 'border-primary' : 'border-transparent'
-          }`}
+        <ListRow
+          role='radio'
+          aria-checked={wifi.selected === OTHER ? 'true' : 'false'}
+          selected={wifi.selected === OTHER}
+          onClick={() => select(OTHER)}
         >
-          <input
-            type='radio'
-            name='setupWifi'
-            className='radio radio-primary'
-            checked={wifi.selected === OTHER}
-            onChange={() => select(OTHER)}
-          />
-          <span className='font-medium'>
-            <Trans>Other network…</Trans>
+          <span className='font-display text-roast block text-[21px] leading-[1.2]'>
+            <Trans>Another network</Trans>
           </span>
-        </label>
+        </ListRow>
       </div>
 
       {wifi.selected === OTHER && (
-        <SettingsFormField label={t`Network name (SSID)`} htmlFor='setupWifiSsid'>
-          <input
-            id='setupWifiSsid'
-            type='text'
-            className='input input-bordered w-full'
-            autoComplete='off'
-            value={wifi.ssid}
-            onInput={e => onChange({ ...wifi, ssid: e.currentTarget.value })}
-          />
-        </SettingsFormField>
+        <Field label={t`Network name`}>
+          {id => (
+            <Input
+              id={id}
+              type='text'
+              width={240}
+              autoComplete='off'
+              autoCapitalize='off'
+              spellcheck={false}
+              value={wifi.ssid}
+              onInput={e => onChange({ ...wifi, ssid: e.currentTarget.value })}
+            />
+          )}
+        </Field>
       )}
 
       {needsPassword && (
-        <SettingsFormField
+        <Field
           label={t`Password`}
-          htmlFor='setupWifiPassword'
-          helpText={
-            wifi.password.length > 0 && wifi.password.length < WPA_MIN_PASSWORD
-              ? t`Wi-Fi passwords have at least ${WPA_MIN_PASSWORD} characters.`
-              : null
-          }
+          error={tooShort ? t`Wi-Fi passwords have at least ${WPA_MIN_PASSWORD} characters.` : null}
         >
-          <div className='flex gap-2'>
-            <input
-              id='setupWifiPassword'
-              type={showPassword ? 'text' : 'password'}
-              className='input input-bordered w-full'
-              autoComplete='off'
+          {(id, helpId) => (
+            <PasswordInput
+              id={id}
+              aria-describedby={helpId}
+              shown={showPassword}
+              onToggle={() => setShowPassword(!showPassword)}
+              showLabel={t`Show`}
+              hideLabel={t`Hide`}
+              width={200}
               value={wifi.password}
               onInput={e => onChange({ ...wifi, password: e.currentTarget.value })}
             />
-            <button
-              type='button'
-              className='btn btn-ghost'
-              onClick={() => setShowPassword(!showPassword)}
-            >
-              {showPassword ? <Trans>Hide</Trans> : <Trans>Show</Trans>}
-            </button>
-          </div>
-        </SettingsFormField>
+          )}
+        </Field>
       )}
 
-      <p className='text-sm opacity-70'>
-        <Trans>
-          Skip this to keep using the AnitaMate network. You can add your Wi-Fi later in the
-          settings.
-        </Trans>
-      </p>
+      <Links className='mt-4'>
+        <Caption className='font-medium'>
+          <Trans>
+            Skip this to keep using the AnitaMate network. You can add your Wi-Fi later in the
+            settings.
+          </Trans>
+        </Caption>
+      </Links>
     </div>
   );
 }

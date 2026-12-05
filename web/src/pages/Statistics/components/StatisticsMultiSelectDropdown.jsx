@@ -54,10 +54,10 @@ function getSingularLabel(label) {
 
 function getAccentTriggerClasses(accentTone, hasSelection = false) {
   if (accentTone === 'secondary') {
-    return 'bg-secondary text-secondary-content hover:bg-secondary/92';
+    return 'bg-press text-ink hover:bg-well';
   }
   if (accentTone === 'primary') {
-    return 'bg-primary text-primary-content hover:bg-primary/92';
+    return 'bg-well text-ink hover:bg-press';
   }
   return hasSelection
     ? 'bg-base-content/10 text-base-content hover:bg-base-content/14'

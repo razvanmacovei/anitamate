@@ -218,7 +218,7 @@ export function getCompareMainChartConfig({
           },
           grid: {
             display: true,
-            color: 'rgba(200, 200, 200, 0.08)',
+            color: 'transparent', // no grid on recorder charts (spec 5.1)
           },
         },
         yMain: {
@@ -233,7 +233,7 @@ export function getCompareMainChartConfig({
             callback: formatUniqueAxisTick,
           },
           grid: {
-            color: 'rgba(200, 200, 200, 0.1)',
+            color: 'transparent', // no grid on recorder charts (spec 5.1)
           },
         },
         yWeight: {
@@ -346,7 +346,7 @@ function getCompareDetailChartConfig({
           },
           grid: {
             display: true,
-            color: 'rgba(200, 200, 200, 0.08)',
+            color: 'transparent', // no grid on recorder charts (spec 5.1)
           },
         },
         y: {
@@ -360,7 +360,7 @@ function getCompareDetailChartConfig({
             callback: formatUniqueAxisTick,
           },
           grid: {
-            color: 'rgba(200, 200, 200, 0.1)',
+            color: 'transparent', // no grid on recorder charts (spec 5.1)
           },
         },
       },

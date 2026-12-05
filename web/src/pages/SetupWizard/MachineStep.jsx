@@ -1,7 +1,5 @@
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck';
-import { faMinus } from '@fortawesome/free-solid-svg-icons/faMinus';
-import { MachineProfileControl } from '../../components/MachineProfileControl.jsx';
+import { useEffect, useState } from 'preact/hooks';
+import { Trans, useLingui } from '@lingui/react/macro';
 import {
   currentProfileValues,
   machineBoardName,
@@ -12,11 +10,13 @@ import {
   waitForMachineHardware,
   PROFILE_FIELDS,
 } from '../../utils/machineProfiles.js';
-import { useEffect, useState } from 'preact/hooks';
-import { Trans, useLingui } from '@lingui/react/macro';
 import { getCachedSettings, updateSettingsCache } from '../../services/ApiService.js';
 import { requestSettings } from '../../utils/settingsRequest.js';
-import { Spinner } from '../../components/Spinner.jsx';
+import { Field } from '../../ui/Field.jsx';
+import { Pill, TextLink } from '../../ui/Controls.jsx';
+import { Glyph } from '../../ui/Glyph.jsx';
+import { Caption, Links, Note } from '../../ui/settings/parts.jsx';
+import { MachineProfileControl } from '../../ui/settings/MachineProfileControl.jsx';
 import { splitPidString } from '../Settings/settingsForm.js';
 import { InfoNote } from './InfoNote.jsx';
 import { postSettings } from './setupState.js';
@@ -116,10 +116,10 @@ export function MachineStep({ onSaved, onDirty, onConfigure }) {
     }
   };
   return (
-    <div className='space-y-4'>
-      <p className='text-sm opacity-70'>
-        <Trans>Select your machine and apply recommended defaults.</Trans>
-      </p>
+    <div>
+      <Note>
+        <Trans>Pick your machine to apply its recommended settings.</Trans>
+      </Note>
       <MachineProfileControl
         formData={formData}
         setFields={setFields}
@@ -127,25 +127,17 @@ export function MachineStep({ onSaved, onDirty, onConfigure }) {
         wizard
         disabled={saving || loading}
       />
-      <button
-        type='button'
-        className='link link-primary text-left text-sm'
-        disabled={saving}
-        onClick={onConfigure}
-      >
-        <Trans>Machine not listed? Continue setup and configure it later.</Trans>
-      </button>
+      <Links className='py-2'>
+        <TextLink disabled={saving} onClick={onConfigure}>
+          {t`Machine not listed? Continue and configure it later`}
+        </TextLink>
+      </Links>
       {loading && (
-        <div role='status' className='flex items-center gap-2 text-sm opacity-70'>
-          <Spinner size={4} />
-          <Trans>Waiting for controller configuration…</Trans>
-        </div>
+        <Caption role='status' className='py-2 font-medium'>
+          {t`Waiting for the controller to report its configuration`}
+        </Caption>
       )}
-      {loadError && (
-        <p role='alert' className='text-error'>
-          {loadError}
-        </p>
-      )}
+      {loadError && <InfoNote tone='error' title={loadError} />}
       {error && (
         <InfoNote tone='error' title={t`Saving failed`}>
           {error}
@@ -154,63 +146,55 @@ export function MachineStep({ onSaved, onDirty, onConfigure }) {
       {applied && <InfoNote tone='success' title={t`Machine settings saved`} />}
       {confirmation && (
         <InfoNote tone='warning' title={t`Replace these machine settings?`}>
-          <ul className='list-inside list-disc'>
+          <ul className='m-0 mt-1 list-none p-0'>
             {confirmation.map(([key, value]) => (
               <li key={key}>
-                {PROFILE_FIELDS[key].label}: {String(value)}
+                {PROFILE_FIELDS[key].label}: <span className='text-ink'>{String(value)}</span>
               </li>
             ))}
           </ul>
-          <div className='mt-3 flex justify-end gap-2'>
-            <button
-              type='button'
-              className='btn btn-ghost'
-              disabled={saving}
-              onClick={() => setConfirmation(null)}
-            >
-              <Trans>Cancel</Trans>
-            </button>
-            <button
-              type='button'
-              className='btn btn-primary'
-              disabled={saving}
-              onClick={() => apply(true)}
-            >
-              <Trans>Apply Preset</Trans>
-            </button>
-          </div>
+          <Links className='mt-4'>
+            <TextLink tone='ink' disabled={saving} onClick={() => apply(true)}>
+              {t`Replace them`}
+            </TextLink>
+            <TextLink disabled={saving} onClick={() => setConfirmation(null)}>
+              {t`Cancel`}
+            </TextLink>
+          </Links>
         </InfoNote>
       )}
-      <div className='flex justify-end'>
-        <button
-          type='button'
-          className='btn btn-primary'
-          disabled={loading || saving || !!confirmation || !profile || problems.length > 0}
-          onClick={() => apply()}
-        >
+      {!applied && (
+        <div className='flex flex-wrap items-center gap-x-6 gap-y-3 pt-4'>
+          <Pill
+            disabled={loading || saving || !!confirmation || !profile || problems.length > 0}
+            onClick={() => apply()}
+          >
+            {saving ? t`Applying` : t`Apply the preset`}
+          </Pill>
           {saving && (
-            <>
-              <Spinner size={4} />
-              <Trans>Applying and waiting for controller…</Trans>
-            </>
+            <Caption role='status' className='font-medium'>
+              {t`Waiting for the controller to confirm`}
+            </Caption>
           )}
-          {!saving && <Trans>Apply Preset</Trans>}
-        </button>
-      </div>
+        </div>
+      )}
       {!loading && formData.machineProfileBoard && (
-        <div className='border-base-content/10 space-y-2 border-t pt-4 text-sm'>
-          <p className='font-medium'>
-            <Trans>Detected board</Trans>: {machineBoardName(formData.machineProfileBoard, caps)}
-          </p>
-          <ul className='grid grid-cols-1 gap-x-4 gap-y-2 sm:grid-cols-2'>
+        <div className='mt-10'>
+          <Field label={t`Detected board`}>
+            <span className='text-body text-ink text-right'>
+              {machineBoardName(formData.machineProfileBoard, caps)}
+            </span>
+          </Field>
+          <ul className='m-0 grid list-none grid-cols-1 gap-x-6 gap-y-2 p-0 sm:grid-cols-2'>
             {detectedCapabilities.map(({ label, available }) => (
               <li
                 key={label}
-                className={`flex items-center gap-2 ${available ? '' : 'opacity-40'}`}
+                className={`text-label flex items-center gap-2 ${available ? 'text-ink' : 'text-roast'}`}
               >
-                <FontAwesomeIcon
-                  icon={available ? faCheck : faMinus}
-                  className={available ? 'text-success' : ''}
+                <Glyph
+                  name={available ? 'check' : 'minus'}
+                  size={18}
+                  className={available ? 'text-ink' : 'text-grad'}
                 />
                 <span>{label}</span>
                 <span className='sr-only'>{available ? t`Available` : t`Not detected`}</span>

@@ -410,7 +410,7 @@ export function createShotChartConfigs({
               callback: formatUniqueAxisTick,
             },
             grid: {
-              color: 'rgba(200, 200, 200, 0.1)',
+              color: 'transparent', // no grid on recorder charts (spec 5.1)
             },
           },
           yTempOverlay: {
@@ -549,7 +549,7 @@ export function createShotChartConfigs({
             },
             border: {
               display: true,
-              color: 'rgba(200, 200, 200, 0.18)',
+              color: '#cebead', // axis line in grad
             },
           },
           yTemp: {
@@ -564,7 +564,7 @@ export function createShotChartConfigs({
               callback: formatUniqueAxisTick,
             },
             grid: {
-              color: 'rgba(200, 200, 200, 0.1)',
+              color: 'transparent', // no grid on recorder charts (spec 5.1)
             },
           },
           yTempRight: {

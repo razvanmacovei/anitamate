@@ -20,7 +20,7 @@ export const DATE_BASIS_OPTIONS = [
 ];
 
 export const STATISTICS_RUN_BUTTON_TONE_CLASS =
-  'bg-success text-success-content hover:bg-success/92 hover:text-success-content';
+  'bg-transparent text-ink border-[1.5px]! border-solid! border-ink! hover:bg-porcelain hover:text-ink';
 
 export const STATISTICS_TOP_ROW_CONTROL_HEIGHT_CLASS =
   'btn btn-md h-10 min-h-10 border-none shadow-none';

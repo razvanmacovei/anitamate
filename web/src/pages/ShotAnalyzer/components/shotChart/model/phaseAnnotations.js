@@ -326,6 +326,7 @@ function addStopIconOverlay({
   xOffset,
   yOffset,
   color = '#ffffff',
+  backgroundColor,
 }) {
   const stopIcon = STOP_ICON_BY_TYPE[exitType];
   if (!stopIcon) return;
@@ -340,6 +341,7 @@ function addStopIconOverlay({
     xOffset,
     yOffset,
     color,
+    backgroundColor,
   });
 }
 
@@ -394,6 +396,7 @@ function addTransitionStopAnnotation({
     xOffset: STOP_BADGE_X_ADJUST,
     yOffset: STOP_BADGE_Y_ADJUST,
     color: '#ffffff',
+    backgroundColor: stopColor,
   });
 }
 
@@ -673,6 +676,7 @@ function addFinalStopAnnotations({
     xOffset: xAdjust,
     yOffset: yAdjust,
     color: '#ffffff',
+    backgroundColor: stopColor,
   });
 }
 

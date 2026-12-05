@@ -2,18 +2,15 @@ import { useState, useEffect, useCallback, useRef } from 'preact/hooks';
 import { useQuery } from 'preact-fetching';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { msg } from '@lingui/core/macro';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faScaleBalanced } from '@fortawesome/free-solid-svg-icons/faScaleBalanced';
 import { machine, updateScaleState } from '../../../services/ApiService.js';
-import { Spinner } from '../../../components/Spinner.jsx';
-import Section from '../../../components/Card.jsx';
-import { faBatteryFull } from '@fortawesome/free-solid-svg-icons/faBatteryFull';
-import { faBatteryThreeQuarters } from '@fortawesome/free-solid-svg-icons/faBatteryThreeQuarters';
-import { faBatteryHalf } from '@fortawesome/free-solid-svg-icons/faBatteryHalf';
-import { faBatteryQuarter } from '@fortawesome/free-solid-svg-icons/faBatteryQuarter';
-import { faBatteryEmpty } from '@fortawesome/free-solid-svg-icons/faBatteryEmpty';
-import { BluetoothTabSkeleton } from '../../../components/skeletons/SettingsSkeletons.jsx';
 import { scaleModelName } from '../../../utils/scaleModels.js';
+import { Field, Select } from '../../../ui/Field.jsx';
+import { Pill, TextLink } from '../../../ui/Controls.jsx';
+import { Glyph } from '../../../ui/Glyph.jsx';
+import { ListRow } from '../../../ui/ListRow.jsx';
+import { Numeral } from '../../../ui/Numeral.jsx';
+import { EmptyState, ErrorState, InlineNotice, Loading } from '../../../ui/States.jsx';
+import { Caption, Links, Section } from '../../../ui/settings/parts.jsx';
 
 const DISCONNECT_BANNER_MS = 60000;
 const CONNECT_PENDING_MS = 15000;
@@ -33,18 +30,32 @@ async function fetchJson(url, options) {
   return response.json();
 }
 
-function batteryIcon(pct) {
-  if (pct >= 87) return faBatteryFull;
-  if (pct >= 62) return faBatteryThreeQuarters;
-  if (pct >= 37) return faBatteryHalf;
-  if (pct >= 12) return faBatteryQuarter;
-  return faBatteryEmpty;
-}
-
-function batteryColorClass(pct) {
-  if (pct <= 9) return 'text-error';
-  if (pct <= 29) return 'text-warning';
-  return 'text-base-content/60';
+/** Preferred source when both a built-in and a Bluetooth scale exist. Part of the settings form. */
+export function ScaleSourceSection({ form, set }) {
+  const { t } = useLingui();
+  return (
+    <Section title={t`Scale source`}>
+      <Field
+        label={t`Preferred scale`}
+        help={t`Which scale to use when both the built-in and a Bluetooth scale are available`}
+      >
+        {(id, helpId) => (
+          <Select
+            id={id}
+            name='preferredScaleSource'
+            aria-describedby={helpId}
+            width={240}
+            value={form.preferredScaleSource || 'auto'}
+            onChange={e => set('preferredScaleSource', e.currentTarget.value)}
+          >
+            <option value='auto'>{t`Bluetooth when connected`}</option>
+            <option value='hardware'>{t`Built-in scale`}</option>
+            <option value='bluetooth'>{t`Bluetooth scale`}</option>
+          </Select>
+        )}
+      </Field>
+    </Section>
+  );
 }
 
 export function BluetoothTab() {
@@ -198,234 +209,135 @@ export function BluetoothTab() {
   const errorAddress = connectError?.address;
   const errorMessage = CONNECT_ERROR_MESSAGES[connectError?.reason];
   const scaleName =
-    (disconnected && (scaleModelName(disconnected.name) || disconnected.name)) || t`Scale`;
+    (disconnected && (scaleModelName(disconnected.name) || disconnected.name)) || t`The scale`;
+  const scanning = mode > 0 && isScanning;
 
   return (
-    <div className='space-y-4 sm:space-y-6'>
-      <Section title={t`Bluetooth Devices`}>
-        <div className='flex flex-col gap-4'>
-          <div className='border-base-content/5 flex flex-row items-center justify-between gap-4 border-b pb-4'>
-            <span className='text-base-content/75 text-sm'>
-              <Trans>Scan for nearby Bluetooth scales to connect them to AnitaMate.</Trans>
-            </span>
-            <button
-              type='button'
-              className='btn btn-primary btn-sm shrink-0'
-              onClick={onScan}
-              disabled={isScanning || mode === 0}
-            >
-              {mode > 0 && isScanning ? t`Scanning...` : t`Scan for Devices`}
-              {mode > 0 && isScanning && <Spinner size={4} className='ml-2' />}
-            </button>
-          </div>
-
-          {mode > 0 && connectError && (
-            <ScaleNotice
-              kind='error'
-              title={errorAddress ? t`Couldn't connect to ${errorAddress}` : t`Scan failed`}
-              message={errorMessage ? i18n._(errorMessage) : t`Connecting to the scale failed.`}
-              onDismiss={() => updateScaleState({ connectError: null })}
-            />
-          )}
-          {mode > 0 && disconnected && (
-            <ScaleNotice
-              kind='warning'
-              title={t`${scaleName} disconnected`}
-              message={t`AnitaMate reconnects automatically once the scale is switched on and in range.`}
-              onDismiss={() => updateScaleState({ disconnected: null })}
-            />
-          )}
-
-          <div className='w-full'>
-            {mode === 0 && (
-              <div className='border-base-content/8 bg-base-200/40 rounded-xl border py-12 text-center'>
-                <div className='flex flex-col items-center space-y-4'>
-                  <div>
-                    <h3 className='text-base-content text-lg font-medium'>
-                      <Trans>System in Standby</Trans>
-                    </h3>
-                    <p className='text-base-content/70 text-sm'>
-                      <Trans>Please wake up AnitaMate from Standby to use Bluetooth scales.</Trans>
-                    </p>
-                  </div>
-                </div>
-              </div>
-            )}
-            {mode > 0 &&
-              (loading ? (
-                <BluetoothTabSkeleton />
-              ) : (
-                <ScaleList
-                  isLoading={loading}
-                  isError={isError}
-                  isInfoError={isInfoError}
-                  scaleData={scaleData}
-                  connectingUuid={connectingUuid}
-                  forgettingUuid={forgettingUuid}
-                  onConnect={onConnect}
-                  onForget={onForget}
-                />
-              ))}
-            <div className='mt-4'>
-              <div className='alert alert-warning text-xs'>
-                <span>
-                  <Trans>
-                    Scales are automatically refreshed every 10 seconds. Use the scan button to
-                    discover new devices.
-                  </Trans>
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Section>
-    </div>
-  );
-}
-
-function ScaleNotice({ kind, title, message, onDismiss }) {
-  return (
-    <div
-      role='alert'
-      className={`alert ${kind === 'error' ? 'alert-error' : 'alert-warning'} flex justify-between`}
+    <Section
+      title={t`Bluetooth scales`}
+      help={t`Scan for scales near the machine to connect one. The list refreshes every 10 seconds.`}
     >
-      <div className='flex flex-col'>
-        <span className='font-semibold'>{title}</span>
-        <span className='text-sm'>{message}</span>
+      <div className='flex flex-wrap items-center gap-x-6 gap-y-3 py-4'>
+        <Pill onClick={onScan} disabled={isScanning || mode === 0}>
+          {scanning ? t`Scanning` : t`Scan`}
+        </Pill>
+        {scanning && <Caption role='status'>{t`Looking for scales nearby`}</Caption>}
       </div>
-      <button type='button' className='btn btn-ghost btn-sm' onClick={onDismiss}>
-        <Trans>Dismiss</Trans>
-      </button>
-    </div>
-  );
-}
 
-function ScaleList(props) {
-  const {
-    isLoading,
-    isError,
-    isInfoError,
-    scaleData,
-    connectingUuid,
-    forgettingUuid,
-    onConnect,
-    onForget,
-  } = props;
-  const { t } = useLingui();
-  if (isError || isInfoError) {
-    return (
-      <div className='alert alert-error'>
-        <span>
-          <Trans>Error loading devices. Please try again.</Trans>
-        </span>
-      </div>
-    );
-  }
-  if (isLoading) {
-    return <BluetoothTabSkeleton />;
-  }
-  return (
-    <>
-      {scaleData.length > 0 ? (
-        <div className='space-y-4'>
-          {scaleData.map(scale => {
-            const model = scaleModelName(scale.name);
-            return (
-              <div
-                key={scale.uuid}
-                className='border-base-content/10 bg-base-100 flex flex-col space-y-4 rounded-xl border p-4 shadow-sm md:flex-row md:items-center md:justify-between md:space-y-0'
-              >
-                <div className='flex items-center space-x-4'>
-                  <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
-                      scale.connected
-                        ? 'bg-success/20 text-success'
-                        : 'bg-base-200 text-base-content/50'
-                    }`}
-                  >
-                    <FontAwesomeIcon icon={faScaleBalanced} size='lg' />
-                  </div>
-                  <div>
-                    <h4 className='text-base-content font-bold'>
-                      {model || scale.name || (scale.saved ? t`Saved scale` : t`Unknown Scale`)}
-                      <span
-                        className={`ml-2 inline-block h-2 w-2 rounded-full ${
-                          scale.connected ? 'bg-success' : 'bg-base-content/20'
-                        }`}
-                      />
-                    </h4>
-                    {model && <p className='text-base-content/60 text-xs'>{scale.name}</p>}
-                    {scale.outOfRange && (
-                      <p className='text-base-content/60 text-xs'>
-                        <Trans>Not in range. Switch it on to reconnect.</Trans>
-                      </p>
-                    )}
-                    <p className='text-base-content/70 flex items-center space-x-2 text-sm'>
-                      <span className='font-mono text-xs'>{scale.uuid}</span>
-                      {scale.saved && !scale.connected && (
-                        <span className='badge badge-ghost badge-xs'>
-                          <Trans context='scale state'>Saved</Trans>
-                        </span>
-                      )}
-                      {scale.connected && scale.hasBattery && typeof scale.battery === 'number' && (
-                        <span
-                          className={`flex items-center gap-1 ${batteryColorClass(scale.battery)}`}
-                        >
-                          <FontAwesomeIcon icon={batteryIcon(scale.battery)} /> {scale.battery}%
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                </div>
-                <div className='flex w-full items-center gap-2 md:w-auto'>
-                  {scale.connected && (
-                    <div className='badge badge-success gap-2'>
-                      <Trans context='scale state'>Connected</Trans>
-                    </div>
-                  )}
-                  {!scale.connected && !scale.outOfRange && (
-                    <button
-                      type='button'
-                      className='btn btn-primary btn-sm flex-1 md:flex-none'
-                      onClick={() => onConnect(scale.uuid)}
-                      disabled={!!connectingUuid || !!forgettingUuid}
-                    >
-                      {connectingUuid === scale.uuid ? t`Connecting...` : t`Connect`}
-                      {connectingUuid === scale.uuid && <Spinner size={4} className='ml-2' />}
-                    </button>
-                  )}
-                  {scale.saved && (
-                    <button
-                      type='button'
-                      className={`btn btn-ghost btn-sm text-error ${scale.connected || scale.outOfRange ? 'ml-auto md:ml-0' : ''}`}
-                      onClick={() => onForget(scale.uuid)}
-                      disabled={!!forgettingUuid}
-                    >
-                      {forgettingUuid === scale.uuid ? t`Forgetting...` : t`Forget`}
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <div className='border-base-content/8 bg-base-200/40 rounded-xl border py-12 text-center'>
-          <div className='flex flex-col items-center space-y-4'>
-            <div className='text-base-content/30 text-6xl'>
-              <FontAwesomeIcon icon={faScaleBalanced} />
-            </div>
-            <div>
-              <h3 className='text-base-content text-lg font-medium'>
-                <Trans>No scales found</Trans>
-              </h3>
-              <p className='text-base-content/70 text-sm'>
-                <Trans>Click "Scan" to discover Bluetooth scales nearby</Trans>
-              </p>
-            </div>
-          </div>
+      {mode > 0 && connectError && (
+        <div className='flex flex-wrap items-baseline gap-x-[22px] gap-y-2 py-2'>
+          <InlineNotice tone='error'>
+            {errorAddress ? t`Could not connect to ${errorAddress}.` : t`The scan failed.`}{' '}
+            {errorMessage ? i18n._(errorMessage) : t`Connecting to the scale failed.`}
+          </InlineNotice>
+          <TextLink onClick={() => updateScaleState({ connectError: null })}>{t`Dismiss`}</TextLink>
         </div>
       )}
-    </>
+      {mode > 0 && disconnected && (
+        <div className='flex flex-wrap items-baseline gap-x-[22px] gap-y-2 py-2'>
+          <InlineNotice tone='warning'>
+            {t`${scaleName} disconnected.`}{' '}
+            {t`AnitaMate reconnects once the scale is switched on and in range.`}
+          </InlineNotice>
+          <TextLink onClick={() => updateScaleState({ disconnected: null })}>{t`Dismiss`}</TextLink>
+        </div>
+      )}
+
+      {mode === 0 ? (
+        <EmptyState title={t`AnitaMate is in standby`}>
+          <Trans>Wake it up to use Bluetooth scales.</Trans>
+        </EmptyState>
+      ) : loading && !scaleData.length ? (
+        <Loading />
+      ) : isError || isInfoError ? (
+        <ErrorState
+          title={t`The scales could not be loaded`}
+          action={<TextLink onClick={() => setKey(Date.now().valueOf())}>{t`Try again`}</TextLink>}
+        >
+          <Trans>Check the connection to the machine.</Trans>
+        </ErrorState>
+      ) : scaleData.length === 0 ? (
+        <EmptyState title={t`No scales found`}>
+          <Trans>Switch the scale on, keep it near the machine and scan.</Trans>
+        </EmptyState>
+      ) : (
+        <ul className='m-0 list-none p-0'>
+          {scaleData.map(scale => (
+            <li key={scale.uuid}>
+              <ScaleRow
+                scale={scale}
+                connectingUuid={connectingUuid}
+                forgettingUuid={forgettingUuid}
+                onConnect={onConnect}
+                onForget={onForget}
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </Section>
+  );
+}
+
+function ScaleRow({ scale, connectingUuid, forgettingUuid, onConnect, onForget }) {
+  const { t } = useLingui();
+  const model = scaleModelName(scale.name);
+  const name = model || scale.name || (scale.saved ? t`Saved scale` : t`Unknown scale`);
+  const battery =
+    scale.connected && scale.hasBattery && typeof scale.battery === 'number' ? scale.battery : null;
+  const state = scale.connected
+    ? t({ message: 'Connected', context: 'scale state' })
+    : scale.outOfRange
+      ? t`Not in range. Switch it on to reconnect.`
+      : scale.saved
+        ? t({ message: 'Saved', context: 'scale state' })
+        : null;
+  return (
+    <ListRow
+      align='start'
+      trailing={
+        <Links className='justify-end pt-1'>
+          {!scale.connected && !scale.outOfRange && (
+            <TextLink
+              tone='ink'
+              onClick={() => onConnect(scale.uuid)}
+              disabled={!!connectingUuid || !!forgettingUuid}
+            >
+              {connectingUuid === scale.uuid ? t`Connecting` : t`Connect`}
+            </TextLink>
+          )}
+          {scale.saved && (
+            <TextLink tone='rust' onClick={() => onForget(scale.uuid)} disabled={!!forgettingUuid}>
+              {forgettingUuid === scale.uuid ? t`Forgetting` : t`Forget`}
+            </TextLink>
+          )}
+        </Links>
+      }
+    >
+      <span className='flex items-center gap-2'>
+        {scale.connected && (
+          <span
+            className='bg-sage inline-block h-[7px] w-[7px] flex-none rounded-full'
+            aria-hidden='true'
+          />
+        )}
+        <span className='font-display text-ink truncate text-[21px] leading-[1.2]'>{name}</span>
+      </span>
+      <span className='text-caption text-roast mt-1 block font-medium break-all'>
+        {model ? scale.name : scale.uuid}
+      </span>
+      {(state || battery !== null) && (
+        <span className='text-caption text-roast mt-1 flex flex-wrap items-center gap-x-3'>
+          {state && <span>{state}</span>}
+          {battery !== null && (
+            <span className='inline-flex items-center gap-1'>
+              {battery <= 9 && <Glyph name='alert' size={16} className='text-rust' />}
+              <span className='sr-only'>{t`Battery`}</span>
+              <Numeral value={battery} unit='%' className='text-figure-sm text-ink' />
+            </span>
+          )}
+        </span>
+      )}
+    </ListRow>
   );
 }
