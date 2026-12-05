@@ -13,6 +13,9 @@
 #include <esp32-hal-psram.h>
 #include <utility>
 #include <version.h>
+#ifdef ANITA_ANIM_BENCH
+#include "bench/AnimBench.h"
+#endif
 
 using anita::ScreenId;
 using anita::SideScale;
@@ -46,6 +49,11 @@ bool pointerPressed() {
 
 AnitaUI::AnitaUI(Controller *controller, Driver *driver, PluginManager *pluginManager)
     : panelDriver(driver), controller(controller), pluginManager(pluginManager) {
+#ifdef ANITA_ANIM_BENCH
+    // env:display-anim-bench: the animation benchmark owns the panel instead of the UI's render task.
+    taskHandle = anita::bench::start(panelDriver, controller->getSettings().getMainBrightness());
+    return;
+#endif
     setupPanel();
     xTaskCreatePinnedToCore(loopTask, "AnitaUI::loop", configMINIMAL_STACK_SIZE * 6, this, 1, &taskHandle, 1);
 }

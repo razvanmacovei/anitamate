@@ -37,7 +37,9 @@ section:first-of-type{margin-top:0}
   box-shadow:0 30px 60px -28px rgba(0,0,0,.55),inset 0 1px 1px rgba(255,255,255,.12),inset 0 -2px 6px rgba(0,0,0,.6)}
 .disc{position:relative;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#6A3018;box-shadow:0 0 0 2px #050505}
 .disc svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-#asvg{pointer-events:none}
+#asvg,#fx{pointer-events:none}
+#fx{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity 200ms var(--eo)}
+#fx.enter{animation:enter 150ms var(--eo)}
 .dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 400ms ease}
 .dim.on{opacity:.55}
 .cwrap{position:absolute;inset:0}
@@ -56,6 +58,12 @@ section:first-of-type{margin-top:0}
   .slideL,.slideR{animation:fade 150ms linear}
   @keyframes fade{from{opacity:0}}
 }
+.animpick{max-width:640px;margin:6px auto 0;text-align:center}
+.animpick h3{margin-top:22px}
+.fps{margin:12px auto 0;max-width:60ch;color:var(--ink);font-size:15px}
+.fps b{font-weight:700}
+.fps span{color:var(--soft)}
+.animpick .cap{margin-top:8px}
 .cap{color:var(--faint);font-size:14px;text-align:center;margin:14px auto 0;max-width:60ch}
 .under{max-width:760px;margin:18px auto 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
@@ -124,27 +132,16 @@ footer{margin-top:64px;color:var(--faint);font-size:14px;text-align:center}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
   <radialGradient id="gGround" cx="50%" cy="46%" r="58%"><stop offset="0" stop-color="#8C4A2C"/><stop offset=".6" stop-color="#84432A"/><stop offset="1" stop-color="#6A3018"/></radialGradient>
-  <linearGradient id="gSaucer" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf9"/><stop offset=".55" stop-color="#f6efe5"/><stop offset="1" stop-color="#e6dacb"/></linearGradient>
-  <radialGradient id="gSaucerVig" cx=".5" cy=".5" r=".5"><stop offset=".69" stop-color="#785A3C" stop-opacity=".12"/><stop offset=".80" stop-color="#785A3C" stop-opacity="0"/><stop offset=".975" stop-color="#ffffff" stop-opacity="0"/><stop offset="1" stop-color="#ffffff" stop-opacity=".7"/></radialGradient>
-  <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffefb"/><stop offset=".6" stop-color="#f2eadf"/><stop offset="1" stop-color="#dccebc"/></linearGradient>
-  <radialGradient id="gBowl" cx=".56" cy=".57" r=".625" fx=".66" fy=".67"><stop offset="0" stop-color="#fdfaf5"/><stop offset=".35" stop-color="#f3ece2"/><stop offset=".7" stop-color="#e2d6c7"/><stop offset="1" stop-color="#c9b9a5"/></radialGradient>
-  <radialGradient id="gBowlEdge" cx=".5" cy=".5" r=".5"><stop offset=".55" stop-color="#543C28" stop-opacity="0"/><stop offset=".89" stop-color="#543C28" stop-opacity=".06"/><stop offset="1" stop-color="#543C28" stop-opacity=".2"/></radialGradient>
-  <radialGradient id="gPoolEdge" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ECBE80" stop-opacity=".12"/><stop offset=".5" stop-color="#ECBE80" stop-opacity="0"/><stop offset=".82" stop-color="#4A1E08" stop-opacity=".18"/><stop offset=".94" stop-color="#461C06" stop-opacity=".42"/><stop offset=".975" stop-color="#D6A062" stop-opacity=".45"/><stop offset="1" stop-color="#E8BA80" stop-opacity=".7"/></radialGradient>
-  <linearGradient id="gPoolShade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1C0A02" stop-opacity=".38"/><stop offset=".4" stop-color="#1C0A02" stop-opacity="0"/><stop offset=".85" stop-color="#FFE4BE" stop-opacity="0"/><stop offset="1" stop-color="#FFE4BE" stop-opacity=".1"/></linearGradient>
-  <radialGradient id="gGloss" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6E8" stop-opacity=".26"/><stop offset=".6" stop-color="#FFF6E8" stop-opacity=".07"/><stop offset="1" stop-color="#FFF6E8" stop-opacity="0"/></radialGradient>
   <radialGradient id="gBeans" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#6B3A1E"/><stop offset=".6" stop-color="#3B1D0E"/><stop offset="1" stop-color="#1F0F07"/></radialGradient>
   <linearGradient id="gBean" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9A5A30"/><stop offset=".55" stop-color="#5E2F15"/><stop offset="1" stop-color="#2E150A"/></linearGradient>
   <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8D38A" stop-opacity=".28"/><stop offset="1" stop-color="#F8D38A" stop-opacity="0"/></linearGradient>
-  <filter id="fSaucer" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="4" dy="7" stdDeviation="7" flood-color="#2A0F04" flood-opacity=".45"/></filter>
-  <filter id="fCup" x="-30%" y="-30%" width="170%" height="170%"><feDropShadow dx="4" dy="7" stdDeviation="6" flood-color="#3C2618" flood-opacity=".3"/></filter>
-  <image id="imgCrema" width="152" height="152" href="" preserveAspectRatio="none"/>
   <image id="imgGrain" width="480" height="480" href="" preserveAspectRatio="none"/>
 </defs></svg>
 
 <div class="wrap">
 <header>
   <h1>AnitaMate, ecranul v2</h1>
-  <p class="lede">Ecranul rotund de 480 px al Lelit Anita, refăcut după feedback-ul tău: câmpul de culoare cupru de la Meraki cu scris crem, butoane mari care spun ce fac, și ceașca din Crema care se umple în timpul shot-ului. Textele de pe aparat rămân în engleză, ca acum.</p>
+  <p class="lede">Ecranul rotund de 480 px al Lelit Anita, refăcut după feedback-ul tău: câmpul de culoare cupru de la Meraki cu scris crem, butoane mari care spun ce fac, și, în timpul shot-ului, o animație din cercuri crem pe tot ecranul. Textele de pe aparat rămân în engleză, ca acum.</p>
   <div class="theme" role="group" aria-label="Tema paginii">
     <button class="chip" data-theme-set="auto" aria-pressed="true">Auto</button>
     <button class="chip" data-theme-set="light" aria-pressed="false">Luminos</button>
@@ -158,6 +155,7 @@ footer{margin-top:64px;color:var(--faint);font-size:14px;text-align:center}
   <div class="device" id="device">
     <div class="bezel"><div class="disc" id="disc">
       <svg id="gsvg" viewBox="0 0 480 480" aria-hidden="true"><circle cx="240" cy="240" r="240" fill="url(#gGround)"/><use href="#imgGrain" opacity=".07"/></svg>
+      <canvas id="fx" width="960" height="960" aria-hidden="true"></canvas>
       <div class="cwrap" id="cwrap"><svg id="csvg" class="scr" viewBox="0 0 480 480" role="img" aria-label="Machine screen" lang="en"></svg></div>
       <svg id="asvg" viewBox="0 0 480 480" aria-hidden="true"></svg>
       <div class="dim" id="dim"></div>
@@ -165,6 +163,17 @@ footer{margin-top:64px;color:var(--faint);font-size:14px;text-align:center}
   </div>
   <p class="cap" id="sizeCap">Mărit ca să fie ușor de citit. Butonul „Mărime reală” îl aduce la aproximativ 53 mm, cât are panoul de 2,1 inch (depinde puțin de ecranul tău).</p>
   <div class="chips" style="margin-top:12px"><button class="chip" id="realSize" aria-pressed="false">Mărime reală</button></div>
+  <div class="animpick">
+    <h3 id="animT">Animația din timpul shot-ului</h3>
+    <div class="chips" id="animPick" role="group" aria-labelledby="animT">
+      <button class="chip" data-anim="bloom" aria-pressed="true">Bloom</button>
+      <button class="chip" data-anim="ripples" aria-pressed="false">Ripples</button>
+      <button class="chip" data-anim="orbit" aria-pressed="false">Orbit</button>
+    </div>
+    <p class="fps" id="animFps" aria-live="polite"></p>
+    <p class="cap" id="animHow"></p>
+    <div class="chips" style="margin-top:10px"><button class="chip" id="animShot">Vezi un shot cu ea</button><button class="chip" id="animWin">Sari la 27 s</button></div>
+  </div>
   <div class="howto" aria-live="polite"><b id="howT">Standby</b><ul id="howL"></ul></div>
   <div class="under">
     <h3>Deschide un ecran</h3>
@@ -185,7 +194,7 @@ footer{margin-top:64px;color:var(--faint);font-size:14px;text-align:center}
       <button class="chip" id="swSteam">Comutator steam</button>
       <button class="chip" id="speed" aria-pressed="false">Redare rapidă</button>
     </div>
-    <p class="cap">Simulatorul desenează ceașca la 10 cadre pe secundă, cât va avea și aparatul, ca să vezi mișcarea reală, nu una mai fină decât poate face placa.</p>
+    <p class="cap">Simulatorul redesenează cercurile exact cât de des poate placa (Bloom și Ripples de 4 ori pe secundă, Orbit de 5 ori), ca să vezi mișcarea reală, nu una mai fină decât poate face aparatul. Cifrele și arcele merg la 10 cadre pe secundă.</p>
   </div>
 </section>
 
@@ -193,6 +202,27 @@ footer{margin-top:64px;color:var(--faint);font-size:14px;text-align:center}
   <div class="ro">
     <h2 id="roT">Ce am înțeles din mesajul tău</h2>
     <p class="lede">Fiecare cerere a ta, cuvânt cu cuvânt, și ce face designul pentru ea.</p>
+    <h3>După ultimul tău mesaj: cercurile în locul ceștii</h3>
+    <ul>
+      <li><q>nu îmi place, ce ii cu cana asta în mijloc? trebuie o animație cu cercuri albe cum ii la Meraki dar ceva frumos, care să vină peste tot UI</q><br>Am scos ceașca văzută de sus de pe toate ecranele shot-ului: Brewing, Done, shot-ul fără cântar, cântarul pierdut și graficul. În locul ei, pe tot discul, în spatele textului, stă o animație din cercuri crem translucide, ca la Meraki. Nu e floarea lor: am făcut trei variante ale noastre și le poți compara live, cu butoanele „Animația din timpul shot-ului” de sub simulator.</li>
+      <li>Toate trei spun, fără nicio etichetă, cât de aproape e greutatea de țintă și unde ești față de fereastra de timp (25 până la 32 s la Classic). Restul ecranului a rămas cum era: cifrele mari „27 s | 31.0 g”, Stop, arcele subțiri din stânga și din dreapta, numele fazei cu iconița Bluetooth. Ca textul să rămână citeț, cercurile se estompează în spatele cifrelor și al rândului de sus; pe Bloom și Orbit am măsurat contrastul în cel mai luminos moment: cifrele mari rămân peste 3:1, de obicei în jur de 5:1.</li>
+      <li>Graficul se deschide la fel: swipe la stânga sau atingi animația. Pe grafic, animația continuă foarte stinsă în spate, ca liniile să se citească bine.</li>
+    </ul>
+    <h3>Cum arată progresul în fiecare variantă</h3>
+    <ul>
+      <li><b>Bloom</b> (recomandarea mea). Șapte cercuri mari formează o floare. La 0 g e un mugur strâns în centru, iar conturul subțire al florii deschise se vede deja pe tot ecranul, ca o promisiune. Pe măsură ce curg gramele, petalele se deschid; ating marginea ecranului exact la greutatea țintă și abia atunci se aliniază perfect. Arcul scurt de sus e fereastra de timp: se umple până se deschide fereastra, e verde în ea, roșu după. Se rotește foarte încet (36° pe tot shot-ul) și se oprește lin după Stop. Pe aparat: 8 fps, fluid, fără cadre întârziate, cel mult 46% din procesor și doar în ultimele secunde.</li>
+      <li><b>Ripples</b>. Apa văzută de sus: la fiecare picătură pornește din centru o undă care trece dincolo de margine, mai dese când curge mai repede. Balta luminoasă din mijloc crește după grame și atinge inelul subțire la greutatea țintă. Pe același inel merge ceasul: banda verde e fereastra, roșul e prea târziu. Pe aparat: 8 fps, dar doar cu 4 unde odată, și ține procesorul ocupat (48%) pe tot shot-ul, de la prima secundă.</li>
+      <li><b>Orbit</b>. Trei rozete de cercuri (3, 5 și 7) se rotesc cu viteze și în sensuri diferite, mai repede când curge mai mult. Floarea se întinde după grame și umple ecranul la țintă. Culoarea spune timpul: crem înainte de fereastră, miere în ea, chihlimbar după. Pe aparat e cea mai grea: 5 fps cu toate cercurile, la limită; fluid doar cu 8 cercuri, care nu mai umplu ecranul.</li>
+    </ul>
+    <h3>Același limbaj pe tot ecranul</h3>
+    <ul class="pts">
+      <li>Standby: aceeași floare, nemișcată și foarte stinsă, în spatele ceasului. Pe aparat e desenată direct în imaginea de fundal, deci nu costă nimic.</li>
+      <li>Home și Brew, cât se încălzește boilerul (și cât așteaptă „Start at 93 °C”): un mugur care respiră încet, o dată la 4 secunde, și crește odată cu temperatura. Când boilerul e gata, mugurul dispare și ecranul rămâne curat pentru butoane.</li>
+      <li>Done: floarea rămâne deschisă și se oprește lin; nu se mai mișcă nimic până la „Next shot”.</li>
+      <li>Mișcare redusă: dacă telefonul sau calculatorul tău cere mai puțină mișcare, cercurile nu se mai rotesc și nu mai respiră, doar cresc după grame. Pe aparat propun o setare „Calm screen” cu același efect.</li>
+      <li>Am măsurat toate trei pe placa ta reală (T-RGB, cu Wi-Fi și cântarul conectate). Desenate cum erau în schiță, niciuna nu ținea 10 cadre pe secundă, pentru că memoria plăcii e lentă. Cifrele de mai sus sunt cu setările care merg; simulatorul le arată exact la ritmul acela.</li>
+    </ul>
+    <h3>Mesajele de dinainte</h3>
     <ul>
       <li><q>nu îmi place că nu e totul centrat pe mijloc, pagina asta trebuie să fie ok și pe mobile</q><br>Pagina asta e acum o singură coloană centrată: titlurile, simulatorul, butoanele de sub el, harta și textul de aici. Pe telefon (400 px) se strânge pe o coloană și săgețile din drum devin verticale, cu textul sub ele. Pagina de setări din interfața web (anitamate.local) se repară separat, în lucrul pe web; mai jos, la „Pagina web”, sunt capturile cu ea centrată pe desktop și pe o coloană pe telefon.</li>
       <li><q>pe ecran arată ok dar nu pot să zic că îmi place tare mult</q><br>Am refăcut fiecare ecran, nu doar culorile. Am pus pe hârtie fiecare ecran, l-am măsurat (contrast, distanțe între butoane, cât de aproape e de marginea rotundă) și am reparat ce nu ținea.</li>
@@ -200,9 +230,9 @@ footer{margin-top:64px;color:var(--faint);font-size:14px;text-align:center}
       <li><q>nu îmi place cum arată pagina de start, prea mică</q><br>Standby are ceasul de 120 px, starea în cuvinte de 28 și 24 px („Heater off”, „Boiler 41 °C”) și un singur cerc plin de 132 px: „Heat up”. Iconițele de sus sunt de 30 px, simetrice față de centru. O atingere în altă parte doar aprinde ecranul, nu mai pornește încălzirea (o cârpă udă pe ecran nu mai încălzește boilerul).</li>
       <li><q>să arate mai modern, dar în același stil artistic, simplu, clean</q><br>Cifre mari Fraunces Soft (ca în Crema), restul Nunito. Ce citești dintr-o privire are cel puțin 24 px, doar ecranele citite de aproape (Info, grafic) au 20 px. Fără cutii; cercuri și pastile subțiri crem.</li>
       <li><q>ușor de înțeles pentru user cum și ce trebuie să apese</q><br>Doar trei feluri de butoane: plin crem = acțiunea principală (unul pe ecran), contur crem = acțiune secundară, săgeți ‹ › = răsfoiești. Fiecare buton are un cuvânt. Înapoi e mereu sus, în cuvinte („‹ Home”). Între zonele de atingere sunt cel puțin 16 px, ca degetul ud să nu nimerească alt buton.</li>
-      <li><q>când se face cafea trebuie să fie animație cum e la aplicația Crema</q><br>Ceașca văzută de sus e acum mare (farfurioara are 248 px, aproape cât jumătate din ecran) și se umple după grame: bol neted, cerc punctat unde ajunge greutatea țintă, cafeaua începe ca o baltă mică rotundă în centru, primele picături sunt închise la culoare, crema se rotește încet într-o singură direcție. Pe farfurioară e cronometrul: neutru înainte de fereastra de timp, verde în ea, roșu după, iar punctul de pe el crește când intri în fereastră (nu depinzi doar de culoare). Timpul și greutatea stau mari sub ceașcă, niciodată peste cafea.</li>
+      <li><q>când se face cafea trebuie să fie animație cum e la aplicația Crema</q><br>Prima dată am răspuns cu ceașca din Crema, văzută de sus, care se umplea după grame. După mesajul tău următor am înlocuit-o cu animația din cercuri de mai sus; din Crema au rămas cifrele Fraunces Soft și ideea că animația arată greutatea și fereastra de timp, nu doar decorează.</li>
       <li><q>să poți să schimbi profilele pe care le ai din ecran</q><br>Pe Brew: ‹ › și swipe stânga-dreapta, profilele se rotesc în cerc, iar numele alunecă din partea în care ai tras. Pe Home: pastila cu numele profilului activ te duce direct în listă. Numele lungi se micșorează la 32 px, apoi primesc „…”, ca să nu atingă niciodată săgețile.</li>
-      <li><q>să vezi icon mic de bluetooth dacă cântarul e conectat sau nu</q><br>Sus, în dreapta, pe fiecare ecran: crem când e conectat, miere și pulsând când îl caută, tăiat când nu e. În timpul shot-ului stă lângă numele fazei. Îl atingi ca să cauți cântarul din nou („Find scale”). Dacă cântarul se pierde în timpul shot-ului, scrie „Scale lost”, greutatea devine o estimare („~31 g”) și shot-ul se oprește după timp, marcat pe cronometru.</li>
+      <li><q>să vezi icon mic de bluetooth dacă cântarul e conectat sau nu</q><br>Sus, în dreapta, pe fiecare ecran: crem când e conectat, miere și pulsând când îl caută, tăiat când nu e. În timpul shot-ului stă lângă numele fazei. Îl atingi ca să cauți cântarul din nou („Find scale”). Dacă cântarul se pierde în timpul shot-ului, scrie „Scale lost”, greutatea devine o estimare („~31 g”) și shot-ul se oprește după timp.</li>
       <li><q>din astea mici de UI ce contează</q><br>„Ready, 93 °C” când s-a încălzit; „Start at 93 °C” pornește singur shot-ul când e gata; Tare clipește chiar pe cifră; mesajele stau 3 s; „Saved. Undo” după ce salvezi; „Heater off. Tap to undo” după Sleep; aburul se oprește când ieși din Steam și Brew arată „Cooling to 93 °C”; Restart după supraîncălzire e activ abia sub 100 °C; avertizările se deschid cu o atingere.</li>
       <li><q>să faci și un artifact cu tot UI-ul și toate flow-urile</q><br>Pagina asta: simulatorul, toate cele 50 de stări, harta cu fiecare atingere, swipe, comutator și eveniment automat, plus capturile paginii web.</li>
       <li><q>Păstrat din v1</q><br>Arcele subțiri stânga (temperatură) și dreapta (presiune), fără etichete. În timp ce se încălzește, arcul stâng urcă în miere până la semnul țintei: asta e acum semnătura ecranului, în locul unui inel în jurul butonului.</li>
@@ -211,25 +241,26 @@ footer{margin-top:64px;color:var(--faint);font-size:14px;text-align:center}
     <ul class="pts">
       <li>Brew: Flush și Adjust stau acum în stânga și în dreapta cifrei mari, Start e singur jos. Greutatea de pe cântar e o pastilă „0.0 g, Tare”. Sub cifră scrie „18 g in, 30 s, 93 °C”, deci se vede că 36 g e ce iese din 18 g.</li>
       <li>Home: Brew e cercul mare plin, cu o ceașcă văzută de sus; Steam are acum o cană de lapte, nu o ceașcă de cafea. Sleep s-a mutat pe Info și are Undo.</li>
-      <li>Brewing: Stop e o pastilă plină cu cuvântul „Stop”. Fără puncte apăsabile lângă Stop; graficul se deschide cu swipe sau atingând ceașca.</li>
+      <li>Brewing: Stop e o pastilă plină cu cuvântul „Stop”. Fără puncte apăsabile lângă Stop; graficul se deschide cu swipe sau atingând animația.</li>
       <li>Done: „Next shot” e singurul buton; sus scrie verdictul cu un punct colorat („In the window, 1:2.0”).</li>
       <li>Adjust: „Use for this shot” (plin) și „Save to profile” (contur) sunt separate clar; după salvare ai Undo 5 s.</li>
       <li>„Before you brew” e acum opac și nu mai apare doar pentru că nu ai cântar. Dacă motivul e doar temperatura, butonul principal e „Start at 93 °C”.</li>
-      <li>Pe aparat: fără zoom la apăsare (pe placa asta ar înmuia textul), fără fade pe tot ecranul, ceașca desenată din imagini pregătite, crema rotită pas cu pas la 10 cadre pe secundă. Detaliile tehnice sunt în spec.</li>
+      <li>Pe aparat: fără zoom la apăsare (pe placa asta ar înmuia textul), fără fade pe tot ecranul; animația shot-ului e un singur obiect care se desenează rând cu rând, doar în zona care s-a schimbat. Detaliile tehnice sunt în spec.</li>
     </ul>
     <h3>Ce n-am preluat, și de ce</h3>
     <ul class="pts">
       <li>Un al doilea buton „Adjust” pe Done: jos, cercul e prea îngust pentru două pastile mari; Adjust e la o atingere, pe Brew.</li>
-      <li>Fereastra de timp desenată în verde și roșu plin pe farfurioară: arcul care trece prin ea în timpul shot-ului n-ar mai ieși în evidență. Fereastra e o bandă subțire (5 px, 85%), zona târzie la fel (80%), iar arcul care trece prin ele e gros (9 px) și plin, cu punctul care crește.</li>
+      <li>Floarea Meraki copiată (opt petale egale care trec prin centru): ai cerut cercuri ca la ei, dar ceva al nostru. Bloom are șapte petale în spirală care se aliniază abia la țintă, Ripples și Orbit nu seamănă deloc cu floarea lor.</li>
+      <li>Animația la 10 sau 60 de cadre pe secundă pe aparat: am măsurat-o pe placă și nu încape. Am ales ritmul la care merge fără sacadări, în loc să promit o mișcare pe care placa n-o poate face.</li>
       <li>Stop la y 448 și butoane de 116 px jos: ar ieși din zona sigură a ecranului rotund sau s-ar suprapune; am verificat fiecare poziție.</li>
     </ul>
     <h3>Decizii deschise pentru tine</h3>
     <ol>
+      <li><b>Animația din timpul shot-ului: Bloom (recomandarea mea), Ripples sau Orbit?</b> Bloom e cea mai aproape de ce ai cerut (cercuri crem care umplu tot ecranul, o floare care se rotește), arată ținta cel mai clar (petalele ating marginea exact la greutatea dorită) și e cea mai ușoară pentru placă: aproape nimic la început și nimic după Stop. Ripples ține procesorul ocupat tot shot-ul, iar Orbit nu e fluidă decât dacă scoatem cercuri.</li>
+      <li>O setare „Calm screen” pe aparat, în care cercurile nu se rotesc și nu respiră (doar cresc după grame)?</li>
       <li>„Heat up” duce direct la Brew (acum, 2 atingeri până la cafea) sau la Home?</li>
       <li>Fundal: gradient fin, imagine pre-dithered de 460 KB în flash (acum), sau culoare plată, fără cost?</li>
       <li>Cifrele: Fraunces Soft ca în Crema (acum) sau un sans modern, mai aproape de Meraki?</li>
-      <li>Farfurioara: porțelan crem ca în Crema (acum) sau doar linii crem pe cupru?</li>
-      <li>Rotirea cremei: o păstrăm doar dacă pe T-RGB rămâne lină la 10 cadre pe secundă; altfel o scoatem și ceașca doar se umple. E ok?</li>
       <li>Cântarul pierdut în timpul shot-ului: continuăm pe timp (acum) sau oprim imediat?</li>
       <li>Sleep doar pe Info (acum) sau și pe Home, cu Undo?</li>
       <li>Done se întoarce singur la Brew după 60 s. E bine timpul?</li>
@@ -276,6 +307,524 @@ footer{margin-top:64px;color:var(--faint);font-size:14px;text-align:center}
 <footer>Spec: docs/design/v2/spec.md. Prototip: docs/design/v2/prototype/index.html. Textele de pe aparat rămân în engleză.</footer>
 </div>
 
+<script>
+/* the three brewing fields, each a self-contained module (anim-*.js), inlined by build.py */
+const ANIM={bloom:{},ripples:{},orbit:{}};
+/* AnitaMate v2, brewing animation "Bloom".
+ *
+ * drawAnim(canvas, state) paints the bloom on a transparent 2D canvas that sits on
+ * top of the copper ground and under the v2 overlay (phase, pair, Stop, side arcs).
+ *
+ * state = {
+ *   t,            seconds since the shot started
+ *   grams,        cup weight (g)
+ *   target,       target weight (g)
+ *   windowStart,  time window start (s)
+ *   windowEnd,    time window end (s)
+ *   flow,         g/s (accepted for API parity, not drawn: the weight already carries it, a flow wobble would be noise)
+ *   phase,        'preinfusion' | 'ramp' | 'extraction' | 'drops' | 'done' (any other name = extraction)
+ *   tStop,        optional: time the shot was stopped (rotation eases out after it)
+ *   reduced,      optional: true for prefers-reduced-motion (no turn, no breathing)
+ *   fade,         optional: 0..1 overall opacity (demo loop only)
+ * }
+ *
+ * Reading it without labels:
+ *   - the bloom's outer edge is the weight: a closed bud at 0 g, the petals touch the
+ *     rim of the disc at the target weight, and the 7 petals line up into a perfectly
+ *     even rosette only at that moment (before it, they are slightly spiralled);
+ *   - the short arc at 12 o'clock is the time window: it fills from the centre outwards
+ *     until the window opens, is sage while the window is open and coral after it.
+ *
+ * Everything is flat-alpha circles and arcs, so the device can draw the exact same picture
+ * (see anim-bloom-lvgl.md). No gradients, no blur, no image rotation.
+ */
+(function (root) {
+  'use strict';
+
+  const BLOOM = {
+    N: 7,                 // petals
+    R_BUD: 64,            // outer reach of the closed bud (px)
+    R_OPEN: 240,          // outer reach at the target weight: the disc edge
+    GROW: 0.7,            // reach = bud + (open - bud) * p^GROW
+    K_BUD: 0.24,          // petal offset / petal radius when closed (tight)
+    K_OPEN: 0.74,         // ... when open (petals splay, centre stays covered by all 7)
+    FILL_A: 0.09,         // per-petal fill alpha (7 overlaps at the heart = 48 %)
+    EDGE_A: 0.16,         // per-petal edge line alpha
+    GHOST_A: 0.10,        // edge alpha of the faint full bloom drawn from the start (the destination)
+    EDGE_W: 1.5,          // edge line width (px)
+    TURN: 1.2,            // degrees per second (36 deg over a 30 s shot)
+    BREATH_T: 4.0,        // seconds per breath during pre-infusion
+    BREATH_A: 0.08,       // breath amplitude (fraction of bud reach)
+    SPIRAL_D: 0.50,       // closed bud: innermost petal sits at 50 % of the outer petal's offset
+    SPIRAL_R: 0.12,       // ... and is 12 % smaller
+    SPIRAL_A: 0.40,       // ... and turned 0.4 rad further
+    R_HEART: 84, HEART_P: 0.5, HEART_A: 0.06, // the heart: a small half-open rosette left at the centre
+    SCRIM: [[240, 362, 170, 58, 0.78], [240, 55, 140, 30, 0.7]], // cx, cy, rx, ry, strength: petals fade behind the pair and the top line
+    ARC_R: 228, ARC_HALF: 24, // time window arc at 12 o'clock: 246..294 deg
+    CREAM: '246,232,216', SAGE: '#CDE3B2', CORAL: '#FFC3B0',
+  };
+
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const smooth = (a, b, v) => { const x = clamp((v - a) / (b - a)); return x * x * (3 - 2 * x); };
+
+  /* Pure geometry, shared with the device model: returns the petal circles in a 480 px frame. */
+  function bloomGeometry(s) {
+    const B = BLOOM;
+    const p = clamp((s.grams || 0) / (s.target || 1));
+    // turn: constant while brewing, eases to a stop (tau 0.8 s) after the shot stops
+    let rot = 0;
+    if (!s.reduced) {
+      const w = B.TURN * Math.PI / 180;
+      if (s.tStop != null && s.t > s.tStop) rot = w * (s.tStop + 0.8 * (1 - Math.exp(-(s.t - s.tStop) / 0.8)));
+      else rot = w * s.t;
+    }
+    // breath: only while the puck soaks (no weight yet); it fades out as the first drops land
+    let breath = 0;
+    if (!s.reduced) {
+      const amp = B.BREATH_A * (1 - smooth(0, 0.05, p));
+      breath = amp * (0.5 - 0.5 * Math.cos(2 * Math.PI * s.t / B.BREATH_T));
+    }
+    // p^0.7: the first grams open the bud visibly, the last grams still move the edge ~1.2 px per 1 % of target
+    const reach = (B.R_BUD + (B.R_OPEN - B.R_BUD) * Math.pow(p, B.GROW)) * (1 + breath);
+    // the heart: the closed bud stays at the centre and turns the other way, slower, as the petals open around it
+    const heart = layout(B.HEART_P, B.R_HEART * (1 + breath), -0.6 * rot + Math.PI / B.N);
+    // the destination does not turn (so the device never has to redraw it for the turn alone) and fades in 8 steps
+    const ghostA = B.GHOST_A * Math.ceil((1 - p) * 8) / 8;
+    return { p, reach, rot, petals: layout(p, reach, rot), heart, ghost: layout(1, B.R_OPEN, 0), ghostA };
+  }
+  function layout(p, reach, rot) {
+    const B = BLOOM;
+    const k = B.K_BUD + (B.K_OPEN - B.K_BUD) * p;
+    const r = reach / (1 + k), d = k * r;
+    const u = Math.pow(1 - p, 1.5);          // how "closed" the bloom still is (1 = bud, 0 = open)
+    const petals = [];
+    for (let i = 0; i < B.N; i++) {
+      const f = i / (B.N - 1);
+      const di = d * (1 - u * f * B.SPIRAL_D);
+      const ri = r * (1 - u * f * B.SPIRAL_R);
+      const a = rot + i * 2 * Math.PI / B.N - Math.PI / 2 + u * f * B.SPIRAL_A;
+      petals.push({ x: 240 + di * Math.cos(a), y: 240 + di * Math.sin(a), r: ri });
+    }
+    return petals;
+  }
+
+  /* Time window arc: fraction filled and colour (0 = before, 1 = in, 2 = after the window). */
+  function windowArc(s) {
+    const tEff = s.tStop != null ? Math.min(s.t, s.tStop) : s.t;
+    const fill = clamp(tEff / (s.windowStart || 1));
+    const zone = tEff < s.windowStart ? 0 : tEff <= s.windowEnd ? 1 : 2;
+    return { fill, zone };
+  }
+
+  function drawAnim(el, s) {
+    const ctx = el.getContext('2d');
+    const k = el.width / 480;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, el.width, el.height);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    const B = BLOOM, g = bloomGeometry(s), fade = s.fade == null ? 1 : s.fade;
+    if (fade <= 0) return g;
+
+    // 1. petal fills: same colour, same alpha, so overlaps build up like 1 - (1 - a)^n
+    ctx.fillStyle = `rgba(${B.CREAM},${B.FILL_A * fade})`;
+    for (const c of g.petals) { ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 2 * Math.PI); ctx.fill(); }
+    ctx.fillStyle = `rgba(${B.CREAM},${B.HEART_A * fade * g.p})`;   // the heart appears as the petals leave it
+    for (const c of g.heart) { ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 2 * Math.PI); ctx.fill(); }
+    // 2. petal edges on top: the fine line work that makes it read as a drawn rosette
+    ctx.strokeStyle = `rgba(${B.CREAM},${B.EDGE_A * fade})`;
+    ctx.lineWidth = B.EDGE_W;
+    for (const c of g.petals) { ctx.beginPath(); ctx.arc(c.x, c.y, Math.max(0, c.r - B.EDGE_W / 2), 0, 2 * Math.PI); ctx.stroke(); }
+    ctx.strokeStyle = `rgba(${B.CREAM},${B.EDGE_A * 1.4 * fade * g.p})`;
+    for (const c of g.heart) { ctx.beginPath(); ctx.arc(c.x, c.y, Math.max(0, c.r - B.EDGE_W / 2), 0, 2 * Math.PI); ctx.stroke(); }
+
+    // 3. the destination: the full bloom as faint line work, so the whole disc is in play from the first second
+    ctx.strokeStyle = `rgba(${B.CREAM},${g.ghostA * fade})`;
+    ctx.lineWidth = 1.25;
+    if (g.ghostA > 0) for (const c of g.ghost) { ctx.beginPath(); ctx.arc(c.x, c.y, c.r - 0.625, 0, 2 * Math.PI); ctx.stroke(); }
+    // 4. scrim: the petals (not the ground) fade out softly behind the pair and the top line
+    ctx.globalCompositeOperation = 'destination-out';
+    for (const [cx, cy, rx, ry, a] of B.SCRIM) {
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(rx / ry, 1);
+      const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, ry);
+      gr.addColorStop(0, `rgba(0,0,0,${a})`); gr.addColorStop(0.55, `rgba(0,0,0,${a * 0.72})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, ry, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // 5. the time window arc at 12 o'clock
+    const w = windowArc(s), a0 = -90 - B.ARC_HALF, a1 = -90 + B.ARC_HALF, rad = a => a * Math.PI / 180;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(${B.CREAM},${0.22 * fade})`; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(240, 240, B.ARC_R, rad(a0), rad(a1)); ctx.stroke();
+    if (w.fill > 0.002) {
+      const h = B.ARC_HALF * w.fill;
+      ctx.globalAlpha = fade;
+      ctx.strokeStyle = w.zone === 0 ? `rgb(${B.CREAM})` : w.zone === 1 ? B.SAGE : B.CORAL;
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(240, 240, B.ARC_R, rad(-90 - h), rad(-90 + h)); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    return g;
+  }
+
+  root.BLOOM = BLOOM;
+  root.bloomGeometry = bloomGeometry;
+  root.drawAnim = drawAnim;
+})(ANIM.bloom);
+
+/* AnitaMate, brewing animation "Ripples".
+ *
+ *   drawAnim(el, state)
+ *     el     an <svg>, an SVG <g>, or a <canvas> (480 x 480 coordinate space)
+ *     state  { t, grams, target, windowStart, windowEnd, flow, phase, clock?, reduced? }
+ *            t shot seconds (freezes when the shot stops), grams on the scale, target grams, the time window in s,
+ *            flow in g/s (smoothed, as the device has it), phase name ('Preinfusion', 'Ramp',
+ *            'Extraction', 'Last drops', 'done'), clock = monotonic seconds that keep running after the
+ *            stop so the last rings can finish travelling (defaults to t), reduced = honour reduced motion.
+ *
+ * What it draws, back to front (the device builds exactly the same list, see anim-ripples-lvgl.md):
+ *   1. ripples: up to 8 translucent cream discs, each with a brighter crest, born on a drip rhythm
+ *      tied to flow, expanding from the centre past the rim of the disc and fading as they go.
+ *      Overlapping, they build soft terraces of light; wide ones drift off centre into crescents.
+ *   2. the pool: a translucent cream disc whose AREA follows grams / target (radius = Rt * sqrt),
+ *      with a bright rim; and the faint goal ring at Rt, where the pool must arrive.
+ *   3. a soft copper scrim under the numbers and Stop, so discs passing behind them go quiet.
+ *   4. the shot clock on the goal ring: a trace runs clockwise from 12 o'clock, the time window
+ *      is a sage segment, the late zone coral, a dot marks now.
+ *
+ * Births are kept per element (WeakMap) and placed at their exact sub-frame time, so a 10 fps
+ * caller and a 60 fps caller see the same rings in the same places; jumping in time re-seeds.
+ */
+(function (root) {
+  'use strict';
+  const CREAM = '#F6E8D8', SAGE = '#CDE3B2', CORAL = '#FFC3B0', COPPER = '#84432A';
+  const G = {
+    cx: 240, cy: 214,    /* pool centre: a little above the disc centre so the pool clears the numbers */
+    Rt: 112,             /* goal ring radius (pool at target weight) */
+    r0: 5,               /* a ripple is born this size */
+    Rmax: 272,           /* ... and dies here, past the rim of the 480 disc */
+    life: 4.6,           /* s from birth to death: about 58 px/s, 6 px per 10 fps step */
+    jit: 18,             /* each drop lands up to 18 px off centre: rings drift into soft crescents */
+    maxRipples: 8,
+    fill: 0.24,          /* disc opacity per ripple at full strength */
+    crest: 0.55,         /* crest line opacity per ripple at full strength */
+  };
+  const mem = new WeakMap();
+  const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  /* lowbias32, the same integer hash as the C++ code, so jitter and drop strength match the device */
+  const hash = i => {
+    let x = i >>> 0;
+    x = (x ^ (x >>> 16)) >>> 0; x = Math.imul(x, 0x7feb352d) >>> 0;
+    x = (x ^ (x >>> 15)) >>> 0; x = Math.imul(x, 0x846ca68b) >>> 0;
+    x = (x ^ (x >>> 16)) >>> 0;
+    return (x >>> 8) / 16777216;
+  };
+  const spanOf = s => Math.max(40, Math.ceil(s.windowEnd * 1.2 / 10) * 10);
+
+  /* drops per second. Before the first drip: a slow, faint heartbeat (the puck is soaking). */
+  function rate(s) {
+    if (s.phase === 'done') return 0;
+    if (s.grams < 0.3) return s.phase === 'Last drops' ? 0 : 1 / 2.2;
+    if (s.flow < 0.15) return 0;
+    return Math.min(2.2, 0.35 + 0.55 * s.flow);
+  }
+  function amp(s) { return s.grams < 0.3 ? 0.55 : 0.55 + 0.25 * clamp(s.flow / 2); }
+
+  function step(m, s) {
+    const r = rate(s);
+    let dt = m.t == null ? null : s.clock - m.t;
+    if (dt == null || dt < 0 || dt > 1.5) {
+      /* first call or a jump: seed as if the current rhythm had been running */
+      m.list = []; m.acc = 0.75; m.n = Math.floor(s.clock * 3); m.wasDone = s.phase === 'done';
+      if (r > 0) for (let k = 0; ; k++) {
+        const born = s.clock - (k + 0.25) / r;
+        if (born < Math.max(0, s.clock - G.life) ) break;
+        m.list.unshift({ born, amp: amp(s), i: m.n - k - 1 });
+      }
+      m.t = s.clock; return;
+    }
+    m.acc += r * dt;
+    while (m.acc >= 1) {
+      m.acc -= 1;
+      m.list.push({ born: s.clock - (r > 0 ? m.acc / r : 0), amp: amp(s) * (0.8 + 0.4 * hash(m.n + 51)), i: m.n++ });
+    }
+    /* the shot is over: one slow, wide ring leaves the pool's edge. Rare, so it may be a little special. */
+    if (s.phase === 'done' && !m.wasDone) {
+      m.list.push({ born: s.clock, amp: 0.9, i: m.n++, from: poolR(s), life: 3.6 });
+    }
+    m.wasDone = s.phase === 'done';
+    m.list = m.list.filter(p => s.clock - p.born < (p.life || G.life)).slice(-G.maxRipples);
+    m.t = s.clock;
+  }
+  const poolR = s => G.Rt * Math.sqrt(clamp(s.grams / s.target, 0, 1.12));
+
+  /* ---- display list: plain shapes, so SVG, canvas and LVGL draw the same thing ---- */
+  function build(s, m) {
+    const out = [];
+    /* 1. ripples */
+    if (!s.reduced) {
+      const rs = [];
+      for (const p of m.list) {
+        const age = s.clock - p.born, life = p.life || G.life, u = clamp(age / life);
+        if (age < 0) continue;
+        const r0 = p.from || G.r0, e = 1 - Math.pow(1 - u, 1.25), r = r0 + (G.Rmax - r0) * e;
+        const a = p.amp * Math.pow(1 - u, 0.8) * clamp(age / 0.3);
+        if (a < 0.012) continue;
+        /* small rings stay centred; the offset grows with the ring, so wide rings drift into crescents */
+        const j = G.jit * clamp(r / 200);
+        rs.push({ r, a, u, cx: G.cx + (hash(p.i) - 0.5) * 2 * j, cy: G.cy + (hash(p.i + 97) - 0.5) * 2 * j });
+      }
+      /* every ripple is a translucent cream disc with a brighter crest at its edge. Cream over cream
+         composites to 1 - prod(1 - a), which is exactly what the device's span renderer computes. */
+      rs.sort((x, y) => y.r - x.r);
+      for (const q of rs) out.push({ k: 'disc', cx: q.cx, cy: q.cy, r: q.r, c: CREAM, o: q.a * G.fill });
+      for (const q of rs) out.push({ k: 'ring', cx: q.cx, cy: q.cy, r: q.r, w: 1.6, c: CREAM, o: q.a * G.crest });
+    } else {
+      /* reduced motion: still rings, no travel. The pool and the clock carry the information. */
+      [150, 196, 242].forEach((r, j) => out.push({ k: 'ring', cx: G.cx, cy: G.cy, r, w: 1.4, c: CREAM, o: 0.12 - j * 0.03 }));
+    }
+    /* 2. the pool */
+    const rp = s.grams > 0.05 ? Math.max(6, poolR(s)) : 0;
+    if (rp > 0) {
+      out.push({ k: 'disc', cx: G.cx, cy: G.cy, r: rp, c: CREAM, o: s.phase === 'done' ? 0.2 : 0.14 });
+      out.push({ k: 'ring', cx: G.cx, cy: G.cy, r: rp - 1.25, w: 2.5, c: CREAM, o: 0.9 });
+    }
+    /* 2b. goal ring: where the pool must arrive */
+    out.push({ k: 'ring', cx: G.cx, cy: G.cy, r: G.Rt, w: 2, c: CREAM, o: 0.3 });
+    /* 3. scrim under the numbers and Stop (device: a 340 x 170 attenuation table applied inside the water renderer) */
+    out.push({ k: 'scrim', cx: 240, cy: 400, rx: 170, ry: 85, c: COPPER, o: 0.82 });
+    /* 4. the clock on the goal ring (device: three lv_arc and a dot, drawn above the water) */
+    const T = spanOf(s), ang = x => -90 + clamp(x / T) * 360;
+    const lo = s.windowStart, hi = s.windowEnd, late = Math.min(T - 0.05, hi + (hi - lo));
+    out.push({ k: 'arc', cx: G.cx, cy: G.cy, r: G.Rt, a0: ang(lo), a1: ang(hi), w: 4, c: SAGE, o: 0.55 });
+    out.push({ k: 'arc', cx: G.cx, cy: G.cy, r: G.Rt, a0: ang(hi), a1: ang(late), w: 4, c: CORAL, o: 0.4 });
+    const e = Math.min(s.t, T - 0.05);
+    if (e > 0) {
+      out.push({ k: 'arc', cx: G.cx, cy: G.cy, r: G.Rt, a0: ang(0), a1: ang(Math.min(e, lo)), w: 3, c: CREAM, o: 0.95 });
+      if (e > lo) out.push({ k: 'arc', cx: G.cx, cy: G.cy, r: G.Rt, a0: ang(lo), a1: ang(Math.min(e, hi)), w: 6, c: SAGE, o: 1 });
+      if (e > hi) out.push({ k: 'arc', cx: G.cx, cy: G.cy, r: G.Rt, a0: ang(hi), a1: ang(e), w: 6, c: CORAL, o: 1 });
+      const a = ang(e) * Math.PI / 180, col = e > hi ? CORAL : e > lo ? SAGE : CREAM;
+      out.push({ k: 'disc', cx: G.cx + G.Rt * Math.cos(a), cy: G.cy + G.Rt * Math.sin(a), r: 6.5, c: col, o: 1 });
+    }
+    return out;
+  }
+
+  /* ---- renderers ---- */
+  const f = n => n.toFixed(1);
+  function arcPath(cx, cy, r, a0, a1) {
+    if (a1 - a0 < 0.01) a1 = a0 + 0.01;
+    const p = a => [cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180)];
+    const [x0, y0] = p(a0), [x1, y1] = p(a1);
+    return `M${f(x0)} ${f(y0)}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${f(x1)} ${f(y1)}`;
+  }
+  function toSvg(list) {
+    let s = `<defs><radialGradient id="rpScrim"><stop offset="0" stop-color="${COPPER}" stop-opacity="1"/><stop offset=".55" stop-color="${COPPER}" stop-opacity=".85"/><stop offset="1" stop-color="${COPPER}" stop-opacity="0"/></radialGradient></defs>`;
+    for (const d of list) {
+      if (d.k === 'ring') s += `<circle cx="${f(d.cx)}" cy="${f(d.cy)}" r="${f(d.r)}" fill="none" stroke="${d.c}" stroke-opacity="${d.o.toFixed(3)}" stroke-width="${d.w.toFixed(2)}"/>`;
+      else if (d.k === 'disc') s += `<circle cx="${f(d.cx)}" cy="${f(d.cy)}" r="${f(d.r)}" fill="${d.c}" fill-opacity="${d.o.toFixed(3)}"/>`;
+      else if (d.k === 'arc') s += `<path d="${arcPath(d.cx, d.cy, d.r, d.a0, d.a1)}" fill="none" stroke="${d.c}" stroke-opacity="${d.o}" stroke-width="${d.w}" stroke-linecap="round"/>`;
+      else if (d.k === 'scrim') s += `<ellipse cx="${d.cx}" cy="${d.cy}" rx="${d.rx}" ry="${d.ry}" fill="url(#rpScrim)" opacity="${d.o}"/>`;
+    }
+    return s;
+  }
+  function toCanvas(cv, list) {
+    const c = cv.getContext('2d'), k = cv.width / 480;
+    c.setTransform(k, 0, 0, k, 0, 0); c.clearRect(0, 0, 480, 480);
+    for (const d of list) {
+      c.globalAlpha = d.o;
+      if (d.k === 'ring' || d.k === 'arc') {
+        c.beginPath();
+        if (d.k === 'ring') c.arc(d.cx, d.cy, d.r, 0, Math.PI * 2);
+        else c.arc(d.cx, d.cy, d.r, d.a0 * Math.PI / 180, d.a1 * Math.PI / 180);
+        c.strokeStyle = d.c; c.lineWidth = d.w; c.lineCap = 'round'; c.stroke();
+      } else if (d.k === 'disc') {
+        c.beginPath(); c.arc(d.cx, d.cy, d.r, 0, Math.PI * 2); c.fillStyle = d.c; c.fill();
+      } else if (d.k === 'scrim') {
+        /* attenuate the light already drawn (as the device does inside the water renderer), never paint copper:
+           a painted scrim shows as a darker ellipse over the radial ground */
+        c.save(); c.translate(d.cx, d.cy); c.scale(1, d.ry / d.rx); c.globalCompositeOperation = 'destination-out';
+        const g = c.createRadialGradient(0, 0, 0, 0, 0, d.rx);
+        g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.55, 'rgba(0,0,0,.85)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, d.rx, 0, Math.PI * 2); c.fill(); c.restore();
+      }
+    }
+    c.globalAlpha = 1;
+  }
+
+  function drawAnim(el, state) {
+    const s = Object.assign({ reduced: false, flow: 0, phase: 'Extraction' }, state);
+    if (s.clock == null) s.clock = s.t;
+    let m = mem.get(el); if (!m) { m = {}; mem.set(el, m); }
+    step(m, s);
+    const list = build(s, m);
+    if (el.getContext) toCanvas(el, list); else el.innerHTML = toSvg(list);
+    return list;
+  }
+  drawAnim.geometry = G;
+  root.drawAnim = drawAnim;
+  if (typeof module !== 'undefined' && module.exports) module.exports = drawAnim;
+})(ANIM.ripples);
+
+/* AnitaMate, Brewing field "Orbit" (crema swirl).
+ *
+ * drawAnim(canvas, state) paints the whole 480 x 480 disc: the copper ground plus
+ * fifteen translucent cream circles that orbit the field centre in three rosettes (3, 5, 7).
+ *
+ *   state = {
+ *     t,            shot time in s (frozen at the stop time once the pump stops)
+ *     grams,        current weight (or the volumetric estimate when the scale is lost)
+ *     target,       target weight, e.g. 36
+ *     windowStart,  e.g. 25
+ *     windowEnd,    e.g. 32
+ *     flow,         g/s, drives the orbit speed (0 = still)
+ *     phase,        'preinfusion' | 'ramp' | 'extraction' | 'drops' | 'done' | 'idle'
+ *     spin,         optional: accumulated orbit phase, integrated by the caller with spinRate();
+ *                   when absent, drawAnim integrates it per element on real time
+ *     reduced,      optional: true = no orbit, the field only follows the data
+ *     scrim,        optional: false to switch the reading scrims off (for comparison)
+ *   }
+ *
+ * What it tells, without labels:
+ *   weight -> the bloom's spread (envelope radius) and its opacity. At 0 g a small
+ *             bud in the empty centre; at the target the outer circles pass the rim,
+ *             so "the screen is full" means "the cup is at target".
+ *   window -> tint. Cream before the window, a clear step to light honey on entry,
+ *             deepening to full honey at the window end; after the end it turns amber.
+ *   flow   -> orbit speed. Still when nothing flows, slows to rest after Stop.
+ *
+ * The device renders the same picture with a scanline renderer (see anim-orbit-lvgl.md).
+ * Every constant below is shared with that recipe; keep them in sync.
+ */
+(function (root) {
+  'use strict';
+
+  var FIELD = { cx: 240, cy: 220, E0: 46, E1: 262 };          // bloom centre and envelope radius at 0 g and at target
+  var CREAM = [246, 232, 216], HONEY = [248, 211, 138], AMBER = [242, 184, 116];
+  var OMEGA = 0.17;                                               // rad per spin unit; spin advances 1 per second at full flow
+  // three rosettes of equal circles, evenly spaced, each turning at its own speed and direction
+  var FAM = [
+    { n: 3, d: 0.13, r: 0.34, a0: 0.00, w: 1.00, a: 1.00, br: 0.29 },  // inner, clockwise
+    { n: 5, d: 0.36, r: 0.36, a0: 0.63, w: -0.62, a: 0.90, br: 0.21 }, // middle, counter-clockwise
+    { n: 7, d: 0.64, r: 0.38, a0: 0.20, w: 0.40, a: 0.78, br: 0.16 }   // outer, clockwise and slowest
+  ];
+  // [family, start angle (rad)]; all geometry comes from the family
+  var CIRCLES = [];
+  FAM.forEach(function (f, i) { for (var j = 0; j < f.n; j++) CIRCLES.push([i, f.a0 + j * 2 * Math.PI / f.n]); });
+  // reading scrims: they thin the light behind the words, they never darken the copper.
+  // Separable: att(x, y) = k * g((x - cx) / rx) * g((y - cy) / ry), g = 1 inside the plateau |d| <= pl, then exp(-((|d| - pl) / sg)^2).
+  // The device keeps g as two 1-D tables per scrim (see anim-orbit-lvgl.md).
+  var SCRIMS = [
+    { cx: 240, cy: 362, rx: 300, ry: 120, k: 0.88, pl: 0.20, sg: 0.40 },  // the "27 s | 31.0 g" pair: soft lower cap
+    { cx: 240, cy: 50, rx: 300, ry: 100, k: 0.85, pl: 0.20, sg: 0.40 }    // phase name or verdict and scale glyph: soft upper cap
+  ];
+
+  var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
+  var smooth = function (x) { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  var mix = function (a, b, k) { return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k]; };
+
+  /* spin speed for a given flow; the caller integrates spin += dt * spinRate(state) */
+  function spinRate(st) {
+    var running = st.phase === 'preinfusion' || st.phase === 'ramp' || st.phase === 'extraction';
+    var f = clamp((st.flow || 0) / 2.2, 0, 1);
+    if (running) return 0.35 + 0.65 * f;
+    return (st.flow || 0) < 0.05 ? 0 : 0.65 * f;                  // after Stop it slows with the drips, then rests
+  }
+
+  /* the numbers the renderer needs; also used by the device recipe to check values */
+  function fieldModel(st) {
+    var p = clamp((st.grams || 0) / (st.target || 36), 0, 1);
+    var E = FIELD.E0 + (FIELD.E1 - FIELD.E0) * Math.pow(p, 0.9);
+    var ws = st.windowStart, we = st.windowEnd, t = st.t || 0;
+    var warm = t < ws ? 0 : 0.45 * smooth((t - ws) / 1.0) + 0.55 * clamp((t - ws) / (we - ws), 0, 1);
+    var late = t > we ? smooth((t - we) / 3) : 0;
+    var tint = mix(mix(CREAM, HONEY, warm), AMBER, late);
+    var alpha = (0.07 + 0.09 * p) * (1 + 0.15 * clamp(warm * 2, 0, 1));
+    var spin = st.reduced ? 0.6 : (st.spin != null ? st.spin : 0);
+    var list = CIRCLES.map(function (c) {
+      var fam = FAM[c[0]];
+      var ang = c[1] + fam.w * OMEGA * spin;
+      var breath = st.reduced ? 1 : 1 + 0.05 * Math.sin(fam.br * spin + c[0] * 2.1);   // the whole rosette breathes, symmetry kept
+      var d = fam.d * E * breath, r = fam.r * E;
+      return { x: FIELD.cx + d * Math.cos(ang), y: FIELD.cy + d * Math.sin(ang), r: r, a: alpha * fam.a };
+    });
+    return { p: p, E: E, tint: tint, alpha: alpha, warm: warm, late: late, circles: list };
+  }
+
+  /* ground: the v2 copper radial (centre 240,221, r 278) with 7 % grain, cached per size */
+  var groundCache = {};
+  function ground(px) {
+    if (groundCache[px]) return groundCache[px];
+    var cv = document.createElement('canvas'); cv.width = cv.height = px;
+    var g = cv.getContext('2d'), k = px / 480;
+    var rg = g.createRadialGradient(240 * k, 221 * k, 0, 240 * k, 221 * k, 278 * k);
+    rg.addColorStop(0, '#8C4A2C'); rg.addColorStop(0.6, '#84432A'); rg.addColorStop(1, '#6A3018');
+    g.fillStyle = rg; g.fillRect(0, 0, px, px);
+    var n = 240, gc = document.createElement('canvas'); gc.width = gc.height = n;
+    var gx = gc.getContext('2d'), img = gx.createImageData(n, n), d = img.data, seed = 7;
+    for (var i = 0; i < n * n; i++) {
+      seed = (seed * 16807) % 2147483647; var v = seed / 2147483647, o = i * 4;
+      if (v > 0.5) { d[o] = 255; d[o + 1] = 236; d[o + 2] = 214; } else { d[o] = 40; d[o + 1] = 14; d[o + 2] = 4; }
+      d[o + 3] = Math.floor(Math.abs(v - 0.5) * 2 * 255);
+    }
+    gx.putImageData(img, 0, 0);
+    g.globalAlpha = 0.07; g.imageSmoothingEnabled = false; g.drawImage(gc, 0, 0, px, px); g.globalAlpha = 1;
+    return (groundCache[px] = cv);
+  }
+
+  function g1(d, sc) { d = Math.abs(d); if (d <= sc.pl) return 1; var u = (d - sc.pl) / sc.sg; return Math.exp(-u * u); }
+  /* multiply the light layer's alpha by 1 - att, pixel by pixel, exactly as the device does */
+  function applyScrim(l, sc, k, px) {
+    var x0 = Math.max(0, Math.floor((sc.cx - sc.rx) * k)), x1 = Math.min(px, Math.ceil((sc.cx + sc.rx) * k));
+    var y0 = Math.max(0, Math.floor((sc.cy - sc.ry) * k)), y1 = Math.min(px, Math.ceil((sc.cy + sc.ry) * k));
+    var w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) return;
+    var img = l.getImageData(x0, y0, w, h), d = img.data, gx = new Float32Array(w), i, x, y;
+    for (x = 0; x < w; x++) gx[x] = g1(((x0 + x + 0.5) / k - sc.cx) / sc.rx, sc);
+    for (y = 0; y < h; y++) {
+      var gy = sc.k * g1(((y0 + y + 0.5) / k - sc.cy) / sc.ry, sc); if (gy <= 0) continue;
+      for (x = 0, i = y * w * 4 + 3; x < w; x++, i += 4) d[i] = d[i] * (1 - gy * gx[x]);
+    }
+    l.putImageData(img, x0, y0);
+  }
+
+  function drawAnim(el, st) {
+    var px = el.width, k = px / 480, ctx = el.getContext('2d');
+    if (st.spin == null && !st.reduced) {                         // no caller integration: integrate per element, on real time
+      var now = (typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000, o = el.__orbitSpin;
+      if (!o || (st.t || 0) < o.t - 0.5) o = el.__orbitSpin = { spin: 0, at: now, t: st.t || 0 };   // a new shot restarts the orbit
+      o.spin += Math.min(0.25, Math.max(0, now - o.at)) * spinRate(st); o.at = now; o.t = st.t || 0;
+      st = Object.assign({}, st, { spin: o.spin });
+    }
+    var m = fieldModel(st), col = m.tint.map(Math.round).join(',');
+    var L = el.__orbitLayer;
+    if (!L || L.width !== px) { L = el.__orbitLayer = document.createElement('canvas'); L.width = L.height = px; }
+    var l = L.getContext('2d', { willReadFrequently: true });
+    l.setTransform(1, 0, 0, 1, 0, 0); l.globalCompositeOperation = 'source-over'; l.clearRect(0, 0, px, px);
+    l.setTransform(k, 0, 0, k, 0, 0);
+    // fills: same colour everywhere, so source-over gives 1 - prod(1 - a_i), as on the device
+    m.circles.forEach(function (c) {
+      l.beginPath(); l.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+      l.fillStyle = 'rgba(' + col + ',' + c.a.toFixed(4) + ')'; l.fill();
+    });
+    // a fine rim on every circle, so the overlaps read as lenses
+    l.lineWidth = 1.4;
+    m.circles.forEach(function (c) {
+      l.beginPath(); l.arc(c.x, c.y, c.r - 0.7, 0, Math.PI * 2);
+      l.strokeStyle = 'rgba(' + col + ',' + Math.min(1, c.a * 1.6).toFixed(4) + ')'; l.stroke();
+    });
+    if (st.scrim !== false) SCRIMS.forEach(function (sc) { applyScrim(l, sc, k, px); });
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(ground(px), 0, 0);
+    ctx.drawImage(L, 0, 0);
+    return m;
+  }
+
+  drawAnim.spinRate = spinRate;
+  drawAnim.model = fieldModel;
+  drawAnim.constants = { FIELD: FIELD, CIRCLES: CIRCLES, FAM: FAM, OMEGA: OMEGA, SCRIMS: SCRIMS, CREAM: CREAM, HONEY: HONEY, AMBER: AMBER };
+  root.drawAnim = drawAnim;
+})(ANIM.orbit);
+
+</script>
 <script>
 {
 const QR={"web":["1111111010011010001111111","1000001000111010001000001","1011101010110110001011101","1011101001110111001011101","1011101001001010101011101","1000001010001110101000001","1111111010101010101111111","0000000000000010100000000","1010001100010001100100101","0101110110101001101101011","1111011011110011110101101","1110110101110010110111000","1000011000001001001100001","0011100110001001111100011","1101001101001111001011101","0010110011011010000000000","1101011110000001111110010","0000000011100100100010101","1111111010010100101011001","1000001001000001100010011","1011101000011011111111001","1011101001101101010011110","1011101011101000010010011","1000001000011010100110000","1111111011001110101001001"],"ap":["11111110001010011011101111111","10000010011100000010101000001","10111010110010101000101011101","10111010100010001101001011101","10111010111001110000101011101","10000010110001111000101000001","11111110101010101010101111111","00000000110111010010000000000","10111110001010110100001111100","10000100111110011011101110110","01011111110000000000010101000","10001101101010101000101010011","00010010110110000110110101100","01000100110001110111101110110","10010011011101111000111110100","00111100110011000000001011000","11110010000010101001000001011","11100001110010000001100111010","10001011110000011110010010000","10100101001110100001101010001","10000111011010001101111111100","00000000101101100010100010100","11111110001011110001101010100","10000010101111010001100011000","10111010101010111100111110110","10111010111100001001010101111","10111010101111011000001110110","10000010000110011010011101010","11111110110101011101011100100"]};
@@ -408,7 +957,7 @@ PROFS.forEach(pr=>{let lo=.2,hi=9;for(let i=0;i<26;i++){pr.k=(lo+hi)/2;const sh=
 function base(){return{scr:'standby',over:null,clock:'7:42',wifi:'on',scale:'on',batt:72,grinder:false,waterLow:false,
   temp:93,heater:true,press:0,prof:0,pick:0,pickFrom:'brew',adj:null,ovr:null,shot:null,chart:false,queued:false,
   steam:{on:false,set:135},water:{on:false,set:90,t:0},grind:{mode:'weight',w:18,s:12.5,on:false,cur:0},
-  err:'hot',linkT:0,ota:.4,tune:.62,scaleW:0,msg:null,flush:0,rot:0,slide:null,doneAt:0,live:false,thumb:false,
+  err:'hot',linkT:0,ota:.4,tune:.62,scaleW:0,msg:null,flush:0,fxT:0,fxSpin:0,slide:null,doneAt:0,live:false,thumb:false,
   dim:false,standbyAt:0,tareAt:-1e9,searchAt:0,undo:null,wasWarm:false}}
 let S=base();S.live=true;
 const PR=st=>st.ovr?Object.assign({},PROFS[st.prof],st.ovr):PROFS[st.prof];
@@ -534,51 +1083,86 @@ function sideArcs(st){
   return s+'</g>';
 }
 
-/* ---------- the cup (Crema, adapted): saucer 248 px ---------- */
-const CUP={cx:240,cy:202,Rs:124};
-function rOfFactory(pr,Ri){
-  const cap=pr.yield/.266,pud=4;
-  return w=>{if(w<=0)return 0;const q=Math.min(1,w/cap);let lo=0,hi=1;for(let i=0;i<22;i++){const h=(lo+hi)/2;(h*h*(3-h)/2<q)?lo=h:hi=h}
-    const h=(lo+hi)/2,r=Math.sqrt(Math.max(0,2*h-h*h))*Ri;return w<pud?r*Math.pow(w/pud,.35):r};
+/* ---------- the brewing field (replaces the cup): three variants, the owner picks one ----------
+   Each variant is drawn on one transparent canvas between the ground and the content, full screen.
+   ms = how often the field is redrawn, the cadence measured on the T-RGB for that variant (the numbers and
+   arcs above it stay on the 100 ms tick). fps/how = the Romanian lines under the picker. */
+const FX={
+  bloom:{name:'Bloom',ms:250,
+    fps:'<b>Pe ecranul real: 8 fps, fluid.</b> <span>Floarea se redesenează de 4 ori pe secundă, în pași de cel mult 2,5 px. Fără cadre întârziate; procesorul e ocupat cel mult 46%, doar în ultimele secunde, și aproape deloc după Stop.</span>',
+    how:'Șapte cercuri crem mari formează o floare care se deschide după grame: mugur strâns la 0 g, petalele ating marginea ecranului exact la greutatea țintă și abia atunci se aliniază perfect. Arcul scurt de sus e fereastra de timp: se umple până se deschide fereastra, e verde în ea și roșu după. Se rotește foarte încet (36° pe tot shot-ul) și se oprește lin după Stop.'},
+  ripples:{name:'Ripples',ms:250,
+    fps:'<b>Pe ecranul real: 8 fps, fluid, dar cu cel mult 4 unde odată</b> <span>(aici vezi până la 8). Undele avansează de 4 ori pe secundă, în salturi de până la 15 px, și țin procesorul ocupat 48% pe tot shot-ul, de la prima secundă.</span>',
+    how:'La fiecare picătură pornește din centru o undă care trece dincolo de margine; când curge mai repede, undele sunt mai dese. Balta luminoasă din mijloc crește după grame și atinge inelul subțire exact la greutatea țintă. Pe același inel merge ceasul: banda verde e fereastra de timp, roșul înseamnă prea târziu.'},
+  orbit:{name:'Orbit',ms:200,
+    fps:'<b>Pe ecranul real: 5 fps cu toate cele 15 cercuri, la limită</b> <span>(unele cadre întârzie). Fluid, la 9 fps, doar cu 8 cercuri, dar atunci nu mai umple ecranul.</span>',
+    how:'Trei rozete de cercuri (3, 5 și 7) se rotesc cu viteze și în sensuri diferite, mai repede când curge mai mult. Floarea se întinde după grame și umple tot ecranul la greutatea țintă. Culoarea spune timpul: crem înainte de fereastră, miere în ea, chihlimbar după.'},
+};
+let VAR=(()=>{const q=new URLSearchParams(location.search).get('anim');if(FX[q])return q;try{const v=localStorage.getItem('anitaAnim');if(FX[v])return v}catch(_){}return 'bloom'})();
+const inShot=st=>!!st.shot&&(st.scr==='brewing'||st.scr==='done');
+function shotPhase(st){const sh=st.shot;if(st.scr==='done'||sh.done)return 'done';if(sh.stopped)return 'drops';return sh.w<.3?'preinfusion':'extraction'}
+/* what each module needs, from the same shot model the numbers use */
+function fxArgs(st,variant){
+  const v=shotView(st),sh=v.sh,pr=PR(st),ph=shotPhase(st);
+  const a={grams:Math.max(0,v.w),target:pr.yield,windowStart:pr.win[0],windowEnd:pr.win[1],flow:sh.f,reduced:REDUCE};
+  if(variant==='bloom')return Object.assign(a,{t:st.fxT,tStop:sh.tStop,phase:ph});
+  if(variant==='ripples')return Object.assign(a,{t:v.t,clock:st.fxT,phase:ph==='done'?'done':ph==='drops'?'Last drops':'Extraction'});
+  return Object.assign(a,{t:v.t,phase:ph,spin:st.fxSpin});
 }
-function cup(st,uid){
-  const {cx,cy,Rs}=CUP,v=shotView(st),pr=PR(st),Rc=Rs*.69,Ri=Rc-7,Rg=Rc+9,TT=span(pr),[lo,hi]=pr.win,ang=s=>-90+s/TT*360;
-  let s=`<g data-act="togChart" class="btn">`;
-  s+=`<circle cx="${cx}" cy="${cy}" r="${Rs}" fill="url(#gSaucer)" filter="url(#fSaucer)"/><circle cx="${cx}" cy="${cy}" r="${Rs}" fill="url(#gSaucerVig)"/>`;
-  s+=`<g fill="none">`;
-  s+=`<path d="${arc(Rg,ang(lo),ang(hi),cx,cy)}" stroke="${C.good}" stroke-opacity=".85" stroke-width="5"/>`;
-  s+=`<path d="${arc(Rg,ang(hi),ang(Math.min(TT-.05,hi+(hi-lo))),cx,cy)}" stroke="${C.bad}" stroke-opacity=".8" stroke-width="5"/>`;
-  for(let i=0;i<TT;i+=5){const a=ang(i),[x1,y1]=P(a,Rc+15,cx,cy),[x2,y2]=P(a,Rc+23,cx,cy);
-    s+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${C.roast}" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>`}
-  if(v.sh&&v.sh.byTime){const a=ang(Math.min(pr.time,TT-.05)),[x1,y1]=P(a,Rc+11,cx,cy),[x2,y2]=P(a,Rc+27,cx,cy);
-    s+=`<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${C.ink}" stroke-width="3" stroke-linecap="round"/>`}
-  if(v.t>0){
-    const e=Math.min(v.t,TT-.05),ZC=[C.ink,C.good,C.bad];
-    s+=`<path d="${arc(Rg,ang(0),ang(Math.min(e,lo)),cx,cy)}" stroke="${C.ink}" stroke-opacity=".85" stroke-width="2.5"/>`;
-    if(e>lo)s+=`<path d="${arc(Rg,ang(lo),ang(Math.min(e,hi)),cx,cy)}" stroke="${C.good}" stroke-width="9"/>`;
-    if(e>hi)s+=`<path d="${arc(Rg,ang(hi),ang(e),cx,cy)}" stroke="${C.bad}" stroke-width="9"/>`;
-    const [bx,by]=P(ang(e),Rg,cx,cy);
-    s+=`<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${v.zone?8:5.5}" fill="${ZC[v.zone]}" stroke="#fbf7f1" stroke-width="2"/>`;
+function primeFx(st){if(st.shot){st.fxT=st.shot.t+(st.scr==='done'?3:0);st.fxSpin=st.shot.t*.75}}
+/* the same circles, quiet, on the other screens: a still bloom on Standby (baked into the ground image on the
+   device, so it costs nothing), and a bud that breathes and grows with the boiler while Home or Brew warm up */
+function ambientOf(st){
+  if(st.over||st.thumb&&st.dim)return null;
+  if(st.scr==='standby')return {p:1,br:0,still:true};
+  if((st.scr==='home'||st.scr==='brew')&&(warmingOf(st)||st.queued)){
+    const h=clamp((st.temp-TMIN)/(setTarget(st)-TMIN));
+    const tt=st.thumb?1:Math.floor(now()/250)*.25; /* stepped at 4 fps, as on the device */
+    return {p:.1+.45*h,br:REDUCE?0:.05*(.5-.5*Math.cos(2*Math.PI*tt/4)),still:false};
   }
-  s+='</g>';
-  s+=`<circle cx="${cx}" cy="${cy}" r="${Rc}" fill="url(#gRim)" filter="url(#fCup)"/>`;
-  s+=`<circle cx="${cx}" cy="${cy}" r="${Ri}" fill="url(#gBowl)"/><circle cx="${cx}" cy="${cy}" r="${Ri}" fill="url(#gBowlEdge)"/>`;
-  const rOf=rOfFactory(pr,Ri),RtW=rOf(pr.yield);
-  s+=`<circle cx="${cx}" cy="${cy}" r="${RtW.toFixed(1)}" fill="none" stroke="${C.roast}" stroke-opacity=".7" stroke-width="2.5" stroke-dasharray="0.1 6" stroke-linecap="round"/>`;
-  const W=Math.max(0,v.w);let blob=Math.min(Ri-1.5,rOf(W));if(blob<.4)blob=0;
-  if(blob>1){
-    const frac=W/pr.yield,dark=Math.max(0,1-frac/.28),sz=Ri*2,Rb=Ri*.56;
-    if(blob>Rb)s+=`<circle cx="${cx}" cy="${cy}" r="${(blob+3.5).toFixed(1)}" fill="#784828" fill-opacity=".1"/>`;
-    s+=`<clipPath id="pc${uid}"><circle cx="${cx}" cy="${cy}" r="${blob.toFixed(2)}"/></clipPath><g clip-path="url(#pc${uid})">`;
-    s+=`<circle cx="${cx}" cy="${cy}" r="${blob.toFixed(2)}" fill="#6e3b1c"/>`;
-    s+=`<use href="#imgCrema" transform="translate(${cx} ${cy}) rotate(${(st.rot||0).toFixed(2)}) translate(${-sz/2} ${-sz/2}) scale(${(sz/152).toFixed(4)})"/>`;
-    if(dark>0)s+=`<circle cx="${cx}" cy="${cy}" r="${blob.toFixed(2)}" fill="#261107" fill-opacity="${(.75*dark).toFixed(3)}"/>`;
-    s+=`<circle cx="${cx}" cy="${cy}" r="${blob.toFixed(2)}" fill="url(#gPoolEdge)"/><circle cx="${cx}" cy="${cy}" r="${blob.toFixed(2)}" fill="url(#gPoolShade)"/>`;
-    if(blob>30)s+=`<ellipse cx="${(cx-blob*.36).toFixed(1)}" cy="${(cy-blob*.44).toFixed(1)}" rx="${(blob*.45).toFixed(1)}" ry="${(blob*.1).toFixed(1)}" transform="rotate(-37 ${(cx-blob*.36).toFixed(1)} ${(cy-blob*.44).toFixed(1)})" fill="url(#gGloss)"/>`;
-    s+='</g>';
-  }
-  return s+'</g>';
+  return null;
 }
+function drawAmbient(c,k,variant,a){
+  const W=a.still?{f:.026,l:.085}:{f:.045,l:.12},m=1+a.br;
+  c.setTransform(k,0,0,k,0,0);c.lineWidth=1.4;
+  const disc=(x,y,r,cx,cy)=>{c.beginPath();c.arc(cx+(x-cx)*m,cy+(y-cy)*m,Math.max(.5,r*m),0,2*Math.PI)};
+  const draw=(list,cx,cy,fa,la)=>{
+    c.fillStyle=`rgba(246,232,216,${fa})`;list.forEach(q=>{disc(q.x,q.y,q.r,cx,cy);c.fill()});
+    c.strokeStyle=`rgba(246,232,216,${la})`;list.forEach(q=>{disc(q.x,q.y,q.r-.7,cx,cy);c.stroke()});
+  };
+  if(variant==='bloom'){
+    const g=ANIM.bloom.bloomGeometry({grams:a.p,target:1,t:0,reduced:true});
+    draw(g.petals,240,240,W.f,W.l);draw(g.heart,240,240,W.f*.6,W.l*.8);
+  }else if(variant==='ripples'){
+    const G=ANIM.ripples.drawAnim.geometry,R=G.Rt*(a.still?1:.4+.6*a.p);
+    [1,1.5,2.05,2.65].forEach((f,i)=>{c.beginPath();c.arc(G.cx,G.cy,Math.max(2,R*f*m),0,2*Math.PI);
+      c.fillStyle=`rgba(246,232,216,${W.f*1.6})`;if(i<2)c.fill();c.strokeStyle=`rgba(246,232,216,${W.l*(1.6-i*.3)})`;c.stroke()});
+  }else{
+    const md=ANIM.orbit.drawAnim.model({grams:a.p,target:1,t:0,windowStart:1e3,windowEnd:1e3+1,spin:2.5,reduced:false});
+    const F=ANIM.orbit.drawAnim.constants.FIELD;
+    draw(md.circles,F.cx,F.cy,W.f*.8,W.l*.85);
+  }
+}
+/* paints one frame of the field (or the ambient motif) into a canvas; returns whether anything was drawn */
+function drawField(cv,st,variant){
+  if(inShot(st)){ANIM[variant].drawAnim(cv,fxArgs(st,variant));return true}
+  const c=cv.getContext('2d'),a=ambientOf(st);
+  c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+  if(a)drawAmbient(c,cv.width/480,variant,a);
+  return !!a;
+}
+/* thumbnails and the gallery are SVG strings: the field goes in as a picture */
+const FXIMG={};
+function fxImage(st,px){
+  if(!inShot(st)&&!ambientOf(st))return '';
+  const key=VAR+'|'+(st.preset||'')+'|'+px+'|'+st.scr;
+  if(!FXIMG[key]){const cv=document.createElement('canvas');cv.width=cv.height=px;drawField(cv,st,VAR);
+    const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='destination-in';c.beginPath();c.arc(px/2,px/2,px/2,0,2*Math.PI);c.fill();c.globalCompositeOperation='source-over';
+    FXIMG[key]=cv.toDataURL('image/png')}
+  return `<image href="${FXIMG[key]}" width="480" height="480"${st.chart?' opacity=".28"':''}/>`;
+}
+/* tap the field to see the chart (swipe left works too) */
+const fieldHit=()=>btn('togChart','',{x:240,y:220,r:150});
 /* "28 s | 31.2 g": the bar stays at x 232 (grams are wider than seconds), nothing shifts as digits change */
 function livePair(st,y=382,size=64){
   const v=shotView(st),X=226,gap=18,secs=String(Math.floor(v.t+1e-6));
@@ -744,7 +1328,7 @@ SCR.brewing=st=>{
   const bt=sh&&sh.lost?'lost':sh&&sh.byTime?'off':'on';
   if(sh&&sh.lost&&!sh.stopped)s+=shotTop(st,'Scale lost',C.honey,bt);
   else s+=shotTop(st,sh&&sh.stopped?'Last drops':pr.phases[i].n,C.cream,bt);
-  if(st.chart)s+=legend(90)+chart(st);else s+=cup(st,uid);
+  if(st.chart)s+=legend(90)+chart(st);else s+=fieldHit();
   s+=livePair(st);
   s+=pill({act:'stop',x:240,y:428,w:144,h:52,primary:true,pad:10,inner:fg=>`<rect x="${240-44}" y="${428-8}" width="16" height="16" rx="3" fill="${fg}"/>`+T('Stop',240+12,428+10,28,{fill:fg})});
   return s;
@@ -755,7 +1339,7 @@ SCR.done=st=>{
   const txt=early?'Stopped early':v.sh&&v.sh.lost?`Timed stop, ${ratio}`:[`Fast, ${ratio}`,`In the window, ${ratio}`,`Slow, ${ratio}`][v.zone];
   const col=early?C.latte:[C.latte,C.sage,C.coral][v.zone],w=tw(txt,24),x0=240-(w+22)/2;
   let s=`<circle cx="${x0+7}" cy="${54}" r="7" fill="${col}"/>`+T(txt,x0+22,62,24,{anchor:'start'});
-  if(st.chart)s+=legend(90)+chart(st);else s+=cup(st,uid);
+  if(st.chart)s+=legend(90)+chart(st);else s+=fieldHit();
   s+=livePair(st);
   s+=pill({act:'finish',x:240,y:428,w:176,h:52,primary:true,pad:10,text:'Next shot',ts:28});
   return s;
@@ -936,7 +1520,7 @@ const GROUPS=[
   ['Altele',[['steam','Steam'],['steam-on','Steam se încălzește'],['water','Apă'],['water-pouring','Curge apa'],['grind','Grind'],['grinding','Macină'],['info','Info'],['info-ap','Info, mod setup']]],
   ['Sistem',[['error-hot','Prea fierbinte'],['error-link','Fără controller'],['error-link-long','Fără controller, 60 s'],['error-mismatch','Versiuni diferite'],['error-sensor','Senzor'],['update','Update'],['autotune','Calibrare încălzire']]],
 ];
-function snapshot(name,uid){const st=base();st.thumb=true;st.uid=uid;PRESETS[name](st);if(st.scr==='brewing'||st.scr==='done'){const v=shotView(st);st.temp=v.sh.temp;st.press=v.sh.p;st.rot=40}return st}
+function snapshot(name,uid){const st=base();st.thumb=true;st.uid=uid;st.preset=name;PRESETS[name](st);if(st.scr==='brewing'||st.scr==='done'){const v=shotView(st);st.temp=v.sh.temp;st.press=v.sh.p;primeFx(st)}return st}
 
 /* ---------- flow map data ---------- */
 const GL={Tap:'Atingi',Swipe:'Glisezi',Switch:'Comutator',Auto:'Automat'};
@@ -948,9 +1532,9 @@ const FLOW=[
   ['warnings','Avertizări','warnings',[['Tap','‹ Brew','brew']]],
   ['adjust','Adjust','adjust',[['Tap','Temp, Dose, Yield sau Time','adjust'],['Tap','− sau +','adjust'],['Tap','Use for this shot','brew'],['Tap','Save to profile, cu Undo 5 s','brew'],['Tap','‹ Brew: renunță, scrie „Changes dropped”','brew']]],
   ['profiles','Profile','profiles-image',[['Swipe','Stânga sau dreapta, sau ‹ ›','profiles'],['Tap','Use','brew'],['Tap','Înapoi: unde erai (Home sau Brew)','home']]],
-  ['brewing','Brewing','brewing',[['Tap','Stop','done'],['Swipe','Stânga, sau atingi ceașca','chart'],['Auto','Greutatea țintă','done'],['Auto','Cântarul se pierde: continuă pe timp','brewing'],['Switch','Comutatorul brew oprit','done']]],
+  ['brewing','Brewing','brewing',[['Tap','Stop','done'],['Swipe','Stânga, sau atingi animația','chart'],['Auto','Greutatea țintă','done'],['Auto','Cântarul se pierde: continuă pe timp','brewing'],['Switch','Comutatorul brew oprit','done']]],
   ['chart','Grafic','chart',[['Swipe','Dreapta, sau atingi graficul','brewing'],['Tap','Stop','done']]],
-  ['done','Done','done',[['Tap','Next shot','brew'],['Swipe','Stânga, sau atingi ceașca: graficul','done'],['Auto','60 s fără atingere','brew'],['Switch','Comutatorul brew','brewing']]],
+  ['done','Done','done',[['Tap','Next shot','brew'],['Swipe','Stânga, sau atingi animația: graficul','done'],['Auto','60 s fără atingere','brew'],['Switch','Comutatorul brew','brewing']]],
   ['flush','Flush','flush',[['Auto','După 5 s','brew'],['Tap','Stop','brew']]],
   ['steam','Steam','steam-on',[['Tap','− sau +: temperatura aburului','steam'],['Tap','Heat sau Stop','steam'],['Tap','‹ Home: oprește aburul, „Steam off”','home'],['Auto','Se oprește după 5 min nefolosit','home'],['Switch','Comutatorul steam','steam']]],
   ['water','Apă caldă','water-pouring',[['Tap','− sau +','water'],['Tap','Pour sau Stop','water'],['Tap','‹ Home, sau swipe sus sau jos','home']]],
@@ -966,8 +1550,8 @@ const flowIdOf=st=>st.over==='confirm'?'confirm':st.over==='warn'?'warnings':st.
 
 /* ---------- render ---------- */
 function content(st){let s=(SCR[st.scr]||SCR.standby)(st);if(st.scr==='brew'&&st.over==='confirm')s=SCR.ask(st);if(st.scr==='brew'&&st.over==='warn')s=SCR.warn(st);return s}
-function fullSvg(st){return `<svg viewBox="0 0 480 480" class="scr" aria-hidden="true"><circle cx="240" cy="240" r="240" fill="url(#gGround)"/><use href="#imgGrain" opacity=".07"/>${st.over?'':sideArcs(st)}${content(st)}${st.dim?'<circle cx="240" cy="240" r="240" fill="#000" fill-opacity=".55"/>':''}</svg>`}
-const csvg=$('#csvg'),asvg=$('#asvg'),cwrap=$('#cwrap'),dimEl=$('#dim');
+function fullSvg(st,px=240){return `<svg viewBox="0 0 480 480" class="scr" aria-hidden="true"><circle cx="240" cy="240" r="240" fill="url(#gGround)"/><use href="#imgGrain" opacity=".07"/>${fxImage(st,px)}${st.over?'':sideArcs(st)}${content(st)}${st.dim?'<circle cx="240" cy="240" r="240" fill="#000" fill-opacity=".55"/>':''}</svg>`}
+const csvg=$('#csvg'),asvg=$('#asvg'),cwrap=$('#cwrap'),dimEl=$('#dim'),fxc=$('#fx');
 let lastC='',lastA='';
 function paint(){
   RENDER_PRESSED=S.pressed||null;S.uid='m';
@@ -975,8 +1559,19 @@ function paint(){
   if(c!==lastC){csvg.innerHTML=c;lastC=c}
   const a=S.over?'':sideArcs(S);if(a!==lastA){asvg.innerHTML=a;lastA=a}
   dimEl.classList.toggle('on',!!S.dim);
+  paintFx();
 }
-function enterAnim(){cwrap.classList.remove('enter');void cwrap.offsetWidth;cwrap.classList.add('enter')}
+/* the field moves at its own measured cadence; it is redrawn at once when the screen or the variant changes */
+let fxAt=0,fxKey='';
+function paintFx(force){
+  const t=now(),live=inShot(S),amb=!live&&ambientOf(S);
+  const key=VAR+'|'+S.scr+'|'+(live?'L':amb?(amb.still?'S':'W'):'0');
+  const moving=live||(amb&&!amb.still);
+  if(!force&&key===fxKey&&(!moving||t-fxAt<FX[VAR].ms-5))return;
+  fxKey=key;fxAt=t;drawField(fxc,S,VAR);
+  fxc.style.opacity=live&&S.chart?'.28':'1';
+}
+function enterAnim(){[cwrap,fxc].forEach(el=>{el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')})}
 let lastId='';
 function go(scr,o={}){
   const from=S.scr;
@@ -1005,14 +1600,14 @@ function openPreset(name){
   if(S.scr==='done')S.doneAt=now();
   if(S.scr==='standby')S.standbyAt=now();
   if(S.scale==='search')S.searchAt=now();
-  S.wasWarm=offTarget(S);
-  S.clock=clockNow();enterAnim();lastId='';lastC='';paint();howto();syncToggles();
+  S.wasWarm=offTarget(S);primeFx(S);
+  S.clock=clockNow();enterAnim();lastId='';lastC='';fxKey='';paint();howto();syncToggles();
 }
 
 /* ---------- actions ---------- */
 let idleAt=now();
 function touch(){idleAt=now()}
-function startShot(){S.shot=shotNew(S.scale!=='on');S.chart=false;S.over=null;S.queued=false;S.rot=0;S.heater=true;go('brewing',{force:true})}
+function startShot(){S.shot=shotNew(S.scale!=='on');S.chart=false;S.over=null;S.queued=false;S.fxT=0;S.fxSpin=0;S.heater=true;go('brewing',{force:true})}
 function stopShot(){if(S.shot&&!S.shot.stopped){S.shot.stopped=true;S.shot.tStop=S.shot.t}}
 function slide(dir){S.slide={cls:dir>0?'slideL':'slideR',until:now()+220}}
 function changeProfile(d){if(S.ovr){S.ovr=null;msg('Changes dropped')}S.prof=(S.prof+PROFS.length+d)%PROFS.length;S.queued=false;slide(d)}
@@ -1106,14 +1701,15 @@ function sim(dt){
   const t=now(),sp=S.speed;
   if(t-(sim.ct||0)>1000){sim.ct=t;S.clock=clockNow()}
   if(S.scale==='search'&&t-S.searchAt>3000/sp){S.scale='on';msg('Scale connected');syncToggles()}
+  if(S.hold)return;
   if(S.scr==='brewing'&&S.shot){
     const pr=PR(S);let n=Math.ceil(dt*sp/.05);for(let i=0;i<n;i++)shotStep(S.shot,pr,dt*sp/n);
     S.temp=S.shot.temp;S.press=S.shot.p;if(!S.shot.byTime)S.scaleW=S.shot.w;
-    if(S.shot.f>.15&&!REDUCE)S.rot=(S.rot+.69*sp)%360; /* 0.69 degrees per 100 ms tick, one way only */
+    S.fxT=S.shot.t;S.fxSpin+=dt*sp*ANIM.orbit.drawAnim.spinRate(fxArgs(S,'orbit'));
     if(S.shot.done){S.doneAt=t;go('done',{force:true})}
     return;
   }
-  if(S.scr==='done'){S.press=Math.max(0,S.press-dt*4);if(t-S.doneAt>60000/sp)go('brew');return}
+  if(S.scr==='done'){S.press=Math.max(0,S.press-dt*4);if(S.shot){S.fxT+=dt*sp;S.fxSpin+=dt*sp*ANIM.orbit.drawAnim.spinRate(fxArgs(S,'orbit'))}if(t-S.doneAt>60000/sp)go('brew');return}
   if(S.scr==='flush'){S.flush+=dt*sp;S.press=Math.min(9,S.press+dt*12);if(S.flush>=5){S.press=0;go('brew')}return}
   if(S.scr==='update'){S.ota=Math.min(1,S.ota+dt*sp*.05);if(S.ota>=1){S.temp=30;S.heater=false;go('standby')}return}
   if(S.scr==='autotune'){S.tune=Math.min(1,S.tune+dt*sp*.012);S.temp=93+3*Math.sin(t/1500);if(S.tune>=1){go('standby');msg('Heater tuned, values saved')}return}
@@ -1158,6 +1754,15 @@ $('#stopShot').onclick=()=>{if(S.scr==='brewing')stopShot();else if(S.scr==='flu
 $('#swBrew').onclick=()=>{if(['error','update','welcome','autotune'].includes(S.scr))return;if(S.scr==='brewing')stopShot();else startShot()};
 $('#swSteam').onclick=()=>{if(['error','update','welcome','autotune','brewing'].includes(S.scr))return;S.heater=true;const on=!(S.scr==='steam'&&S.steam.on);go('steam');S.steam.on=on;paint()};
 $('#speed').onclick=e=>{S.speed=S.speed===1?3:1;e.currentTarget.setAttribute('aria-pressed',S.speed!==1)};
+function setVar(v,keep){
+  if(!FX[v])return;VAR=v;try{localStorage.setItem('anitaAnim',v)}catch(_){}
+  document.querySelectorAll('[data-anim]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.anim===v));
+  $('#animFps').innerHTML=FX[v].fps;$('#animHow').textContent=FX[v].how;
+  paintFx(true);if(!keep)buildMap();
+}
+$('#animPick').onclick=e=>{const b=e.target.closest('[data-anim]');if(b)setVar(b.dataset.anim)};
+$('#animShot').onclick=()=>{S.scr='brew';S.over=null;startShot();syncToggles()};
+$('#animWin').onclick=()=>{location.hash='#brewing-window';openPreset('brewing-window')};
 $('#realSize').onclick=e=>{const on=$('#device').classList.toggle('real');e.currentTarget.setAttribute('aria-pressed',on)};
 
 /* ---------- flow map ---------- */
@@ -1171,21 +1776,6 @@ function buildMap(){
 }
 
 /* ---------- textures, generated once ---------- */
-function makeCrema(N){
-  let a=1234567;const rnd=()=>((a=Math.imul(a^a>>>15,a|1),a^=a+Math.imul(a^a>>>7,a|61),((a^a>>>14)>>>0)/4294967296));
-  const G=64,grid=new Float32Array(G*G).map(()=>rnd());
-  const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),
-    A=grid[((yi&63)*G)+(xi&63)],B=grid[((yi&63)*G)+((xi+1)&63)],Cc=grid[(((yi+1)&63)*G)+(xi&63)],D=grid[(((yi+1)&63)*G)+((xi+1)&63)];
-    return A+(B-A)*u+(Cc-A)*v+(A-B-Cc+D)*u*v};
-  const fbm=(x,y,o=5)=>{let s=0,am=.5,f=1;for(let i=0;i<o;i++){s+=am*vn(x*f,y*f);f*=2.03;am*=.5}return s/.97};
-  const ramp=[[0,[52,20,6]],[.28,[96,42,14]],[.48,[140,72,28]],[.66,[172,102,46]],[.82,[198,132,70]],[1,[218,162,100]]];
-  const col=t=>{t=clamp(t);for(let i=1;i<ramp.length;i++)if(t<=ramp[i][0]){const[x0,c0]=ramp[i-1],[x1,c1]=ramp[i],k=(t-x0)/(x1-x0);return c0.map((c,j)=>c+(c1[j]-c)*k)}return ramp[5][1]};
-  const cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d'),img=c.createImageData(N,N),d=img.data;
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const px=x/N*5,py=y/N*5,qx=fbm(px,py,4),qy=fbm(px+5.2,py+1.3,4);let v=fbm(px*.8+1.4*qx,py*.8+1.4*qy);const fl=fbm(px*11+1.7,py*11+9.1,3);v=(v-.5)*1.25+.56-(fl>.66?(fl-.66)*1.5:0);const [r,g,b]=col(v),o=(y*N+x)*4;d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}
-  c.putImageData(img,0,0);
-  for(let i=0;i<500;i++){const x=rnd()*N,y=rnd()*N,r=.35+rnd()*.9;c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=`rgba(244,210,160,${.05+rnd()*.12})`;c.fill()}
-  return cv.toDataURL('image/jpeg',.86);
-}
 function makeGrain(N){
   const cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d'),img=c.createImageData(N,N),d=img.data;
   for(let i=0;i<N*N;i++){const v=Math.random();const o=i*4;if(v>.5){d[o]=255;d[o+1]=236;d[o+2]=214}else{d[o]=40;d[o+1]=14;d[o+2]=4}d[o+3]=Math.floor(Math.abs(v-.5)*2*255)}
@@ -1196,12 +1786,12 @@ function makeGrain(N){
 (async()=>{
   try{await Promise.all([document.fonts.load('400 40px "Fraunces Soft"'),document.fonts.load('600 24px Nunito'),document.fonts.load('700 15px Nunito')])}catch(_){}
   try{await document.fonts.ready}catch(_){}
-  document.getElementById('imgCrema').setAttribute('href',makeCrema(200));
   document.getElementById('imgGrain').setAttribute('href',makeGrain(240));
-  buildMap();
-  if(GALLERY){const defs=document.querySelector('body>svg');document.body.innerHTML='';document.body.appendChild(defs);document.body.insertAdjacentHTML('beforeend','<div style="display:grid;grid-template-columns:repeat(4,480px);gap:12px;padding:12px;background:#111">'+Object.keys(PRESETS).filter(k=>GALLERY===true||GALLERY.includes(k)).map((k,i)=>'<div style="color:#aaa;font:14px sans-serif">'+k+'<div style="width:480px;height:480px">'+fullSvg(snapshot(k,'g'+i))+'</div></div>').join('')+'</div>');return}
-  const h=location.hash.slice(1);
+  setVar(VAR,true);buildMap();
+  if(GALLERY){const defs=document.querySelector('body>svg');document.body.innerHTML='';document.body.appendChild(defs);document.body.insertAdjacentHTML('beforeend','<div style="display:grid;grid-template-columns:repeat(4,480px);gap:12px;padding:12px;background:#111">'+Object.keys(PRESETS).filter(k=>GALLERY===true||GALLERY.includes(k)).map((k,i)=>'<div style="color:#aaa;font:14px sans-serif">'+k+'<div style="width:480px;height:480px">'+fullSvg(snapshot(k,'g'+i),480)+'</div></div>').join('')+'</div>');return}
+  const h=location.hash.slice(1),qs=new URLSearchParams(location.search);
   if(PRESETS[h])openPreset(h);else openPreset('standby');
+  if(qs.has('shot')){openPreset('brewing');S.shot=shotRun(PR(S),+qs.get('shot'));if(S.shot.done)S.scr='done';S.hold=true;primeFx(S);fxKey='';lastC='';paint()}
   last=now();setInterval(loop,TICK);
 })();
 }

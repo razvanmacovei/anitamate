@@ -1,4 +1,4 @@
-# AnitaMate screen v2: "Copper" (revision 2)
+# AnitaMate screen v2: "Copper" (revision 3: the cup is replaced by a full-screen circle field)
 
 Status: proposal for the owner. Replaces the look of `docs/design/final/spec.md` (v1 "Manometer") on the round panel.
 Prototype: `docs/design/v2/prototype/index.html`, one self-contained page with a live simulator, 50 states, a flow map, a Romanian summary of the owner's requests and the web-page note. Published as an artifact (private to the owner until shared): https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de. Where this text and the prototype disagree, this text wins. Every number below was read back from the prototype code.
@@ -14,20 +14,21 @@ The web UI (anitamate.local) is a separate pass. The owner's complaint that the 
 | "nu îmi place cum arată pagina de start, prea mică" | Standby: 120 px clock, state in words at 28 and 24 px, one 132 px filled circle "Heat up". Status icons are 30 px and mirrored around the centre. |
 | "mai modern, dar în același stil artistic, simplu, clean" | Fraunces Soft numerals, Nunito words. 24 px for anything read at a glance, 20 px only on read-up-close screens. No boxes. |
 | "ușor de înțeles pentru user cum și ce trebuie să apese" | Three control styles only (filled = main, outline = secondary, chevrons = browse). Every control is a word. At least 16 px between hit areas. Back is always top centre, in words. |
-| "când se face cafea, animație cum e la aplicația Crema" | The Crema cup from above, now 248 px (saucer), fills by grams, with the stopwatch printed on the saucer. Runs at the device cadence (10 fps). |
+| "când se face cafea, animație cum e la aplicația Crema" | Answered in rev 2 with the Crema cup from above; replaced in rev 3 (next row). From Crema we keep the Fraunces numerals and the rule that the animation carries weight and time, not decoration. |
+| "nu îmi place, ce ii cu cana asta în mijloc? trebuie o animație cu cercuri albe cum ii la Meraki dar ceva frumos, care să vină peste tot UI" (rev 3) | The cup is gone from Brewing, Done, no scale, scale lost and the chart page. A full-screen field of translucent cream circles sits behind the unchanged overlay (3.7). Three variants are in the prototype for the owner to choose: Bloom (recommended), Ripples, Orbit. Each shows weight toward target and the time window without labels, at the cadence measured on the T-RGB. The same circles appear quietly on Standby (still) and on Home and Brew while warming (breathing bud). |
 | "să poți să schimbi profilele din ecran" | ‹ › and sideways swipe on Brew; the active profile is a pill on Home that opens the picker. Long names step down, never collide. |
 | "icon mic de Bluetooth dacă cântarul e conectat sau nu" | On every screen with a status row (top right), and next to the phase name while brewing. Tappable: it starts a search. Lost mid-shot is handled. |
 | "din astea mici de UI ce contează" | Ready message, queued start, tare flash on the number, undo after Save and after Sleep, steam turned off on leave with "Cooling to 93 °C", Restart gated after overheating, warnings open with one tap. |
 | "un artifact cu tot UI-ul și toate flow-urile" | The prototype page, published as an artifact. |
 | Kept from v1 | Thin left (temperature) and right (pressure) arcs, no labels. Big calm numerals with small units. |
 
-Not copied from Meraki: the petal flower, logo and dot-dash mark, their icon set, the halftone texture, the triangle of three rings. The update pill is close to Meraki-3 on purpose (he asked for closer).
+Not copied from Meraki: the 8-petal flower (equal circles through the centre turning as one; Bloom has 7 spiralled petals that align only at the target, Ripples and Orbit are different forms), logo and dot-dash mark, their icon set, the halftone texture, the triangle of three rings. The update pill is close to Meraki-3 on purpose (he asked for closer).
 
-Not brought back from the Crema rejected list: no falling drops or splashes, no lines over the coffee, crema turns one way only, the first pool is round and centred, smooth bowl, no timer on the coffee, no SaaS boxes.
+No SaaS boxes, no falling drops or splashes.
 
 ### 0.1 Review findings rejected, with the reason
 - A second "Adjust" on Done: the bottom of the circle holds one 176 px pill at most; Adjust is one tap away on Brew.
-- Window band and late zone in full colour: the elapsed arc that runs over them would no longer stand out. Instead the band is thin (5 px) and strong (85% / 80%, 3.0 and 3.2:1 on the saucer), the elapsed arc is thick (9 px) and full colour, and the hand grows inside the window.
+- Running the field at 10 or 60 fps on the device: measured on the T-RGB, no variant holds 10 fps redrawing the whole disc (PSRAM writes about 29 MB/s, about 40 ms of fixed cost per full frame). Each variant runs at the cadence that measured smooth (3.7).
 - Stop at y 448, a 116 px Start at (240, 392) with a scale pill at y 318: those positions leave the 214 px safe radius or overlap each other. The positions below were checked for both.
 - Chevrons next to the yield number: Flush and Adjust live there now.
 
@@ -48,16 +49,14 @@ Contrast is given at the centre of the disc (`copper`, the lightest ground, wher
 | honey | `#F8D38A` | `0xFE91` | 4.7 / 5.2 / 8.4 | The one accent: targets, progress, messages, warnings, searching scale |
 | sage | `#CDE3B2` | `0xCF16` | 4.9 / 5.4 / 8.7 | Shot time inside the window, "in the window" dot, chart window bar |
 | coral | `#FFC3B0` | `0xFE16` | 4.4 / 4.9 / 7.8 | Shot time after the window, "slow" dot. Only at 24 px or larger |
-| porcelain set | saucer `#fffdf9 #f6efe5 #e6dacb`, rim `#fffefb #f2eadf #dccebc`, bowl `#fdfaf5 #f3ece2 #e2d6c7 #c9b9a5` | | | Pre-rendered cup only |
-| good | `#6C7C5F` | `0x6BEB` | on saucer 3.9 (85%: 3.0) | Window band, elapsed arc and hand inside the window |
-| bad | `#A3584A` | `0xA2C9` | on saucer 4.5 (80%: 3.2) | Late zone, elapsed arc and hand after the window |
-| ink | `#2B211C` | `0x2903` | on saucer 13.8 | Elapsed arc before the window (85%), timed-stop tick |
-| roast | `#5B4A40` | `0x5A48` | on saucer 7.4 (70%: 3.5) | 5 s ticks, dotted target ring |
-| coffee | `#6E3B1C` | `0x69C3` | | Pool base under the crema texture |
+| field cream | `#F6E8D8` at 2.6 to 24% | | | The circles of the brewing field and the ambient motif (3.7). Always translucent, never under text without the scrim |
+| amber | `#F2B874` | | | Orbit only: field tint after the window |
+
+The rev 2 cup colours (porcelain set, good, bad, ink, roast, coffee) are retired with the cup.
 
 Rules
 1. Cream draws, latte explains, honey marks. Honey never decorates.
-2. Green and red appear only in the shot (saucer, time figure, verdict dot, chart window), never on buttons. Every colour signal has a second cue: the hand grows inside the window, the verdict is in words.
+2. Green and red appear only in the shot (field time cue, time figure, verdict dot, chart window), never on buttons. Every colour signal has a second cue: the seconds figure changes colour too, the verdict is in words, and each field shows the window by position as well as colour.
 3. Three control styles: a filled cream circle or pill is the screen's main action (at most one per screen); a 2 px (pills) or 2.5 px (rings) cream outline is a secondary action; ‹ › chevrons browse. No underlined words, no tappable dots.
 
 ### 1.2 Ground
@@ -138,7 +137,7 @@ A tap anywhere else, or any swipe, only wakes the backlight (dims after the "Dim
 | Element | Geometry | Notes |
 |---|---|---|
 | Status | Wi-Fi, clock, scale | |
-| Brew | filled circle centre (240, 190), d 140; cup-from-above icon 64 at y 175; "Brew" 28 at 238 | the main action; the icon ties to the shot animation |
+| Brew | filled circle centre (240, 190), d 140; cup-from-above icon 64 at y 175; "Brew" 28 at 238 | the main action; while the boiler warms, the ambient bud (3.7.5) breathes behind it |
 | Steam | ring centre (96, 236), d 116; milk-jug icon 52 at y 222; "Steam" 24 at 272 | |
 | Water | ring centre (384, 236), d 116; drop icon 52; "Water" 24 at 272 | |
 | State | `label` 24 at 318 | latte "Ready to brew"; honey "Warming up, 78 of 93 °C" or "Cooling to 93 °C, 124 now" |
@@ -189,28 +188,74 @@ Steps: temp 1 °C (80 to 100), dose 0.5 g (7 to 25), yield 1 g (10 to 80), time 
 ### 3.6 Profiles
 Back pill returns to the opener ("‹ Home" or "‹ Brew"). Counter `label` 24 at 94: latte "3 of 4", honey "1 of 4, in use". Art disc centre (240, 210), r 82: the SD image clipped to the circle, or the profile's pressure curve on deep 35%. Chevrons (72, 210) and (408, 210), wrap. Name fit to 320 px at 340. Specs `small` latte at 372. "Use" filled pill centre (240, 422), 124 x 52, `head` 28: selects and goes to Brew with "<name> selected".
 
-### 3.7 Brewing (the cup)
+### 3.7 Brewing (the circle field)
+The overlay is unchanged from rev 2; only the cup is replaced. Back to front: ground, the field (one full-screen object), side arcs, phase line, live pair, Stop.
+
 | Element | Geometry | Notes |
 |---|---|---|
 | Phase | `label` 24, baseline 62, followed 8 px later by the scale glyph 24 px | "Preinfusion", "Extraction", "Last drops". Glyph cream (scale in use), latte crossed (no scale), honey crossed with honey "Scale lost" replacing the phase name (lost mid-shot) |
-| Saucer | centre (240, 202), Rs 124 | pre-rendered porcelain and shadow |
-| Stopwatch | track Rg = Rc + 9 = 94.6; 0 s at 12 o'clock, clockwise; span max(40, window end x 1.2 rounded up to 10 s) | window band 5 px good 85%; late zone (same length) 5 px bad 80%; 5 s ticks Rc+15 to Rc+23, 2 px roast 70%; no 1 s ticks |
-| Elapsed | arcs on Rg | before the window 2.5 px ink 85%; inside 9 px good; after 9 px bad. Hand r 5.5 before the window, r 8 inside and after (zone colour, 2 px `#fbf7f1` ring) |
-| Timed stop | 3 px ink tick from Rc+11 to Rc+27 at the profile time | only when the shot stops by time (no scale, or lost) |
-| Cup | rim Rc = 0.69 Rs = 85.6; bowl Ri = Rc - 7 = 78.6 | pre-rendered |
-| Target ring | dots 2.5 px, pitch 6, roast 70%, at r(target) | |
-| Coffee | pool centred, radius r(w) | 4.2 |
+| Field | full 480 x 480, behind everything | the selected variant (3.7.1 to 3.7.3). Inputs: shot time, grams (the controller's volumetric estimate without a scale), target, window start and end, flow, phase, stop time |
+| Scrims | soft ellipses behind the pair and the top line | they thin the field's light only, never darken the copper. Pair: at least 3:1 at every cream pixel in the brightest frame (Bloom 3.3:1 minimum, 5.0:1 median; Orbit 4.7 to 5.3:1) |
 | Live pair | `pair` 64, baseline 382; divider 2 px cream 45% at x 226 from y 338 to 384; seconds right-aligned to x 226 - 18 - "s" - 5; grams from x 244 | seconds turn sage in the window, coral after. Estimated weight: latte "~" 32 and whole grams ("~31 g") |
 | Stop | filled pill centre (240, 428), 144 x 52, 16 px square and "Stop" `head` 28; hit +8 x, +10 y | the main action |
-| Cup | tap toggles the chart | swipe left and right too. No dots |
+| Field hit area | circle centre (240, 220), r 150 | tap toggles the chart; swipe left and right too. No dots |
 
-Scale lost during a shot: the shot continues and stops at the profile time; the phase line becomes "Scale lost" in honey with the crossed honey glyph; the weight switches to the controller's volumetric estimate (continuous, no jump); the timed-stop tick appears; Done says "Timed stop".
+Scale lost during a shot: the shot continues and stops at the profile time; the phase line becomes "Scale lost" in honey with the crossed honey glyph; the weight switches to the controller's volumetric estimate (continuous, no jump, so the field does not jump either); Done says "Timed stop".
+
+Measured on the T-RGB (ESP32-S3 240 MHz, IDF 4.4, partial mode, two full-frame PSRAM draw buffers, memcpy flush, Wi-Fi, BLE and the web server running, real SideArcs and pair on top). Frame = data tick to end of flush. Raw logs in the benchmark run (bench1 to bench4). Renderer files built with `-O3 -ffast-math`.
+
+| Variant | Device recipe | avg / p95 ms | fps drawn | late ticks | core 1 at peak |
+|---|---|---|---|---|---|
+| Bloom (recommended) | 8 fps ticks, field redrawn every 2nd tick (4 fps) | 59.0 / 109.6 | 7.7 | 0 | 46%, only in the last ~10 s; near 0 after Stop |
+| Ripples | 8 fps ticks, at most 4 drops, field every 2nd tick (4 fps) | 60.7 / 102.5 | 7.9 | 0 | 48% for the whole shot, from second 0 |
+| Orbit, 15 circles | 10 fps ticks, field 5 fps | 66.9 / 146.7 | 8.7 | 39 of 138 | 59%, borderline |
+| Orbit, 8 circles | 10 fps ticks, field 5 fps | 44.4 / 88.9 | 9.1 | 0 | 41%, but no longer fills the screen |
+
+As written by the design pass (field on every 100 ms tick) all three were too slow: Bloom 98.9 ms average (9.0 fps, 75 of 141 ticks late), Ripples 121.9 ms (8.1 fps, 99% CPU), Orbit 122.0 ms (7.6 fps). 21 plain `lv_obj` circles for Bloom: 254.6 ms (3.9 fps). Internal-RAM strip buffers made every variant worse (side arcs redraw per strip; only about 54 KB internal RAM is free with Wi-Fi and BLE). The prototype redraws the field at the same cadence as the recipe (Bloom and Ripples every 250 ms, Orbit every 200 ms).
+
+#### 3.7.1 Bloom
+- 7 cream circles ("petals"), fill 9% each, edge 1.5 px at 16%; overlaps build a bright heart. A second 7-circle rosette (the heart, R 84, half open) turns the other way at 0.6x, fill 6% x p.
+- Weight: p = grams / target. Reach = 64 + 176 x p^0.7 px from (240, 240): a closed bud at 0 g, the petals touch the rim at the target. Petal offset k = 0.24 + 0.50 p of the petal radius. Before the target the petals are spiralled (offset, size and angle lag scaled by (1 - p)^1.5: 50%, 12%, 0.4 rad); they line up into an even rosette only at the target.
+- The destination: the fully open bloom as 1.25 px lines at 10%, not turning, visible from second 0 so the whole disc is in play during preinfusion; it fades in 8 steps as the bloom arrives.
+- Time window: a short arc at 12 o'clock, r 228, 246° to 294° (track cream 22%, 2 px, like the side arcs). It fills from the centre outwards until the window opens (fill = t / window start), is sage inside the window and coral after it, and freezes at the stop.
+- Motion: turns 1.2°/s (36° per shot). After Stop the turn eases out (tau 0.8 s). Preinfusion: the closed bud breathes 8% over 4 s, fading out as the first grams land. Reduced motion (and the proposed "Calm screen" setting): no turn and no breath; growth stays.
+- Scrims: ellipse (240, 362) 170 x 58 at 78%, ellipse (240, 55) 140 x 30 at 70%, applied to the petals only.
+- LVGL: one full-screen `lv_obj`, first child of the root, custom `LV_EVENT_DRAW_MAIN` with a scanline span renderer into `draw_ctx->buf` (21 circles, 112 fixed crossing slots per row kept in last row's order, exact horizontal anti-aliasing on crossing pixels); `COVER_CHECK` sets `info->res = LV_COVER_RES_COVER` directly. The window arc is `lv_draw_arc` in the same callback. Colours from a 32 x 256 RGB565 LUT (16 KB internal RAM) and a 480 x 480 byte map in PSRAM (230 KB: gradient level, scrim level, checker phase); checker dither, because plain truncation turns the copper green. Invalidation: petal and heart bounding box joined with last frame's; full disc only on the outline's 8 fade steps; the 12 o'clock band when the arc changes; nothing once settled. Fallbacks: field at 5 fps once p > 0.6, drop the heart rosette (14 circles), compute the ground per row instead of the map.
+- Sources: `anim-bloom.js` (prototype), `anim-bloom-lvgl.cpp` and `anim-bloom-lvgl.md` (recipe), bench copy `src/display/ui/anita/bench/BloomAnim.cpp`.
+
+#### 3.7.2 Ripples
+- Water from above. Each drop is a cream disc (24% at full strength) with a 1.6 px crest (55%), born at (240, 214) at r 5 and growing to r 272 (past the rim) over 4.6 s, eased out, fading as it goes; wide discs drift up to 18 px off centre into crescents.
+- Flow: drops per second = 0.35 + 0.55 x flow, capped at 2.2; strength plus or minus 20% per drop (same integer hash as the C++). Before the first drip, one faint ring every 2.2 s. Device: at most 4 drops alive (the prototype keeps 8).
+- Weight: a brighter cream pool (14%, 20% when done) with a 2.5 px rim at 90%, area following grams / target (r = 112 x sqrt(p)); it meets the thin goal ring (r 112, 2 px, 30%) at the target.
+- Time: a clock on the goal ring, clockwise from 12 o'clock over max(40, window end x 1.2 rounded up to 10 s): window band sage 55% 4 px, late zone coral 40%; the trace is cream 3 px before the window, sage 6 px inside, coral 6 px after; a 6.5 px dot marks now.
+- Done: drops stop, the last rings travel out, one slow wide ring leaves the pool edge (3.6 s), then nothing moves.
+- Scrim: ellipse (240, 400) 170 x 85 at 82%, as an attenuation of the water's light (never a copper patch). Reduced motion: three still rings (r 150, 196, 242); pool and clock carry the information.
+- LVGL: a 480 x 480 `water` object with a custom draw (every element has an opacity weight so overlaps add; covered runs are 2 writes into a per-row difference array, 1 to 3 edge pixels anti-aliased; scrim as an attenuation table; 2 x 2 dither), plus a 237 x 237 `clock` object with 5 `lv_draw_arc` and a dot (`lv_arc` is compiled out). Redraw area is the full screen for the whole shot because the outer disc is wider than the screen. The device ground on this screen is flat `#84432A` unless the 16-band option in the md is used.
+- Sources: `anim-ripples.js`, `anim-ripples-lvgl.cpp`, `anim-ripples-lvgl.md`, bench copy `RipplesAnim.cpp`.
+
+#### 3.7.3 Orbit
+- 15 cream circles in three rosettes around (240, 220): 3 inner (offset 0.13 E, radius 0.34 E), 5 middle (0.36 E, 0.36 E), 7 outer (0.64 E, 0.38 E). Inner turns clockwise, middle counter-clockwise at 0.62x, outer clockwise at 0.40x; 3, 5 and 7 share no factor, so the lenses never quite repeat. 1.4 px rim on every circle.
+- Weight: envelope E = 46 + 216 x p^0.9 px and alpha (0.07 + 0.09 p); at the target the outer circles pass the rim, so a full screen means the cup is at target.
+- Time: tint. Cream before the window; on entry it steps to light honey over 1 s and deepens to full honey by the window end; after it, amber `#F2B874` over 3 s. The seconds figure keeps sage and coral as the second cue.
+- Flow: spin rate 0.35 + 0.65 x min(1, flow / 2.2) while the pump runs; after Stop it slows with the drips and rests below 0.05 g/s. Each rosette breathes 5% on its own phase.
+- Scrims: separable soft caps, pair (240, 362) 300 x 120 at 88%, top line (240, 50) 300 x 100 at 85%, plateau 0.2, falloff 0.4. Reduced motion: rosettes still.
+- LVGL: `CremaField` (namespace `anita`), one 480 x 480 object at index 0 that covers the screen and paints ground and circles in one pass; per-row solid spans in two writes, square-root-free edges, a LUT for the summed light, two ordered dithers; bounding box invalidation only; about 7 KB internal RAM. To keep all 15 circles smooth it needs the "compute each run once" optimisation in its md first.
+- Sources: `anim-orbit.js`, `anim-orbit-lvgl/CremaField.h/.cpp`, `anim-orbit-lvgl.md`, bench copies `OrbitAnim.cpp`, `OrbitField.h`.
+
+#### 3.7.4 Recommendation
+Bloom. It is the closest to the request (cream circles filling the disc, a slowly turning flower), it shows the target most legibly (petals at the rim, aligned only at the target), it is the cheapest on average (about 29 ms per frame in the first 8 s, near 0 after Stop) and the only full-screen design with 0 late ticks at its recipe. Ripples costs 48% of core 1 for the whole shot; Orbit is smooth only with 8 circles, which stop filling the screen.
+
+#### 3.7.5 The circles elsewhere (ambient motif, same variant as the shot)
+- Standby: the variant's fully open form, still, fill 2.6%, lines 8.5%. On the device it is baked into the Standby ground image, so it costs nothing at run time.
+- Home and Brew while the boiler warms or a queued start waits: a bud whose size follows heat progress (p = 0.1 + 0.45 x (temp - 20) / (target - 20)), breathing 5% over 4 s, stepped at 4 fps, fill 4.5%, lines 12%. Redraw only the bud's bounding box. It is removed when the boiler is ready. Reduced motion: no breath.
+- Chart page: the field keeps running at 28% opacity behind the chart (device: draw the field with the scrim at full strength over the plot rectangle, or freeze it while the chart is open).
+- Not on Adjust, Profiles, sheets, Steam, Water, Grind, Info, problems or updates: those screens are read up close or carry many controls.
 
 ### 3.8 Shot chart (same screen, second page)
 Legend at 90 (`small` 20, cream words with line swatches). Plot x 96 to 400, y 104 to 300: gridlines at 3, 6, 9 bar cream 12%, baseline cream 35%, the window as a 5 px sage bar on the baseline, the target weight as a honey 60% dotted line with "36 g", "9 bar" right-aligned at x 88. Traces: pressure cream 2.6 px (0 to 12 bar), weight honey 2.6 px (0 to 1.6 x target), flow cream 55% 1.8 px (0 to 5 g/s), temperature latte 1.6 px dashed 4/5 (40 to 100 °C). Time labels at 322. Sage and coral stay reserved for the verdict. Implementation: v1 `ShotChart` is a custom DRAW_MAIN widget (not `lv_chart`); add the temperature series and the window bar; add `temperature` to `ShotSample` (about 2 KB of PSRAM per shot).
 
 ### 3.9 Done
-Top line at 62: a 7 px dot (sage in the window, latte fast, coral slow) and the verdict in cream 24: "In the window, 1:2.0", "Fast, 1:2.4", "Slow, 1:1.8", "Timed stop, 1:2.0", "Stopped early" (under 3 g). The cup stays full, the crema stops turning, the live pair keeps the final values. "Next shot" filled pill centre (240, 428), 176 x 52, `head` 28, back to Brew. Chart by swipe or by tapping the cup. Back to Brew by itself after 60 s.
+Top line at 62: a 7 px dot (sage in the window, latte fast, coral slow) and the verdict in cream 24: "In the window, 1:2.0", "Fast, 1:2.4", "Slow, 1:1.8", "Timed stop, 1:2.0", "Stopped early" (under 3 g). The field settles (Bloom eases its turn to a stop, Ripples sends one last ring, Orbit slows with the drips) and then nothing redraws; the live pair keeps the final values. "Next shot" filled pill centre (240, 428), 176 x 52, `head` 28, back to Brew. Chart by swipe or by tapping the field. Back to Brew by itself after 60 s.
 
 ### 3.10 Flush
 "Flushing" 28 at 112. Countdown ring r 96 centre (240, 226), honey, 5 s. Seconds `hero` + "s" at 266. "Rinsing the group head" 24 latte at 356. Stop pill as on Brewing.
@@ -263,33 +308,21 @@ Rules (Emil): ease-out for what enters, under 300 ms, no motion on frequent edit
 | Connecting | link lost | 80° arc steps 14° per 100 ms | ProgressRing whose start angle moves on a 100 ms `lv_timer` |
 | Warming | boiler moving | left arc value follows the data, honey until on target; "Ready, 93 °C" 3 s | SideScale |
 | Tare | tap the scale pill | number honey with a check, 600 ms | label style swap and a one-shot timer |
-| Crema | coffee flowing (flow over 0.15 g/s) | turns one way, 0.69° per 100 ms tick (under 1 px at the pool edge) | see 4.3 |
-| Pool | each tick | radius from the weight, direct | see 4.3 |
-| Stopwatch | each tick | elapsed arc and hand; colour and hand size switch at the window edges | see 4.3 |
+| Brewing field | each field step | the selected variant, driven by data only (3.7); field 4 fps (Bloom, Ripples) or 5 fps (Orbit) | see 4.3 |
+| Ambient bud | boiler warming on Home or Brew | breathes 5% over 4 s, 4 fps steps | bounding box only |
 
-### 4.3 The cup in LVGL
-Everything on the Brewing screen moves only on the 100 ms data tick. No `lv_anim` runs on this screen.
-
-Pre-rendered (flash, generated by a script from the prototype's drawing code, dithered like the ground so the bowl gradient does not band in RGB565):
-- `img_cup_base`, 290 x 290 RGB565 at (99, 64): the ground crop under the cup (same pixels as `img_ground`, no seam), saucer shadow (dx 4, dy 7, blur 7), saucer, cup rim and shadow, bowl. 168 KB.
-- `img_crema`, 160 x 160 RGB565 (the circle of radius Ri rotates inside it). 51 KB. Copied to internal RAM at shot start; drawn with `lv_img_set_antialias(false)` (nearest sampling is invisible on a noise texture and much cheaper).
-- `img_gloss`, A8, pre-rotated, three sizes (small, medium, large pool). About 3 KB.
-
-Per shot (at Start): copy `img_cup_base` into a PSRAM `lv_canvas` (LV_USE_CANVAS is on) and draw the static stopwatch into it once: window band, late zone, 5 s ticks, dotted target ring, timed-stop tick.
-
-Per tick:
-1. Elapsed arcs and hand, drawn by a small custom widget (`ProgressRing` style, invalidating only the changed sector).
-2. Pool: a container centred at (240, 202), `radius LV_RADIUS_CIRCLE`, `clip_corner true`, `bg_color coffee`, size 2 r(w). Children: `img_crema` (angle += 0.69° while flowing), a dark layer `#261107` at 75% x max(0, 1 - w / (0.28 x target)), the crema edge (2 px `#E8BA80` 70% border and a 3 px `#461C06` 42% inner ring), `img_gloss` when r is over 30.
-3. Wet ring when r > 0.56 Ri: circle r + 3.5, `#784828` 10%, behind the pool.
-4. Live pair labels (fixed cells, so only changed digits invalidate).
-
-Pool radius (from Crema): capacity = target / 0.266, so the target lands at about 84% of the bowl. For q = min(1, w / capacity) solve h^2 (3 - h) / 2 = q (64-entry table), r = sqrt(2h - h^2) x Ri; under 4 g, r = r x (w / 4)^0.35 so the first pool is a small round centred disc. Without a scale, w is the controller's volumetric estimate.
-
-Budget per tick, estimated, to be measured with `LV_USE_PERF_MONITOR`: pool 3 to 6 ms, pair about 3 ms, arc sectors about 1 ms, plus the flush copy. If the rotated pool does not stay under 15 ms on the T-RGB, the crema stays at angle 0 (a plain copy); the shot animation does not depend on the rotation (open decision 5).
+### 4.3 The field in LVGL
+Everything on the Brewing screen moves only on the data tick; no `lv_anim` runs on this screen. The field is one custom-drawn object (per variant in 3.7.1 to 3.7.3), the first child of the persistent root, so the overlay widgets are unchanged. Rules that apply to every variant:
+- The object reports `LV_COVER_RES_COVER` by setting `info->res` directly in `LV_EVENT_COVER_CHECK` (`lv_event_set_cover_res` cannot override the base class answer; without this the root ground is painted under it every frame).
+- Invalidate only the union of this step's and last step's bounding boxes. Set label text only when it changes, so ticks where only the overlay changes stay cheap (they still cost 27 to 38 ms because the field is repainted under the changed labels and arcs).
+- No image rotation, no zoom, no runtime gradients; dither every blend to RGB565.
+- Field cadence per 3.7; overlay on the 8 fps (Bloom, Ripples) or 10 fps (Orbit) tick.
+- Bench: `env:display-anim-bench` (`-DANITA_ANIM_BENCH`; `PLATFORMIO_BUILD_FLAGS=-DANIM_BENCH_FAST` for O3) under `src/display/ui/anita/bench/`, excluded from `env:display` and `env:display-sim`.
+- Next lever if more headroom is needed: render straight into the panel's framebuffers (removes the 24 ms PSRAM copy per full frame). It needs Arduino 3 / IDF 5 (`esp_lcd_rgb_panel_get_frame_buffer`, `num_fbs`): an architecture decision for the owner.
 
 ## 5. Interaction model
 - Tap: feedback on pointer down, action on release; a drag over 16 px cancels the press.
-- Swipe (over 40 px): left and right on Brew change the profile (wraps); on Profiles browse; on Brewing and Done switch cup and chart. Up or down goes back on Brew, Steam, Water, Grind, Info and Profiles (to the opener). Not on Adjust (edits would be lost), not during a shot, not on sheets. On Standby a swipe only wakes the screen.
+- Swipe (over 40 px): left and right on Brew change the profile (wraps); on Profiles browse; on Brewing and Done switch field and chart. Up or down goes back on Brew, Steam, Water, Grind, Info and Profiles (to the opener). Not on Adjust (edits would be lost), not during a shot, not on sheets. On Standby a swipe only wakes the screen.
 - Back is always visible at top centre, in words. No hidden long presses.
 - Physical switches: the brew switch starts a shot from any normal screen (no gate) and stops it while brewing; the steam switch opens Steam with steam on.
 - Automatic: 15 min without a touch goes to Standby (heater off); Done returns to Brew after 60 s; steam turns off after 5 min unused; a queued shot starts on target; faults, updates and tuning take over and hand back to Standby.
@@ -331,10 +364,10 @@ Budget per tick, estimated, to be measured with `LV_USE_PERF_MONITOR`: pool 3 to
 | Brewing | Stop | Tap | Pump stops, "Last drops", then Done |
 | Brewing | target weight, or profile time without a scale | Auto | Done (when the drips settle) |
 | Brewing | scale disconnects | Auto | "Scale lost", estimate, stops by time |
-| Brewing | the cup, or swipe left/right | Tap / Swipe | Chart / cup |
+| Brewing | the field, or swipe left/right | Tap / Swipe | Chart / field |
 | Brewing | brew switch off | Switch | Done |
 | Done | Next shot | Tap | Brew |
-| Done | the cup, or swipe | Tap / Swipe | Chart / cup |
+| Done | the field, or swipe | Tap / Swipe | Chart / field |
 | Done | 60 s without a touch | Auto | Brew |
 | Flush | Stop, or 5 s | Tap / Auto | Brew |
 | Steam | − + / Heat, Stop | Tap | Target ±1 °C / steam on, off |
@@ -369,9 +402,9 @@ Today `onProfileSelect` calls `ProfileManager::selectProfile`, which fires "prof
 
 ### 7.3 Reuse, change, drop
 - Keep and recolour: `SideArcs`/`SideScale`, `Numeral`/`Pair` (fixed cells, baseline units), `ShotRecorder` (+ temperature), `ShotChart` (+ temperature, window bar, legend), `Glyphs` (vector icons, add cup-from-above and milk jug), `AnitaUI` state machine, the SD image task, Actions.
-- Change: `theme.cpp` tokens (rings must be transparent on the ground, not filled with PAPER); `ActionCircle` (filled variant, no zoom, hit areas); `StatusSlot` (Wi-Fi states, three scale states, tappable); `ProfilesScreen` (bake the SD image edge against the `img_ground` crop at the art disc, 164 x 164 at (158, 128), or keep it ARGB; stable order); `MenuScreen` becomes Home; `StatusScreen` becomes the cup page plus the chart page.
-- Drop: `Ruler` (the cup replaces it); Montserrat 14 to 34 once nothing uses them; `TextLink` (no underlined words any more).
-- New: `CupView` (canvas base, pool container, crema image, elapsed widget), `ProgressRing`, sheet container, `ScalePill`, the persistent root with the ground image.
+- Change: `theme.cpp` tokens (rings must be transparent on the ground, not filled with PAPER); `ActionCircle` (filled variant, no zoom, hit areas); `StatusSlot` (Wi-Fi states, three scale states, tappable); `ProfilesScreen` (bake the SD image edge against the `img_ground` crop at the art disc, 164 x 164 at (158, 128), or keep it ARGB; stable order); `MenuScreen` becomes Home; `StatusScreen` becomes the field page plus the chart page.
+- Drop: `Ruler` (the field replaces it); Montserrat 14 to 34 once nothing uses them; `TextLink` (no underlined words any more).
+- New: the brewing field widget of the chosen variant (`BloomField`, `RipplesField` or `CremaField`), `ProgressRing`, sheet container, `ScalePill`, the persistent root with the ground image.
 
 ### 7.4 Fonts (`lv_font_conv`, 4 bpp, no compression, one `.c` per size)
 Latin + Romanian range: 0x20 to 0x7E, 0xA0 to 0xFF, 0x102, 0x103, 0x15E, 0x15F, 0x162, 0x163, 0x218 to 0x21B, 0x2019, 0x2026, plus 0x2212 on `label`. Set `fallback` from `title_s` to `label` for anything missing.
@@ -390,14 +423,14 @@ Latin + Romanian range: 0x20 to 0x7E, 0xA0 to 0xFF, 0x102, 0x103, 0x15E, 0x15F, 
 About 200 KB.
 
 ### 7.5 Budget
-Images: `img_ground` 460.8 KB (or 0 if generated at boot), `img_cup_base` 168 KB, `img_crema` 51 KB, `img_gloss` 3 KB; icons are vectors. Fonts about 200 KB. Firmware is 3.59 MB today in a 6.25 MB slot; v2 ends around 4.4 MB. PSRAM: cup canvas 168 KB, SD profile image up to 89 KB. Internal RAM: the 51 KB crema copy during a shot only.
+Images: `img_ground` 460.8 KB (or 0 if generated at boot), a Standby ground variant with the still motif baked in (same size as `img_ground`, or generated at boot); Bloom adds a 230 KB PSRAM map and a 16 KB internal LUT, Orbit about 7 KB internal RAM; icons are vectors. Fonts about 200 KB. Firmware is 3.59 MB today in a 6.25 MB slot; v2 ends around 4.4 MB. PSRAM: SD profile image up to 89 KB, plus the field tables above. The cup canvas (168 KB) and the crema copy (51 KB) are gone.
 
 ## 8. Open decisions for the owner
 1. Heat up on Standby goes straight to Brew (prototype, 2 taps to coffee) or to Home.
 2. Ground: pre-dithered gradient (prototype) or flat colour.
 3. Numerals: Fraunces Soft (prototype, matches Crema) or a modern grotesk.
-4. Saucer: cream porcelain (prototype) or cream line work only on copper.
-5. Crema rotation: keep it only if it stays smooth at 10 fps on the T-RGB; otherwise the cup only fills.
+4. Brewing field: Bloom (recommended), Ripples or Orbit (3.7.4).
+5. A "Calm screen" setting on the device (no turn, no breath; growth stays), the device's version of reduced motion.
 6. Scale lost during a shot: continue by time (prototype) or stop at once.
 7. Sleep only on Info (prototype) or also on Home with undo.
 8. Done returns to Brew after 60 s.
@@ -408,7 +441,7 @@ Images: `img_ground` 460.8 KB (or 0 if generated at boot), `img_cup_base` 168 KB
 - Meraki: disc cupru, scris crem, un singur accent miere; culorile secundare trec de 4,5:1 și în centrul discului.
 - Pagina de start: ceas de 120 px, starea în cuvinte, un cerc „Heat up” de 132 px; o atingere în altă parte doar aprinde ecranul.
 - Simplu și clar: trei feluri de butoane (plin, contur, săgeți), fiecare cu un cuvânt, cel puțin 16 px între ele.
-- Animația ca în Crema: ceașca văzută de sus, 248 px, se umple după grame, cronometrul pe farfurioară; 10 cadre pe secundă, ca pe aparat.
+- Animația shot-ului: ceașca a fost scoasă. Pe tot discul, cercuri crem translucide, ca la Meraki dar ale noastre, în trei variante de ales (Bloom recomandată, Ripples, Orbit); fiecare arată greutatea față de țintă și fereastra de timp fără etichete, la ritmul măsurat pe placa reală. Aceleași cercuri apar discret pe Standby (nemișcate) și pe Home și Brew cât se încălzește boilerul (un mugur care respiră).
 - Profile: ‹ › și swipe pe Brew, pastila cu profilul pe Home, nume lungi micșorate fără să atingă săgețile.
 - Bluetooth: iconiță de 30 px sus, lângă numele fazei în timpul shot-ului; o atingi ca să cauți cântarul; cântar pierdut: estimare „~” și oprire după timp.
 - Detalii: „Ready, 93 °C”, „Start at 93 °C”, Tare pe cifră, Undo după Save și Sleep, aburul se oprește la ieșire, Restart după supraîncălzire abia sub 100 °C.
