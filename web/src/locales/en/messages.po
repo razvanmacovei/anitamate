@@ -428,6 +428,10 @@ msgstr "All shots"
 msgid "Alt relay (SSR2)"
 msgstr "Alt relay (SSR2)"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Always-on display"
+msgstr "Always-on display"
+
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Analysing the shot"
 msgstr "Analysing the shot"
@@ -1364,6 +1368,18 @@ msgstr "Creating profiles"
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Cup"
 msgstr "Cup"
+
+#: src/pages/Home/MachineStage.jsx
+msgid "Cup {grams} g, target {yieldG} g"
+msgstr "Cup {grams} g, target {yieldG} g"
+
+#: src/pages/Home/MachineStage.jsx
+msgid "Cup about {grams} g, target {yieldG} g"
+msgstr "Cup about {grams} g, target {yieldG} g"
+
+#: src/pages/Home/MachineStage.jsx
+msgid "Cup weight, target {yieldG} g"
+msgstr "Cup weight, target {yieldG} g"
 
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Current coefficients"
@@ -2617,10 +2633,6 @@ msgstr "Keep the pressure"
 #: src/pages/ShotAnalyzer/components/shotChart/controls/ShotChartControls.jsx
 msgid "Keep this window focused while the replay is being recorded."
 msgstr "Keep this window focused while the replay is being recorded."
-
-#: src/pages/Settings/tabs/GeneralTab.jsx
-msgid "Keeps the screen dimly lit in standby. Off sets the standby brightness to 0."
-msgstr "Keeps the screen dimly lit in standby. Off sets the standby brightness to 0."
 
 #: src/ui/profiles/ProfileCurve.jsx
 msgid "kept from the previous phase"
@@ -5160,6 +5172,10 @@ msgstr "Showing up to 100 latest shots. Refine with filters."
 msgid "Shown when the scale briefly loses connection during the brew. In this case, weight is ignored for stop detection for that brew, even if the scale reconnects later."
 msgstr "Shown when the scale briefly loses connection during the brew. In this case, weight is ignored for stop detection for that brew, even if the scale reconnects later."
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Shows a dim clock while the machine is off. Off keeps the screen dark until you touch it."
+msgstr "Shows a dim clock while the machine is off. Off keeps the screen dark until you touch it."
+
 #: src/ui/profiles/ProfileEditor.jsx
 msgctxt "profile type"
 msgid "Simple"
@@ -5280,10 +5296,6 @@ msgstr "Standby after"
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Standby brightness"
 msgstr "Standby brightness"
-
-#: src/pages/Settings/tabs/GeneralTab.jsx
-msgid "Standby display"
-msgstr "Standby display"
 
 #: src/pages/ShotAnalyzer/components/shotChart/helpers/chartData.js
 msgctxt "first phase"

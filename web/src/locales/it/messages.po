@@ -432,6 +432,10 @@ msgstr ""
 msgid "Alt relay (SSR2)"
 msgstr ""
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Always-on display"
+msgstr ""
+
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Analysing the shot"
 msgstr ""
@@ -1367,6 +1371,18 @@ msgstr ""
 
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Cup"
+msgstr ""
+
+#: src/pages/Home/MachineStage.jsx
+msgid "Cup {grams} g, target {yieldG} g"
+msgstr ""
+
+#: src/pages/Home/MachineStage.jsx
+msgid "Cup about {grams} g, target {yieldG} g"
+msgstr ""
+
+#: src/pages/Home/MachineStage.jsx
+msgid "Cup weight, target {yieldG} g"
 msgstr ""
 
 #: src/ui/settings/PumpFlowCalibration.jsx
@@ -2621,10 +2637,6 @@ msgstr ""
 #: src/pages/ShotAnalyzer/components/shotChart/controls/ShotChartControls.jsx
 msgid "Keep this window focused while the replay is being recorded."
 msgstr "Mantieni questa finestra in primo piano durante la registrazione del replay."
-
-#: src/pages/Settings/tabs/GeneralTab.jsx
-msgid "Keeps the screen dimly lit in standby. Off sets the standby brightness to 0."
-msgstr ""
 
 #: src/ui/profiles/ProfileCurve.jsx
 msgid "kept from the previous phase"
@@ -5164,6 +5176,10 @@ msgstr "Vengono mostrate fino a 100 estrazioni più recenti. Affina con i filtri
 msgid "Shown when the scale briefly loses connection during the brew. In this case, weight is ignored for stop detection for that brew, even if the scale reconnects later."
 msgstr "Mostrato quando la bilancia perde brevemente la connessione durante l'erogazione. In questo caso il peso viene ignorato per il rilevamento dell'arresto di quell'erogazione, anche se la bilancia si riconnette in seguito."
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Shows a dim clock while the machine is off. Off keeps the screen dark until you touch it."
+msgstr ""
+
 #: src/ui/profiles/ProfileEditor.jsx
 msgctxt "profile type"
 msgid "Simple"
@@ -5283,10 +5299,6 @@ msgstr ""
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Standby brightness"
-msgstr ""
-
-#: src/pages/Settings/tabs/GeneralTab.jsx
-msgid "Standby display"
 msgstr ""
 
 #: src/pages/ShotAnalyzer/components/shotChart/helpers/chartData.js

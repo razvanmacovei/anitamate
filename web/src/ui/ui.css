@@ -169,13 +169,13 @@
   .am-disc:focus-visible .am-disc__hint {
     opacity: 1;
   }
-  .am-disc:active:not(:disabled) .am-disc__face {
+  .am-disc:active:not(:disabled, [aria-disabled='true']) .am-disc__face {
     transform: scale(var(--am-press-scale));
   }
-  .am-disc--solid:active:not(:disabled) .am-disc__face {
+  .am-disc--solid:active:not(:disabled, [aria-disabled='true']) .am-disc__face {
     background: #e6d5c3; /* cream under a deep 14 % veil */
   }
-  .am-disc:not(.am-disc--solid):active:not(:disabled) .am-disc__face {
+  .am-disc:not(.am-disc--solid):active:not(:disabled, [aria-disabled='true']) .am-disc__face {
     background: rgb(246 232 216 / 0.22);
   }
   .am-disc:focus-visible {
@@ -185,13 +185,18 @@
     outline: 2px solid var(--am-honey);
     outline-offset: 4px;
   }
-  .am-disc:disabled {
+  /* Disabled, or aria-disabled (round 9: the Start that is not available yet, glass with a dimmed
+     glyph; it stays focusable and a tap may still explain why). */
+  .am-disc:disabled,
+  .am-disc[aria-disabled='true'] {
     cursor: default;
   }
-  .am-disc:disabled .am-disc__face {
+  .am-disc:disabled .am-disc__face,
+  .am-disc[aria-disabled='true'] .am-disc__face {
     transform: none;
   }
-  .am-disc:disabled .am-disc__glyph {
+  .am-disc:disabled .am-disc__glyph,
+  .am-disc[aria-disabled='true'] .am-disc__glyph {
     opacity: 0.55;
   }
   .am-disc--solid:disabled .am-disc__face {
@@ -1451,10 +1456,10 @@
   .am-row--interactive:hover {
     background: var(--am-glass-soft);
   }
-  .am-disc:not(:disabled):not(.am-disc--solid):hover .am-disc__face {
+  .am-disc:not(:disabled, [aria-disabled='true'], .am-disc--solid):hover .am-disc__face {
     background: rgb(246 232 216 / 0.2);
   }
-  .am-disc--solid:not(:disabled):hover .am-disc__face {
+  .am-disc--solid:not(:disabled, [aria-disabled='true']):hover .am-disc__face {
     background: #fbf1e6;
   }
   .am-disc:not(:disabled):hover .am-disc__hint {

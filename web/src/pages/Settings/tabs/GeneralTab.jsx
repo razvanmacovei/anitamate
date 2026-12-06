@@ -116,8 +116,8 @@ export function GeneralTab({ form, set, profiles }) {
             )}
           </Field>
           <Field
-            label={t`Standby display`}
-            help={t`Keeps the screen dimly lit in standby. Off sets the standby brightness to 0.`}
+            label={t`Always-on display`}
+            help={t`Shows a dim clock while the machine is off. Off keeps the screen dark until you touch it.`}
           >
             {id => (
               <Toggle

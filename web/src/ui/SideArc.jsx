@@ -1,41 +1,15 @@
 import { useLingui } from '@lingui/react/macro';
 
-// v3 side arcs (plan 3, spec v3): the value, no graduations, no labels; 2 px, round caps. Round 7:
-// the left arc also carries the target, a short hairline tick across it. Angles in degrees,
-// 0 = 3 o'clock, growing clockwise (y down). Left (boiler) 130 -> 230 deg = 20 to 160 degC by
-// default (the Machine page passes a scale per mode), rising from the bottom; right (pump)
-// 50 -> -50 deg = 0 to 12 bar. On the Stage the arcs sit at r 228 of the 480 design space.
-const SIDES = {
-  left: { a0: 130, a1: 230, min: 20, max: 160 },
-  right: { a0: 50, a1: -50, min: 0, max: 12 },
-};
+import { angleOf, arcPath, fmt, point, SIDES, tickLine } from './arcGeometry.js';
 
-// Half length of the setpoint tick, across the arc, in px of the arc's own space.
-const TICK = 9;
+// v3 side arcs (plan 3, spec v3): the value, no graduations, no labels; 2 px, round caps. Round 7:
+// the left arc carries the target, a short hairline tick across it. Round 9: on Home the right
+// arc is the cup weight during a shot, with its own tick at the target yield; elsewhere (setup
+// test) it is still the pump. Geometry in arcGeometry.js. On the Stage the arcs sit at r 228 of
+// the 480 design space.
 
 const SIN50 = Math.sin((50 * Math.PI) / 180);
 const COS50 = Math.cos((50 * Math.PI) / 180);
-const rad = a => (a * Math.PI) / 180;
-const fmt = n => Math.round(n * 100) / 100;
-
-function point(r, a, cx = 0, cy = 0) {
-  return [cx + r * Math.cos(rad(a)), cy + r * Math.sin(rad(a))];
-}
-
-function angleOf(side, value, min, max) {
-  const f = Math.max(0, Math.min(1, (value - min) / (max - min || 1)));
-  return side.a0 + f * (side.a1 - side.a0);
-}
-
-// SVG arc between two angles, always drawn clockwise from the smaller angle.
-function arcPath(r, from, to, cx = 0, cy = 0) {
-  const a0 = Math.min(from, to);
-  const a1 = Math.max(from, to);
-  if (a1 - a0 < 0.05) return null;
-  const [x0, y0] = point(r, a0, cx, cy);
-  const [x1, y1] = point(r, a1, cx, cy);
-  return `M${fmt(x0)} ${fmt(y0)} A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${fmt(x1)} ${fmt(y1)}`;
-}
 
 /** Kept for old call sites: v3 arcs have one stroke width everywhere. */
 export const arcScaleFor = () => 1;
@@ -67,6 +41,7 @@ export function SideArcShape({
   setpoint = null,
   state = 'ok',
   moving = false,
+  dashed = false,
   radius = 228,
   cx = 0,
   cy = 0,
@@ -88,36 +63,33 @@ export function SideArcShape({
     );
   }
   if (state !== 'ok') return null;
-  const tick = side === 'left' && Number.isFinite(setpoint) && setpoint > 0 ? setpoint : null;
+  const tick = Number.isFinite(setpoint) && setpoint > 0 ? setpoint : null;
   const d =
     Number.isFinite(value) && value > lo
       ? arcPath(radius, s.a0, angleOf(s, value, lo, hi), cx, cy)
       : null;
-  // The pump arc appears with the pressure: hidden at 0, full from 0.8 bar.
-  const opacity = side === 'right' ? Math.max(0, Math.min(1, (value - 0.3) / 0.5)) : 1;
+  // The pump (right arc on its default scale) appears with the pressure: hidden at 0, full from
+  // 0.8 bar. Any other quantity (the cup weight) is drawn as it is.
+  const pump = side === 'right' && max == null;
+  const opacity = pump ? Math.max(0, Math.min(1, (value - 0.3) / 0.5)) : 1;
   const fill = d && opacity > 0 && (
     <path
       d={d}
-      className={`am-arc ${moving && side === 'left' ? 'am-arc--moving' : ''}`}
+      className={`am-arc ${moving ? 'am-arc--moving' : ''}`}
       style={{ opacity: opacity < 1 ? opacity : undefined, stroke: tone }}
       fill='none'
-      stroke-linecap='round'
+      stroke-linecap={dashed ? 'butt' : 'round'}
+      stroke-dasharray={dashed ? '5 5' : undefined}
     />
   );
   if (tick === null) return fill || null;
   // The target: a short line across the arc, drawn over the fill (as on the panel) so it stays
   // readable when the fill reaches it or runs past it.
-  const a = angleOf(s, tick, lo, hi);
-  const [x0, y0] = point(radius - TICK, a, cx, cy);
-  const [x1, y1] = point(radius + TICK, a, cx, cy);
   return (
     <>
       {fill}
       <line
-        x1={fmt(x0)}
-        y1={fmt(y0)}
-        x2={fmt(x1)}
-        y2={fmt(y1)}
+        {...tickLine(radius, angleOf(s, tick, lo, hi), cx, cy)}
         className='am-arc-tick'
         stroke-linecap='round'
       />
@@ -145,14 +117,18 @@ function useArcLabel(side, value, state, label, setpoint = null) {
  *
  * @param {object} props
  * @param {'left'|'right'} [props.side='left'] left = boiler temperature, right = pump pressure
+ *   on its default scale, or any other quantity with min and max (Home: the cup weight, round 9)
  * @param {number|null} [props.value] current reading; nothing drawn when null or at the minimum
  * @param {number} [props.min] defaults: 20 (left, degC), 0 (right, bar)
- * @param {number} [props.max] defaults: 160 (left), 12 (right)
- * @param {number|null} [props.setpoint] left only: the target, an 18 px hairline tick across the
- *   arc (round 7); the fill climbs to it, meets it at the target and runs past it above
+ * @param {number} [props.max] defaults: 160 (left), 12 (right; on this default scale the arc
+ *   fades in from 0.3 bar)
+ * @param {number|null} [props.setpoint] the target, an 18 px hairline tick across the arc (round
+ *   7); the fill climbs to it, meets it at the target and runs past it above
  * @param {'ok'|'idle'|'error'} [props.state='ok'] idle = nothing; error = honey dashes (left)
- * @param {boolean} [props.moving] the boiler is travelling (more than 1.5 deg from its target, or
- *   above 150 degC): the left arc is honey, and melts back to cream over 900 ms on arrival
+ * @param {boolean} [props.moving] honey: the boiler is travelling (more than 1.5 deg from its
+ *   target, or above 150 degC), or the cup is still below its target; melts back to cream over
+ *   900 ms on arrival
+ * @param {boolean} [props.dashed] 5 5 dashes: an estimated value (the weight without a scale)
  * @param {number} [props.radius=166] centreline radius in px
  * @param {string} [props.tone] explicit stroke colour
  * @param {string} [props.label] accessible label; a translated default is built from the value
@@ -167,6 +143,7 @@ export function SideArc({
   setpoint = null,
   state = 'ok',
   moving = false,
+  dashed = false,
   radius = 166,
   tone,
   label,
@@ -195,6 +172,7 @@ export function SideArc({
         setpoint={setpoint}
         state={state}
         moving={moving}
+        dashed={dashed}
         radius={radius}
         tone={tone}
       />

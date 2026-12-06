@@ -21,6 +21,7 @@ import {
 import { ConnectingWords, FaultWords, StandbyWords } from './StandbyView.jsx';
 import { useStageState } from './useStageState.js';
 import { modeLabel } from './utils.js';
+import { weightArc } from './weightArc.js';
 
 const fixed = v => (Number.isFinite(v) && v > 0 ? v : null);
 const round = v => (Number.isFinite(v) ? Math.round(v) : null);
@@ -97,10 +98,19 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
   const warning = warnings[0] ?? null;
 
   // ── The disc's actions ───────────────────────────────────────────────────────────────────
-  // Round 7: while the boiler heats the glass disc stays empty. The heating shows only on the
-  // left arc, against its tick; no circle fills with the temperature.
+  // Round 9: while the boiler is not ready the disc is glass with a dimmed play glyph, a Start
+  // that is plainly not available yet. It starts nothing: a tap only says "Ready at 93°". How
+  // far from coffee reads on the left arc, against its tick.
   const hint = () => st.say(t`Ready at ${target}°`);
-  const heating = <Disc kind='glass' label={t`Heating, ready at ${target}°`} onClick={hint} />;
+  const heating = (
+    <Disc
+      kind='glass'
+      glyph='play'
+      aria-disabled='true'
+      label={t`Heating, ready at ${target}°`}
+      onClick={hint}
+    />
+  );
   const powerOn = () => {
     st.openMenu();
     ds.changeMode(1);
@@ -325,7 +335,15 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
       );
       sidesOpacity = 0.8;
       // At the steam temperature there is nothing to press: the knob on the machine does the work.
-      disc = ready ? null : heating;
+      // On the way there an empty glass disc (no Start to promise), a tap says where it goes.
+      disc = ready ? null : (
+        <Disc
+          kind='glass'
+          aria-disabled='true'
+          label={t`Heating, ready at ${target}°`}
+          onClick={hint}
+        />
+      );
       handle = true;
       bloom = boilerBloom();
       break;
@@ -444,12 +462,11 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
     }
   }
 
-  // ── Arcs: the boiler left, the pump right (only above 0.3 bar) ─────────────────────────────
+  // ── Arcs: the boiler left, the cup weight right during a shot ──────────────────────────────
   // Left (round 7): on every screen of a machine that is on, a tick at the mode's target on a
   // scale fixed per mode, the fill up to the reading; honey while it travels (to the tick, or
   // back down past it), cream at the target. A shot keeps it cream: the dip while brewing is not
   // a journey.
-  const pumping = view === 'brewing' || view === 'flush' || (view === 'water' && ds.isActive);
   const sensorFault =
     view === 'fault' &&
     /temperature/i.test(ds.systemMessage || '') &&
@@ -463,6 +480,28 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
     });
     return { ...arc, moving: arc.moving && view !== 'brewing' };
   };
+  // Right (round 9): during a shot and on Done, the weight in the cup on 0 to 1.25 x the target
+  // yield, with a tick at the target; honey below it, cream from it, dashed when estimated (no
+  // scale). Pressure is not on the rim any more: the live chart keeps it.
+  const cupRight = () => {
+    if (view !== 'brewing' && view !== 'done') return undefined;
+    const arc = weightArc({
+      target: ds.targetWeight,
+      scale: !!ds.volumetricAvailable,
+      weight: Number(ds.currentWeight),
+      volume: Number(ds.currentCoffeeVolume),
+    });
+    if (!arc) return undefined;
+    const grams = arc.value === null ? null : Math.round(arc.value * 10) / 10;
+    const yieldG = Math.round(arc.setpoint * 10) / 10;
+    const label =
+      grams === null
+        ? t`Cup weight, target ${yieldG} g`
+        : arc.dashed
+          ? t`Cup about ${grams} g, target ${yieldG} g`
+          : t`Cup ${grams} g, target ${yieldG} g`;
+    return { ...arc, label };
+  };
   const arcs = sensorFault
     ? { left: { state: 'error' } }
     : hotFault
@@ -471,7 +510,7 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
         ? null
         : {
             left: boilerLeft(),
-            right: pumping ? { value: ds.currentPressure } : undefined,
+            right: cupRight(),
           };
 
   const progressbar =

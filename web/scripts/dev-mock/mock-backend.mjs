@@ -1,7 +1,7 @@
 // AnitaMate web v3: stand-alone mock backend for `npm run dev` (vite proxies /api and /ws to :8080).
 // Never talks to a real machine. Every write is acknowledged and ignored.
 //   node mock-backend.mjs            -> http://localhost:8080 (then `npm run dev` in web/, open :5173)
-//   Scenario per browser: cookie am_scenario=ready|heating|brewing|done|standby|steam|water|fault|offline-scale
+//   Scenario per browser: cookie am_scenario=ready|heating|brewing|brewing-noscale|done|standby|steam|water|fault|offline-scale
 //   and am_t0=<epoch ms the shot started> (shot.mjs sets both per job, so parallel runs never collide).
 //   Fallback for all clients: GET /__scenario?name=...&offset=ms
 import http from 'node:http';
@@ -186,6 +186,11 @@ function status({ name: scenario, t0 }) {
       return { ...base, warn: [{ k: 'water', l: 1, a: true }] };
     case 'done-recovering':
       return { ...status({ name: 'done', t0 }), ct: 88.6 };
+    case 'brewing-noscale': {
+      // No scale: the firmware's estimated coffee volume stands in for the weight (dashed arc).
+      const shot = status({ name: 'brewing', t0 });
+      return { ...shot, bc: false, bta: false, scaleSource: 'inactive', cv: shot.cw, cw: 0 };
+    }
     case 'brewing':
     case 'done': {
       const end = 28.4;

@@ -157,7 +157,10 @@ around a Fraunces figure).
 
 ```jsx
 <Stage
-  arcs={{ left: { value: boiler, setpoint: 93, min: 20, max: 140, moving }, right: { value: pressure } }}
+  arcs={{
+    left: { value: boiler, setpoint: 93, min: 20, max: 140, moving },
+    right: { value: grams, setpoint: 36, min: 0, max: 45, moving: grams < 36, dashed: !scale },
+  }}
   bloom={<Bloom state='shot' p={grams / target} swellKey={readyAt} holes={[pairRef]} />}
   role='progressbar' aria-valuenow={...}
 >
@@ -188,11 +191,15 @@ around a Fraunces figure).
   pauses when hidden or off screen; under reduced motion it never turns, breathes or swells.
 - `BloomMark` (`size`, `fill`, `title`): the static flower (header mark, empty states, 404).
 - `SideArc` (`side`, `value`, `min`, `max`, `setpoint`, `state` ok | idle | error, `moving`,
-  `radius`, `label`): a v3 arc as its own SVG; `SideArcShape` is the drawing, for custom SVGs.
-  `setpoint` (left only, round 7): the target as an 18 px hairline tick across the arc, no label;
-  it is drawn over the fill, which climbs to it, meets it at the target and runs past it above.
-  Home passes a scale fixed per mode, the same as the panel (`pages/Home/boilerArc.js`: steam and
-  the hot-boiler fault 20 to 170 °C, everything else 20 to 140 °C).
+  `dashed`, `radius`, `label`): a v3 arc as its own SVG; `SideArcShape` is the drawing, for custom
+  SVGs; the geometry lives in `arcGeometry.js`. `setpoint` (round 7): the target as an 18 px
+  hairline tick across the arc, no label; it is drawn over the fill, which climbs to it, meets it
+  at the target and runs past it above. Home passes a scale fixed per mode on the left, the same
+  as the panel (`pages/Home/boilerArc.js`: steam and the hot-boiler fault 20 to 170 °C, everything
+  else 20 to 140 °C). Right (round 9): on Home, during a shot and on Done, the cup weight on 0 to
+  1.25 x the target yield with a tick at the target, honey below it, cream from it, `dashed` (5 5)
+  when estimated without a scale (`pages/Home/weightArc.js`); pressure is not on the rim. Without
+  `max` the right arc is the pump (0 to 12 bar, fading in from 0.3 bar), as on the setup test.
 - `Instrument`: a small Stage with arcs around free content (setup test step); `leftValue` /
   `rightValue` are ignored in v3.
 
