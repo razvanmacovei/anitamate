@@ -853,8 +853,9 @@ SCR.brew=st=>{
   const hero=ready?setTarget(st):Math.round(st.temp),op=ready?.55+.45*appear(st,st.readyAt,600):.55;
   s+=fnum(String(hero),240,HERO_Y,120,{deg:true,op:op<1?op.toFixed(3):null}).s;
   s+='</g>';
-  if(ready){s+=yieldLine(st,LINE_Y,appear(st,st.readyAt,500));s+=sides(st,'prev','next','chevL','chevR',.35)}
+  if(ready)s+=yieldLine(st,LINE_Y,appear(st,st.readyAt,500));
   else s+=targetLine(st);
+  s+=sides(st,'prev','next','chevL','chevR',.35);   /* round 10: the profile can change while it heats too */
   return s+handle();
 };
 /* the menu is the hub once the machine is on (round 6). Brew, Steam and Water switch the machine into that mode

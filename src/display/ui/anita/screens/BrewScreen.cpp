@@ -1,7 +1,7 @@
 // The coffee screen (spec v3.3, v3.4, round 9): heating, the ready moment, ready and between coffees, resting,
 // cooling after steam, after a shot. One number, one line, one disc: the profile name at 152 (tap: the picker), the
 // hero (the live boiler at 55 % while it travels, the target in full cream from the ready moment), the line ("↑ 93°",
-// or "36 g" when ready, or the live weight with something on the scale: tap to tare), ‹ › at 35 % when ready, the
+// or "36 g" when ready, or the live weight with something on the scale: tap to tare), ‹ › at 35 % (also while heating, round 10), the
 // handle back to the menu. Start exists only within the ready band; below it the disc is glass with a dimmed play.
 // Also Adjust (Temp, Dose, Yield or Time, − +, the check saves) and the brew-anyway question.
 #include "Parts.h"
@@ -141,7 +141,7 @@ class BrewScreen : public Screen {
             setWidth(yieldHit_, w + 24);
             parts::setAction(yieldHit_, live ? (vm.scale.doseAvailable ? actions::setDose : actions::tare) : actions::adjust);
         }
-        sides_.setVisible(ready && !vm.ui.brewConfirmVisible && vm.ui.hasNextProfile);
+        sides_.setVisible(!vm.ui.brewConfirmVisible && vm.ui.hasNextProfile); // round 10: profiles switch while heating too
 
         // the disc
         if (vm.ui.brewConfirmVisible)
