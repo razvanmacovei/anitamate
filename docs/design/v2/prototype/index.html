@@ -584,20 +584,20 @@ function primOf(st){
     case 'brew':
       if(readyOf(st))return solid('start','play');
       if(coolingOf(st))return glass('coolFlush','flush');
-      return st.heater?glass('hint',null):null;
+      return st.heater?glass('hint','play',{dim:true}):null;
     /* round 7 (owner: the power button "is too white", it looked like Start): ⏻ is always a quiet power button,
        glass with a cream glyph, on the woken clock and while turning off. Never the solid disc on the standby screen */
     case 'standby':return st.dim?null:glass('powerOn','power');
     case 'shutdown':return glass('powerOn','power');
     case 'brewing':return glass('stop','stopLine');
     case 'done':if(!st.thumb&&now()-st.doneAt<1500)return null;
-      return readyOf(st)?solid('again','play'):glass('hint',null);
+      return readyOf(st)?solid('again','play'):glass('hint','play',{dim:true});
     /* Steam mode heats by itself. At the steam temperature there is nothing to press: the steam knob on the machine
        does the work, and the disc goes away so no tap can end Steam mode by accident. Back to Brew is the menu */
     case 'steam':return readyOf(st)?null:glass('hint',null);
     /* hot water pours once the boiler is at least at the water temperature (hotter is fine: pouring cools it) */
     case 'water':if(st.water.on)return glass('waterTog','stopLine');
-      return warmingOf(st)?glass('hint',null):solid('waterTog','play');
+      return warmingOf(st)?glass('hint','play',{dim:true}):solid('waterTog','play');
     case 'grind':return st.grind.on?glass('grindTog','stopLine'):solid('grindTog','play');
     case 'flush':return glass('stopFlush','stopLine');
     case 'adjust':return solid('saveAdj','check');
@@ -658,7 +658,7 @@ function sides(st,actL,actR,icL,icR,op){
 
 /* ---------- data ---------- */
 const PROFS=[
-  {name:'Classic 9 bar',temp:93,dose:18,yield:36,time:30,win:[25,32],drip:6.5,phases:[{n:'Preinfusion',d:8,p:3},{n:'Ramp',d:4,p:9},{n:'Extraction',d:1e9,p:9}]},
+  {name:'Classic espresso',temp:93,dose:18,yield:36,time:30,win:[25,32],drip:6.5,phases:[{n:'Preinfusion',d:8,p:3},{n:'Ramp',d:4,p:9},{n:'Extraction',d:1e9,p:9}]},
   {name:'Turbo shot',temp:94,dose:18,yield:45,time:15,win:[12,18],drip:3,phases:[{n:'Fill',d:3,p:2},{n:'Extraction',d:1e9,p:6}]},
   {name:'Blooming espresso',temp:92,dose:18,yield:40,time:38,win:[33,42],drip:5.5,img:true,phases:[{n:'Fill',d:5,p:3},{n:'Bloom',d:12,p:.6},{n:'Extraction',d:1e9,p:9}]},
   {name:'Lever decline',temp:93,dose:18,yield:36,time:32,win:[27,35],drip:6,phases:[{n:'Preinfusion',d:7,p:3},{n:'Peak',d:6,p:9},{n:'Decline',d:1e9,p:9,p2:5.5,dd:18}]},
@@ -810,6 +810,7 @@ const AS={hi:140};   /* the live scale, eased when the mode changes (tau 0.35 s)
 const arcAng=(t,hi)=>ARC_A0+ARC_SPAN*clamp((t-TMIN)/(hi-TMIN));
 const ARC_HIDE=['off','boot','standby','welcome','update','autotune'];
 function arcsOn(st){const sc=st.scr;
+  if(inShot(st))return true;
   if(sc==='shutdown')return true;
   if(sc==='error')return st.err==='hot'||st.err==='sensor';
   return st.heater&&!ARC_HIDE.includes(sc);
@@ -837,7 +838,13 @@ function sideArcs(st){
     if(set!=null){const ta=arcAng(set,hi),[x0,y0]=P(ta,R-9),[x1,y1]=P(ta,R+9);
       s+=`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}" stroke="${C.cream}" stroke-width="1.5" stroke-opacity=".85"/>`}
   }
-  if(pk>.003)s+=`<path d="${arc(R,50,50-100*pf)}" stroke="${C.cream}" stroke-width="2" stroke-opacity="${pk.toFixed(3)}"/>`;
+  /* round 9 (owner: "temperature on the left, the weight on the right edge, with a target, growing live"):
+     during a shot and on Done the right arc is the cup weight, filling from the bottom (50°) up (to -50°) on a
+     fixed scale of 0 to 1.25 x the target yield, with the same 18 px tick at the target. Pressure left the rim */
+  if(inShot(st)){const v=shotView(st),y=PR(st).yield,wmax=y*1.25,wa=50-100*clamp(Math.max(0,v.w)/wmax);
+    if(wa<49.8)s+=`<path d="${arc(R,50,wa)}" stroke="${v.w>=y-.05?C.cream:C.honey}" stroke-width="2"${v.est?' stroke-dasharray="5 5"':''}/>`;
+    const ta=50-100*(y/wmax),[x0,y0]=P(ta,R-9),[x1,y1]=P(ta,R+9);
+    s+=`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}" stroke="${C.cream}" stroke-width="1.5" stroke-opacity=".85"/>`}
   return s+'</g>';
 }
 
@@ -1019,9 +1026,9 @@ SCR.adjust=st=>{
 SCR.profiles=st=>{
   const i=st.pick,pr=PROFS[i],uid=st.uid||'m';
   const sl=st.slide&&st.slide.until>now()?` class="${st.slide.cls}"`:'';
-  let s=`<g${sl}>`+profileArt(pr,240,186,70,uid);
-  s+=T(fitName(pr.name,300),240,298,22);
-  s+=T(`${pr.yield} g in ${pr.time} s`,240,326,18,{fill:C.latte})+'</g>';
+  /* round 9: just the name in the middle and "30 s | 36 g" under it, nothing said twice */
+  let s=`<g${sl}>`+T(fitName(pr.name,300),240,NAME_Y+72,30);
+  s+=T(`${pr.time} s  |  ${pr.yield} g`,240,NAME_Y+112,20,{fill:C.latte})+'</g>';
   s+=sides(st,'pprev','pnext','chevL','chevR',.8);
   return s;
 };
@@ -1081,10 +1088,8 @@ SCR.grind=st=>{
 };
 SCR.info=st=>{
   const ap=st.wifi!=='on';
-  let s=statusRow(st)+qr(ap?QR.ap:QR.web,240,180,124);
-  s+=T(ap?'AnitaMate-Setup':'anitamate.local',240,290,22);
-  s+=T(ap?'Scan to join':st.upd?'1.7.0, update 1.8.0 ready':'1.7.0',240,318,18,{fill:st.upd&&!ap?C.honey:C.latte});
-  return s+handle();
+  /* round 9: only the QR, large and centred, drawn in cream straight on the ground (no white plate) */
+  return qr(ap?QR.ap:QR.web,240,232,236,C.cream,'none')+handle();
 };
 SCR.welcome=st=>{
   let s=T('AnitaMate',240,104,32,{f:'F'});
