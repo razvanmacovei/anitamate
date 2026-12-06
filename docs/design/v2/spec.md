@@ -15,6 +15,8 @@ Round 6 (second owner message the same day) changes the power flow, adds the sta
 
 Round 7 (third owner message, 2026-12-06) makes the off clock an always-on display, makes ⏻ a quiet glass power button, removes the heating ring from the menu and puts the boiler on the left edge arc on every screen while the machine is on, with a setpoint tick. The review fix of the same round empties the glass disc while heating (no circle carries the heating any more) and aligns the arc scales with the web app. It is summarised in v3.10 and folded into the tables below; v3.10 wins over everything older.
 
+Round 11 (owner, 2026-12-06) removes the disc from Steam and gives Done two discs (Again, Steam) and the handle. It is summarised in v3.11, which wins over everything older.
+
 Revision 5 is revision 4 after two critiques (minimalism, lifecycle) and the on-device performance pass. The biggest changes: the Bloom is fill-only, the rim has no gauge marks, one disc in one place carries the whole lifecycle, and the prototype now animates at the cadence the T-RGB measured.
 
 Kept from v2: the copper ground, cream type, the Bloom language, the thin unlabelled side arcs (left boiler, right pressure), Fraunces numerals with small units, the Bluetooth scale glyph (now only when something is wrong). Ripples and Orbit are retired: the owner chose Bloom.
@@ -206,6 +208,15 @@ Owner, verbatim: "Mai sint cateva detalii mici de fixat dar in rest mergem pe di
 6. **Firmware notes.** `FastArc` for the left arc gets a second object: a 2-point line at the setpoint angle, recomputed only when the target or the mode changes. Angle = 130 + 100 x clamp((T - 20) / (hi - 20)), hi = 170 in Steam and the hot error, else 140. Show the arc whenever the heater is on (plus Turning off); the menu and the other overlay screens need it added to their protected-area rectangles (it stays outside r 219). The always-on clock is a separate low-power screen state of `StandbyScreen`: dim backlight, minute timer, no BloomField task.
 7. **Review fixes (same round).** (a) The glass disc on the brew screen, Done, Steam and Water no longer fills with the heating: the owner's "pe cercul de la brew" covers this disc as much as the menu ring, so no circle carries the heating now; the disc is empty glass until the target, then ▶. The bloom still opens with the temperature (it is the flower, not a progress circle). (b) Scales aligned with the web app: Steam 20 to 170 (was 160, which clipped targets above 160), Brew and the rest 20 to 140 (the web had 130, which pegged 135 after steam at the top). (c) On Done while the boiler recovers, the fill is honey (it was cream), matching "89° ↑ 93°" above it. (d) The tick is drawn over the fill on both.
 8. **Open (for the owner).** The always-on clock has no temperature; a very dim arc while the boiler is still warm after power off is possible but not drawn.
+
+### v3.11 Round 11 (owner, 2026-12-06)
+Two changes, the same on the panel, the prototype and the web app; v3.11 wins over everything older, including "one disc, never moves" in v3.1 and v3.2.
+
+1. **Steam has no disc.** Steam has nothing to start (the knob on the machine does the work), so the empty glass disc that sat under the temperature while the boiler heated is gone; at the target there was already none. Kept: − + at the sides (80%), the live temperature as the hero, "↑ 135°" then "• Ready", the left edge arc with its tick, and the handle. A dual boiler machine has no Steam screen (its Steam circle in the menu switches the steam heater) and is unchanged.
+2. **Done has two discs and the handle.** After a shot (not a flush) the screen keeps the verdict ("• Good"), the pair "29 s | 36.2 g", the 1.5 s pause before any disc, "a tap elsewhere goes back to Brew" and the 30 s auto-return. The one disc becomes two on the disc row, same y (394) and size (72, touch 88), centres x 186 and x 294 (108 apart), no labels under them:
+   - left, **Again**: exactly the old disc. Solid ▶ when the boiler is back in the ready band (starts a shot); glass with a dimmed ▶ while it recovers (a tap only says "Ready at 93°" on the top line).
+   - right, **Steam**: a glass disc with the menu's Steam glyph (the jug, 32 px box, 1.8 px cream). A tap does what the menu's Steam circle does: the machine switches to Steam mode and the Steam screen opens. The web sends the existing `req:process:clear` then `req:change-mode` with mode 2 (on a dual boiler that becomes the steam heater toggle, as in the menu); no new messages, the /ws and REST contracts are unchanged.
+   - the **handle** (the short hairline at 454), as on every other screen: finishes the shot and opens the menu, the mode stays Brew. A swipe up or down does the same on the panel.
 
 ## 0. Owner requests and how they are answered
 

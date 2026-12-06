@@ -198,6 +198,12 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
 </section>
 
 <section class="notes" aria-label="Ce s-a schimbat" style="max-width:640px;margin:32px auto 48px;line-height:1.55">
+  <h3>Runda 11</h3>
+  <ul>
+    <li>Abur: niciun cerc jos, nici cât se încălzește, nici când e gata. Rămân − și +, temperatura, „↑ 135°” sau „• Ready”, arcul din stânga și liniuța de jos.</li>
+    <li>După cafea (Done): două cercuri unul lângă altul. Stânga ▶ pentru încă o cafea (plin când boilerul e iar la 93°, de sticlă cu ▶ stins până atunci), dreapta Abur, cu aceeași iconiță ca în meniu: trece aparatul pe abur.</li>
+    <li>Done are acum și liniuța de jos, ca restul ecranelor: duce în meniu, modul rămâne Brew. O atingere în altă parte duce tot la cafea, iar după 30 s revine singur.</li>
+  </ul>
   <h3>Runda 9</h3>
   <ul>
     <li>Marginea dreaptă arată greutatea în timpul cafelei: urcă live până la liniuța țintei (36 g). Presiunea nu mai e pe margine.</li>
@@ -486,11 +492,12 @@ function primOf(st){
     case 'standby':return st.dim?null:glass('powerOn','power');
     case 'shutdown':return glass('powerOn','power');
     case 'brewing':return glass('stop','stopLine');
+    /* round 11: two discs on the disc row, Again on the left (x 186), Steam on the right (x 294, secOf) */
     case 'done':if(!st.thumb&&now()-st.doneAt<1500)return null;
-      return readyOf(st)?solid('again','play'):glass('hint','play',{dim:true});
-    /* Steam mode heats by itself. At the steam temperature there is nothing to press: the steam knob on the machine
-       does the work, and the disc goes away so no tap can end Steam mode by accident. Back to Brew is the menu */
-    case 'steam':return readyOf(st)?null:glass('hint',null);
+      return readyOf(st)?solid('again','play',{x:DONE_X[0]}):glass('hint','play',{dim:true,x:DONE_X[0]});
+    /* Steam mode heats by itself and has nothing to start: the steam knob on the machine does the work. Round 11
+       (owner): no disc at all, heating or ready, not even the empty glass one. Back to Brew is the menu */
+    case 'steam':return null;
     /* hot water pours once the boiler is at least at the water temperature (hotter is fine: pouring cools it) */
     case 'water':if(st.water.on)return glass('waterTog','stopLine');
       return warmingOf(st)?glass('hint','play',{dim:true}):solid('waterTog','play');
@@ -507,11 +514,14 @@ function primOf(st){
   }
   return null;
 }
-const GLYPH={play:30,stop:30,stopLine:28,check:28,chevR:28,restart:28,power:30,flush:32,info:28};
+/* round 11: the second disc of Done, Steam (the menu's jug), glass. Same visibility as Again */
+const DONE_X=[186,294];
+function secOf(st){return st.scr==='done'&&primOf(st)?{act:'doneSteam',icon:'jug',kind:'glass',x:DONE_X[1]}:null}
+const GLYPH={play:30,stop:30,stopLine:28,check:28,chevR:28,restart:28,power:30,flush:32,info:28,jug:32};
 /* v = {k visibility, solid 0..1, icons {name: opacity}, dim glyph factor, sc size} */
 function discSvg(v,act,pressed){
   if(!v||v.k<=.003)return '';
-  const {x,y}=DISC,r=DISC.d/2,sc=(.92+.08*v.k)*(v.sc||1);
+  const x=v.x??DISC.x,y=DISC.y,r=DISC.d/2,sc=(.92+.08*v.k)*(v.sc||1);
   let s=`<g transform="translate(${x} ${y}) scale(${sc.toFixed(4)}) translate(${-x} ${-y})" opacity="${Math.min(1,v.k).toFixed(3)}">`;
   s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${C.cream}" fill-opacity="${(.14+.86*v.solid).toFixed(3)}"/>`;
   for(const n in v.icons){const o=v.icons[n];if(o<=.01)continue;const is=GLYPH[n]||26,gx=x;
@@ -521,8 +531,7 @@ function discSvg(v,act,pressed){
   return s+'</g>';
 }
 /* thumbnails: the settled disc */
-function discStatic(st){const o=primOf(st);if(!o)return '';
-  return discSvg({k:1,solid:o.kind==='solid'?1:0,icons:o.icon?{[o.icon]:1}:{},dim:o.dim?.55:1},null)}
+function discStatic(st){return [primOf(st),secOf(st)].map(o=>o?discSvg({k:1,solid:o.kind==='solid'?1:0,icons:o.icon?{[o.icon]:1}:{},dim:o.dim?.55:1,x:o.x},null):'').join('')}
 function bare(o){
   const {act,x,y,icon:ic}=o,size=o.size||26,col=o.color||C.cream;
   const s=`<circle class="hl" cx="${x}" cy="${y}" r="${Math.round(size*1.15)}" fill="${C.cream}" fill-opacity=".14"/>`+icon(ic,x,y,size,col,{vw:o.vw||1.6,op:o.op});
@@ -952,7 +961,7 @@ SCR.done=st=>{
   if(warmingOf(st))s+=riseLine(st,TOP_Y-34,16);
   if(st.chart)s+=chart(st);else s+=btn('finish','',{x:240,y:240,r:240});
   s+=livePair(st);
-  return s;
+  return s+handle();   /* round 11: the handle, like every other screen: to the menu, the mode stays Brew */
 };
 SCR.flush=st=>{
   const rem=Math.max(0,5-st.flush);
@@ -1141,7 +1150,7 @@ function paint(){
   if(c!==lastC){csvg.innerHTML=c;lastC=c}
   const a=sideArcs(S);if(a!==lastA){asvg.innerHTML=a;lastA=a}
   const sw=S.scr==='brew'&&S.readyAt&&!REDUCE?(()=>{const k=(now()-S.readyAt)/600;return k>0&&k<1?1+.08*Math.pow(Math.sin(Math.PI*k),2):1})():1;
-  const pd=discSvg(Object.assign({},D,{sc:sw}),D.act,RENDER_PRESSED===D.act);if(pd!==lastP){psvg.innerHTML=pd;lastP=pd}
+  const o2=secOf(S),pd=discSvg(Object.assign({},D,{sc:sw}),D.act,RENDER_PRESSED===D.act)+(o2?discSvg({k:D.k,solid:0,icons:{[o2.icon]:1},dim:1,x:o2.x},o2.act,RENDER_PRESSED===o2.act):'');if(pd!==lastP){psvg.innerHTML=pd;lastP=pd}
   RENDER_PRESSED=null;
 }
 /* the disc layer: one visual state, eased toward what the screen wants */
@@ -1150,7 +1159,7 @@ function stepDisc(dt,snap){
   const o=primOf(S),f=tau=>snap?1:1-Math.exp(-dt/tau);
   if(o&&D.k<.05){D.icons={};if(o.icon)D.icons[o.icon]=1;if(snap||D.k<.01){D.solid=o.kind==='solid'?1:0}}
   D.k+=((o?1:0)-D.k)*f(.07);
-  if(o){D.act=o.act;
+  if(o){D.act=o.act;{const tx=o.x??DISC.x;D.x=D.x==null||snap||D.k<.05?tx:D.x+(tx-D.x)*f(.08)}
     D.solid+=((o.kind==='solid'?1:0)-D.solid)*f(.08);
     D.dim+=((o.dim?.55:1)-D.dim)*f(.1);
     if(o.icon&&D.icons[o.icon]==null)D.icons[o.icon]=0;
@@ -1276,7 +1285,7 @@ function changeProfile(d){if(S.ovr){S.ovr=null;msg('Changes dropped')}S.prof=(S.
 const BACK={brew:'home',steam:'home',water:'home',grind:'home',profiles:'brew'};
 /* Info goes back where it came from; with the machine off that is always the clock, never the menu */
 function infoBack(){const f=S.infoFrom;if(!S.heater)return 'standby';return ['home','brew','steam','water','grind'].includes(f)?f:'home'}
-function back(){const s=S.scr;if(s==='adjust'){act('backAdj');return}if(s==='flush'){go(S.flushFrom);return}if(s==='home'){go(S.mode);return}if(s==='info'){go(infoBack());return}if(BACK[s])go(BACK[s])}
+function back(){const s=S.scr;if(s==='done'){finishShot();go('home');return}if(s==='adjust'){act('backAdj');return}if(s==='flush'){go(S.flushFrom);return}if(s==='home'){go(S.mode);return}if(s==='info'){go(infoBack());return}if(BACK[s])go(BACK[s])}
 function act(a){
   touch();if(!a)return;
   if(S.scr==='standby')S.standbyAt=now();   /* any tap on the woken clock keeps it awake */
@@ -1315,6 +1324,8 @@ function act(a){
     case 'stop':stopShot();break;
     case 'togChart':S.chart=!S.chart;enterAnim();break;
     case 'finish':finishShot();break;
+    /* round 11: the Steam disc on Done does what the menu's Steam circle does */
+    case 'doneSteam':finishShot();setMode('steam');go('steam');break;
     case 'sdec':S.steam.set=clamp(S.steam.set-1,120,150);break;
     case 'sinc':S.steam.set=clamp(S.steam.set+1,120,150);break;
     case 'wdec':S.water.set=clamp(S.water.set-1,60,98);break;
