@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Hardware installation and wiring
+    url: https://docs.gaggimate.eu/
+    about: Installation guides from GaggiMate. The Lelit Anna guide is the closest to the Anita.
+  - name: Security issue
+    url: https://github.com/razvanmacovei/anitamate/security/advisories/new
+    about: Please report security problems privately, not in a public issue.

@@ -98,7 +98,7 @@ Use it for one-off test builds handed to individual users; `v*` tags stay with t
 
 **Defaults mirror the nightly channel:** `-DNIGHTLY_BUILD`, marked as pre-release, never marked "Latest".
 It refuses to run on a dirty working tree and refuses `v<digits>` tags. It does not upload to the update
-server or the gh-pages flasher directory; those remain CI-only.
+server; that remains CI-only.
 
 **Usage:**
 ```bash

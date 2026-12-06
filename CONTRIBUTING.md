@@ -1,121 +1,92 @@
 # Contributing to AnitaMate
 
-AnitaMate is a fork of [GaggiMate](https://github.com/jniebuhr/gaggimate). This document explains the repository structure and how to get involved.
+Thanks for helping. Bug reports, ideas, translations and pull requests are all welcome.
 
-## Where to contribute
+## Before you start
 
-- Changes specific to AnitaMate (UI, branding, Lelit Anita support): open a pull request here.
-- Fixes to the shared firmware, controller or protocol: consider contributing them to [GaggiMate](https://github.com/jniebuhr/gaggimate) first (it requires their CLA). AnitaMate picks them up through the upstream sync described in the README.
+- **Bugs and ideas**: open an issue with the [bug](https://github.com/razvanmacovei/anitamate/issues/new?template=bug_report.yml) or [feature](https://github.com/razvanmacovei/anitamate/issues/new?template=feature_request.yml) form. For larger changes, open an issue first so we can agree on the direction before you write code.
+- **Where a change belongs**: changes specific to AnitaMate (the screen and web design, branding, Lelit Anita support) belong here. Fixes to the shared firmware, the controller or the Bluetooth protocol are better sent to [GaggiMate](https://github.com/jniebuhr/gaggimate) first (it requires their CLA); AnitaMate picks them up through the upstream sync described in the README.
+- **Safety**: the firmware drives a heater and a pump on mains voltage. Never weaken the controller's safety checks (thermal runaway, timeouts), and never test changes on a machine that is open and plugged in.
 
-## Codebase Overview
-
-The repository is organized into the following folders:
+## Repository layout
 
 ```
 .
-├── boards/             # Custom PlatformIO board definitions
-├── docs/               # Documentation assets and diagrams
-├── icons/              # Source icons and conversion scripts
-├── lib/                # PlatformIO libraries such as GaggiMateController
-├── scripts/            # Helper scripts for builds and formatting
+├── boards/             # PlatformIO board definitions
+├── data/               # Files for the display's filesystem (default profiles)
+├── docs/
+│   ├── assets/         # Logo and README screenshots
+│   └── design/         # Design brief, research, screen spec (v2/spec.md) and the simulator
+├── lib/                # GaggiMateController, NanoPbComm (BLE protocol), BLE scales, OTA, PID
+├── scripts/            # Build, release, formatting and upstream-sync helpers
+├── sim/                # Desktop simulator of the display (SDL)
 ├── src/
 │   ├── controller/     # Firmware for the controller board
-│   └── display/        # Firmware for the display unit (LVGL UI, plugins)
-├── ui/                 # SquareLine Studio project for the LVGL UI
-├── web/                # Preact-based web interface
-└── platformio.ini      # PlatformIO configuration
+│   └── display/
+│       ├── core/       # Controller, settings, processes, profiles
+│       ├── plugins/    # Scales, MQTT, HomeKit, shot history, ...
+│       └── ui/anita/   # The AnitaMate touch UI (hand-written LVGL)
+├── test/               # Native unit tests (pio test -e native)
+├── web/                # Web app (Preact, Vite, Tailwind, Lingui)
+└── platformio.ini
 ```
 
-There are two main PlatformIO environments defined in `platformio.ini`:
+The main PlatformIO environments:
 
-```
-[env:display]
-board = LilyGo-T-RGB
-build_src_filter = -<*> +<display/>
+| Environment | What it builds |
+| --- | --- |
+| `display` | Display firmware for the LilyGo T-RGB |
+| `controller` | Controller firmware for the GaggiMate Pro board |
+| `display-sim` | The display firmware as a desktop app, with a fake controller |
+| `native` | Unit tests that run on your computer |
+| `display-legacy-ui` | The original GaggiMate UI, for comparison |
 
-[env:controller]
-board = Gaggimate-Controller
-build_src_filter = -<*> +<controller/>
-```
+### Display UI
 
-### Controller Firmware
+The touch UI lives in `src/display/ui/anita/`. `ViewModel` turns the controller state into what the screen shows, `screens/` has one file per screen, `widgets/` the shared parts (edge arcs, the Bloom, the disc). The design rules are in [`docs/design/v2/spec.md`](docs/design/v2/spec.md); please follow them: one idea per screen, centred, no borders, the copper palette from `theme.h`.
 
-Located in `lib/GaggiMateController` and `src/controller`.
-Implements hardware control and BLE communication.
-`GaggiMateController.*` sets up peripherals (heater, pump, valve) and handles safety mechanisms such as thermal runaway shutoff.
-Communication with the display uses the NimBLE library.
+### Web app
 
-### Display Firmware
+`web/` is a Preact app. The `/ws` messages and the REST API are used by the Home Assistant integration and by other clients, so do not rename or remove fields; add new ones instead. The API is described in [`docs/websocket-api.yaml`](docs/websocket-api.yaml).
 
-Resides in `src/display`.
-`core/Controller.h` orchestrates Wi‑Fi, Bluetooth, profiles, and process control.
-Uses LVGL for graphics, with UI assets generated by SquareLine Studio (`ui/` folder).
-Plugins (e.g., BLEScalePlugin, MQTTPlugin, BoilerFillPlugin, HomekitPlugin) extend functionality via an event-driven PluginManager.
+## Set up
 
-### Web Interface
-
-The `web/` directory contains a Preact + Vite project. The README inside explains how to run it:
-
-- `npm run dev` - Starts a dev server at <http://localhost:5173/>
-- `npm run build` - Builds for production, emitting to `dist/`
-- `npm run preview` - Starts a server at <http://localhost:4173/> to test production build locally
-
-When building the firmware, the `scripts/build_webui.sh` script installs the web dependencies and copies the compiled files to the data/ directory for inclusion in the device’s SPIFFS image.
-
-### Next Steps for Learning
-
-- Review plugin implementations in `src/display/plugins` to see how new functionality hooks into the controller using events.
-- Look at `src/display/core/Settings.*` for how user preferences are stored and updated.
-- Study the BLE protocol defined in `lib/NanoPbComm` (nanopb schema in `lib/NanoPbComm/proto/gaggimate.proto`) to understand how the display and controller communicate.
-
-## Getting Started
-
-1. **Fork the repository** and create your branch from `master`.
-
-2. **Install dependencies**:
-
-   - Run `npm install` inside the `web/` directory for the web interface.
-   - Ensure [PlatformIO](https://platformio.org/install/cli) is available for firmware builds.
-
-3. **Build the project** to verify your environment:
+1. Fork the repository and create a branch from `main` (`feature/...`, `bug/...`, `chore/...`).
+2. Install [PlatformIO](https://platformio.org/install/cli) and Node 22 (`nvm use` reads `.nvmrc`).
+3. Build once to check your setup:
 
    ```shell
-   platformio run -e display -e controller
    scripts/build_webui.sh
+   pio run -e display -e controller
    ```
 
-4. Choose what to deploy:
+## Develop without a machine
 
-   | Asset               | Commands                                                                            |
-   | ------------------- |-------------------------------------------------------------------------------------|
-   | Display Firmware    | `platformio run -e display -t upload -t monitor`                                    |
-   | Controller Firmware | `platformio run -e controller -t upload -t monitor`                                 |
-   | Web UI              | <pre>scripts/build_webui.sh<br>platformio run -e display -t upload -t monitor</pre> |
+- **Screen**: `pio run -e display-sim -t run` opens the real display firmware in a window. `--screen <name> --screenshot out.bmp` renders a single screen, which is handy for pull request screenshots. See [sim/README.md](sim/README.md).
+- **Web app**: run it against the mock backend described in [`web/scripts/dev-mock/README.md`](web/scripts/dev-mock/README.md). Never point a dev server at a real machine.
 
-   **NOTE**: You can omit `-t monitor` if you don't want to immediately attach to the board's serial console.
+## Checks
 
-## Simulator
+Run these before you open a pull request:
 
-You can run parts of the project directly on your computer using SDL2. To do this, use the `display-sim` environment in platformio.
-This target mocks out the controller PCB but workings of processes, touch UI and web UI can be tested.
-
-```
-platformio run -e display-sim -t run
+```shell
+pio test -e native                         # firmware unit tests
+pio run -e display -e controller           # both firmwares build
+cd web && npm run lint:check && node --test test/ && npm run build
 ```
 
-## Code Style
+Formatting: `scripts/format.sh` for C/C++ (clang-format), `npm run format` in `web/` for the web app (Prettier).
 
-- Format C/C++ sources using `scripts/format.sh` which applies the project's `clang-format` settings.
-- For web code, use `npm run format` to apply Prettier.
-- Run static analysis with `platformio check -e display` and `platformio check -e controller`.
-- For markdown files, use `npx prettier -w <file>.md`
+New user-facing text in the web app goes through Lingui (`` t`...` `` or `<Trans>`); run `npm run i18n:extract` in `web/` after adding strings. English is enough, translations can follow in separate pull requests.
 
-## Pull Requests
+## Pull requests
 
-- Keep PRs focused and describe the motivation behind your change.
-- Include screenshots when modifying the UI.
-- Ensure all formatting and checks pass before opening the PR.
+- Keep each pull request focused on one change and explain why it is needed.
+- Add screenshots (simulator or web) when the UI changes, before and after.
+- Say how you tested it: simulator, mock backend, or a real machine (which one).
+- Commit messages are short one-line sentences, for example `Show the profile chevrons while heating`.
+- CI must pass. A maintainer reviews and merges into `main`; every merge goes out in the next nightly build.
 
-## Reporting Issues
+## Code of conduct
 
-If you encounter a problem, open an issue describing the steps to reproduce and any relevant logs.
+Be kind and assume good intent. Critique the code, not the person.

@@ -1,7 +1,7 @@
 name: Feature Request
 description: Suggest a new feature or improvement for AnitaMate
-title: "[Feature Request] Short Description of Feature"
-labels: [feature request]
+title: "[Feature] "
+labels: [enhancement]
 assignees: []
 
 body:
@@ -46,4 +46,4 @@ body:
     id: additional_info
     attributes:
       label: "Additional context"
-      description: "Any other information, screenshots, or references related to the request."
+      description: "Any other information, sketches, screenshots or references. For screen changes, a photo or sketch of the idea helps a lot."
