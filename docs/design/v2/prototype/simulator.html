@@ -85,7 +85,7 @@ section:first-of-type{margin-top:0}
 .howto ul{margin:0;padding:0;list-style:none}
 .howto li{display:flex;gap:10px;padding:5px 0;align-items:baseline}
 .g{flex:none;font:700 12px/1 Nunito,sans-serif;padding:4px 8px;border-radius:999px;background:var(--line);color:var(--soft);min-width:64px;text-align:center}
-.g.Tap{background:rgba(143,75,43,.14);color:var(--accent)}
+.g.Tap,.g.Hold{background:rgba(143,75,43,.14);color:var(--accent)}
 .g.Auto{background:rgba(108,124,95,.18);color:#4f6a42}
 .g.Switch{background:rgba(176,134,76,.2);color:#85601f}
 :root[data-theme=dark] .g.Auto{color:#B5CF9A}
@@ -198,6 +198,11 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
 </section>
 
 <section class="notes" aria-label="Ce s-a schimbat" style="max-width:640px;margin:32px auto 48px;line-height:1.55">
+  <h3>Runda 8</h3>
+  <ul>
+    <li>Oprirea: ții apăsat ⏻ din meniu aproape o secundă (se desenează un cerc subțire în jurul lui). O atingere scurtă doar arată „Hold to turn off”.</li>
+    <li>După oprire nu mai vezi temperatura: rămâne direct ceasul mereu aprins.</li>
+  </ul>
   <h3>Runda 7</h3>
   <ul>
     <li>Aparat oprit: ceasul stă mereu aprins, foarte stins, ca Always-On la iPhone. Se schimbă o dată pe minut.</li>
@@ -205,11 +210,7 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
     <li>Temperatura e mereu pe marginea stângă: o liniuță la temperatura setată (93° la Brew, ținta la Steam), iar arcul urcă până la valoarea reală.</li>
     <li>Niciun cerc nu se mai umple cu temperatura.</li>
   </ul>
-  <h3>Întrebări</h3>
-  <ul>
-    <li>Pe ceasul mereu aprins să se vadă un arc foarte stins cât boilerul e încă cald?</li>
-  </ul>
-</section>
+  </section>
 
 
 
@@ -861,9 +862,12 @@ SCR.home=st=>{
   [['brew',240,172,'cupTop','Brew'],['steam',168,298,'jug','Steam'],['water',312,298,'water','Water']].forEach(([m0,x,y,ic,l])=>{
     s+=ringBtn({act:'mode:'+m0,x,y,d:124,icon:ic,label:l,active:st.mode===m0})});
   s+=T(st.clock,240,398,18,{fill:C.latte,op:.85});
-  const row=[['flush','flush']];if(st.grinder)row.push(['go:grind','grind']);row.push(['go:info','info'],['powerOff','power']);
+  const row=[['flush','flush']];if(st.grinder)row.push(['go:grind','grind']);row.push(['go:info','info'],['powerHold','power']);
   const g=64,x0=240-(row.length-1)*g/2;
-  row.forEach((r,i)=>{s+=bare({act:r[0],x:x0+i*g,y:436,icon:r[1],size:25,color:C.latte,hit:30})});
+  row.forEach((r,i)=>{s+=bare({act:r[0],x:x0+i*g,y:436,icon:r[1],size:25,color:C.latte,hit:30});
+    /* round 8: ⏻ needs a long press (HOLD_MS); a thin cream ring draws round it while the finger stays down */
+    if(r[0]==='powerHold'&&HOLD.t0&&!st.thumb){const k=clamp((now()-HOLD.t0)/HOLD_MS),R=22,x=x0+i*g,y=436,a1=-Math.PI/2+k*2*Math.PI;
+      if(k>.02)s+=`<path d="M${x} ${y-R}A${R} ${R} 0 ${k>.5?1:0} 1 ${(x+R*Math.cos(a1)).toFixed(2)} ${(y+R*Math.sin(a1)).toFixed(2)}" fill="none" stroke="${C.cream}" stroke-width="2" stroke-linecap="round"/>`}});
   return s;
 };
 /* standby: the machine is off. Round 7 (owner: "like the iPhone's always-on display, it does not need many fps"):
@@ -1010,6 +1014,7 @@ const PRESETS={
   'standby-awake':st=>{st.scr='standby';st.heater=false;st.temp=31},
   'home-heating':st=>{st.scr='home';st.temp=58},
   'home':st=>{st.scr='home'},
+  'standby-hold':st=>{st.scr='home';st.msg={t:'Hold to turn off',until:Infinity,act:null}},
   'home-steam':st=>{st.scr='home';st.mode='steam';st.temp=112},
   'home-steam-ready':st=>{st.scr='home';st.mode='steam';st.temp=135},
   /* round 7: back to Brew after steam, the boiler above its tick on the left arc, falling toward 93° */
@@ -1072,7 +1077,7 @@ const PRESETS={
   'autotune':st=>{st.scr='autotune';st.tune=st.thumb?.62:.1},
 };
 const GROUPS=[
-  ['Pornire și oprire',[['standby','Standby: ceasul mereu aprins'],['standby-awake','O atingere: se trezește, ⏻ discret'],['home-heating','Pornit: meniul, se încălzește'],['shutdown','Oprit din meniu: se răcește'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
+  ['Pornire și oprire',[['standby','Standby: ceasul mereu aprins'],['standby-awake','O atingere: se trezește, ⏻ discret'],['home-heating','Pornit: meniul, se încălzește'],['standby-hold','Meniu: ține apăsat ⏻'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
   ['Meniu și moduri',[['home','Meniu, gata'],['home-steam','Meniu, modul abur'],['home-steam-ready','Meniu, abur gata'],['home-cooling','Meniu, înapoi la Brew după abur'],['home-update','Meniu, update disponibil'],['home-grinder','Meniu cu râșniță'],['steam','Abur, se încălzește'],['steam-123','Abur la 123°'],['steam-ready','Abur gata'],['water-heating','Apă, se încălzește'],['water','Apă'],['water-pouring','Curge apa'],['flush','Flush'],['grind','Grind'],['grinding','Macină'],['info','Info'],['info-ap','Info, mod setup']]],
   ['Cafeaua',[['heating','Se încălzește'],['heating-late','Aproape gata'],['heating-hint','Atingi cât se încălzește'],['ready-moment','Momentul „gata”'],['ready','Gata'],['between','Între cafele'],['resting','Repaus'],['cooling','Se răcește după abur, peste linie']]],
   ['Shot',[['brewing-pre','Preinfuzie'],['brewing-cold','Pornit la rece'],['brewing','Brewing'],['brewing-window','În fereastră'],['brewing-noscale','Fără cântar'],['brewing-lost','Cântar pierdut'],['chart','Grafic'],['done-recovering','Done, boilerul revine'],['done','Done, gata din nou'],['done-chart','Done, grafic'],['after-shot','După shot, se reîncălzește']]],
@@ -1082,13 +1087,13 @@ const GROUPS=[
 function snapshot(name,uid){const st=base();st.thumb=true;st.uid=uid;st.preset=name;PRESETS[name](st);if(st.scr==='brewing'||st.scr==='done'){const v=shotView(st);if(!st.recovered)st.temp=v.sh.temp;st.press=v.sh.p;primeFx(st)}return st}
 
 /* ---------- flow map data ---------- */
-const GL={Tap:'Atingi',Swipe:'Glisezi',Switch:'Comutator',Auto:'Automat'};
+const GL={Hold:'Ții apăsat',Tap:'Atingi',Swipe:'Glisezi',Switch:'Comutator',Auto:'Automat'};
 const FLOW=[
   ['off','Oprit','off',[['Switch','Întrerupătorul aparatului','boot'],['Tap','Oriunde','boot']]],
   ['boot','Pornire','boot',[['Auto','După 2 s apare ceasul: aparatul pornește oprit, ca în GaggiMate (Startup mode: Standby)','standby']]],
   ['standby','Standby, ceasul mereu aprins','standby',[['Auto','Aparatul e oprit: ceasul stă mereu aprins, stins, pe fundal aproape negru, cu data dedesubt; se redesenează o dată pe minut','standby'],['Tap','O atingere oriunde: ceasul crește și se luminează, apar iconițele de sus și cercul ⏻ de sticlă','standby'],['Tap','Iconițele de sus: Wi-Fi tăiat se reconectează, cântarul tăiat e căutat; nu duc nicăieri','standby'],['Tap','Cercul ⏻, pe ecranul treaz: aparatul pornește în modul Brew și se încălzește','home'],['Auto','8 s fără atingere: înapoi la ceasul mereu aprins','standby'],['Switch','Întrerupătorul oprit','off']]],
-  ['home','Meniu','home-heating',[['Auto','Arcul din stânga urcă spre linia de la 93°; sus „58° ↑ 93°”, apoi „• Ready”','home'],['Tap','Brew: modul Brew, ecranul de cafea','brew'],['Tap','Steam: aparatul trece în modul abur, boilerul urcă spre 135°','steam'],['Tap','Water: modul apă caldă, boilerul merge spre 90°','water'],['Tap','Duș: Flush','flush'],['Tap','Râșnița, dacă ai una','grind'],['Tap','(i): Info','info'],['Tap','⏻: oprește aparatul','shutdown'],['Tap','Wi-Fi tăiat, sus: se reconectează; cântarul tăiat: îl caută','home'],['Swipe','Sus sau jos: ecranul modului curent','brew']]],
-  ['brew','Se încălzește, Gata, Între cafele','ready',[['Auto','Cifra urcă spre 93°, arcul din stânga urcă spre linia lui, mugurul se deschide, cercul de sticlă rămâne gol; la țintă cifra se aprinde, arcul atinge linia și devine crem, floarea se umflă o dată, cercul devine plin','brew'],['Tap','Cercul de sticlă, cât se încălzește: nu pornește nimic, sus apare „Ready at 93°”','brew'],['Tap','Cercul plin, Start (există doar la 93°)','brewing'],['Tap','Cercul de răcire: un flush răcește mai repede','flush'],['Swipe','Stânga sau dreapta, sau ‹ ›: alt profil','brew'],['Tap','Numele profilului','profiles'],['Tap','„36 g”','adjust'],['Tap','Greutatea de pe cântar: face tara','brew'],['Swipe','Sus sau jos, sau linia de jos: meniul','home'],['Auto','5 min fără atingere: repaus, fundalul mai stins, Start rămâne activ','brew'],['Auto','15 min fără atingere: aparatul se oprește singur','shutdown'],['Switch','Comutatorul brew, doar la 93°; altfel sus „Ready at 93°”','brewing'],['Switch','Comutatorul steam','steam']]],
+  ['home','Meniu','home-heating',[['Auto','Arcul din stânga urcă spre linia de la 93°; sus „58° ↑ 93°”, apoi „• Ready”','home'],['Tap','Brew: modul Brew, ecranul de cafea','brew'],['Tap','Steam: aparatul trece în modul abur, boilerul urcă spre 135°','steam'],['Tap','Water: modul apă caldă, boilerul merge spre 90°','water'],['Tap','Duș: Flush','flush'],['Tap','Râșnița, dacă ai una','grind'],['Tap','(i): Info','info'],['Hold','⏻ ținut apăsat aproape o secundă: aparatul se oprește, direct la ceas; o atingere scurtă doar arată „Hold to turn off”','standby'],['Tap','Wi-Fi tăiat, sus: se reconectează; cântarul tăiat: îl caută','home'],['Swipe','Sus sau jos: ecranul modului curent','brew']]],
+  ['brew','Se încălzește, Gata, Între cafele','ready',[['Auto','Cifra urcă spre 93°, arcul din stânga urcă spre linia lui, mugurul se deschide, cercul de sticlă rămâne gol; la țintă cifra se aprinde, arcul atinge linia și devine crem, floarea se umflă o dată, cercul devine plin','brew'],['Tap','Cercul de sticlă, cât se încălzește: nu pornește nimic, sus apare „Ready at 93°”','brew'],['Tap','Cercul plin, Start (există doar la 93°)','brewing'],['Tap','Cercul de răcire: un flush răcește mai repede','flush'],['Swipe','Stânga sau dreapta, sau ‹ ›: alt profil','brew'],['Tap','Numele profilului','profiles'],['Tap','„36 g”','adjust'],['Tap','Greutatea de pe cântar: face tara','brew'],['Swipe','Sus sau jos, sau linia de jos: meniul','home'],['Auto','5 min fără atingere: repaus, fundalul mai stins, Start rămâne activ','brew'],['Auto','15 min fără atingere: aparatul se oprește singur, direct la ceas','standby'],['Switch','Comutatorul brew, doar la 93°; altfel sus „Ready at 93°”','brewing'],['Switch','Comutatorul steam','steam']]],
   ['adjust','Adjust','adjust',[['Tap','Temp, Dose, Yield sau Time','adjust'],['Tap','− sau +','adjust'],['Tap','Bifa: salvează în profil','brew'],['Swipe','Sus sau jos: renunță','brew']]],
   ['profiles','Profile','profiles-image',[['Swipe','Stânga sau dreapta, sau ‹ ›','profiles'],['Tap','Bifa','brew'],['Swipe','Sus sau jos: înapoi','brew']]],
   ['brewing','Brewing','brewing',[['Tap','Stop, pătratul','done'],['Swipe','Stânga, sau atingi floarea: graficul','chart'],['Auto','Greutatea țintă','done'],['Auto','Cântarul se pierde: continuă pe timp','brewing'],['Switch','Comutatorul brew oprit','done']]],
@@ -1099,7 +1104,6 @@ const FLOW=[
   ['water','Apă caldă','water-pouring',[['Tap','− sau +: ținta','water'],['Tap','Start sau Stop; Start doar după ce boilerul a ajuns la temperatura apei','water'],['Swipe','Sus sau jos: meniul','home']]],
   ['grind','Grind','grinding',[['Tap','Weight sau Time','grind'],['Tap','− sau +','grind'],['Tap','Start sau Stop','grind'],['Swipe','Sus sau jos','home']]],
   ['info','Info','info',[['Swipe','Sus sau jos: înapoi de unde l-ai deschis','home']]],
-  ['shutdown','Se oprește','shutdown',[['Auto','Încălzirea e oprită; cifra și arcul coboară spre linia de la 50°, floarea se închide; sub 50° rămâne ceasul mereu aprins','standby'],['Tap','Cercul ⏻: pornește la loc','home']]],
   ['welcome','Prima pornire','welcome',[['Tap','Săgeata','home'],['Auto','Wi-Fi setat din telefon','home']]],
   ['error','Problemă','error-hot',[['Tap','Restart, activ sub 100°','standby'],['Tap','(i), la versiuni diferite','info'],['Auto','Problema dispare','brew']]],
   ['update','Update','update',[['Auto','Gata, repornește','boot']]],
@@ -1245,7 +1249,13 @@ function finishShot(){const v=shotView(S);if(S.shot&&v.w>=3)S.last={t:v.t,w:v.w,
 function setMode(m){S.heater=true;if(S.mode!==m){S.mode=m;S.water.on=false;S.wasWarm=true;S.dipFrom=null}}
 function powerOn(){S.heater=true;S.mode='brew';S.dim=false;S.msg=null;S.wasWarm=true;go('home')}
 const OFF_SCR=['standby','shutdown'];   /* the machine is off: nothing here leads into its screens */
-function powerOff(){S.heater=false;S.water.on=false;S.grind.on=false;S.msg=null;go('shutdown')}
+/* round 8 (owner: "we should not see the temperature when it is off"): turning off goes straight to the always-on
+   clock; the bloom closes on the way and the boiler cools out of sight */
+function powerOff(){S.heater=false;S.water.on=false;S.grind.on=false;S.msg=null;S.dim=true;go('standby')}
+const HOLD_MS=900,HOLD={t0:0,timer:0,raf:0};
+function holdStart(){holdEnd();HOLD.t0=now();HOLD.raf=setInterval(()=>{if(HOLD.t0)paint()},33);
+  HOLD.timer=setTimeout(()=>{holdEnd();ptr=null;S.pressed=null;powerOff();paint()},HOLD_MS)}
+function holdEnd(){clearTimeout(HOLD.timer);clearInterval(HOLD.raf);HOLD.t0=0}
 function slide(dir){S.slide={cls:dir>0?'slideL':'slideR',until:now()+260}}
 function changeProfile(d){if(S.ovr){S.ovr=null;msg('Changes dropped')}S.prof=(S.prof+PROFS.length+d)%PROFS.length;slide(d)}
 const BACK={brew:'home',steam:'home',water:'home',grind:'home',profiles:'brew'};
@@ -1264,6 +1274,7 @@ function act(a){
     case 'back':back();return;
     case 'powerOn':powerOn();break;
     case 'powerOff':powerOff();break;
+    case 'powerHold':msg('Hold to turn off',{ms:2000});break;
     /* not at temperature yet: nothing starts, the top line says when it will be */
     case 'hint':msg(`Ready at ${setTarget(S)}°`,{ms:2200});break;
     case 'wifiTap':if(S.wifi==='off'){S.wifi='search';S.wifiAt=now();syncToggles()}else if(S.wifi!=='search'&&!OFF_SCR.includes(S.scr))go('info');break;
@@ -1323,10 +1334,13 @@ disc.addEventListener('pointerdown',e=>{
   ptr={x:p.x,y:p.y,act:el?el.dataset.act:null};
   try{disc.setPointerCapture(e.pointerId)}catch(_){}
   if(ptr.act&&!(S.scr==='standby'&&S.dim)&&!(S.rest&&ptr.act!=='start')){S.pressed=ptr.act;paint()}
+  if(ptr.act==='powerHold')holdStart();
 });
-disc.addEventListener('pointermove',e=>{if(!ptr)return;const p=toDisc(e);if(S.pressed&&Math.hypot(p.x-ptr.x,p.y-ptr.y)>16){S.pressed=null;paint()}});
+disc.addEventListener('pointermove',e=>{if(!ptr)return;const p=toDisc(e);if(S.pressed&&Math.hypot(p.x-ptr.x,p.y-ptr.y)>16){S.pressed=null;holdEnd();paint()}});
 function endPtr(e,cancel){
+  const held=HOLD.t0;holdEnd();
   if(!ptr)return;const p=toDisc(e),dx=p.x-ptr.x,dy=p.y-ptr.y,a=ptr.act;ptr=null;S.pressed=null;
+  if(a==='powerHold'&&held&&now()-held>250&&!cancel){paint();return}   /* let go too early: nothing happens */
   if(cancel){paint();return}
   if(Math.hypot(dx,dy)>40){swipe(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'));return}
   if(S.scr==='off'){power(true);return}
@@ -1445,7 +1459,7 @@ async function lifePlay(){
     await until(()=>readyOf(S),14000);
     await step('Gata din nou.',2200,()=>{S.rateK=1});
     await step('Din meniu, ⏻: aparatul se oprește.',1600,()=>{go('home')});
-    await step('Se oprește: încălzirea e oprită, cifra și arcul coboară spre linia de la 50°, floarea se închide încet.',300,()=>{S.rateK=5;press('powerOff')});
+    await step('Ții apăsat ⏻ în meniu: aparatul se oprește și rămâne doar ceasul, fără temperatură.',300,()=>{press('powerOff')});
     await until(()=>S.scr==='standby',20000);
     await step('Standby: ceasul mereu aprins, stins, până la următoarea atingere.',3000,()=>{S.rateK=1});
     lifeCap('Gata. Apasă din nou „Ciclul complet” ca să-l revezi.');
@@ -1492,7 +1506,7 @@ $('#realSize').onclick=e=>{const on=$('#device').classList.toggle('real');e.curr
 /* ---------- flow map ---------- */
 function thumb(preset,uid){return `<span class="thumb">${fullSvg(snapshot(preset,uid))}</span>`}
 function buildMap(){
-  const sp=[['standby','Ceasul mereu aprins'],['O atingere'],['standby-awake','Se trezește'],['Atingi ⏻'],['home-heating','Meniu, se încălzește'],['Atingi Brew'],['heating','Se încălzește'],['Ajunge la 93°'],['ready','Gata'],['Atingi Start'],['brewing','Brewing'],['Greutatea țintă'],['done-recovering','Done, revine la 93°'],['Din nou la 93°'],['between','Între cafele'],['Meniu, ⏻'],['shutdown','Se răcește'],['Sub 50°'],['standby','Ceasul mereu aprins']];
+  const sp=[['standby','Ceasul mereu aprins'],['O atingere'],['standby-awake','Se trezește'],['Atingi ⏻'],['home-heating','Meniu, se încălzește'],['Atingi Brew'],['heating','Se încălzește'],['Ajunge la 93°'],['ready','Gata'],['Atingi Start'],['brewing','Brewing'],['Greutatea țintă'],['done-recovering','Done, revine la 93°'],['Din nou la 93°'],['between','Între cafele'],['Meniu, ⏻ ținut apăsat'],['standby','Ceasul mereu aprins']];
   const arrow='<svg viewBox="0 0 56 14" aria-hidden="true"><path d="M2 7h48M44 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   let n=0;
   if($('#spine'))$('#spine').innerHTML=sp.map(x=>x.length===2?`<button class="node" data-open="${x[0]}" aria-label="Deschide ${esc(x[1])}">${thumb(x[0],'s'+(n++))}<span>${esc(x[1])}</span></button>`:`<div class="arrow">${arrow}<span>${esc(x[0])}</span></div>`).join('');
