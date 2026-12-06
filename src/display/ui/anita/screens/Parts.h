@@ -159,8 +159,15 @@ class BoilerHero {
     ReadyWord ready_;
 };
 
-// The back handle: a 28 x 2 px cream 45 % hairline at y 454.
-void handle(lv_obj_t *parent, Action action);
+// The back handle: a 28 x 2 px cream 45 % hairline at y 454, with its touch area.
+struct Handle {
+    lv_obj_t *hit = nullptr, *line = nullptr;
+    void setVisible(bool on) const {
+        theme::setVisible(hit, on);
+        theme::setVisible(line, on);
+    }
+};
+Handle handle(lv_obj_t *parent, Action action);
 
 // Bare side glyphs at x 54 and 426, y 228 (‹ › on Brew, − + on Adjust, Steam, Water, Grind).
 struct Sides {

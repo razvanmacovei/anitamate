@@ -1,8 +1,9 @@
 // Brewing, Done and Flush (spec v3.3, round 9). Brewing: the phase word at 72, the Bloom opening with the grams,
 // "27 s │ 31.0 g" at 328 (the seconds turn sage in the window, coral after), the glass Stop disc; the weight on the
 // right edge arc. Done: a dot and one word (Good, Fast, Slow, Short), "87° ↑ 93°" above it while the boiler recovers,
-// the pair; no disc for 1.5 s, then the glass disc with a dimmed play until the boiler is back in the band, then
-// solid play; a tap elsewhere (or 30 s) goes back. A swipe left (or a tap on the flower) shows the chart.
+// the pair; no discs for 1.5 s, then two side by side (round 11): Again at 186 (glass with a dimmed play until the
+// boiler is back in the band, then solid play) and a glass Steam at 294; the handle goes to the menu. A tap elsewhere
+// (or 30 s) goes back to Brew. A swipe left (or a tap on the flower) shows the chart.
 // Flush: "Flush", the seconds left, the glass Stop.
 #include "../ShotRecorder.h"
 #include "../widgets/ShotChart.h"
@@ -49,6 +50,8 @@ class StatusScreen : public Screen {
         gramsUnit_ = label(root, FONT_N20, LATTE, "g");
         sW_ = textWidth(FONT_N20, "s");
         gW_ = textWidth(FONT_N20, "g");
+        handle_ = handle(root, actions::doneMenu);
+        handle_.setVisible(false);
     }
 
     void update(const ViewModel &vm) override {
@@ -62,6 +65,8 @@ class StatusScreen : public Screen {
         flushHero_.setVisible(flush);
         if (flush) {
             hideShot();
+            handle_.setVisible(false);
+            ctx_->disc2->set(Disc::Kind::None, Icon::None, nullptr);
             const float left = fmaxf(0, b.targetTimeS - b.elapsedMs / 1000.0f);
             char buf[8];
             snprintf(buf, sizeof buf, "%d", static_cast<int>(ceilf(left)));
@@ -150,10 +155,18 @@ class StatusScreen : public Screen {
         for (lv_obj_t *o : {secs_, secsUnit_, divider_, grams_, gramsUnit_})
             setVisible(o, true);
 
-        // the disc
+        // the discs: Stop while brewing; after Done, Again and Steam side by side, and the handle to the menu
+        const bool after = done && vm.local.doneAgeMs >= DONE_DISC_MS;
+        handle_.setVisible(done);
+        if (after) {
+            ctx_->disc->setCenterX(186);
+            ctx_->disc2->set(Disc::Kind::Glass, Icon::Jug, actions::doneSteam);
+        } else {
+            ctx_->disc2->set(Disc::Kind::None, Icon::None, nullptr);
+        }
         if (!done)
             ctx_->disc->set(Disc::Kind::Glass, Icon::StopLine, actions::brewStop);
-        else if (vm.local.doneAgeMs < DONE_DISC_MS)
+        else if (!after)
             ctx_->disc->set(Disc::Kind::None, Icon::None, nullptr);
         else if (readyNow(vm))
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::brewStart);
@@ -203,6 +216,7 @@ class StatusScreen : public Screen {
     lv_obj_t *secs_ = nullptr, *secsUnit_ = nullptr, *divider_ = nullptr, *tilde_ = nullptr, *grams_ = nullptr,
              *gramsUnit_ = nullptr;
     lv_coord_t sW_ = 0, gW_ = 0;
+    Handle handle_;
     bool finished_ = false;
 };
 

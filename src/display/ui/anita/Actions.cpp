@@ -167,6 +167,16 @@ void finishShot() {
     controller.clear();
 }
 
+void doneSteam() {
+    finishShot();
+    modeSteam();
+}
+
+void doneMenu() {
+    finishShot();
+    menu();
+}
+
 void toggleChart() { ui()->toggleChart(); }
 
 void flushFromMenu() {

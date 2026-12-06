@@ -229,9 +229,12 @@ void AnitaUI::setupPanel() {
     bloom.create(scr);
     arcs.create(scr);
     disc.create(scr);
+    disc2.create(scr);
+    disc2.setCenterX(294);
     lv_scr_load(scr);
     screenContext.shots = &shots;
     screenContext.disc = &disc;
+    screenContext.disc2 = &disc2;
     // Mains switch: the clock, awake (GaggiMate's Startup mode Standby). First run: the welcome screen.
     welcomeActive = !controller->getSettings().isSetupDone();
     targetScreen = welcomeActive ? ScreenId::Welcome : ScreenId::Standby;
@@ -570,6 +573,8 @@ void AnitaUI::loadScreen(ScreenId id) {
     lv_obj_add_event_cb(content, backgroundCb, LV_EVENT_CLICKED, this);
     lv_obj_move_to_index(content, 1); // above the Bloom, below the arcs and the disc
     disc.set(anita::Disc::Kind::None, anita::Icon::None, nullptr);
+    disc.setCenterX(240);
+    disc2.set(anita::Disc::Kind::None, anita::Icon::None, nullptr);
 
     // The flower closes into the bud at Start (450 ms) and back to rest after Done (1.2 s).
     if (id == ScreenId::Status && !bl.shot) {
@@ -589,8 +594,10 @@ void AnitaUI::loadScreen(ScreenId id) {
     screen->create(content, vm);
     screen->update(vm);
     bloom.invalidateAll();
-    if (previewActive)
+    if (previewActive) {
         disc.snap();
+        disc2.snap();
+    }
 }
 
 void AnitaUI::gestureCb(lv_event_t *e) {
@@ -633,6 +640,7 @@ void AnitaUI::animate(unsigned long now) {
     if (readyAt != 0 && ra < 600 && (currentScreen == ScreenId::Brew))
         swell = 1 + 0.08f * powf(sinf(3.14159265f * ra / 600.0f), 2);
     disc.step(dt, swell);
+    disc2.step(dt, 1);
     updateArcs(dt, now);
     if (screen)
         screen->tick(vm, static_cast<uint32_t>(dt * 1000));
@@ -772,7 +780,7 @@ void AnitaUI::protectOverlays() {
                     continue;
                 lv_area_t a;
                 lv_obj_get_coords(c, &a);
-                if (lv_obj_check_type(c, &lv_label_class) && ns < 15) {
+                if (lv_obj_check_type(c, &lv_label_class) && ns < 14) {
                     sprites[ns++] = {c, labelSig(c, a)};
                     continue;
                 }
@@ -788,6 +796,8 @@ void AnitaUI::protectOverlays() {
     }
     if (disc.shown())
         sprites[ns++] = {disc.obj(), disc.version()};
+    if (disc2.shown() && ns < 16)
+        sprites[ns++] = {disc2.obj(), disc2.version()};
     bloom.setProtected(areas, n);
     bloom.setSprites(sprites, ns);
 }
@@ -1272,6 +1282,7 @@ void AnitaUI::setPreview(ScreenId target, const ViewModel &preview) {
     if (screen)
         screen->update(vm);
     disc.snap();
+    disc2.snap();
     bl.tweenMs = 0;
     stepBloom(0.05f, ::millis());
     updateArcs(1, ::millis());

@@ -39,14 +39,9 @@ class BrewScreen : public Screen {
         parts::setAction(fieldHit_[2], [] { actions::adjustField(2); });
         parts::setAction(fieldHit_[3], [] { actions::adjustField(3); });
         fieldDot_ = dot(root, 4, CREAM);
-        handleHit_ = hit(root, 204, HANDLE_Y - 14, 72, 28, actions::menu, 14, 6);
-        lv_obj_t *line = box(root);
-        setPos(line, 226, HANDLE_Y - 1);
-        setSize(line, 28, 2);
-        lv_obj_set_style_radius(line, 1, 0);
-        lv_obj_set_style_bg_color(line, CREAM, 0);
-        lv_obj_set_style_bg_opa(line, opa(0.45f), 0);
-        handleLine_ = line;
+        const Handle h = handle(root, actions::menu);
+        handleHit_ = h.hit;
+        handleLine_ = h.line;
     }
 
     void update(const ViewModel &vm) override {

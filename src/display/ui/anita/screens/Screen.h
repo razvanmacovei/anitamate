@@ -42,6 +42,7 @@ struct ScreenContext {
     const ShotRecorder *shots = nullptr; // live shot samples for the chart page
     ScreenId previous = ScreenId::Brew;  // the screen shown before this one
     Disc *disc = nullptr;                // the one disc
+    Disc *disc2 = nullptr;               // Done only: Steam beside Again (the one disc moves to 186)
 };
 
 class Screen {

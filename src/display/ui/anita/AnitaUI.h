@@ -209,6 +209,7 @@ class AnitaUI {
     anita::Bloom bloom;
     anita::EdgeArcs arcs;
     anita::Disc disc;
+    anita::Disc disc2; // Done: Steam at 294 beside Again
     anita::ScreenId targetScreen = anita::ScreenId::Standby;
     anita::ScreenId currentScreen = anita::ScreenId::Standby;
     bool screenLoaded = false;

@@ -1,5 +1,5 @@
 // Steam (spec v3.9, v3.10): a mode. The hero is the live boiler, 55 % with "↑ 135°" while it heats; at the steam
-// temperature it snaps to the target with "• Ready" and the disc goes away (steaming is the machine's knob). − + change
+// temperature it snaps to the target with "• Ready". No disc (round 11): steaming is the machine's knob. − + change
 // the target; the handle goes back to the menu, still in Steam mode. A dual boiler keeps its steam heater toggle.
 #include "Parts.h"
 
@@ -28,10 +28,8 @@ class SteamScreen : public Screen {
         boiler_.update(vm);
         if (vm.system.dualBoiler && !vm.ui.steamActive)
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::simpleProcessToggle);
-        else if (readyNow(vm))
-            ctx_->disc->set(Disc::Kind::None, Icon::None, nullptr);
         else
-            ctx_->disc->set(Disc::Kind::Glass, Icon::None, actions::hint);
+            ctx_->disc->set(Disc::Kind::None, Icon::None, nullptr);
     }
 
     void tick(const ViewModel &vm, uint32_t) override {

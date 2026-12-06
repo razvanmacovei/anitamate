@@ -20,6 +20,8 @@ class Disc {
     void set(Kind kind, Icon icon, Action action, bool dimGlyph = false);
     // Advances the easing by dt seconds; swell 1..1.08. Returns true while still moving.
     bool step(float dt, float swell);
+    // Moves the disc's centre (240 by default; Done puts Again and Steam side by side at 186 and 294).
+    void setCenterX(lv_coord_t cx);
     // Jumps to the wanted state (screen entry in the simulator).
     void snap();
     lv_obj_t *obj() const { return obj_; }
@@ -32,6 +34,7 @@ class Disc {
     void draw(lv_draw_ctx_t *ctx);
 
     lv_obj_t *obj_ = nullptr;
+    lv_coord_t cx_ = 240;
     Kind want_ = Kind::None;
     Icon wantIcon_ = Icon::None;
     bool wantDim_ = false;

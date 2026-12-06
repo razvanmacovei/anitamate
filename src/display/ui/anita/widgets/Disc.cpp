@@ -6,7 +6,7 @@
 namespace anita {
 
 namespace {
-constexpr lv_coord_t CX = 240, CY = 394, BOX = 88;
+constexpr lv_coord_t CY = 394, BOX = 88;
 constexpr float R = 36;
 float glyphSize(Icon icon) {
     switch (icon) {
@@ -26,10 +26,19 @@ void Disc::create(lv_obj_t *parent) {
     obj_ = lv_obj_create(parent);
     lv_obj_remove_style_all(obj_);
     lv_obj_clear_flag(obj_, LV_OBJ_FLAG_SCROLLABLE);
-    lv_obj_set_pos(obj_, CX - BOX / 2, CY - BOX / 2);
+    lv_obj_set_pos(obj_, cx_ - BOX / 2, CY - BOX / 2);
     lv_obj_set_size(obj_, BOX, BOX);
     lv_obj_add_event_cb(obj_, eventCb, LV_EVENT_ALL, this);
     lv_obj_add_flag(obj_, LV_OBJ_FLAG_HIDDEN);
+}
+
+void Disc::setCenterX(lv_coord_t cx) {
+    if (cx == cx_)
+        return;
+    lv_obj_invalidate(obj_);
+    cx_ = cx;
+    lv_obj_set_x(obj_, cx_ - BOX / 2);
+    changed();
 }
 
 void Disc::set(Kind kind, Icon icon, Action action, bool dimGlyph) {
@@ -119,18 +128,18 @@ void Disc::draw(lv_draw_ctx_t *ctx) {
     if (k_ <= 0.003f)
         return;
     const float sc = (0.92f + 0.08f * k_) * swell_, r = R * sc, k = k_ > 1 ? 1 : k_;
-    paintDisc(ctx, CX, CY, r, theme::CREAM, theme::opa((0.14f + 0.86f * solid_) * k));
+    paintDisc(ctx, cx_, CY, r, theme::CREAM, theme::opa((0.14f + 0.86f * solid_) * k));
     for (int i = 0; i < 2; i++) {
         if (icon_[i] == Icon::None || iconK_[i] <= 0.01f)
             continue;
         const float gs = glyphSize(icon_[i]) * sc;
         if (solid_ > 0.01f)
-            paintIcon(ctx, icon_[i], CX, CY, gs, 2.0f, theme::DEEP, theme::opa(iconK_[i] * solid_ * k));
+            paintIcon(ctx, icon_[i], cx_, CY, gs, 2.0f, theme::DEEP, theme::opa(iconK_[i] * solid_ * k));
         if (solid_ < 0.99f)
-            paintIcon(ctx, icon_[i], CX, CY, gs, 1.8f, theme::CREAM, theme::opa(iconK_[i] * (1 - solid_) * dim_ * k));
+            paintIcon(ctx, icon_[i], cx_, CY, gs, 1.8f, theme::CREAM, theme::opa(iconK_[i] * (1 - solid_) * dim_ * k));
     }
     if (pressed_ && action_ != nullptr)
-        paintDisc(ctx, CX, CY, r, solid_ > 0.5f ? theme::DEEP : theme::CREAM, theme::opa(0.14f));
+        paintDisc(ctx, cx_, CY, r, solid_ > 0.5f ? theme::DEEP : theme::CREAM, theme::opa(0.14f));
 }
 
 } // namespace anita
