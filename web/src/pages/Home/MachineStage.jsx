@@ -177,9 +177,11 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
       : null;
   let words = null;
   let disc = null;
+  let discPair = null; // Done (round 11): two discs side by side, { left, right }
   let sides = null;
   let sidesOpacity;
   let handle = false;
+  let onHandle = st.openMenu;
   let bloom = { state: 'off' };
   let holes = [heroRef];
 
@@ -278,16 +280,37 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
           wordRef={wordRef}
         />
       );
+      // Round 11: Again on the left (solid ▶ when the boiler is back, else the dimmed glass one
+      // that only says "Ready at 93°"), Steam on the right (the menu's Steam circle, as a glass
+      // disc). The handle finishes the shot and opens the menu; the mode stays Brew.
       if (!st.doneQuiet)
-        disc = ready ? (
-          <Disc
-            glyph='play'
-            label={t({ message: 'Start', context: 'process action' })}
-            onClick={ds.activate}
-          />
-        ) : (
-          heating
-        );
+        discPair = {
+          left: ready ? (
+            <Disc
+              glyph='play'
+              label={t({ message: 'Start', context: 'process action' })}
+              onClick={ds.activate}
+            />
+          ) : (
+            heating
+          ),
+          right: (
+            <Disc
+              kind='glass'
+              glyph='jug'
+              label={modeLabel(2)}
+              onClick={() => {
+                ds.clear();
+                ds.changeMode(2);
+              }}
+            />
+          ),
+        };
+      handle = true;
+      onHandle = () => {
+        ds.clear();
+        st.openMenu();
+      };
       bloom = { state: 'done', p: progress };
       holes = [pairRef, wordRef];
       break;
@@ -334,16 +357,8 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
         t`Raise the temperature`,
       );
       sidesOpacity = 0.8;
-      // At the steam temperature there is nothing to press: the knob on the machine does the work.
-      // On the way there an empty glass disc (no Start to promise), a tap says where it goes.
-      disc = ready ? null : (
-        <Disc
-          kind='glass'
-          aria-disabled='true'
-          label={t`Heating, ready at ${target}°`}
-          onClick={hint}
-        />
-      );
+      // Round 11: no disc at all, heating or ready. Steam has nothing to start: the knob on the
+      // machine does the work, and the hero, "↑ 135°" and the left arc already say where it is.
       handle = true;
       bloom = boilerBloom();
       break;
@@ -541,8 +556,15 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
     >
       <StageSwap swapKey={view}>{words}</StageSwap>
       {sides && <StageSides left={sides.left} right={sides.right} opacity={sidesOpacity} />}
-      <StageDisc>{disc}</StageDisc>
-      {handle && <Handle onClick={st.openMenu} />}
+      {discPair ? (
+        <>
+          <StageDisc x={186}>{discPair.left}</StageDisc>
+          <StageDisc x={294}>{discPair.right}</StageDisc>
+        </>
+      ) : (
+        <StageDisc>{disc}</StageDisc>
+      )}
+      {handle && <Handle onClick={onHandle} />}
     </Stage>
   );
 }

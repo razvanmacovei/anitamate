@@ -136,11 +136,12 @@ export function StageAt({ x, y, className = '', style, children, ...rest }) {
 
 /**
  * The disc's place (240, 394), drawn 72 x k (at least 64 px), touched 88 px. It lives on its own
- * layer and never fades with the words. Children: one Disc.
+ * layer and never fades with the words. Children: one Disc. `x` moves it along the disc row (Done
+ * puts two side by side, at 186 and 294).
  */
-export function StageDisc({ children, className = '' }) {
+export function StageDisc({ x = 240, children, className = '' }) {
   return (
-    <StageAt x={240} y={STAGE.disc} className={`am-stage-disc ${className}`}>
+    <StageAt x={x} y={STAGE.disc} className={`am-stage-disc ${className}`}>
       {children}
     </StageAt>
   );

@@ -11,6 +11,7 @@ const DISC_GLYPH = {
   restart: 28,
   power: 28,
   flush: 32,
+  jug: 32,
   info: 28,
 };
 // Old kinds of the "Manometer" ActionCircle, mapped onto the v3 Disc.
