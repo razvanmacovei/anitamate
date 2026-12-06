@@ -1,103 +1,44 @@
-import { faDroplet } from '@fortawesome/free-solid-svg-icons/faDroplet';
-import { faMugHot } from '@fortawesome/free-solid-svg-icons/faMugHot';
-import { faScaleBalanced } from '@fortawesome/free-solid-svg-icons/faScaleBalanced';
-import { faStopwatch } from '@fortawesome/free-solid-svg-icons/faStopwatch';
 import { useLingui } from '@lingui/react/macro';
-import { StatisticsMetricHeader } from './StatisticsMetricHeader';
+import { FigureRow } from '../../ShotHistory/FigureRow.jsx';
 
-// Presentational only: renders a high-signal summary layer from StatisticsService.summary.
-function formatDuration(seconds) {
-  if (!Number.isFinite(seconds) || seconds <= 0) return '0 s';
-  const totalSeconds = Math.max(0, Math.round(seconds));
-  const hours = Math.floor(totalSeconds / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const remainingSeconds = totalSeconds % 60;
-  const parts = [];
+// Presentational only: the totals from StatisticsService.summary as a centred row of figures with
+// latte words under them (plan 7.3), never tiles.
 
-  if (hours > 0) parts.push(`${hours} h`);
-  if (hours > 0 || minutes > 0) parts.push(`${minutes} m`);
-  parts.push(`${remainingSeconds} s`);
-
-  return parts.join(' ');
+// Seconds below a minute, then m:ss, then h:mm (clock figures keep the full precision).
+function splitDuration(seconds) {
+  if (!Number.isFinite(seconds) || seconds <= 0) return { value: 0, unit: 's' };
+  const total = Math.round(seconds);
+  const pad = n => String(n).padStart(2, '0');
+  if (total >= 3600) {
+    return {
+      value: `${Math.floor(total / 3600)}:${pad(Math.floor((total % 3600) / 60))}`,
+      unit: 'h',
+    };
+  }
+  if (total >= 60) return { value: `${Math.floor(total / 60)}:${pad(total % 60)}`, unit: 'min' };
+  return { value: total, unit: 's' };
 }
 
-function fmtNumber(value, digits = 1) {
-  return Number.isFinite(value) ? value.toFixed(digits) : '-';
-}
-
-function formatWeight(value) {
-  const numericValue = Number(value);
-  if (!Number.isFinite(numericValue)) return '-';
-  if (Math.abs(numericValue) >= 1000) return `${(numericValue / 1000).toFixed(3)} kg`;
-  return `${fmtNumber(numericValue)} g`;
-}
-
-function formatWater(value) {
-  const numericValue = Number(value);
-  if (!Number.isFinite(numericValue)) return '-';
-  if (Math.abs(numericValue) >= 1000) return `${(numericValue / 1000).toFixed(3)} l`;
-  return `${fmtNumber(numericValue)} ml`;
-}
-
-function SummaryStatCard({ icon, label, value, accentColorVar }) {
-  const accent = `var(${accentColorVar})`;
-
-  return (
-    <div className='app-card-surface rounded-xl p-3 transition-shadow'>
-      <StatisticsMetricHeader
-        accentColor={accent}
-        icon={icon}
-        label={label}
-        value={value}
-        valueClassName='text-lg leading-tight sm:text-xl'
-      />
-    </div>
-  );
+function splitMass(value, small, large) {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return { value: null, unit: small };
+  if (Math.abs(numeric) >= 1000) return { value: numeric / 1000, decimals: 2, unit: large };
+  return { value: numeric, decimals: 1, unit: small };
 }
 
 export function SummaryCards({ summary }) {
   const { t } = useLingui();
   if (!summary) return null;
 
-  // Totals are shown first with a stronger visual treatment for quick scanning.
-  const totalCards = [
+  const items = [
     {
-      key: 'totalShots',
       label: t`Total Shots`,
-      value: Number.isFinite(summary.totalShots) ? String(summary.totalShots) : '-',
-      icon: faMugHot,
-      accentColorVar: '--statistics-summary-shots-brown',
+      value: Number.isFinite(summary.totalShots) ? summary.totalShots : null,
     },
-    {
-      key: 'totalWeight',
-      label: t`Total Weight`,
-      value: formatWeight(summary.totalWeight),
-      icon: faScaleBalanced,
-      accentColorVar: '--analyzer-weight-text',
-    },
-    {
-      key: 'totalWater',
-      label: t`Total Pumped Water`,
-      value: formatWater(summary.totalWater),
-      icon: faDroplet,
-      accentColorVar: '--statistics-summary-water',
-    },
-    {
-      key: 'totalDuration',
-      label: t`Total Duration`,
-      value: formatDuration(summary.totalDuration),
-      icon: faStopwatch,
-      accentColorVar: '--statistics-summary-duration',
-    },
+    { label: t`Total Weight`, ...splitMass(summary.totalWeight, 'g', 'kg') },
+    { label: t`Total Pumped Water`, ...splitMass(summary.totalWater, 'ml', 'l') },
+    { label: t`Total Duration`, ...splitDuration(summary.totalDuration) },
   ];
 
-  return (
-    <div className='space-y-2'>
-      <div className='grid grid-cols-2 gap-3 md:grid-cols-4'>
-        {totalCards.map(card => (
-          <SummaryStatCard key={card.key} {...card} />
-        ))}
-      </div>
-    </div>
-  );
+  return <FigureRow items={items} size={40} className='gap-x-14' />;
 }

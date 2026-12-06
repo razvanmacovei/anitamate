@@ -141,7 +141,7 @@ export function CompareMobileLegend({
       >
         <FontAwesomeIcon
           icon={isExpanded ? faMinus : faPlus}
-          className='text-xs'
+          className='text-[13px]'
           aria-hidden='true'
         />
         <span>{isExpanded ? <Trans>Hide legend</Trans> : <Trans>Show legend</Trans>}</span>
@@ -300,12 +300,12 @@ export function CompareChartTitle({
     });
 
     return (
-      <div className='shot-chart-statistics-chart-title text-base-content/80 mb-2 inline-flex items-center gap-1.5 px-0.5 py-1 text-[10px] font-semibold'>
+      <div className='shot-chart-statistics-chart-title text-latte mb-2 inline-flex items-center gap-1.5 px-0.5 py-1 text-[13px] font-normal'>
         {titleIcons.map(item => (
           <FontAwesomeIcon
             key={item.key || item.label}
             icon={item.icon}
-            className='text-[10px]'
+            className='text-[13px]'
             style={item.color ? { color: item.color } : undefined}
             aria-hidden='true'
           />
@@ -316,9 +316,7 @@ export function CompareChartTitle({
   }
 
   return (
-    <div className='text-base-content/70 mb-2 text-[11px] font-semibold tracking-wide uppercase'>
-      {getShotChartDisplayLabel(title)}
-    </div>
+    <div className='text-latte mb-2 text-[13px] font-normal'>{getShotChartDisplayLabel(title)}</div>
   );
 }
 

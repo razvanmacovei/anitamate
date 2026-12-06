@@ -3,29 +3,18 @@
 }
 
 .shot-analyzer-page .library-table-header-cell {
-  border-top: 1px solid var(--color-base-300);
-  border-bottom: 1px solid var(--color-base-300);
-  background: var(--color-base-100);
-}
-
-.shot-analyzer-page .library-table-header-cell:first-child {
-  border-left: 1px solid var(--color-base-300);
-  border-top-left-radius: 0.75rem;
-  border-bottom-left-radius: 0.75rem;
-}
-
-.shot-analyzer-page .library-table-header-cell:last-child {
-  border-right: 1px solid var(--color-base-300);
-  border-top-right-radius: 0.75rem;
-  border-bottom-right-radius: 0.75rem;
+  /* v3: the column words sit on a single hairline, no pill around them. Opaque deep so rows
+     scrolling under the sticky header stay hidden. */
+  border-bottom: 1px solid var(--am-hair);
+  background: var(--am-deep);
 }
 
 .shot-analyzer-page .library-toolbar-field:not(:focus-visible) {
-  border-color: color-mix(in srgb, var(--color-base-content) 10%, transparent);
+  border-color: transparent;
 }
 
 .shot-analyzer-page .library-toolbar-field:hover:not(:focus-visible) {
-  border-color: color-mix(in srgb, var(--color-base-content) 20%, transparent);
+  border-color: var(--am-hair);
 }
 
 .shot-analyzer-page .library-row-grid {

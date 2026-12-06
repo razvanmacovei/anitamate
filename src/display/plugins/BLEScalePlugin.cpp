@@ -11,6 +11,7 @@
 #include <scales/eclair.h>
 #include <scales/eureka.h>
 #include <scales/felicitaScale.h>
+#include <scales/generic.h>
 #include <scales/myscale.h>
 #include <scales/timemore.h>
 #include <scales/varia.h>
@@ -73,6 +74,11 @@ void BLEScalePlugin::setup(Controller *controller, PluginManager *manager) {
     WeighMyBrewScalePlugin::apply();
     myscalePlugin::apply();
     TimemoreDotScalesPlugin::apply();
+    HiroiaJimmyScalesPlugin::apply();
+    SkaleScalesPlugin::apply();
+    WeighMasterScalesPlugin::apply();
+    FutulaScalesPlugin::apply();
+    SmartchefScalesPlugin::apply();
 
     // Initialize scanner with error handling
     this->scanner.reset(new (std::nothrow) RemoteScalesScanner());
@@ -92,7 +98,15 @@ void BLEScalePlugin::setup(Controller *controller, PluginManager *manager) {
         ESP_LOGW("BLEScalePlugin", "Controller disconnected, stopping BLE scan");
         active = false;
     });
-    manager->on("controller:brew:prestart", [this](Event const &) { onProcessStart(); });
+    manager->on("controller:brew:prestart", [this](Event const &) {
+        // Zero the scale's own stopwatch for the new shot before taring (Eureka, WeighMaster). A scale can drop a
+        // command that arrives right behind another, so leave the 200 ms gap the Crema app uses between writes.
+        if (scale != nullptr && scale->isConnected() && scale->resetsTimerOnBrewStart()) {
+            scale->resetTimer();
+            delay(200);
+        }
+        onProcessStart();
+    });
     manager->on("controller:brew:end", [this](Event const &) {
         if (scale != nullptr && scale->isConnected() && scale->hasTimerControl()) {
             scale->stopTimer();

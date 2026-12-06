@@ -152,6 +152,6 @@
 .shot-chart-single-mobile-page-caption__hint {
   color: color-mix(in srgb, var(--color-base-content) 55%, transparent);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 1.15;
 }

@@ -9,10 +9,11 @@ import {
   VISIBILITY_KEY_BY_LABEL,
 } from '../constants';
 import { getShotChartDisplayLabel, getShotChartLabelIcon } from '../labelVisuals';
+import { COLORS } from '../../../../../ui/tokens.js';
 
 const LEGEND_BUTTON_BASE_CLASS =
-  'text-base-content inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded px-1.5 text-xs leading-tight font-normal tracking-normal normal-case transition disabled:cursor-not-allowed disabled:opacity-35';
-const LEGEND_ICON_CLASS = 'text-xs';
+  'text-cream inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded px-1.5 text-[13px] leading-tight font-normal tracking-normal normal-case transition disabled:cursor-not-allowed disabled:opacity-35';
+const LEGEND_ICON_CLASS = 'text-[13px]';
 export const SHOT_CHART_PRIMARY_LEGEND_LABELS = ['Phases', 'Stops'];
 export const SHOT_CHART_SERIES_LEGEND_LABELS = LEGEND_ORDER.filter(
   label => !SHOT_CHART_PRIMARY_LEGEND_LABELS.includes(label),
@@ -82,7 +83,7 @@ export function ShotChartLegendToggles({
       {renderableLabels.map(label => {
         const key = VISIBILITY_KEY_BY_LABEL[label];
         const isVisible = key ? visibility[key] : false;
-        const swatchColor = legendColorByLabel[label] || '#94a3b8';
+        const swatchColor = legendColorByLabel[label] || COLORS.latte;
         const swatchLineWidth = LEGEND_THIN_LINE_LABELS.has(label)
           ? THIN_LINE_WIDTH
           : STANDARD_LINE_WIDTH;
@@ -98,8 +99,8 @@ export function ShotChartLegendToggles({
             disabled={isControlsLocked}
             className={`${LEGEND_BUTTON_BASE_CLASS} ${
               isVisible
-                ? 'hover:bg-base-content/5 opacity-90'
-                : 'hover:bg-base-content/5 hover:text-primary opacity-45 hover:opacity-75'
+                ? 'hover:bg-glass-soft opacity-90'
+                : 'hover:bg-glass-soft hover:text-primary opacity-45 hover:opacity-75'
             }`}
           >
             {renderLegendMarker({ label, labelIcon, swatchColor, swatchLineWidth })}

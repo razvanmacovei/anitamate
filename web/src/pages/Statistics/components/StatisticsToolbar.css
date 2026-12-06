@@ -42,3 +42,16 @@
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* v3 (plan 7.3): no card surfaces on the statistics page, groups are space and hairlines only. */
+.statistics-page .app-card-surface {
+  background: transparent;
+  box-shadow: none;
+  border-color: transparent;
+}
+
+.statistics-page :is(button, a[href], select, input, textarea, summary):focus-visible {
+  outline: 2px solid var(--am-honey);
+  outline-offset: 3px;
+  box-shadow: none;
+}

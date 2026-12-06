@@ -5,8 +5,9 @@ import {
   getChartLabelScale,
 } from './canvasDrawing';
 import { readCssColorVar } from './chartTheme';
+import { COLORS } from '../../../../../ui/tokens.js';
 
-const NEUTRAL_AXIS_TICK_FALLBACK = '#1f2937';
+const NEUTRAL_AXIS_TICK_FALLBACK = COLORS.latte;
 
 const AXIS_UNIT_TOP_PADDING = 24;
 
@@ -14,7 +15,7 @@ const AXIS_UNIT_RIGHT_PADDING = 22;
 
 const AXIS_UNIT_X_GAP = 16;
 
-const INSIDE_AXIS_LABEL_BACKGROUND = 'color-mix(in srgb, var(--color-base-100) 86%, transparent)';
+const INSIDE_AXIS_LABEL_BACKGROUND = 'transparent';
 
 const PHASE_LABEL_TOP_INSET = 4;
 
@@ -130,7 +131,7 @@ function drawBrewAxisUnitLabel(
 ) {
   const iconGap = 4;
   const iconFontSize = fontSize + 4;
-  const iconFont = `600 ${iconFontSize}px ${CHART_LABEL_FONT_FAMILY}`;
+  const iconFont = `400 ${iconFontSize}px ${CHART_LABEL_FONT_FAMILY}`;
 
   ctx.font = textFont;
   const labelWidth = ctx.measureText(brewLabel.label).width;
@@ -220,7 +221,7 @@ function drawAxisUnitLabel(
   ctx.globalAlpha = isStandaloneBrewIcon ? 1 : 0.58;
   ctx.fillStyle = getNeutralAxisTickColor();
   const resolvedFontSize = isStandaloneBrewIcon ? fontSize + 5 : fontSize;
-  const textFont = `600 ${resolvedFontSize}px ${CHART_LABEL_FONT_FAMILY}`;
+  const textFont = `400 ${resolvedFontSize}px ${CHART_LABEL_FONT_FAMILY}`;
   const brewLabel = splitLeadingBrewIcon(text);
   ctx.textAlign = align;
   ctx.textBaseline = baseline;
@@ -307,7 +308,7 @@ export const axisUnitLabelPlugin = {
         y: Math.max(xScale.top + 2, xScale.bottom - 12 + yOffset),
         text: pluginOptions.xLabel,
         align: 'left',
-        fontSize: 10 * labelScale,
+        fontSize: 12 * labelScale,
       });
     }
 
@@ -359,8 +360,8 @@ export const phaseLabelOverlayPlugin = {
 
       const isPhaseNumber = Boolean(labelMeta.usePhaseNumbers);
       ctx.font = isPhaseNumber
-        ? `700 ${10 * labelScale}px ${CHART_LABEL_FONT_FAMILY}`
-        : `${11 * labelScale}px ${CHART_LABEL_FONT_FAMILY}`;
+        ? `400 ${12 * labelScale}px ${CHART_LABEL_FONT_FAMILY}`
+        : `400 ${13 * labelScale}px ${CHART_LABEL_FONT_FAMILY}`;
       const textWidth = ctx.measureText(text).width;
       const boxWidth = textWidth + 8 * labelScale;
       const boxHeight = 19 * labelScale;

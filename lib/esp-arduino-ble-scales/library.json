@@ -1,0 +1,16 @@
+{
+  "name": "esp-arduino-ble-scales",
+  "version": "1.0.7",
+  "description": "Bluetooth scales library for ESP32 on Arduino. Vendored from gaggimate/esp-arduino-ble-scales v1.0.7 with AnitaMate changes.",
+  "keywords": "BLE, scale, NimBLE",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/gaggimate/esp-arduino-ble-scales"
+  },
+  "frameworks": "arduino",
+  "platforms": ["espressif32"],
+  "dependencies": {
+    "h2zero/NimBLE-Arduino": "^1.4.0"
+  }
+}

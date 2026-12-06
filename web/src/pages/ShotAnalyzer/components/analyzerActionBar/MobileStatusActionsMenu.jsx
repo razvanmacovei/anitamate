@@ -43,7 +43,7 @@ function MobileStatusActionsMenuPortal({
     <div
       ref={menuRef}
       role='menu'
-      className='bg-base-100/95 border-base-content/10 text-base-content fixed z-[10000] rounded-xl border p-1.5 shadow-xl backdrop-blur-md'
+      className='bg-deep border-hair text-cream fixed z-[10000] rounded-xl border p-1.5'
       style={{
         top: `${menuPosition.top}px`,
         left: `${menuPosition.left}px`,
@@ -147,7 +147,7 @@ export function MobileStatusActionsMenu({
   }, [closeMenu, isOpen, updateMenuPosition]);
 
   const menuItemClasses =
-    'text-base-content/80 hover:bg-base-content/5 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45';
+    'text-latte hover:bg-glass-soft flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-normal transition-colors disabled:cursor-not-allowed disabled:opacity-45';
   const { t } = useLingui();
 
   return (

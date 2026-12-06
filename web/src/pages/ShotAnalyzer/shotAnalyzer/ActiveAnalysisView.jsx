@@ -68,15 +68,15 @@ function MobileAnalyzerSubpageHeader({ onBack, subtitle, title }) {
     <div className='flex items-center gap-3'>
       <button
         type='button'
-        className='app-card-surface text-base-content/75 hover:text-base-content flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors'
+        className='app-card-surface text-latte hover:text-cream flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl transition-colors'
         onClick={onBack}
         aria-label={t`Back to analyzer`}
       >
         <FontAwesomeIcon icon={faChevronLeft} aria-hidden='true' />
       </button>
       <div className='min-w-0'>
-        <div className='text-base-content text-sm font-semibold'>{title}</div>
-        <div className='text-base-content/55 truncate text-xs'>{subtitle}</div>
+        <div className='text-cream text-sm font-normal'>{title}</div>
+        <div className='text-latte truncate text-[13px]'>{subtitle}</div>
       </div>
     </div>
   );
@@ -86,13 +86,13 @@ function MobileAnalyzerSubpageAction({ label, onClick }) {
   return (
     <button
       type='button'
-      className='app-card-surface hover:bg-base-200/60 relative z-0 flex min-h-14 w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left transition-colors'
+      className='app-card-surface hover:bg-glass-soft relative z-0 flex min-h-14 w-full cursor-pointer items-center justify-between rounded-xl px-4 py-3 text-left transition-colors'
       onClick={onClick}
     >
-      <span className='text-base-content text-sm font-semibold'>{label}</span>
+      <span className='text-cream text-sm font-normal'>{label}</span>
       <FontAwesomeIcon
         icon={faChevronRight}
-        className='text-base-content/45 text-xs'
+        className='text-latte text-[13px]'
         aria-hidden='true'
       />
     </button>

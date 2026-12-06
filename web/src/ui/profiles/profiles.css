@@ -1,0 +1,647 @@
+/*
+ * Profiles list and editor (plan 7.2): one centred column on the rust ground, no boxes. Rows,
+ * words, the honey curve and hairlines. Tokens from src/ui/tokens.css. Motion: transform / opacity
+ * only, ease-out, with a reduced-motion fallback. Hover lives behind (hover: hover) and
+ * (pointer: fine).
+ */
+@layer components {
+  /* ── Shared ──────────────────────────────────────────────────────────────────────────── */
+  .pf-note {
+    margin: 16px auto 0;
+    max-width: 440px;
+    font: 400 16px/1.45 var(--am-font-sans);
+    color: var(--am-latte);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .pf-art {
+    display: block;
+    flex: none;
+    overflow: visible;
+  }
+  .pf-art--image {
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  /* ── List ────────────────────────────────────────────────────────────────────────────── */
+  .pf-listpane {
+    padding-bottom: 24px;
+  }
+  .pf-search {
+    margin-top: 28px;
+  }
+  .pf-group {
+    margin-top: 40px;
+  }
+  .pf-group__label {
+    margin: 0 0 4px;
+    font: 400 16px/1.45 var(--am-font-sans);
+    color: var(--am-latte);
+    text-align: center;
+  }
+  .pf-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pf-item {
+    position: relative;
+    transition: opacity var(--am-dur-hover) var(--am-ease-out);
+  }
+  .pf-item--pending {
+    opacity: 0.5;
+  }
+  .pf-row {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    padding-block: 14px;
+  }
+  .pf-row__body {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-width: 0;
+  }
+  .pf-row__text {
+    display: block;
+    min-width: 0;
+  }
+  .pf-row__name {
+    display: block;
+    overflow: hidden;
+    font: 400 19px/1.3 var(--am-font-sans);
+    color: var(--am-cream);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .pf-row__specs {
+    display: block;
+    margin-top: 2px;
+    overflow: hidden;
+    font: 400 16px/1.4 var(--am-font-sans);
+    color: var(--am-latte);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  /* The profile in use: the cream dot inline before its name, inside the row. */
+  .pf-row__dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--am-cream);
+    vertical-align: 0.2em;
+  }
+  /* Room for the "more" glyph, which sits outside the row's link. */
+  .pf-row__room {
+    display: block;
+    width: 32px;
+  }
+  .pf-handle {
+    display: block;
+    flex: none;
+    border-radius: 50%;
+    cursor: grab;
+  }
+  .pf-item--chosen .pf-handle {
+    cursor: grabbing;
+  }
+  .pf-item--ghost {
+    opacity: 0.35;
+  }
+  .pf-item--drag {
+    border-radius: 12px;
+    background: var(--am-glass);
+  }
+  .pf-more {
+    position: absolute;
+    top: 50%;
+    right: -10px;
+    display: inline-flex;
+    transform: translateY(-50%);
+  }
+  .pf-listpane__foot {
+    display: flex;
+    justify-content: center;
+    margin-top: 48px;
+  }
+
+  /* ── Action menu (popover on wide screens, sheet on phones) ──────────────────────────── */
+  .pf-menu {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .pf-menu__item {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    font: 400 17px/22px var(--am-font-sans);
+    color: var(--am-cream);
+    text-align: left;
+    text-decoration: none;
+    transition: background-color var(--am-dur-hover) ease;
+  }
+  .pf-menu__item:active:not(:disabled) {
+    background: var(--am-glass);
+  }
+  .pf-menu__item--danger {
+    color: var(--am-coral);
+  }
+  .pf-menu__item:disabled {
+    color: var(--am-latte);
+    opacity: 0.55;
+    cursor: default;
+  }
+  .pf-menu__note {
+    display: block;
+    padding: 11px 12px;
+    font: 400 16px/22px var(--am-font-sans);
+    color: var(--am-latte);
+  }
+  .am-sheet .pf-menu {
+    margin-top: 8px;
+  }
+  .am-sheet .pf-menu__item,
+  .am-sheet .pf-menu__note {
+    text-align: center;
+  }
+
+  /* ── Editor: art, name, description, actions ─────────────────────────────────────────── */
+  .pf-editor {
+    padding-bottom: 112px; /* room for the save band */
+  }
+  .pf-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .pf-head__art {
+    display: block;
+    margin-top: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+  }
+  .pf-head__art--button {
+    cursor: pointer;
+    transition: transform var(--am-dur-press) var(--am-ease-out);
+  }
+  .pf-head__art--button:active {
+    transform: scale(var(--am-press-scale));
+  }
+  .pf-head__art--button:focus-visible {
+    outline-offset: 4px;
+  }
+  .pf-head__name {
+    width: 100%;
+    margin: 24px 0 0;
+  }
+  .pf-name {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0 0 6px;
+    border: 0;
+    border-bottom: 1.5px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    font: 400 var(--am-text-title) / 1.15 var(--am-font-display);
+    color: var(--am-cream);
+    text-align: center;
+    text-overflow: ellipsis;
+    outline: none;
+    transition: border-color var(--am-dur-hover) var(--am-ease-out);
+  }
+  .pf-name:focus {
+    border-bottom-color: var(--am-honey);
+  }
+  .pf-name::placeholder {
+    color: var(--am-latte);
+    opacity: 1;
+  }
+  .pf-desc {
+    display: block;
+    width: 100%;
+    max-width: 520px;
+    margin: 6px auto 0;
+    padding: 0 0 4px;
+    border: 0;
+    border-bottom: 1.5px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    font: 400 17px/1.5 var(--am-font-sans);
+    color: var(--am-latte);
+    text-align: center;
+    resize: none;
+    field-sizing: content;
+    min-height: 1.5em;
+    outline: none;
+    transition: border-color var(--am-dur-hover) var(--am-ease-out);
+  }
+  .pf-desc:focus {
+    border-bottom-color: var(--am-honey);
+  }
+  .pf-desc::placeholder {
+    color: var(--am-latte);
+    opacity: 1;
+  }
+  .pf-head__acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 20px;
+    margin-top: 14px;
+  }
+  .pf-inuse {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 400 16px/1.3 var(--am-font-sans);
+    color: var(--am-cream);
+  }
+  .pf-inuse::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--am-cream);
+  }
+
+  /* ── Editor: recipe sentence ─────────────────────────────────────────────────────────── */
+  .pf-recipe {
+    margin: 40px auto 0;
+    max-width: 560px;
+    font: 400 19px/1.8 var(--am-font-sans);
+    color: var(--am-latte);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* A figure that can be edited in place: a dashed `line` underline. */
+  .pf-inline {
+    display: inline;
+    padding: 0 1px 2px;
+    border: 0;
+    border-bottom: 1px dashed var(--am-line);
+    background: none;
+    font-family: var(--am-font-display);
+    line-height: 1;
+    color: var(--am-cream);
+    cursor: pointer;
+    transition: border-color var(--am-dur-hover) var(--am-ease-out);
+  }
+  .pf-inline:focus-visible {
+    border-radius: 4px;
+  }
+  .pf-inline__empty {
+    font: 400 16px/1 var(--am-font-sans);
+    color: var(--am-latte);
+  }
+  .pf-inline--open {
+    display: inline-flex;
+    vertical-align: middle;
+    margin: 4px 0;
+  }
+
+  /* The figure of a stepper: Fraunces, click to type. */
+  .pf-figure {
+    display: inline-flex;
+    align-items: baseline;
+    justify-content: center;
+    padding: 2px 2px 3px;
+    border: 0;
+    border-bottom: 1px dashed transparent;
+    background: none;
+    font-family: var(--am-font-display);
+    line-height: 1;
+    color: var(--am-cream);
+    cursor: text;
+    transition: border-color var(--am-dur-hover) var(--am-ease-out);
+  }
+  .pf-figure:focus-visible {
+    border-radius: 4px;
+  }
+  .pf-figure:disabled {
+    color: var(--am-latte);
+    opacity: 0.55;
+    cursor: default;
+  }
+  .pf-figure__input {
+    min-width: 1.6em;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--am-glass-soft);
+    font: inherit;
+    color: var(--am-cream);
+    text-align: center;
+    outline: 2px solid var(--am-honey);
+    outline-offset: 1px;
+  }
+  .pf-figure__unit,
+  .pf-figure__unit-left {
+    font: 400 max(0.28em, 13px) / 1 var(--am-font-sans);
+    color: var(--am-latte);
+  }
+  .pf-figure__unit {
+    margin-left: 0.14em;
+  }
+  .pf-figure__unit-left {
+    margin-right: 0.14em;
+  }
+  .pf-stepper {
+    gap: 6px;
+  }
+
+  /* ── Editor: curve and phases ────────────────────────────────────────────────────────── */
+  .pf-curve-wrap {
+    margin-top: 36px;
+  }
+  .pf-curve {
+    position: relative;
+    width: 100%;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .pf-curve__svg {
+    display: block;
+    overflow: visible;
+  }
+  .pf-curve__axis {
+    font: 400 13px var(--am-font-sans);
+    fill: var(--am-latte);
+  }
+  .pf-curve__name {
+    font: 400 13px var(--am-font-sans);
+    fill: var(--am-latte);
+  }
+  .pf-curve__name--on {
+    fill: var(--am-cream);
+  }
+  .pf-curve__note {
+    font: 400 16px var(--am-font-sans);
+    fill: var(--am-honey);
+  }
+  .pf-curve__area {
+    cursor: pointer;
+  }
+  .pf-curve__handle {
+    cursor: grab;
+    touch-action: none;
+    outline: none;
+  }
+  .pf-curve__handle:active {
+    cursor: grabbing;
+  }
+  .pf-curve__handle:focus-visible .pf-curve__dot {
+    stroke: var(--am-cream);
+    stroke-width: 2;
+  }
+
+  .pf-phases {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 28px;
+    margin-top: 20px;
+  }
+  .pf-addphase {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pf-phase {
+    margin-top: 12px;
+    border-top: 1px solid var(--am-hair);
+    padding-top: 8px;
+  }
+  @media (min-width: 600px) {
+    .pf-phase .am-field__text {
+      flex-basis: 160px;
+    }
+  }
+  .pf-phase__end {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  .pf-stops {
+    padding: 16px 0;
+  }
+  .pf-stops__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding: 8px 0;
+  }
+  .pf-stops__name {
+    font: 400 17px/1.35 var(--am-font-sans);
+    color: var(--am-latte);
+  }
+  .pf-stops__value {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+  .pf-stops__add {
+    padding-top: 8px;
+  }
+  /* Phones: the stop conditions centre like every other field. */
+  @media (max-width: 599px) {
+    .pf-stops {
+      text-align: center;
+    }
+    .pf-stops__row {
+      flex-direction: column;
+      justify-content: center;
+    }
+    .pf-stops__value {
+      margin-left: 0;
+    }
+  }
+  .pf-stops__none {
+    margin: 8px 0 0;
+    font: 400 16px/1.45 var(--am-font-sans);
+    color: var(--am-latte);
+  }
+
+  .pf-section {
+    margin-top: 40px;
+    border-top: 1px solid var(--am-hair);
+    padding-top: 28px;
+  }
+  .pf-section__label {
+    margin: 0;
+    font: 400 16px/1.45 var(--am-font-sans);
+    color: var(--am-latte);
+    text-align: center;
+  }
+
+  /* ── New profile: the kind ───────────────────────────────────────────────────────────── */
+  .pf-type {
+    max-width: var(--am-page-form);
+    margin-inline: auto;
+    padding-top: 24px;
+    text-align: center;
+  }
+  .pf-type__ask {
+    margin: 12px 0 0;
+    font: 400 17px/1.5 var(--am-font-sans);
+    color: var(--am-latte);
+  }
+  .pf-type__list {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 0;
+  }
+  .pf-type__list > li + li {
+    border-top: 1px solid var(--am-hair);
+  }
+  .pf-type__item {
+    display: block;
+    width: 100%;
+    padding: 24px 16px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    color: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color var(--am-dur-hover) ease;
+  }
+  .pf-type__item:active {
+    background: var(--am-glass);
+  }
+  .pf-type__name {
+    display: block;
+    font: 400 var(--am-text-name) / 1.3 var(--am-font-display);
+    color: var(--am-cream);
+  }
+  .pf-type__what {
+    display: block;
+    margin-top: 6px;
+    font: 400 16px/1.45 var(--am-font-sans);
+    color: var(--am-latte);
+    text-wrap: balance;
+  }
+
+  /* ── Confirmations ───────────────────────────────────────────────────────────────────── */
+  .pf-confirm__body {
+    margin: 0;
+    font: 400 17px/1.5 var(--am-font-sans);
+    color: var(--am-latte);
+    text-align: center;
+    text-wrap: balance;
+  }
+
+  /* ── Save band: Save, Save as new, status ────────────────────────────────────────────── */
+  .pf-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--am-bottom-nav) + env(safe-area-inset-bottom));
+    z-index: 40;
+    transition:
+      opacity var(--am-dur-modal-in) var(--am-ease-out),
+      transform var(--am-dur-modal-in) var(--am-ease-out),
+      visibility 0s;
+  }
+  .pf-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 28px;
+    max-width: var(--am-page-text);
+    margin-inline: auto;
+    padding: 14px var(--am-gutter);
+  }
+  .pf-footer__status {
+    font: 400 16px/1.3 var(--am-font-sans);
+    color: var(--am-latte);
+  }
+  /* Phones: one row, Save and Save as new. The Save capsule already says there are changes. */
+  @media (max-width: 599px) {
+    .pf-footer__inner {
+      flex-wrap: nowrap;
+      gap: 24px;
+      padding-block: 12px;
+    }
+    .pf-footer__status--dirty {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
+  .pf-footer__error {
+    font: 400 17px/1.3 var(--am-font-sans);
+    color: var(--am-coral);
+  }
+  .pf-footer[data-show='false'] {
+    opacity: 0;
+    transform: translateY(8px);
+    visibility: hidden;
+    transition:
+      opacity var(--am-dur-modal-out) var(--am-ease-out),
+      transform var(--am-dur-modal-out) var(--am-ease-out),
+      visibility 0s linear var(--am-dur-modal-out);
+  }
+
+  @media (min-width: 600px) {
+    .pf-footer {
+      bottom: 0;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .pf-footer__inner {
+      padding-block: 18px;
+    }
+    .pf-head__name {
+      margin-top: 28px;
+    }
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pf-menu__item:not(:disabled):hover {
+    background: var(--am-glass-soft);
+  }
+  .pf-type__item:hover {
+    background: var(--am-glass-soft);
+  }
+  .pf-inline:hover,
+  .pf-figure:not(:disabled):hover {
+    border-bottom-color: var(--am-faint);
+  }
+  .pf-name:hover:not(:focus),
+  .pf-desc:hover:not(:focus) {
+    border-bottom-color: var(--am-hair);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-footer,
+  .pf-footer[data-show='false'] {
+    transform: none;
+  }
+  .pf-head__art--button:active {
+    transform: none;
+  }
+}

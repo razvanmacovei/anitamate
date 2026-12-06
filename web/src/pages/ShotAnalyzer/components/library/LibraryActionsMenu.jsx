@@ -97,7 +97,7 @@ export function LibraryActionsMenu({ actions, ariaLabel, buttonClassName, placem
       role='menu'
       tabIndex={-1}
       data-library-actions-menu='true'
-      className='app-card-surface fixed z-[10000] rounded-xl p-1.5 shadow-xl'
+      className='app-card-surface fixed z-[10000] rounded-xl p-1.5'
       style={{
         top: `${menuPosition.top}px`,
         left: `${menuPosition.left}px`,
@@ -114,7 +114,7 @@ export function LibraryActionsMenu({ actions, ariaLabel, buttonClassName, placem
           );
           const className = getAnalyzerTextButtonClasses({
             tone: action.tone,
-            className: 'w-full gap-2 px-2.5 py-2 text-left text-xs font-medium',
+            className: 'w-full gap-2 px-2.5 py-2 text-left text-[13px] font-normal',
           });
 
           return action.href ? (

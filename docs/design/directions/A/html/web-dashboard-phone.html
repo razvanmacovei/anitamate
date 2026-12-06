@@ -1,0 +1,78 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AnitaMate</title><style>
+@font-face{font-family:Fr;src:url(file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/FrauncesSoft-Regular.ttf)}
+@font-face{font-family:Nu;font-weight:500;src:url(file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/Nunito-Medium.ttf)}
+@font-face{font-family:Nu;font-weight:600;src:url(file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/Nunito-SemiBold.ttf)}
+@font-face{font-family:Nu;font-weight:700;src:url(file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/Nunito-Bold.ttf)}
+:root{--linen:#F0E8DD;--ink:#2A201B;--roast:#5E4B40;--haze:#9A8A7E;--caramel:#B4794A;--rust:#8E3E1E;--sage:#6F7F62;
+  --ease-out:cubic-bezier(0.23,1,0.32,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--linen);color:var(--ink);font:500 16px/1.45 Nu,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;user-select:none;touch-action:manipulation;transition:transform 160ms var(--ease-out),color 200ms ease}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--caramel);outline-offset:4px;border-radius:10px}
+.fig{font-family:Fr;letter-spacing:-.01em;white-space:nowrap;font-weight:400}
+.fig i{display:inline-block;width:.56em;text-align:center;font-style:normal}
+.fig i.n{width:.28em}
+.fig u{text-decoration:none;font-family:Nu;font-weight:600;color:var(--haze);font-size:.36em;letter-spacing:0;margin-left:.12em;vertical-align:.18em}
+.fig.s u{font-size:.5em;vertical-align:.08em}
+.fig b{font-family:Nu;font-weight:700;color:var(--caramel);font-size:.55em;margin:0 .3em;vertical-align:.12em}
+.brand{display:flex;align-items:center;gap:10px;font-family:Fr;font-size:23px;color:var(--ink)}
+.brand img{width:30px;height:30px}
+.seg{display:flex;gap:26px}
+.seg button{position:relative;padding:8px 0 12px;font-weight:600;font-size:15.5px;color:var(--haze)}
+.seg button::after{content:"";position:absolute;left:50%;bottom:0;width:10px;height:7px;margin-left:-5px;border-radius:50%;background:var(--caramel);transform:scale(.4);opacity:0;transition:transform 220ms var(--ease-out),opacity 220ms var(--ease-out)}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg button[aria-pressed=true]::after{transform:scale(1);opacity:1}
+.led{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 4px rgba(111,127,98,.16);margin-right:9px;vertical-align:1px}
+.status{font-weight:600;font-size:14.5px;color:var(--roast);white-space:nowrap}
+.status small{font-weight:500;color:var(--haze);font-size:14px;margin-left:16px}
+h2{margin:0;font-family:Fr;font-weight:400;font-size:22px;letter-spacing:-.01em}
+.cap{font-size:13.5px;color:var(--haze)}
+.read .fig{display:block;line-height:1}
+.read .cap{display:block;margin-top:6px}
+.stats{display:flex;gap:40px;margin-top:18px}
+.stats dt{font-size:13px;color:var(--haze)}
+.stats dd{margin:2px 0 0;font-size:26px;line-height:1.1}
+.key{font-size:13px;color:var(--haze)}
+.key i{display:inline-block;width:14px;height:2px;border-radius:2px;vertical-align:middle;margin:0 6px 3px 14px}
+.shots{list-style:none;margin:8px 0 0;padding:0}
+.shot{display:grid;grid-template-columns:76px 1fr 84px;align-items:center;gap:14px;width:100%;padding:11px 0;text-align:left}
+.shot .fig{font-size:28px;line-height:1}
+.shot b{display:block;font-weight:600;font-size:15px;color:var(--ink)}
+.shot small{display:block;color:var(--haze);font-size:13px}
+.link{font-weight:600;font-size:15px;color:var(--roast);text-decoration:underline;text-decoration-color:rgba(94,75,64,.35);text-underline-offset:3px}
+
+html,body{width:390px;overflow-x:hidden}body{min-height:100dvh}
+.top{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top) + 18px) 22px 0}
+.brand{font-size:21px}.brand img{width:26px;height:26px}
+.cup{display:flex;justify-content:center;margin-top:4px}
+.reads{display:flex;justify-content:space-between;padding:0 24px;margin-top:-6px}
+.read .fig{font-size:32px}
+.modes{display:flex;justify-content:center;margin-top:14px}
+.last{padding:0 22px;margin-top:26px}
+.hero{font-size:44px;line-height:1;margin-top:10px}
+.tabs{position:fixed;left:0;width:390px;bottom:0;display:flex;justify-content:center;padding:6px 0 calc(env(safe-area-inset-bottom) + 18px);background:var(--linen)}
+.tabs .seg{gap:30px}
+</style></head><body>
+<header class="top"><div class="brand"><img src="file:///Users/razvanmac/Repositories/Personal/anitamate/docs/assets/anitamate-logo.svg" alt="">AnitaMate</div><div class="status"><span class="led"></span>Ready</div></header>
+<div class="cup"><svg width="344" height="344" viewBox="-96 -96 672 672" style="display:block;overflow:visible">
+<circle cx="240" cy="240" r="334" fill="#E8DED1"/>
+<circle cx="244" cy="248" r="241" fill="#E0D3C3"/>
+<circle cx="240" cy="240" r="240" fill="#FCF9F4"/>
+<circle cx="240" cy="240" r="205" fill="#F4ECE2" stroke="#E2D5C5" stroke-width="1.5"/>
+<path d="M96.66 410.83 A223 223 0 0 1 96.66 69.17" stroke="#E6DACC" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M96.66 410.83 A223 223 0 0 1 18.25 216.39" stroke="#B4794A" stroke-width="5" fill="none" stroke-linecap="round"/><line x1="28.23" y1="217.17" x2="8.34" y2="215.02" stroke="#2A201B" stroke-width="2" stroke-linecap="round"/>
+<path d="M383.34 410.83 A223 223 0 0 0 383.34 69.17" stroke="#E6DACC" stroke-width="2" fill="none" stroke-linecap="round"/><line x1="433.04" y1="149.98" x2="451.17" y2="141.53" stroke="#2A201B" stroke-width="2" stroke-linecap="round"/>
+<circle cx="240.00" cy="112.00" r="1.6" fill="#9A8A7E"/><circle cx="252.55" cy="112.62" r="1.6" fill="#9A8A7E"/><circle cx="264.97" cy="114.46" r="1.6" fill="#9A8A7E"/><circle cx="277.16" cy="117.51" r="1.6" fill="#9A8A7E"/><circle cx="288.98" cy="121.74" r="1.6" fill="#9A8A7E"/><circle cx="300.34" cy="127.11" r="1.6" fill="#9A8A7E"/><circle cx="311.11" cy="133.57" r="1.6" fill="#9A8A7E"/><circle cx="321.20" cy="141.05" r="1.6" fill="#9A8A7E"/><circle cx="330.51" cy="149.49" r="1.6" fill="#9A8A7E"/><circle cx="338.95" cy="158.80" r="1.6" fill="#9A8A7E"/><circle cx="346.43" cy="168.89" r="1.6" fill="#9A8A7E"/><circle cx="352.89" cy="179.66" r="1.6" fill="#9A8A7E"/><circle cx="358.26" cy="191.02" r="1.6" fill="#9A8A7E"/><circle cx="362.49" cy="202.84" r="1.6" fill="#9A8A7E"/><circle cx="365.54" cy="215.03" r="1.6" fill="#9A8A7E"/><circle cx="367.38" cy="227.45" r="1.6" fill="#9A8A7E"/><circle cx="368.00" cy="240.00" r="1.6" fill="#9A8A7E"/><circle cx="367.38" cy="252.55" r="1.6" fill="#9A8A7E"/><circle cx="365.54" cy="264.97" r="1.6" fill="#9A8A7E"/><circle cx="362.49" cy="277.16" r="1.6" fill="#9A8A7E"/><circle cx="358.26" cy="288.98" r="1.6" fill="#9A8A7E"/><circle cx="352.89" cy="300.34" r="1.6" fill="#9A8A7E"/><circle cx="346.43" cy="311.11" r="1.6" fill="#9A8A7E"/><circle cx="338.95" cy="321.20" r="1.6" fill="#9A8A7E"/><circle cx="330.51" cy="330.51" r="1.6" fill="#9A8A7E"/><circle cx="321.20" cy="338.95" r="1.6" fill="#9A8A7E"/><circle cx="311.11" cy="346.43" r="1.6" fill="#9A8A7E"/><circle cx="300.34" cy="352.89" r="1.6" fill="#9A8A7E"/><circle cx="288.98" cy="358.26" r="1.6" fill="#9A8A7E"/><circle cx="277.16" cy="362.49" r="1.6" fill="#9A8A7E"/><circle cx="264.97" cy="365.54" r="1.6" fill="#9A8A7E"/><circle cx="252.55" cy="367.38" r="1.6" fill="#9A8A7E"/><circle cx="240.00" cy="368.00" r="1.6" fill="#9A8A7E"/><circle cx="227.45" cy="367.38" r="1.6" fill="#9A8A7E"/><circle cx="215.03" cy="365.54" r="1.6" fill="#9A8A7E"/><circle cx="202.84" cy="362.49" r="1.6" fill="#9A8A7E"/><circle cx="191.02" cy="358.26" r="1.6" fill="#9A8A7E"/><circle cx="179.66" cy="352.89" r="1.6" fill="#9A8A7E"/><circle cx="168.89" cy="346.43" r="1.6" fill="#9A8A7E"/><circle cx="158.80" cy="338.95" r="1.6" fill="#9A8A7E"/><circle cx="149.49" cy="330.51" r="1.6" fill="#9A8A7E"/><circle cx="141.05" cy="321.20" r="1.6" fill="#9A8A7E"/><circle cx="133.57" cy="311.11" r="1.6" fill="#9A8A7E"/><circle cx="127.11" cy="300.34" r="1.6" fill="#9A8A7E"/><circle cx="121.74" cy="288.98" r="1.6" fill="#9A8A7E"/><circle cx="117.51" cy="277.16" r="1.6" fill="#9A8A7E"/><circle cx="114.46" cy="264.97" r="1.6" fill="#9A8A7E"/><circle cx="112.62" cy="252.55" r="1.6" fill="#9A8A7E"/><circle cx="112.00" cy="240.00" r="1.6" fill="#9A8A7E"/><circle cx="112.62" cy="227.45" r="1.6" fill="#9A8A7E"/><circle cx="114.46" cy="215.03" r="1.6" fill="#9A8A7E"/><circle cx="117.51" cy="202.84" r="1.6" fill="#9A8A7E"/><circle cx="121.74" cy="191.02" r="1.6" fill="#9A8A7E"/><circle cx="127.11" cy="179.66" r="1.6" fill="#9A8A7E"/><circle cx="133.57" cy="168.89" r="1.6" fill="#9A8A7E"/><circle cx="141.05" cy="158.80" r="1.6" fill="#9A8A7E"/><circle cx="149.49" cy="149.49" r="1.6" fill="#9A8A7E"/><circle cx="158.80" cy="141.05" r="1.6" fill="#9A8A7E"/><circle cx="168.89" cy="133.57" r="1.6" fill="#9A8A7E"/><circle cx="179.66" cy="127.11" r="1.6" fill="#9A8A7E"/><circle cx="191.02" cy="121.74" r="1.6" fill="#9A8A7E"/><circle cx="202.84" cy="117.51" r="1.6" fill="#9A8A7E"/><circle cx="215.03" cy="114.46" r="1.6" fill="#9A8A7E"/><circle cx="227.45" cy="112.62" r="1.6" fill="#9A8A7E"/>
+<text x="240" y="96" text-anchor="middle" font-family="Nu" font-weight="600" font-size="30" fill="#5E4B40">Classic</text>
+<text x="240" y="272" text-anchor="middle" font-family="Fr" font-size="104" fill="#2A201B" letter-spacing="-1">36<tspan font-family="Nu" font-weight="600" font-size="38" fill="#9A8A7E" dx="4">g</tspan></text>
+<text x="240" y="330" text-anchor="middle" font-family="Fr" font-size="36" fill="#5E4B40">93<tspan font-family="Nu" font-weight="600" font-size="18" fill="#9A8A7E" dx="2">°C</tspan><tspan dx="26">30</tspan><tspan font-family="Nu" font-weight="600" font-size="18" fill="#9A8A7E" dx="2">s</tspan></text>
+<circle cx="240" cy="406" r="32" fill="none" stroke="#8E3E1E" stroke-width="2"/>
+<path d="M233 395 L250 406 L233 417 Z" fill="none" stroke="#8E3E1E" stroke-width="2.2" stroke-linejoin="round"/>
+</svg></div>
+<div class="reads"><div class="read"><span class="fig s"><i>9</i><i>2</i><i class="n">.</i><i>9</i><u>°</u></span><span class="cap">of 93°C</span></div>
+<div class="read" style="text-align:right"><span class="fig"><i>0</i><i class="n">.</i><i>0</i><u>bar</u></span><span class="cap">of 9 bar</span></div></div>
+<div class="modes"><nav class="seg"><button aria-pressed="true">Brew</button><button aria-pressed="false">Steam</button><button aria-pressed="false">Water</button><button aria-pressed="false">Flush</button></nav></div>
+<section class="last"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Last shot</h2><span class="cap">Today, 7:31, Classic</span></div>
+<div class="fig hero"><i>2</i><i>8</i><u>s</u><b>·</b><i>3</i><i>6</i><i class="n">.</i><i>4</i><u>g</u></div>
+<div style="margin-top:14px"><svg width="346" height="96" viewBox="0 0 346 96" style="display:block;overflow:visible"><line x1="2" x2="338" y1="74.0" y2="74.0" stroke="#5E4B40" stroke-opacity="0.35" stroke-width="1"/><line x1="2" x2="338" y1="58.0" y2="58.0" stroke="#5E4B40" stroke-opacity="0.12" stroke-width="0.7"/><line x1="2" x2="338" y1="42.0" y2="42.0" stroke="#5E4B40" stroke-opacity="0.12" stroke-width="0.7"/><line x1="2" x2="338" y1="26.0" y2="26.0" stroke="#5E4B40" stroke-opacity="0.12" stroke-width="0.7"/><line x1="2" x2="338" y1="10.0" y2="10.0" stroke="#5E4B40" stroke-opacity="0.12" stroke-width="0.7"/><circle cx="2.0" cy="87" r="1.3" fill="#9A8A7E"/><circle cx="114.0" cy="87" r="1.3" fill="#9A8A7E"/><circle cx="226.0" cy="87" r="1.3" fill="#9A8A7E"/><circle cx="338.0" cy="87" r="1.3" fill="#9A8A7E"/><polyline points="2.0,74.0 13.2,60.1 69.2,58.0 91.6,34.0 114.0,25.5 226.0,26.0 282.0,32.4 315.6,39.9" fill="none" stroke="#8E3E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><polyline points="2.0,74.0 69.2,74.0 91.6,72.9 114.0,69.7 158.8,61.2 203.6,52.1 248.4,42.3 293.2,31.9 315.6,25.5" fill="none" stroke="#2A201B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="315.6" cy="25.5" r="4" fill="#FCF9F4" stroke="#2A201B" stroke-width="2"/></svg></div></section>
+<div class="tabs"><nav class="seg"><button aria-pressed="true">Brew</button><button aria-pressed="false">Profiles</button><button aria-pressed="false">History</button><button aria-pressed="false">Settings</button></nav></div></body></html>

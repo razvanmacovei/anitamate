@@ -11,6 +11,7 @@ import { getPhaseName } from '../helpers';
 import { getDisplayStopReasonParts } from '../../../utils/analyzerUtils';
 import { getLastNonExtendedIndex } from '../../../services/analyzer/weightRate';
 import { isWeightType } from '../../../services/analyzer/exitReasons.js';
+import { COLORS } from '../../../../../ui/tokens.js';
 
 function getRecordedStopActualValue(phase) {
   if (phase?.exit?.source !== 'recorded') return null;
@@ -286,7 +287,7 @@ function createStopLabelAnnotation({
   yAdjust,
   fontSize,
   calloutBorderWidth,
-  color = '#dc2626',
+  color = COLORS.coral,
 }) {
   return {
     type: 'label',
@@ -300,7 +301,7 @@ function createStopLabelAnnotation({
     borderRadius: 999,
     borderWidth: 0,
     color,
-    font: { size: fontSize, weight: 'bold' },
+    font: { size: fontSize, weight: 'normal' },
     padding: getStopBadgePadding(displayNumber),
     callout: {
       display: calloutDisplay,
@@ -325,7 +326,8 @@ function addStopIconOverlay({
   yScaleID,
   xOffset,
   yOffset,
-  color = '#ffffff',
+  color = COLORS.deep,
+  backgroundColor,
 }) {
   const stopIcon = STOP_ICON_BY_TYPE[exitType];
   if (!stopIcon) return;
@@ -340,6 +342,7 @@ function addStopIconOverlay({
     xOffset,
     yOffset,
     color,
+    backgroundColor,
   });
 }
 
@@ -393,7 +396,8 @@ function addTransitionStopAnnotation({
     yScaleID,
     xOffset: STOP_BADGE_X_ADJUST,
     yOffset: STOP_BADGE_Y_ADJUST,
-    color: '#ffffff',
+    color: COLORS.deep,
+    backgroundColor: stopColor,
   });
 }
 
@@ -579,7 +583,7 @@ function addFinalWeightStopLines({ phaseAnnotations, stopTimeSec, yScaleID, yVal
     yMin: yValue,
     yMax: context => getShiftedScaleValue(context, yScaleID, yValue, WEIGHT_STOP_LEFT_Y_ADJUST),
     display: false,
-    borderColor: '#dc2626',
+    borderColor: COLORS.coral,
     borderWidth: 2.5,
   };
 }
@@ -672,7 +676,8 @@ function addFinalStopAnnotations({
     yScaleID,
     xOffset: xAdjust,
     yOffset: yAdjust,
-    color: '#ffffff',
+    color: COLORS.deep,
+    backgroundColor: stopColor,
   });
 }
 

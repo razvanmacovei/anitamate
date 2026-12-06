@@ -19,7 +19,7 @@ import {
 
 export function ComparePhaseLabel({ phase, results, section = 'all' }) {
   if (!phase) {
-    return <div className='text-base-content/45 leading-tight font-medium'>-</div>;
+    return <div className='text-latte leading-tight font-normal'>-</div>;
   }
 
   const { skipNotice, stopReason } = getDisplayStopReasonParts(phase.exit?.reason);
@@ -36,13 +36,11 @@ export function ComparePhaseLabel({ phase, results, section = 'all' }) {
   return (
     <>
       {section !== 'reason' && (
-        <div className='text-base-content/90 mb-0.5 leading-none font-medium'>
-          {phase.displayName}
-        </div>
+        <div className='text-latte mb-0.5 leading-none font-normal'>{phase.displayName}</div>
       )}
       {section !== 'reason' && skipNotice ? (
         <div
-          className='analysis-table-label analysis-table-label--skipped text-base-content/90 leading-tight font-medium'
+          className='analysis-table-label analysis-table-label--skipped text-latte leading-tight font-normal'
           style={{ fontSize: '0.8em' }}
         >
           {skipNotice}
@@ -50,7 +48,7 @@ export function ComparePhaseLabel({ phase, results, section = 'all' }) {
       ) : null}
       {section !== 'phase' && stopReason ? (
         <div
-          className='analysis-table-label analysis-table-label--neutral analysis-table-label--reason text-base-content/90 font-normal'
+          className='analysis-table-label analysis-table-label--neutral analysis-table-label--reason text-latte font-normal'
           style={{
             fontSize: '0.85em',
             '--analysis-stop-label-color': safetyStop
@@ -63,7 +61,7 @@ export function ComparePhaseLabel({ phase, results, section = 'all' }) {
       ) : null}
       {section !== 'reason' && phase.isFinalExecuted && (
         <div
-          className='analysis-table-label analysis-table-label--neutral analysis-table-label--completion text-base-content/90 leading-tight font-medium'
+          className='analysis-table-label analysis-table-label--neutral analysis-table-label--completion text-latte leading-tight font-normal'
           style={{
             fontSize: '0.8em',
           }}
@@ -123,12 +121,12 @@ function formatCellNumber(value, digits = 1) {
 
 function renderCellBoolean(value) {
   if (value === true) {
-    return <FontAwesomeIcon icon={faCheck} className='text-success text-[1em]' />;
+    return <FontAwesomeIcon icon={faCheck} className='text-sage text-[1em]' />;
   }
   if (value === false) {
-    return <FontAwesomeIcon icon={faTimes} className='text-error text-[1em]' />;
+    return <FontAwesomeIcon icon={faTimes} className='text-coral text-[1em]' />;
   }
-  return <span className='text-base-content/55 font-medium'>-</span>;
+  return <span className='text-latte font-normal'>-</span>;
 }
 
 function formatSystemCellValue(colId, value) {
@@ -237,7 +235,7 @@ function TargetDeltaDisplay({ targetVal, unit, subTextSize }) {
   return (
     <div
       style={subTextSize}
-      className='text-base-content/55 mt-0.5 leading-tight font-medium tracking-normal whitespace-nowrap italic'
+      className='text-latte mt-0.5 leading-tight font-normal tracking-normal whitespace-nowrap italic'
     >
       Target {formatCellNumber(targetVal)} {unit}
     </div>
@@ -306,7 +304,7 @@ function getWeightWarnings({ phase, isWeightCol, subTextSize }) {
       <div
         key='scale-lost-warning'
         style={{ ...subTextSize, color: utilityColors.warningOrange }}
-        className='mt-0.5 flex items-center justify-end gap-1 font-bold'
+        className='mt-0.5 flex items-center justify-end gap-1 font-normal'
       >
         <FontAwesomeIcon icon={faExclamationTriangle} />
         <span>
@@ -321,7 +319,7 @@ function getWeightWarnings({ phase, isWeightCol, subTextSize }) {
       <div
         key='high-scale-delay-warning'
         style={{ ...subTextSize, color: utilityColors.warningOrange }}
-        className='mt-0.5 flex items-center justify-end gap-1 font-bold'
+        className='mt-0.5 flex items-center justify-end gap-1 font-normal'
       >
         <FontAwesomeIcon icon={faExclamationTriangle} />
         <span>
@@ -361,7 +359,7 @@ function renderTotalCellContent({
   return (
     <div className='flex flex-col items-end'>
       <span
-        className='text-base-content/90 font-medium'
+        className='text-latte font-normal'
         style={warning ? { color: utilityColors.warningOrange } : undefined}
       >
         {mainValue} {unit}
@@ -369,7 +367,7 @@ function renderTotalCellContent({
       {extendedValue && (
         <div
           style={{ fontSize: '0.85em' }}
-          className='text-base-content/55 mt-0.5 leading-tight font-medium tracking-normal whitespace-nowrap italic'
+          className='text-latte mt-0.5 leading-tight font-normal tracking-normal whitespace-nowrap italic'
         >
           <Trans>Extended:</Trans> {extendedValue}
         </div>
@@ -395,7 +393,7 @@ function renderBooleanCellContent({ booleanContent, booleanAnomaly, subTextSize 
       {booleanAnomaly && (
         <div
           style={subTextSize}
-          className='text-base-content/55 mt-0.5 flex flex-col items-end leading-tight font-medium tracking-normal'
+          className='text-latte mt-0.5 flex flex-col items-end leading-tight font-normal tracking-normal'
           title={t`Sample ${sampleNumber}: ${sampleValue}`}
         >
           <span>
@@ -404,7 +402,7 @@ function renderBooleanCellContent({ booleanContent, booleanAnomaly, subTextSize 
               ? ` (${booleanAnomaly.sampleCountInPhase})`
               : ''}
           </span>
-          <span className='text-base-content/55 font-normal'>{String(booleanAnomaly.value)}</span>
+          <span className='text-latte font-normal'>{String(booleanAnomaly.value)}</span>
         </div>
       )}
     </div>
@@ -435,8 +433,8 @@ function renderMetricCellValue({
     <span
       className={
         isStopValue
-          ? 'analysis-table-label analysis-table-label--neutral analysis-table-label--reason text-base-content/90 font-normal'
-          : 'text-base-content/90 font-medium'
+          ? 'analysis-table-label analysis-table-label--neutral analysis-table-label--reason text-latte font-normal'
+          : 'text-latte font-normal'
       }
       style={style}
     >

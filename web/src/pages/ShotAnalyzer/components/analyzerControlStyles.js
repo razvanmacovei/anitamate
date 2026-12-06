@@ -8,7 +8,7 @@ const joinClasses = (...classes) => classes.filter(Boolean).join(' ');
 
 const baseInteractiveClasses =
   'cursor-pointer transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-30';
-const hoverShellClasses = 'hover:bg-base-content/5';
+const hoverShellClasses = 'hover:bg-glass-soft';
 
 export const ANALYZER_COMPACT_CONTROL_HEIGHT_CLASS = 'h-5 min-h-0';
 export const ANALYZER_ACTION_ICON_CLASS = 'text-sm';
@@ -17,18 +17,18 @@ export const ANALYZER_ACTION_ICON_BUTTON_CLASS = 'h-8 w-8 p-0';
 export const ANALYZER_ACTION_GROUP_CLASSES = 'flex items-center gap-1';
 
 const iconToneClasses = {
-  neutral: 'text-base-content/55 hover:text-primary',
-  subtle: 'text-base-content/35 hover:text-primary',
+  neutral: 'text-latte hover:text-primary',
+  subtle: 'text-latte hover:text-primary',
   primary: 'text-primary hover:text-primary',
-  success: 'text-base-content/35 hover:text-success',
-  error: 'text-base-content/35 hover:text-error',
+  success: 'text-latte hover:text-sage',
+  error: 'text-latte hover:text-coral',
 };
 
 const textToneClasses = {
-  neutral: 'text-base-content/70 hover:text-primary',
+  neutral: 'text-latte hover:text-primary',
   primary: 'text-primary hover:text-primary',
-  success: 'text-base-content/55 hover:text-success',
-  error: 'text-base-content/55 hover:text-error',
+  success: 'text-latte hover:text-sage',
+  error: 'text-latte hover:text-coral',
 };
 
 export const joinAnalyzerClasses = (...classes) => joinClasses(...classes);

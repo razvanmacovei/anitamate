@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "lelit-anita",
+  "name": "Lelit Anita PL042TEMD",
+  "revision": 1,
+  "requires": {
+    "dualBoiler": false
+  },
+  "settings": {
+    "pid": "61,0.5,976,0",
+    "temperatureOffset": 6,
+    "targetSteamTemp": 135,
+    "targetWaterTemp": 80,
+    "momentaryButtons": false
+  },
+  "plugins": ["boilerFillActive"]
+}

@@ -6,8 +6,10 @@ import {
   getChartLabelScale,
 } from './canvasDrawing';
 import { readCssColorVar } from './chartTheme';
+import { COLORS } from '../../../../../ui/tokens.js';
 
-const PHASE_BACKGROUND_FILL_FALLBACK = 'rgba(107, 114, 128, 0.085)';
+// Alternate phases get a breath of cream (5%), never grey.
+const PHASE_BACKGROUND_FILL_FALLBACK = 'rgba(246, 232, 216, 0.05)';
 
 const STOP_ICON_BADGE_RADIUS = 8.5;
 
@@ -100,7 +102,7 @@ function resolveFinalWeightCalloutLine(chart, callout) {
   return {
     ...anchor,
     ...end,
-    color: callout.color || '#8b5cf6',
+    color: callout.color || COLORS.honey,
     lineWidth: Number(callout.lineWidth) || 2.5,
   };
 }
@@ -205,7 +207,7 @@ function drawStopIcon(ctx, stop, layout, shadow) {
   ctx.shadowBlur = Number(stop.shadowBlur) || shadow.blur;
   ctx.shadowOffsetX = getStopIconShadowOffset(stop.shadowOffsetX, shadow.offsetX);
   ctx.shadowOffsetY = getStopIconShadowOffset(stop.shadowOffsetY, shadow.offsetY);
-  ctx.fillStyle = stop.backgroundColor || '#dc2626';
+  ctx.fillStyle = stop.backgroundColor || COLORS.coral;
   ctx.beginPath();
   drawStopBadgeDropPath(ctx, {
     centerX,
@@ -221,7 +223,7 @@ function drawStopIcon(ctx, stop, layout, shadow) {
     x: centerX,
     y: centerY + badgeHeight * STOP_ICON_BADGE_ICON_Y_OFFSET_RATIO,
     size: (Number(stop.iconSize) || STOP_ICON_SIZE) * labelScale,
-    color: stop.color || '#dc2626',
+    color: stop.color || COLORS.coral,
   });
 }
 
@@ -354,7 +356,7 @@ function getFinalWeightBadgeStyle(chart, label) {
 
   return {
     effectiveFontSize: (Number(label.font?.size) || 12) * labelScale,
-    fontWeight: label.font?.weight || 'bold',
+    fontWeight: label.font?.weight || 'normal',
     labelScale,
     padding,
   };
@@ -397,7 +399,7 @@ function drawFinalWeightBadge(chart, label) {
   const boxWidth = textWidth + (Number(padding.x) || 0) * 2 * labelScale;
   const boxHeight = effectiveFontSize + (Number(padding.y) || 0) * 2 * labelScale;
 
-  ctx.fillStyle = label.backgroundColor || '#8b5cf6';
+  ctx.fillStyle = label.backgroundColor || COLORS.honey;
   ctx.beginPath();
   drawRoundedRect(ctx, {
     x: x - boxWidth / 2,
@@ -410,11 +412,11 @@ function drawFinalWeightBadge(chart, label) {
 
   if (label.borderWidth) {
     ctx.lineWidth = label.borderWidth;
-    ctx.strokeStyle = label.borderColor || '#ffffff';
+    ctx.strokeStyle = label.borderColor || COLORS.deep;
     ctx.stroke();
   }
 
-  ctx.fillStyle = label.color || '#ffffff';
+  ctx.fillStyle = label.color || COLORS.deep;
   ctx.fillText(text, x, y);
   ctx.restore();
 }

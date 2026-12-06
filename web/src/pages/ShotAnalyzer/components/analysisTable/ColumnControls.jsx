@@ -38,12 +38,12 @@ const BUILT_IN_PRESET_IDS = {
 };
 
 const TABLE_TOOLBAR_TEXT_BUTTON_CLASS =
-  'h-8 min-h-0 px-3 text-sm font-normal tracking-normal normal-case !text-base-content/75 hover:!text-primary';
+  'h-8 min-h-0 px-3 text-sm font-normal tracking-normal normal-case !text-latte hover:!text-primary';
 const TABLE_TOOLBAR_SELECT_CLASS =
-  'h-8 min-h-0 min-w-0 w-[7rem] max-w-[7rem] truncate appearance-none border-0 bg-transparent px-3 pr-7 text-sm font-normal tracking-normal normal-case shadow-none outline-none !text-base-content/75 hover:!text-primary';
+  'h-8 min-h-0 min-w-0 w-[7rem] max-w-[7rem] truncate appearance-none border-0 bg-transparent px-3 pr-7 text-sm font-normal tracking-normal normal-case shadow-none outline-none !text-latte hover:!text-primary';
 const COLUMN_GROUP_HEADER_CLASS =
-  'border-base-content/10 text-base-content col-span-2 mb-1.5 border-b pb-1 text-xs leading-tight font-medium tracking-normal normal-case';
-const COLUMN_OPTION_TEXT_CLASS = 'text-base-content/90 leading-tight font-medium tracking-normal';
+  'border-hair text-cream col-span-2 mb-1.5 border-b pb-1 text-[13px] leading-tight font-normal tracking-normal normal-case';
+const COLUMN_OPTION_TEXT_CLASS = 'text-latte leading-tight font-normal tracking-normal';
 
 export function ColumnControls({
   activeColumns,
@@ -147,8 +147,8 @@ export function ColumnControls({
 
   // Dynamic container styles
   const containerClasses = isIntegrated
-    ? 'bg-base-100 rounded-t-lg border-b border-base-content/10'
-    : 'bg-base-200/80 backdrop-blur-md rounded-xl shadow-sm border border-base-content/10 mb-5';
+    ? 'bg-base-100 rounded-t-lg border-b border-hair'
+    : 'bg-glass-soft rounded-xl border border-hair mb-5';
 
   return (
     <div
@@ -160,7 +160,7 @@ export function ColumnControls({
       >
         <button
           type='button'
-          className='hover:bg-base-content/5 absolute inset-0 z-0 cursor-pointer rounded-md transition-colors duration-150'
+          className='hover:bg-glass-soft absolute inset-0 z-0 cursor-pointer rounded-md transition-colors duration-150'
           onClick={handleHeaderToggle}
           aria-label={expanded ? t`Collapse column settings` : t`Expand column settings`}
           aria-expanded={expanded}
@@ -233,7 +233,7 @@ export function ColumnControls({
                     </option>
                   ))}
                 </select>
-                <span className='text-base-content/75 pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-sm'>
+                <span className='text-latte pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 text-sm'>
                   <FontAwesomeIcon icon={faChevronDown} />
                 </span>
               </div>
@@ -269,14 +269,14 @@ export function ColumnControls({
 
       {/* Expandable Selection Area */}
       {expanded && (
-        <div className='border-base-content/10 animate-fade-in bg-base-100/50 border-t border-b px-4 pt-5 pb-5'>
+        <div className='border-hair animate-fade-in bg-glass-soft border-t border-b px-4 pt-5 pb-5'>
           <div className='grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4'>
             {Object.keys(groupedColumns).map(groupKey => {
               const cols = groupedColumns[groupKey];
               const groupVisuals = getAnalyzerGroupCardVisuals(groupKey);
 
               return (
-                <div key={groupKey} className='border-base-content/10 rounded-md border p-2.5'>
+                <div key={groupKey} className='border-hair rounded-md border p-2.5'>
                   <div className='grid grid-cols-[minmax(0,1fr)_auto] gap-x-3'>
                     <h4 className={COLUMN_GROUP_HEADER_CLASS}>{groups[groupKey]}</h4>
 
@@ -287,14 +287,14 @@ export function ColumnControls({
                             key={col.id}
                             className={getAnalyzerSurfaceTriggerClasses({
                               className:
-                                'group !text-base-content flex cursor-pointer items-center gap-1.5 px-1 py-0.5 text-xs',
+                                'group !text-cream flex cursor-pointer items-center gap-1.5 px-1 py-0.5 text-[13px]',
                             })}
                           >
                             <input
                               type='checkbox'
                               checked={activeColumns.has(col.id)}
                               onChange={e => toggleColumn(col.id, e.target.checked)}
-                              className='checkbox checkbox-primary checkbox-xs border-base-content/20 rounded-sm'
+                              className='checkbox checkbox-primary checkbox-xs border-hair rounded-sm'
                             />
                             <span className={COLUMN_OPTION_TEXT_CLASS}>
                               {getDetailedLabel(col)}
@@ -331,10 +331,10 @@ export function ColumnControls({
           </div>
 
           {/* Control Footer */}
-          <div className='border-base-content/10 relative -mx-4 mt-5 flex items-center justify-between border-t px-4 py-2.5'>
+          <div className='border-hair relative -mx-4 mt-5 flex items-center justify-between border-t px-4 py-2.5'>
             <button
               type='button'
-              className='hover:bg-base-content/5 absolute inset-0 z-0 cursor-pointer transition-colors duration-150'
+              className='hover:bg-glass-soft absolute inset-0 z-0 cursor-pointer transition-colors duration-150'
               onClick={collapseControls}
               aria-label={t`Collapse column settings`}
             />
@@ -346,7 +346,7 @@ export function ColumnControls({
                 className={getAnalyzerTextButtonClasses({
                   tone: 'error',
                   className:
-                    '!text-base-content/75 hover:!text-error h-8 min-h-0 gap-1.5 px-3 text-sm font-normal tracking-normal normal-case',
+                    '!text-latte hover:!text-coral h-8 min-h-0 gap-1.5 px-3 text-sm font-normal tracking-normal normal-case',
                 })}
               >
                 <FontAwesomeIcon icon={faUndo} /> <Trans>Reset Defaults</Trans>
@@ -381,7 +381,7 @@ export function ColumnControls({
                 type='button'
                 onClick={saveAsPreset}
                 className={getAnalyzerTextButtonClasses({
-                  className: `border-base-content/10 bg-transparent shadow-none ${TABLE_TOOLBAR_TEXT_BUTTON_CLASS}`,
+                  className: `border-hair bg-transparent shadow-none ${TABLE_TOOLBAR_TEXT_BUTTON_CLASS}`,
                 })}
               >
                 <Trans>Save as New Preset</Trans>

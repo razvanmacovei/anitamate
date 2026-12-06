@@ -1,0 +1,454 @@
+/*
+ * The Machine page's own pieces on the Stage (plan 7.1, prototype round 6): the mode circles, the
+ * handle, the word buttons, the hero's ready moment, the name slide. Sizes in design units: --u is
+ * one unit of the 480 px panel (set by .am-stage). Same rules as ui.css: cream on rust, no boxes,
+ * hairlines, glass only while hovered, pressed or selected, a reduced-motion fallback for motion.
+ */
+
+@layer components {
+  /* Words on the Stage never catch clicks meant for what lies under their full-width line;
+     only their buttons and links do. */
+  /* The panel's status row lives in the header here, so the Stage moves up into its place. */
+  .hm-stage {
+    margin-top: calc(var(--u) * -24);
+  }
+  .hm-stage .am-stage-text {
+    pointer-events: none;
+  }
+
+  /* ── The always-on clock (round 7): the machine is off, the face darkens, the clock dims ──
+     A deep round face, feathered at its edge, eases in under everything when the machine goes to
+     standby and out when it turns on. Nothing on it animates: the clock changes once a minute. */
+  .hm-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(34 12 4 / 0.62) 0%,
+      rgb(34 12 4 / 0.56) 93%,
+      rgb(34 12 4 / 0) 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 900ms var(--am-ease-out);
+  }
+  .hm-stage--aod::before {
+    opacity: 1;
+  }
+  .hm-aod__clock {
+    color: var(--am-cream);
+    opacity: 0.5;
+  }
+  .hm-aod__clock .am-num .u {
+    color: var(--am-cream);
+  }
+  .hm-aod__date {
+    color: var(--am-latte);
+    opacity: 0.6;
+  }
+  /* The power disc stays quiet on the dark face; full glass again when hovered or focused. */
+  .hm-stage--aod .am-disc__face {
+    background: rgb(246 232 216 / 0.1);
+    color: rgb(246 232 216 / 0.8);
+  }
+  .hm-stage .am-stage-text :is(button, a) {
+    pointer-events: auto;
+  }
+  .hm-stage .am-stage-swap > .hm-slide {
+    pointer-events: none;
+  }
+
+  /* ── Inline pieces of a line: arrows, the alert, dots ───────────────────────────────────── */
+  .hm-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38em;
+  }
+  .hm-inline--wide {
+    gap: 0.42em;
+  }
+  .hm-inline-glyph {
+    width: 1em;
+    height: 1em;
+  }
+  .hm-dot {
+    display: inline-block;
+    flex: none;
+    width: 0.36em;
+    height: 0.36em;
+    border-radius: 50%;
+    background: var(--am-sage);
+  }
+  .hm-dot--latte {
+    background: var(--am-latte);
+  }
+  .hm-dot--coral {
+    background: var(--am-coral);
+  }
+  .hm-dot--honey {
+    background: var(--am-honey);
+  }
+
+  /* ── The hero: digits centred, the degree ring hangs; the ready moment brightens it ─────── */
+  .hm-hero--deg {
+    padding-left: 0.165em;
+  }
+  .hm-hero .am-num,
+  .hm-hero .am-num .u {
+    transition:
+      color var(--am-dur-ready) var(--am-ease-out),
+      opacity var(--am-dur-ready) var(--am-ease-out);
+  }
+
+  /* ── Bare words that act: the profile name, "36 g", Adjust's words ──────────────────────── */
+  .hm-name {
+    display: inline-block;
+    max-width: calc(var(--u) * 300);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: baseline;
+  }
+  .hm-name--btn,
+  .hm-wordbtn,
+  .hm-word {
+    position: relative;
+    padding: 0.28em 0.7em;
+    margin: -0.28em -0.7em;
+    border-radius: 999px;
+    color: inherit;
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+    transition:
+      background-color var(--am-dur-hover) var(--am-ease-out),
+      transform var(--am-dur-press) var(--am-ease-out);
+  }
+  .hm-wordbtn {
+    display: inline-block;
+  }
+  .hm-name--btn:active,
+  .hm-wordbtn:active,
+  .hm-word:active:not(:disabled) {
+    background: var(--am-glass);
+    transform: scale(0.97);
+  }
+  .hm-name--btn:focus-visible,
+  .hm-wordbtn:focus-visible,
+  .hm-word:focus-visible {
+    outline: 2px solid var(--am-honey);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hm-name--btn:hover,
+    .hm-wordbtn:hover,
+    .hm-word:hover:not(:disabled) {
+      background: var(--am-glass);
+    }
+  }
+
+  /* Temp / Dose / Yield, Weight / Time: latte words, the chosen one cream with the dot under it. */
+  .hm-words {
+    display: inline-flex;
+    align-items: baseline;
+    gap: calc(var(--u) * 22 + 1.4em);
+  }
+  .hm-word {
+    color: var(--am-latte);
+  }
+  .hm-word--on {
+    color: var(--am-cream);
+  }
+  .hm-word--on::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -0.32em;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--am-cream);
+  }
+  .hm-word:disabled {
+    cursor: default;
+  }
+
+  /* ── The handle: a 28 x 2 hairline at 454, a glass capsule when pressed ─────────────────── */
+  .hm-handle {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--u) * 454);
+    width: max(calc(var(--u) * 112), 88px);
+    height: max(calc(var(--u) * 40), 44px);
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+  .hm-handle::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--u) * 72);
+    height: calc(var(--u) * 28);
+    border-radius: 999px;
+    background: var(--am-glass);
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity var(--am-dur-hover) var(--am-ease-out);
+  }
+  .hm-handle__line {
+    position: relative;
+    width: calc(var(--u) * 28);
+    height: 2px;
+    border-radius: 1px;
+    background: var(--am-cream);
+    opacity: 0.45;
+  }
+  .hm-handle:active::before {
+    opacity: 1;
+  }
+  .hm-handle:focus-visible {
+    outline: none;
+  }
+  .hm-handle:focus-visible::before {
+    opacity: 1;
+    outline: 2px solid var(--am-honey);
+    outline-offset: 2px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hm-handle:hover::before {
+      opacity: 1;
+    }
+    .hm-handle:hover .hm-handle__line {
+      opacity: 0.8;
+    }
+  }
+
+  /* ── The menu's mode circles: 124 hairline rings, glyph 34, word 16 ─────────────────────── */
+  .hm-mode {
+    position: relative;
+    display: block;
+    width: calc(var(--u) * 124);
+    height: calc(var(--u) * 124);
+    border-radius: 50%;
+    color: var(--am-cream);
+    cursor: pointer;
+    transition:
+      background-color var(--am-dur-hover) var(--am-ease-out),
+      transform var(--am-dur-press) var(--am-ease-out);
+  }
+  .hm-mode--active {
+    background: var(--am-glass-soft);
+  }
+  .hm-mode:active:not(:disabled) {
+    background: var(--am-glass);
+    transform: scale(0.97);
+  }
+  .hm-mode:focus-visible {
+    outline: 2px solid var(--am-honey);
+    outline-offset: 3px;
+  }
+  .hm-mode:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .hm-mode:not(:disabled):hover {
+      background: var(--am-glass);
+    }
+  }
+  .hm-mode__ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .hm-mode__ring circle {
+    fill: none;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
+  .hm-mode__track {
+    stroke: var(--am-cream);
+    stroke-opacity: 0.4;
+  }
+  .hm-mode__ready {
+    stroke: var(--am-cream);
+    stroke-opacity: 0.9;
+  }
+  .hm-mode__faint {
+    stroke: var(--am-hair);
+  }
+  .hm-mode .hm-mode__glyph {
+    position: absolute;
+    left: 50%;
+    top: calc(50% - var(--u) * 10);
+    width: calc(var(--u) * 34);
+    height: calc(var(--u) * 34);
+    transform: translate(-50%, -50%);
+    opacity: 0.8;
+  }
+  .hm-mode--active .hm-mode__glyph {
+    opacity: 1;
+  }
+  .hm-mode__word {
+    position: absolute;
+    left: 0;
+    right: 0;
+    font-size: max(calc(var(--u) * 16), 14px);
+    line-height: 1;
+    top: calc(50% + var(--u) * 30 - 0.829em);
+    color: var(--am-latte);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .hm-mode--active .hm-mode__word {
+    color: var(--am-cream);
+  }
+
+  /* ── Brewing: a tap on the Bloom shows the live chart, a tap on the chart hides it ───────── */
+  .hm-bloom-btn {
+    display: block;
+    width: calc(var(--u) * 240);
+    height: calc(var(--u) * 240);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .hm-bloom-btn:focus-visible {
+    outline: 2px solid var(--am-honey);
+    outline-offset: -4px;
+  }
+  .hm-stage-chart {
+    width: calc(var(--u) * 340);
+  }
+  .hm-stage-chart__btn {
+    display: block;
+    width: 100%;
+    cursor: pointer;
+    border-radius: 12px;
+    text-align: initial;
+  }
+  .hm-stage-chart__btn:focus-visible {
+    outline: 2px solid var(--am-honey);
+    outline-offset: 4px;
+  }
+  /* Done: anywhere else on the Stage finishes. */
+  .hm-finish {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .hm-finish:focus-visible {
+    outline: 2px solid var(--am-honey);
+    outline-offset: -8px;
+  }
+
+  /* ── Waiting for the machine: one hairline arc turning ──────────────────────────────────── */
+  .hm-spinner {
+    display: block;
+    width: calc(var(--u) * 64);
+    height: calc(var(--u) * 64);
+    overflow: visible;
+    animation: hm-turn 1.6s linear infinite;
+  }
+  .hm-spinner path {
+    fill: none;
+    stroke: var(--am-cream);
+    stroke-width: 2px;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  /* ── The ready screen's ‹ ›: the name and the hero slide 22 units ───────────────────────── */
+  .hm-slide {
+    position: absolute;
+    inset: 0;
+  }
+  .hm-slide--next {
+    animation: hm-slide-next var(--am-dur-slide) var(--am-ease-out);
+  }
+  .hm-slide--prev {
+    animation: hm-slide-prev var(--am-dur-slide) var(--am-ease-out);
+  }
+
+  /* ── The menu's power glyph (round 8): a long press, a thin cream ring drawn while held ────
+     2 units wide at radius 22, from 12 o'clock clockwise, over the hold's 900 ms (HOLD_MS). */
+  .hm-hold {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+  }
+  .hm-hold__btn {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .hm-hold__ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--u) * 48);
+    height: calc(var(--u) * 48);
+    transform: translate(-50%, -50%) rotate(-90deg);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .hm-hold__ring circle {
+    fill: none;
+    stroke: var(--am-cream);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    animation: hm-hold 900ms linear forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    /* The ring still shows the hold's progress, in four quarter steps instead of a sweep. */
+    .hm-hold__ring circle {
+      animation-timing-function: steps(4, jump-start);
+    }
+    .hm-spinner,
+    .hm-slide--next,
+    .hm-slide--prev {
+      animation: none;
+    }
+    .hm-hero .am-num,
+    .hm-hero .am-num .u,
+    .hm-stage::before {
+      transition: none;
+    }
+  }
+}
+
+@keyframes hm-hold {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hm-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes hm-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--u) * 22));
+  }
+}
+@keyframes hm-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--u) * -22));
+  }
+}

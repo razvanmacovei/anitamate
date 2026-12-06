@@ -8,6 +8,7 @@ import {
   VISIBILITY_KEY_BY_LABEL,
 } from '../constants';
 import { getShotChartShortLabel } from '../labelVisuals';
+import { COLORS } from '../../../../../ui/tokens.js';
 
 function getLegendItemStyle(label) {
   if (LEGEND_BLOCK_LABELS.has(label)) return 'block';
@@ -32,7 +33,7 @@ export function getVisibleLegendItemsForExport({
 
     items.push({
       label: getShotChartShortLabel(label),
-      color: legendColorByLabel[label] || '#94a3b8',
+      color: legendColorByLabel[label] || COLORS.latte,
       style: getLegendItemStyle(label),
       lineWidth: LEGEND_THIN_LINE_LABELS.has(label) ? THIN_LINE_WIDTH : STANDARD_LINE_WIDTH,
     });

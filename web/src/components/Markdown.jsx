@@ -9,7 +9,7 @@ import { memo } from 'preact/compat';
 const INLINE =
   /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/[^\s)<]*[^\s)<.,;:!?])|(?<![\w.])@([\w-]+)(?![\w/-])/g;
 
-const linkClass = 'link link-primary break-all';
+const linkClass = 'am-link am-link--inline break-all';
 
 function Link({ href, children }) {
   return (
@@ -26,7 +26,7 @@ function inline(text) {
     if (m.index > last) out.push(text.slice(last, m.index));
     const [, bold, code, label, href, url, user] = m;
     if (bold) out.push(<strong>{inline(bold)}</strong>);
-    else if (code) out.push(<code className='bg-base-300 rounded px-1'>{code}</code>);
+    else if (code) out.push(<code className='bg-glass-soft rounded-[6px] px-1'>{code}</code>);
     else if (label) out.push(<Link href={href}>{label}</Link>);
     else if (url) {
       const pr = url.match(/\/pull\/(\d+)$/);
@@ -69,13 +69,10 @@ function MarkdownView({ text }) {
   }
 
   return (
-    <div className='space-y-2 text-sm'>
+    <div className='space-y-2'>
       {blocks.map((b, n) =>
         b.type === 'h' ? (
-          <h5
-            key={n}
-            className={b.level <= 2 ? 'mt-3 text-base font-semibold' : 'mt-2 font-semibold'}
-          >
+          <h5 key={n} className={b.level <= 2 ? 'mt-4' : 'mt-3'}>
             {inline(b.text)}
           </h5>
         ) : b.type === 'ul' ? (

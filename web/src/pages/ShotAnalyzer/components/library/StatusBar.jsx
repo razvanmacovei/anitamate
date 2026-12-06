@@ -1,26 +1,22 @@
 /**
  * StatusBar.jsx
- * * Merges seamlessly with the dropdown when expanded.
+ * The shot and the profile in the analyzer as two bare centred words ("Choose a shot ⌄",
+ * "Choose a profile ⌄", or the loaded names) in a 640 px row, with v3 glyphs. No fill until hover.
+ * Merges seamlessly with the dropdown when expanded.
  */
 
 import { cleanName, analyzerUiColors } from '../../utils/analyzerUtils';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { t } from '@lingui/core/macro';
-import { faTimes } from '@fortawesome/free-solid-svg-icons/faTimes';
-import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons/faTriangleExclamation';
-import { faChevronDown } from '@fortawesome/free-solid-svg-icons/faChevronDown';
-import { faCircleNotch } from '@fortawesome/free-solid-svg-icons/faCircleNotch';
-import { faFileExport } from '@fortawesome/free-solid-svg-icons/faFileExport';
-import { faRotateRight } from '@fortawesome/free-solid-svg-icons/faRotateRight';
+import { Glyph } from '../../../../ui/Glyph.jsx';
 import { getAnalyzerIconButtonClasses } from '../analyzerControlStyles';
 import { getLoadedNameLabel } from './libraryDisplay';
 
 function getProfileBadgeClasses({ isMismatch, currentProfile, badgeBaseClass, loadedShadowClass }) {
-  if (isMismatch) return `${badgeBaseClass} ${loadedShadowClass} border-transparent text-white`;
+  if (isMismatch) return `${badgeBaseClass} ${loadedShadowClass} border-transparent text-deep`;
   if (currentProfile) {
-    return `${badgeBaseClass} ${loadedShadowClass} bg-primary border-primary text-primary-content`;
+    return `${badgeBaseClass} ${loadedShadowClass} border-transparent text-cream hover:bg-glass-soft`;
   }
-  return `${badgeBaseClass} border-base-content/15 bg-transparent text-base-content/70 shadow-none hover:bg-base-content/5`;
+  return `${badgeBaseClass} border-transparent text-cream shadow-none hover:bg-glass-soft`;
 }
 
 function getShotBadgeClasses({ ghosted, badgeBaseClass, currentShot }) {
@@ -28,9 +24,9 @@ function getShotBadgeClasses({ ghosted, badgeBaseClass, currentShot }) {
     return getGhostedBadgeClasses(badgeBaseClass, Boolean(currentShot));
   }
   if (currentShot) {
-    return `${badgeBaseClass} bg-primary border-primary text-primary-content`;
+    return `${badgeBaseClass} border-transparent text-cream hover:bg-glass-soft`;
   }
-  return `${badgeBaseClass} border-base-content/15 bg-transparent text-base-content/70 shadow-none hover:bg-base-content/5`;
+  return `${badgeBaseClass} border-transparent text-cream shadow-none hover:bg-glass-soft`;
 }
 
 function getGhostedBadgeClasses(baseClasses, isActive) {
@@ -39,7 +35,7 @@ function getGhostedBadgeClasses(baseClasses, isActive) {
     // remaining lighter than the primary bar.
     return `${baseClasses} bg-primary/24 border-transparent text-primary hover:bg-primary/30 shadow-none`;
   }
-  return `${baseClasses} border-base-content/10 bg-transparent text-base-content/65 hover:bg-base-content/5 shadow-none`;
+  return `${baseClasses} border-hair bg-transparent text-latte hover:bg-glass-soft shadow-none`;
 }
 
 function getProfileBadgeTitle(isMismatch) {
@@ -50,7 +46,7 @@ function getProfileBadgeTitle(isMismatch) {
 }
 
 function getCompareSlotBadgeClasses({ currentShot, ghosted }) {
-  if (!currentShot) return 'bg-base-100 text-base-content/55 ring-base-200';
+  if (!currentShot) return 'bg-base-100 text-latte ring-base-200';
   return ghosted
     ? 'bg-primary/70 text-primary-content ring-base-100'
     : 'bg-primary text-primary-content ring-base-100';
@@ -79,7 +75,7 @@ function getStatusBarIconButtonClassSet({ compact, ghosted }) {
       className: `${compact ? 'h-5 w-5' : 'h-6 w-6'} flex-shrink-0 rounded-full text-current ${
         ghosted
           ? 'opacity-90 hover:bg-primary/12 hover:text-current hover:opacity-100'
-          : 'opacity-75 hover:bg-black/10 hover:text-current hover:opacity-100'
+          : 'opacity-75 hover:bg-glass hover:text-current hover:opacity-100'
       }`,
     }),
   };
@@ -94,8 +90,8 @@ function getStatusBarViewModel({
   isSearchingProfile,
 }) {
   const badgeBaseClass = compact
-    ? 'flex items-center justify-between flex-1 px-2 h-full rounded-md border cursor-pointer transition-all min-w-0'
-    : 'flex items-center justify-between flex-1 px-2 sm:px-3 h-full rounded-lg border cursor-pointer transition-all min-w-0';
+    ? 'flex items-center justify-between flex-1 px-2 h-full rounded-xl border cursor-pointer transition-all min-w-0'
+    : 'flex items-center justify-between flex-1 px-2 sm:px-3 h-full rounded-xl border cursor-pointer transition-all min-w-0';
   const shotBadgeClasses = getShotBadgeClasses({
     ghosted,
     badgeBaseClass,
@@ -164,7 +160,7 @@ function ProfileTrailingControl({
             aria-label={retryTitle}
             disabled={isSearchingProfile}
           >
-            <FontAwesomeIcon icon={faRotateRight} className='text-xs' />
+            <Glyph name='restart' size={16} />
           </button>
         ) : null}
 
@@ -175,8 +171,9 @@ function ProfileTrailingControl({
             onUnloadProfile();
           }}
           className={activeBadgeIconButtonClasses}
+          aria-label={t`Close the profile`}
         >
-          <FontAwesomeIcon icon={faTimes} />
+          <Glyph name='close' size={16} />
         </button>
       </div>
     );
@@ -196,7 +193,7 @@ function ProfileTrailingControl({
           aria-label={retryTitle}
           disabled={isSearchingProfile}
         >
-          <FontAwesomeIcon icon={faRotateRight} className='text-xs' />
+          <Glyph name='restart' size={16} />
         </button>
       ) : null}
 
@@ -208,8 +205,9 @@ function ProfileTrailingControl({
             onUnloadProfile();
           }}
           className={activeBadgeIconButtonClasses}
+          aria-label={t`Close the profile`}
         >
-          <FontAwesomeIcon icon={faTimes} />
+          <Glyph name='close' size={16} />
         </button>
       ) : null}
     </div>
@@ -230,7 +228,7 @@ function BadgeExportControl({ available, activeBadgeIconButtonClasses, onExport,
       title={label}
       aria-label={label}
     >
-      <FontAwesomeIcon icon={faFileExport} />
+      <Glyph name='share' size={16} />
     </button>
   );
 }
@@ -246,8 +244,9 @@ function ShotTrailingControl({ currentShot, activeBadgeIconButtonClasses, onUnlo
             onUnloadShot();
           }}
           className={activeBadgeIconButtonClasses}
+          aria-label={t`Close the shot`}
         >
-          <FontAwesomeIcon icon={faTimes} />
+          <Glyph name='close' size={16} />
         </button>
       ) : null}
     </div>
@@ -281,7 +280,7 @@ function ShotBadge({
       <button
         type='button'
         onClick={handleShotPanelToggle}
-        className={`mx-1.5 flex min-w-0 flex-1 items-center justify-center self-stretch overflow-hidden text-center ${compact ? 'text-xs font-medium' : 'text-sm font-semibold'}`}
+        className={`mx-1.5 flex min-w-0 flex-1 items-center justify-center self-stretch overflow-hidden text-center ${compact ? 'text-[13px] font-normal' : 'text-[15px] font-normal'}`}
         title={t`Open library`}
       >
         <span className='inline-flex max-w-full min-w-0 flex-1 items-center justify-center gap-1'>
@@ -289,10 +288,14 @@ function ShotBadge({
             {getShotBadgeLabel(currentShot, currentShotName)}
           </span>
           {isShotPending ? (
-            <FontAwesomeIcon icon={faCircleNotch} spin className='shrink-0 text-xs opacity-60' />
+            <Glyph
+              name='restart'
+              size={14}
+              className='shrink-0 animate-spin opacity-60 motion-reduce:animate-none'
+            />
           ) : null}
           {showShotChevron ? (
-            <FontAwesomeIcon icon={faChevronDown} className='shrink-0 text-xs opacity-40' />
+            <Glyph name='chevD' size={16} className='text-latte shrink-0' />
           ) : null}
         </span>
       </button>
@@ -337,23 +340,25 @@ function ProfileBadge({
       <button
         type='button'
         onClick={handleProfilePanelToggle}
-        className={`mx-1.5 flex min-w-0 flex-1 items-center justify-center self-stretch overflow-hidden text-center ${compact ? 'text-xs font-medium' : 'text-sm font-semibold'}`}
+        className={`mx-1.5 flex min-w-0 flex-1 items-center justify-center self-stretch overflow-hidden text-center ${compact ? 'text-[13px] font-normal' : 'text-[15px] font-normal'}`}
         title={getProfileBadgeTitle(isMismatch)}
       >
         <span className='inline-flex max-w-full min-w-0 flex-1 items-center justify-center gap-1'>
-          {isMismatch ? (
-            <FontAwesomeIcon icon={faTriangleExclamation} className='mr-1 shrink-0' />
-          ) : null}
+          {isMismatch ? <Glyph name='alert' size={16} className='mr-1 shrink-0' /> : null}
           <span
             className={`min-w-0 truncate ${isSearchingProfile && !currentProfile ? 'italic opacity-75' : ''}`}
           >
             {getLoadedNameLabel(cleanName(currentProfileName))}
           </span>
           {isSearchingProfile ? (
-            <FontAwesomeIcon icon={faCircleNotch} spin className='shrink-0 text-xs opacity-60' />
+            <Glyph
+              name='restart'
+              size={14}
+              className='shrink-0 animate-spin opacity-60 motion-reduce:animate-none'
+            />
           ) : null}
           {showProfileChevron ? (
-            <FontAwesomeIcon icon={faChevronDown} className='shrink-0 text-xs opacity-40' />
+            <Glyph name='chevD' size={16} className='text-latte shrink-0' />
           ) : null}
         </span>
       </button>
@@ -416,17 +421,17 @@ export function StatusBar({
   });
 
   return (
-    <div className='relative w-full overflow-visible'>
+    <div className='relative mx-auto w-full max-w-[640px] overflow-visible'>
       {compareBadgeNumber ? (
         <span
-          className={`pointer-events-none absolute top-0 left-1 z-10 inline-flex h-4 min-w-4 -translate-x-1/3 -translate-y-1/4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold shadow-md ring-2 ${compareBadgeClasses}`}
+          className={`pointer-events-none absolute top-0 left-1 z-10 inline-flex h-4 min-w-4 -translate-x-1/3 -translate-y-1/4 items-center justify-center rounded-full px-1 text-[13px] leading-none font-normal ring-2 ${compareBadgeClasses}`}
         >
           {compareBadgeNumber}
         </span>
       ) : null}
       <div className={`relative ${compact ? 'px-1.5 py-0.5 sm:px-2' : 'px-1.5 py-1.5 sm:px-2'}`}>
         <div
-          className={`grid ${compact ? 'h-7 rounded-lg' : 'h-9 min-h-9 rounded-lg'} w-full items-center gap-1 transition-all sm:gap-1.5`}
+          className={`grid ${compact ? 'h-8 rounded-xl' : 'h-11 min-h-11 rounded-xl'} w-full items-center gap-1 transition-all sm:gap-1.5`}
           style={{
             gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr)',
           }}

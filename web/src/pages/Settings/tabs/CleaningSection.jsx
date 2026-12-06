@@ -1,14 +1,11 @@
 import { useContext } from 'preact/hooks';
 import { useLocation } from 'preact-iso';
-import PropTypes from 'prop-types';
-import { Trans, useLingui, Plural } from '@lingui/react/macro';
-import { msg } from '@lingui/core/macro';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck } from '@fortawesome/free-solid-svg-icons/faCheck';
-import { faPlay } from '@fortawesome/free-solid-svg-icons/faPlay';
+import { msg, plural } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react/macro';
 import { ApiServiceContext } from '../../../services/ApiService.js';
-import Section from '../../../components/Card.jsx';
-import { InputGroupField } from '../../../components/SettingsFormField.jsx';
+import { Field, Input } from '../../../ui/Field.jsx';
+import { TextLink } from '../../../ui/Controls.jsx';
+import { Links, Section } from '../../../ui/settings/parts.jsx';
 
 const formatTimestamp = (timestamp, never) =>
   timestamp ? new Date(timestamp * 1000).toLocaleString() : never;
@@ -17,6 +14,7 @@ const TASKS = [
   {
     key: 'backflush',
     title: msg`Backflush`,
+    start: msg`Start a backflush`,
     timeField: 'backflushIntervalDays',
     timeUnit: msg`days`,
     timeDefault: 14,
@@ -27,6 +25,7 @@ const TASKS = [
   {
     key: 'descaling',
     title: msg`Descaling`,
+    start: msg`Start descaling`,
     timeField: 'descalingIntervalWeeks',
     timeUnit: msg`weeks`,
     timeDefault: 6,
@@ -36,68 +35,54 @@ const TASKS = [
   },
 ];
 
-function CleaningTask({ task, formData, onChange, onStart, onComplete }) {
+function CleaningTask({ task, form, set, onStart, onComplete }) {
   const { t, i18n } = useLingui();
-  const shotsSince = formData[task.shotsSinceField] ?? 0;
-  const lastTime = formatTimestamp(formData[task.lastTimeField], t`Never`);
+  const shotsSince = Number(form[task.shotsSinceField] ?? 0);
+  const lastTime = formatTimestamp(form[task.lastTimeField], t`never`);
+  const since = plural(shotsSince, { one: '# shot since', other: '# shots since' });
+  const title = i18n._(task.title);
   return (
-    <div className='border-base-300 rounded-lg border p-3'>
-      <div className='mb-3 text-sm font-semibold'>{i18n._(task.title)}</div>
-      <div className='grid grid-cols-2 gap-3'>
-        <InputGroupField
-          label={t`Every`}
-          htmlFor={task.timeField}
-          unit={i18n._(task.timeUnit)}
-          noMargin
-        >
-          <input
-            id={task.timeField}
-            name={task.timeField}
-            type='number'
-            min='0'
-            className='grow'
-            value={formData[task.timeField] ?? task.timeDefault}
-            onChange={onChange(task.timeField)}
-          />
-        </InputGroupField>
-        <InputGroupField label={t`Or every`} htmlFor={task.shotsField} unit={t`shots`} noMargin>
-          <input
-            id={task.shotsField}
-            name={task.shotsField}
-            type='number'
-            min='0'
-            className='grow'
-            value={formData[task.shotsField] ?? 0}
-            onChange={onChange(task.shotsField)}
-          />
-        </InputGroupField>
-      </div>
-      <div className='text-base-content/60 mt-3 text-sm'>
-        <Trans>
-          Last: {lastTime} · <Plural value={shotsSince} one='# shot since' other='# shots since' />
-        </Trans>
-      </div>
-      <div className='mt-2 flex flex-wrap gap-2'>
-        <button type='button' className='btn btn-primary btn-sm' onClick={onStart}>
-          <FontAwesomeIcon icon={faPlay} /> <Trans>Start</Trans>
-        </button>
-        <button type='button' className='btn btn-sm' onClick={onComplete}>
-          <FontAwesomeIcon icon={faCheck} /> <Trans>Mark complete</Trans>
-        </button>
-      </div>
+    <div>
+      <Field label={title} help={t`Last done ${lastTime}, ${since}`}>
+        {(id, helpId) => (
+          <>
+            <Input
+              id={id}
+              name={task.timeField}
+              aria-describedby={helpId}
+              aria-label={t`${title}, every`}
+              type='number'
+              inputMode='numeric'
+              min='0'
+              width={120}
+              unit={i18n._(task.timeUnit)}
+              value={form[task.timeField] ?? task.timeDefault}
+              onInput={e => set(task.timeField, e.currentTarget.value)}
+            />
+            <Input
+              name={task.shotsField}
+              aria-label={t`${title}, or every`}
+              type='number'
+              inputMode='numeric'
+              min='0'
+              width={120}
+              unit={t`shots`}
+              value={form[task.shotsField] ?? 0}
+              onInput={e => set(task.shotsField, e.currentTarget.value)}
+            />
+          </>
+        )}
+      </Field>
+      <Links className='pb-3'>
+        <TextLink onClick={onStart}>{i18n._(task.start)}</TextLink>
+        <TextLink onClick={onComplete}>{t`Mark as done`}</TextLink>
+      </Links>
     </div>
   );
 }
 
-CleaningTask.propTypes = {
-  task: PropTypes.object.isRequired,
-  formData: PropTypes.object.isRequired,
-  onChange: PropTypes.func.isRequired,
-  onStart: PropTypes.func.isRequired,
-  onComplete: PropTypes.func.isRequired,
-};
-
-export function CleaningSection({ formData, onChange, setField }) {
+// `commit` records values the machine already saved, so they do not count as unsaved edits.
+export function CleaningSection({ form, set, commit }) {
   const apiService = useContext(ApiServiceContext);
   const { route } = useLocation();
   const { t } = useLingui();
@@ -109,36 +94,25 @@ export function CleaningSection({ formData, onChange, setField }) {
 
   const complete = task => {
     apiService.send({ tp: `req:cleaning:${task.key}:complete` });
-    setField(task.lastTimeField, Math.floor(Date.now() / 1000));
-    setField(task.shotsSinceField, 0);
+    commit(task.lastTimeField, Math.floor(Date.now() / 1000));
+    commit(task.shotsSinceField, 0);
   };
 
   return (
-    <Section title={t`Cleaning & Maintenance`}>
-      <div className='text-base-content/60 mb-4 text-sm'>
-        <Trans>
-          A cleaning warning is shown once either interval is reached; set an interval to 0 to turn
-          it off. Running the cleaning profile to the end marks it complete.
-        </Trans>
-      </div>
-      <div className='grid grid-cols-1 gap-3'>
-        {TASKS.map(task => (
-          <CleaningTask
-            key={task.key}
-            task={task}
-            formData={formData}
-            onChange={onChange}
-            onStart={() => start(task)}
-            onComplete={() => complete(task)}
-          />
-        ))}
-      </div>
+    <Section
+      title={t`Cleaning and maintenance`}
+      help={t`A cleaning warning shows once either interval is reached. Set an interval to 0 to turn it off. Running the cleaning profile to the end marks it as done.`}
+    >
+      {TASKS.map(task => (
+        <CleaningTask
+          key={task.key}
+          task={task}
+          form={form}
+          set={set}
+          onStart={() => start(task)}
+          onComplete={() => complete(task)}
+        />
+      ))}
     </Section>
   );
 }
-
-CleaningSection.propTypes = {
-  formData: PropTypes.object.isRequired,
-  onChange: PropTypes.func.isRequired,
-  setField: PropTypes.func.isRequired,
-};

@@ -1,8 +1,9 @@
 import { t } from '@lingui/core/macro';
+import { COLORS, OPAQUE } from '../../../../ui/tokens.js';
 
 export const TARGET_FLOW_MAX = 12;
 export const TARGET_PRESSURE_MAX = 16;
-export const STANDARD_LINE_WIDTH = 4;
+export const STANDARD_LINE_WIDTH = 2.5; // recorder traces are thin (spec 5.1)
 export const THIN_LINE_WIDTH = STANDARD_LINE_WIDTH / 2;
 
 export const BREW_BY_TIME_LABEL = '\u23F1';
@@ -71,19 +72,20 @@ export const EXTERNAL_TOOLTIP_POINTER_GAP = 10;
 export const EXTERNAL_TOOLTIP_BOUNDS_PADDING = 4;
 export const EXTERNAL_TOOLTIP_VERTICAL_OFFSET = 0;
 
+// v3 series (plan 7.4): one meaning per colour, read from the CSS variables first.
 export const CHART_COLOR_FALLBACKS = {
-  temp: '#F0561D',
-  tempTarget: '#731F00',
-  pressure: '#0066CC',
-  flow: '#63993D',
-  puckFlow: '#059669',
-  puckResistance: '#8B5E3C',
-  liquidResistance: '#B06E3C',
-  weight: '#8B5CF6',
-  weightFlow: '#6d28d9',
-  phaseLine: 'rgba(107, 114, 128, 0.5)',
-  stopLabel: '#b54747',
-  warning: '#f59e0b',
+  temp: COLORS.latte,
+  tempTarget: COLORS.latte,
+  pressure: COLORS.cream,
+  flow: OPAQUE.travel,
+  puckFlow: COLORS.sage,
+  puckResistance: COLORS.coral,
+  liquidResistance: COLORS.coral,
+  weight: COLORS.honey,
+  weightFlow: COLORS.honey,
+  phaseLine: COLORS.hair,
+  stopLabel: COLORS.coral,
+  warning: COLORS.honey,
 };
 
 export const CHART_COLOR_TOKEN_MAP = {

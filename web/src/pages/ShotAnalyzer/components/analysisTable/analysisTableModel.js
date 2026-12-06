@@ -2,7 +2,7 @@ import { msg, t } from '@lingui/core/macro';
 import { i18n } from '../../../../i18n.js';
 import { utilityColors } from '../../utils/analyzerUtils';
 
-const NEUTRAL_STATUS_BADGE_CLASS = 'bg-base-content/10 text-base-content/80 border-base-content/15';
+const NEUTRAL_STATUS_BADGE_CLASS = 'bg-glass text-latte border-hair';
 const WARNING_BADGE_HIGH_SCALE_LABEL = msg`HIGH SCALE DELAY`;
 const WARNING_BADGE_SCALE_LOST_LABEL = msg`SCALE LOST`;
 const WARNING_BADGE_SLOW_SAMPLING_LABEL = msg`SLOW SAMPLING`;
@@ -45,7 +45,7 @@ export function buildAnalysisWarningBadges(results, compareEntries = []) {
     badges.push({
       key: 'slow-sampling',
       label: `${i18n._(WARNING_BADGE_SLOW_SAMPLING_LABEL)}${intervalSuffix}`,
-      colorClass: 'text-white shadow-sm',
+      colorClass: 'text-white',
       details: i18n._(WARNING_HELP_COPY.slowSampling),
       style: {
         backgroundColor: utilityColors.warningOrange,
@@ -58,7 +58,7 @@ export function buildAnalysisWarningBadges(results, compareEntries = []) {
     badges.push({
       key: 'scale-lost',
       label: i18n._(WARNING_BADGE_SCALE_LOST_LABEL),
-      colorClass: 'text-white shadow-sm',
+      colorClass: 'text-white',
       details: i18n._(WARNING_HELP_COPY.scaleLost),
       style: {
         backgroundColor: utilityColors.warningOrange,
@@ -72,7 +72,7 @@ export function buildAnalysisWarningBadges(results, compareEntries = []) {
     badges.push({
       key: 'high-scale-delay',
       label: `${i18n._(WARNING_BADGE_HIGH_SCALE_LABEL)}${delaySuffix}`,
-      colorClass: 'text-white shadow-sm',
+      colorClass: 'text-white',
       details: i18n._(WARNING_HELP_COPY.highScaleDelay),
       style: {
         backgroundColor: utilityColors.warningOrange,

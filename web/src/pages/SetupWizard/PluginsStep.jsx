@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import { getCachedSettings, updateSettingsCache } from '../../services/ApiService.js';
 import { requestSettings } from '../../utils/settingsRequest.js';
-import { Spinner } from '../../components/Spinner.jsx';
+import { TextLink } from '../../ui/Controls.jsx';
+import { InlineNotice, Loading } from '../../ui/States.jsx';
+import { Links, Note } from '../../ui/settings/parts.jsx';
 import { PluginCard } from '../Settings/PluginCard.jsx';
-import { CHECKBOX_KEYS, parseAutoWakeupSchedules } from '../Settings/settingsForm.js';
+import { BOOT_PLUGIN_KEYS, parseAutoWakeupSchedules } from '../Settings/settingsForm.js';
 
 // Everything PluginCard edits; only these are POSTed from the wizard.
 export const PLUGIN_KEYS = [
@@ -32,13 +34,7 @@ export const PLUGIN_KEYS = [
 ];
 
 // Plugins the firmware only registers at boot; changing one needs a restart.
-export const BOOT_PLUGIN_KEYS = [
-  'homekit',
-  'boilerFillActive',
-  'smartGrindActive',
-  'mahlkonigActive',
-  'homeAssistant',
-];
+export { BOOT_PLUGIN_KEYS };
 
 export function usePluginForm() {
   const [formData, setFormData] = useState(() => getCachedSettings() || {});
@@ -108,61 +104,35 @@ export function usePluginForm() {
 }
 
 export function PluginsStep({ form }) {
+  const { t } = useLingui();
   const { formData, setFields, schedules, setSchedules } = form;
 
-  const onChange = key => e => {
-    const value = CHECKBOX_KEYS.includes(key) ? !formData[key] : e.currentTarget.value;
-    setFields({ [key]: value });
-  };
-
-  const updateSchedule = (index, patch) =>
-    setSchedules(
-      schedules.map((schedule, i) => (i === index ? { ...schedule, ...patch } : schedule)),
-    );
-
-  if (form.loading)
-    return (
-      <div role='status' className='flex items-center gap-2'>
-        <Spinner size={4} />
-        <Trans>Loading plugin settings…</Trans>
-      </div>
-    );
+  if (form.loading) return <Loading>{t`Loading the plugin settings`}</Loading>;
   if (form.loadError)
     return (
-      <div className='space-y-3'>
-        <p role='alert' className='text-error'>
-          {form.loadError}
-        </p>
-        <button type='button' className='btn btn-outline btn-sm' onClick={form.retry}>
-          <Trans>Retry</Trans>
-        </button>
+      <div className='flex flex-col items-center gap-3 text-center'>
+        <InlineNotice tone='error'>{form.loadError}</InlineNotice>
+        <Links>
+          <TextLink onClick={form.retry}>{t`Try again`}</TextLink>
+        </Links>
       </div>
     );
   return (
-    <div className='space-y-4'>
-      <p>
+    <div>
+      <Note className='mx-auto mb-10 text-center text-balance'>
         <Trans>
-          AnitaMate can connect to your smart home, grinder and more. Enable what you need now; you
-          can always change this later in the settings.
+          AnitaMate can connect to your smart home, grinder and more. Turn on what you need now; you
+          can change it any time in the settings.
         </Trans>
-      </p>
+      </Note>
       <PluginCard
-        onSettingSaved={form.onSettingSaved}
-        onSaving={form.setSaving}
+        form={formData}
+        set={(key, value) => setFields({ [key]: value })}
+        schedules={schedules}
+        setSchedules={setSchedules}
+        onSmartDoseSaved={form.onSettingSaved}
+        onSmartDoseSaving={form.setSaving}
         settingsDisabled={form.saving}
-        formData={formData}
-        onChange={onChange}
-        autowakeupSchedules={schedules}
-        addAutoWakeupSchedule={() =>
-          setSchedules([...schedules, { time: '07:00', days: Array(7).fill(true) }])
-        }
-        removeAutoWakeupSchedule={index => setSchedules(schedules.filter((_, i) => i !== index))}
-        updateAutoWakeupTime={(index, time) => updateSchedule(index, { time })}
-        updateAutoWakeupDay={(index, day, enabled) =>
-          updateSchedule(index, {
-            days: schedules[index].days.map((d, i) => (i === day ? enabled : d)),
-          })
-        }
       />
     </div>
   );

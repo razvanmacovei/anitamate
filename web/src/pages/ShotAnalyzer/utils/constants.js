@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { i18n } from '../../../i18n.js';
+import { COLORS } from '../../../ui/tokens.js';
 
 export const ANALYZER_DB_KEYS = {
   SHOTS: 'gaggimate_shots',
@@ -107,68 +108,68 @@ export const getNotesTasteStyle = taste => notesTasteStyles[taste] || null;
 
 export const groupColors = {
   basics: {
-    bg: 'bg-base-content/5',
-    text: 'text-base-content',
-    anchor: '#64748b',
+    bg: 'bg-transparent',
+    text: 'text-cream',
+    anchor: COLORS.latte,
   },
   pressure: {
-    bg: 'bg-blue-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-pressure-text)]',
     anchor: 'var(--analyzer-pressure-anchor)',
   },
   target_pressure: {
-    bg: 'bg-blue-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-target-pressure-text)]',
     anchor: 'var(--analyzer-target-pressure-anchor)',
   },
   flow: {
-    bg: 'bg-green-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-flow-text)]',
     anchor: 'var(--analyzer-flow-anchor)',
   },
   target_flow: {
-    bg: 'bg-green-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-target-flow-text)]',
     anchor: 'var(--analyzer-target-flow-anchor)',
   },
   puckflow: {
-    bg: 'bg-emerald-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-puckflow-text)]',
     anchor: 'var(--analyzer-puckflow-anchor)',
   },
   puckresistance: {
-    bg: 'bg-amber-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-puckresistance-text)]',
     anchor: 'var(--analyzer-puckresistance-anchor)',
   },
   liquidresistance: {
-    bg: 'bg-amber-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-liquidresistance-text)]',
     anchor: 'var(--analyzer-liquidresistance-anchor)',
   },
   temp: {
-    bg: 'bg-orange-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-temp-text)]',
     anchor: 'var(--analyzer-temp-anchor)',
   },
   target_temp: {
-    bg: 'bg-orange-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-target-temp-text)]',
     anchor: 'var(--analyzer-target-temp-anchor)',
   },
   weight: {
-    bg: 'bg-violet-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-weight-text)]',
     anchor: 'var(--analyzer-weight-anchor)',
   },
   weightflow: {
-    bg: 'bg-violet-500/5',
+    bg: 'bg-transparent',
     text: 'text-[var(--analyzer-weightflow-text)]',
     anchor: 'var(--analyzer-weightflow-anchor)',
   },
   system: {
-    bg: 'bg-base-content/5',
-    text: 'text-base-content',
-    anchor: '#475569',
+    bg: 'bg-transparent',
+    text: 'text-cream',
+    anchor: COLORS.latte,
   },
 };

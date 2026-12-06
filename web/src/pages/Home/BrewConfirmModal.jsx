@@ -1,53 +1,32 @@
 import PropTypes from 'prop-types';
-import { createPortal } from 'preact/compat';
-import { Trans, useLingui } from '@lingui/react/macro';
-import { WarningIcon } from '../../components/WarningIcon.jsx';
+import { useLingui } from '@lingui/react/macro';
+import { Capsule, Dialog, InlineNotice, TextLink } from '../../ui/index.js';
 import { WARNING_LEVEL } from '../../utils/warnings.js';
 
-// Portaled to <body> and lifted above the sidebar (z-9999) so the backdrop dims the whole page.
-export function BrewConfirmModal({ warnings, onBack, onIgnore }) {
+// The panel's confirm overlay on the web (spec 5.3): centred on the deep ground, the active
+// warnings as honey lines, "Brew anyway" as the one solid capsule and "Back" as a word. Escape and
+// a click outside count as "Back".
+export function BrewConfirmModal({ open, warnings, onBack, onIgnore }) {
   const { t } = useLingui();
-  return createPortal(
-    <div
-      className='modal modal-open z-[10000]'
-      role='dialog'
-      aria-modal='true'
-      aria-labelledby='brew-confirm-title'
-    >
-      <div className='modal-box'>
-        <h3 id='brew-confirm-title' className='text-lg font-bold'>
-          <Trans>Start brew anyway?</Trans>
-        </h3>
-        <p className='text-base-content/70 py-2 text-sm'>
-          <Trans>The following warnings are currently active:</Trans>
-        </p>
-        <ul className='space-y-2'>
-          {warnings.map(w => (
-            <li key={w.key} className='flex items-center gap-3'>
-              <WarningIcon
-                icon={w.icon}
-                className={`text-xl ${w.level === WARNING_LEVEL.ERROR ? 'text-error' : 'text-warning'}`}
-              />
-              <span className='flex-1 text-sm'>{w.label}</span>
-            </li>
-          ))}
-        </ul>
-        <div className='modal-action'>
-          <button type='button' className='btn' onClick={onBack}>
-            <Trans>Back</Trans>
-          </button>
-          <button type='button' className='btn btn-error' onClick={onIgnore}>
-            <Trans>Start anyway</Trans>
-          </button>
-        </div>
+  return (
+    <Dialog open={open} onClose={onBack} title={t`Brew anyway?`}>
+      <div className='flex flex-col items-center gap-3 text-center'>
+        {warnings.map(w => (
+          <InlineNotice key={w.key} tone={w.level === WARNING_LEVEL.ERROR ? 'error' : 'warning'}>
+            {w.label}
+          </InlineNotice>
+        ))}
       </div>
-      <button type='button' className='modal-backdrop' aria-label={t`Close`} onClick={onBack} />
-    </div>,
-    document.body,
+      <div className='am-dialog__actions'>
+        <Capsule onClick={onIgnore}>{t`Brew anyway`}</Capsule>
+        <TextLink onClick={onBack}>{t`Back`}</TextLink>
+      </div>
+    </Dialog>
   );
 }
 
 BrewConfirmModal.propTypes = {
+  open: PropTypes.bool.isRequired,
   warnings: PropTypes.array.isRequired,
   onBack: PropTypes.func.isRequired,
   onIgnore: PropTypes.func.isRequired,

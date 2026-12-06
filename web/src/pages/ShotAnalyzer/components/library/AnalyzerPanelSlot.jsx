@@ -134,7 +134,7 @@ function AnalyzerPanelSlot({ statusBarProps, actionBarProps, showActionBar = tru
   return (
     <section
       className={`relative transition-all ${
-        isDropzoneActive ? 'bg-primary/8 ring-primary/30 rounded-lg shadow-lg ring-2' : ''
+        isDropzoneActive ? 'bg-primary/8 ring-primary/30 rounded-lg ring-2' : ''
       }`}
       aria-label={t`Shot and profile import dropzone`}
       onDragEnter={handleDragEnter}
@@ -143,8 +143,8 @@ function AnalyzerPanelSlot({ statusBarProps, actionBarProps, showActionBar = tru
       onDrop={handleDrop}
     >
       {isDropzoneActive ? (
-        <div className='border-primary/55 bg-base-100/90 text-primary pointer-events-none absolute inset-0 z-[30] flex items-center justify-center rounded-lg border-2 border-dashed shadow-inner'>
-          <div className='border-primary/25 bg-base-100/90 flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium shadow-sm'>
+        <div className='border-primary/55 bg-deep text-primary pointer-events-none absolute inset-0 z-[30] flex items-center justify-center rounded-lg border-2 border-dashed'>
+          <div className='border-primary/25 bg-deep flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-normal'>
             <FontAwesomeIcon icon={faFileImport} className='text-sm' />
             <span>
               <Trans>Drop shot or profile JSON here</Trans>

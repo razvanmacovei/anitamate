@@ -1,20 +1,19 @@
-import { isProfileFieldLocked } from '../../../utils/machineProfiles.js';
-import { PhysicalButtonsSection } from './PhysicalButtonsSection.jsx';
-import { MachineProfileControl } from '../../../components/MachineProfileControl.jsx';
-import { MachineProfileFields } from '../../../components/MachineProfileFields.jsx';
-import { useCallback, useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useContext, useEffect, useState } from 'preact/hooks';
 import { computed } from '@preact/signals';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { ApiServiceContext, machine } from '../../../services/ApiService.js';
-import Section from '../../../components/Card.jsx';
-import { HeaterCoordinationSection } from './HeaterCoordinationSection.jsx';
-import { Tooltip } from '../../../components/Tooltip.jsx';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCrosshairs } from '@fortawesome/free-solid-svg-icons/faCrosshairs';
-import { faWeightScale } from '@fortawesome/free-solid-svg-icons/faWeightScale';
-import { InputGroupField, SettingsFormField } from '../../../components/SettingsFormField.jsx';
-import { CleaningSection } from './CleaningSection.jsx';
+import { isProfileFieldLocked } from '../../../utils/machineProfiles.js';
 import { validateTankCalibration } from '../../../utils/waterLevel.js';
+import { ApiServiceContext, machine } from '../../../services/ApiService.js';
+import { Field, Input, Select, Toggle } from '../../../ui/Field.jsx';
+import { TextLink } from '../../../ui/Controls.jsx';
+import { Numeral } from '../../../ui/Numeral.jsx';
+import { InlineNotice } from '../../../ui/States.jsx';
+import { MachineProfileControl } from '../../../ui/settings/MachineProfileControl.jsx';
+import { MachineProfileFields } from '../../../ui/settings/MachineProfileFields.jsx';
+import { DraftInput, Links, Note, Range, Section } from '../../../ui/settings/parts.jsx';
+import { PhysicalButtonsSection } from './PhysicalButtonsSection.jsx';
+import { HeaterCoordinationSection } from './HeaterCoordinationSection.jsx';
+import { CleaningSection } from './CleaningSection.jsx';
 
 const gearpumpAddon = computed(() => machine.value.capabilities.gearpumpAddon);
 const ledControl = computed(() => machine.value.capabilities.ledControl);
@@ -23,870 +22,695 @@ const tofDistance = computed(() => machine.value.status.tofDistance);
 const hardwareScaleAvailable = computed(() => !!machine.value.capabilities.hardwareScale);
 const status = computed(() => machine.value.status);
 
-function SunriseColorField({ id, label, value, fallback, onChange }) {
+/** A settings fieldset that greys out while a machine configuration owns its values. */
+function Locked({ locked, children }) {
   return (
-    <SettingsFormField label={label} htmlFor={id} noMargin>
-      <label className='input input-bordered w-full cursor-pointer p-1' htmlFor={id}>
-        <div className='h-full w-full rounded-sm' style={{ backgroundColor: value || fallback }}>
-          <input
-            id={id}
-            name={id}
-            type='color'
-            className='input cursor-pointer opacity-0'
-            value={value || fallback}
-            onChange={onChange}
-          />
-        </div>
-      </label>
-    </SettingsFormField>
+    <fieldset disabled={locked} className='m-0 min-w-0 border-0 p-0'>
+      {children}
+    </fieldset>
   );
 }
 
-function TankDistanceField({ id, label, value, error, onChange, onUseCurrent }) {
+function ColorField({ name, label, value, fallback, set }) {
+  const color = value || fallback;
+  return (
+    <Field label={label}>
+      {id => (
+        <span className='am-box relative w-[140px] gap-3 pl-3'>
+          <span
+            aria-hidden='true'
+            className='h-5 w-5 flex-none rounded-full'
+            style={{ backgroundColor: color }}
+          />
+          <span className='text-cream text-small font-sans uppercase'>{color}</span>
+          <input
+            id={id}
+            name={name}
+            type='color'
+            className='absolute inset-0 h-full w-full cursor-pointer opacity-0'
+            value={color}
+            onInput={e => set(name, e.currentTarget.value)}
+          />
+        </span>
+      )}
+    </Field>
+  );
+}
+
+function TankDistanceField({ name, label, value, error, set }) {
   const { t } = useLingui();
   const distance = tofDistance.value;
-  const inputRef = useRef(null);
+  const id = `st-${name}`;
 
   // Feeds the rule into native form validation so a plain Save is blocked with the same message.
   useEffect(() => {
-    inputRef.current?.setCustomValidity(error || '');
-  }, [error]);
+    document.getElementById(id)?.setCustomValidity(error || '');
+  }, [error, id]);
 
   return (
-    <SettingsFormField label={label} htmlFor={id} error={error} noMargin>
-      <div className='flex flex-row gap-2'>
-        <div className='input-group flex-grow'>
-          <label htmlFor={id} className={`input w-full ${error ? 'input-error' : ''}`}>
-            <input
-              ref={inputRef}
-              id={id}
-              name={id}
-              type='number'
-              className='grow'
-              placeholder='16'
-              required
-              min='0'
-              step='1'
-              aria-invalid={error ? 'true' : undefined}
-              aria-describedby={error ? `${id}-error` : undefined}
-              value={value}
-              onChange={onChange}
-            />
-            <span aria-label={t`millimeter`}>mm</span>
-          </label>
-        </div>
-        <Tooltip content={t`Set to current measurement: ${distance}mm`}>
-          <button
-            type='button'
-            className='btn btn-ghost'
-            disabled={!distance}
-            onClick={onUseCurrent}
-          >
-            <FontAwesomeIcon icon={faCrosshairs} />
-          </button>
-        </Tooltip>
-      </div>
-    </SettingsFormField>
+    <Field id={id} label={label} error={error}>
+      {(fieldId, helpId) => (
+        <>
+          <TextLink disabled={!distance} onClick={() => set(name, distance)}>
+            {distance ? t`Use ${distance} mm` : t`No reading`}
+          </TextLink>
+          <Input
+            id={fieldId}
+            name={name}
+            aria-describedby={helpId}
+            type='number'
+            inputMode='numeric'
+            unit='mm'
+            width={140}
+            placeholder='16'
+            required
+            min='0'
+            step='1'
+            invalid={!!error}
+            value={value ?? ''}
+            onInput={e => set(name, e.currentTarget.value)}
+          />
+        </>
+      )}
+    </Field>
   );
 }
 
-export function MachineTab({ formData, onChange, setField, profiles = [] }) {
+function HardwareScaleSection({ form, set, setFields }) {
   const { t } = useLingui();
   const apiService = useContext(ApiServiceContext);
-  const [steamPumpDraft, setSteamPumpDraft] = useState(null);
   const [calibrationWeight, setCalibrationWeight] = useState('');
+  const [calibrationError, setCalibrationError] = useState('');
+  const s = status.value || {};
 
   const tareScale = useCallback(() => {
     apiService.send({ tp: 'req:scale:tare' });
   }, [apiService]);
 
-  const changeHardwareScaleSampleRate = useCallback(
-    event => {
-      const sampleRate = Number.parseInt(event.currentTarget.value, 10) === 80 ? 80 : 10;
-      const defaultAlpha = sampleRate === 80 ? '0.40' : '0.80';
-      setField('hardwareScaleSampleRateSps', sampleRate);
-      setField('hardwareScaleIdleAlpha', defaultAlpha);
-      setField('hardwareScaleActiveAlpha', defaultAlpha);
-    },
-    [setField],
-  );
-
-  const calibrateLoadCell = useCallback(
-    cellNumber => {
-      const measuredWeight =
-        cellNumber === 1
-          ? status.value?.hardwareScaleCell1Weight
-          : status.value?.hardwareScaleCell2Weight;
-      const measurementValid =
-        cellNumber === 1
-          ? status.value?.hardwareScaleCell1Valid
-          : status.value?.hardwareScaleCell2Valid;
-      const actualWeight = Number.parseFloat(calibrationWeight);
-      if (
-        !measurementValid ||
-        !Number.isFinite(measuredWeight) ||
-        Math.abs(measuredWeight) < 0.01 ||
-        !Number.isFinite(actualWeight) ||
-        actualWeight <= 0
-      ) {
-        window.alert(
-          t`Please ensure the scale is showing a weight and enter a valid calibration weight.`,
-        );
-        return;
-      }
-
-      const currentFactor =
-        cellNumber === 1
-          ? Number.parseFloat(formData.scaleFactor1) || 1
-          : Number.parseFloat(formData.scaleFactor2) || 1;
-      const newFactor = (measuredWeight * currentFactor) / actualWeight;
-      setField(`scaleFactor${cellNumber}`, newFactor.toFixed(2));
-      setCalibrationWeight('');
-    },
-    [calibrationWeight, formData.scaleFactor1, formData.scaleFactor2, setField, t],
-  );
-
-  const tankErrors = validateTankCalibration(formData.emptyTankDistance, formData.fullTankDistance);
-  const tankErrorMessages = {
-    invalid: t`Enter a whole number of millimeters, 0 or more.`,
-    order: t`Must be larger than the distance to the fill line.`,
+  const changeSampleRate = event => {
+    const sampleRate = Number.parseInt(event.currentTarget.value, 10) === 80 ? 80 : 10;
+    const defaultAlpha = sampleRate === 80 ? '0.40' : '0.80';
+    setFields({
+      hardwareScaleSampleRateSps: sampleRate,
+      hardwareScaleIdleAlpha: defaultAlpha,
+      hardwareScaleActiveAlpha: defaultAlpha,
+    });
   };
 
-  const extLedPct = ((formData.sunriseExtBrightness / 255) * 100).toFixed(0);
+  const calibrateLoadCell = cellNumber => {
+    const measuredWeight =
+      cellNumber === 1 ? s.hardwareScaleCell1Weight : s.hardwareScaleCell2Weight;
+    const measurementValid =
+      cellNumber === 1 ? s.hardwareScaleCell1Valid : s.hardwareScaleCell2Valid;
+    const actualWeight = Number.parseFloat(calibrationWeight);
+    if (
+      !measurementValid ||
+      !Number.isFinite(measuredWeight) ||
+      Math.abs(measuredWeight) < 0.01 ||
+      !Number.isFinite(actualWeight) ||
+      actualWeight <= 0
+    ) {
+      setCalibrationError(
+        t`Make sure the scale shows a weight and enter the weight of the calibration object.`,
+      );
+      return;
+    }
+    const currentFactor =
+      cellNumber === 1
+        ? Number.parseFloat(form.scaleFactor1) || 1
+        : Number.parseFloat(form.scaleFactor2) || 1;
+    const newFactor = (measuredWeight * currentFactor) / actualWeight;
+    set(`scaleFactor${cellNumber}`, newFactor.toFixed(2));
+    setCalibrationWeight('');
+    setCalibrationError('');
+  };
+
+  const cell = n => {
+    const valid = n === 1 ? s.hardwareScaleCell1Valid : s.hardwareScaleCell2Valid;
+    const weight = n === 1 ? s.hardwareScaleCell1Weight : s.hardwareScaleCell2Weight;
+    const name = `scaleFactor${n}`;
+    return (
+      <Field
+        key={n}
+        label={n === 1 ? t`Load cell 1 factor` : t`Load cell 2 factor`}
+        help={
+          valid && Number.isFinite(weight)
+            ? t`Reads ${weight.toFixed(1)} g now`
+            : t`Unavailable or not calibrated`
+        }
+      >
+        {(id, helpId) => (
+          <Input
+            id={id}
+            name={name}
+            aria-describedby={helpId}
+            type='number'
+            inputMode='decimal'
+            width={140}
+            min='-50000'
+            max='50000'
+            step='0.01'
+            value={form[name] ?? ''}
+            onInput={e => set(name, e.currentTarget.value)}
+          />
+        )}
+      </Field>
+    );
+  };
 
   return (
-    <div className='grid grid-cols-1 items-start gap-4 sm:gap-6 lg:grid-cols-2 lg:gap-4'>
-      <div className='lg:col-span-2'>
-        <Section title={t`Machine Configuration`}>
-          <MachineProfileControl
-            formData={formData}
-            setFields={values =>
-              Object.entries(values).forEach(([key, value]) => setField(key, value))
-            }
+    <Section
+      title={t`Hardware scale`}
+      help={t`Set how the built-in scale samples and smooths, then tare and calibrate each load cell.`}
+    >
+      <Field
+        label={t`HX711 sample rate`}
+        help={t`Must match the RATE jumper on the HX711 board. This does not switch the jumper.`}
+      >
+        {(id, helpId) => (
+          <Select
+            id={id}
+            name='hardwareScaleSampleRateSps'
+            aria-describedby={helpId}
+            width={140}
+            value={form.hardwareScaleSampleRateSps || 10}
+            onChange={changeSampleRate}
+          >
+            <option value='10'>10 SPS</option>
+            <option value='80'>80 SPS</option>
+          </Select>
+        )}
+      </Field>
+      <Field label={t`Idle smoothing`} help={t`Filter alpha, 0.05 to 1`}>
+        {(id, helpId) => (
+          <Input
+            id={id}
+            name='hardwareScaleIdleAlpha'
+            aria-describedby={helpId}
+            type='number'
+            inputMode='decimal'
+            width={140}
+            min='0.05'
+            max='1'
+            step='0.01'
+            value={form.hardwareScaleIdleAlpha ?? ''}
+            onInput={e => set('hardwareScaleIdleAlpha', e.currentTarget.value)}
           />
-        </Section>
-      </div>
-      <Section title={t`Heating & Pump Settings`} className='h-full'>
-        <div className='space-y-6'>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-            <InputGroupField
-              label={t`Default Steam Temperature`}
-              htmlFor='targetSteamTemp'
-              unit='°C'
-              unitAriaLabel={t`celsius`}
-              noMargin
-            >
-              <input
-                disabled={isProfileFieldLocked(formData, 'targetSteamTemp')}
-                id='targetSteamTemp'
-                name='targetSteamTemp'
-                type='number'
-                placeholder='135'
-                value={formData.targetSteamTemp}
-                onChange={onChange('targetSteamTemp')}
-              />
-            </InputGroupField>
-            {!machine.value.capabilities.dualBoiler && (
-              <InputGroupField
-                label={t`Default Water Temperature`}
-                htmlFor='targetWaterTemp'
-                unit='°C'
-                unitAriaLabel={t`celsius`}
-                noMargin
-              >
-                <input
-                  id='targetWaterTemp'
-                  name='targetWaterTemp'
-                  type='number'
-                  placeholder='80'
-                  value={formData.targetWaterTemp}
-                  onChange={onChange('targetWaterTemp')}
-                />
-              </InputGroupField>
-            )}
-          </div>
-          <details className='border-base-content/10 border-t pt-4'>
-            <summary className='cursor-pointer font-medium'>
-              <Trans>Heating Parameters</Trans>
-            </summary>
-            <fieldset disabled={!!formData.machineProfileSelection} className='mt-4 space-y-4'>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                <InputGroupField
-                  label={machine.value.capabilities.dualBoiler ? t`Brew PID Values` : t`PID Values`}
-                  htmlFor='pid'
-                  unit={
-                    <>
-                      K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub>
-                    </>
-                  }
-                  noMargin
-                >
-                  <input
-                    id='pid'
-                    name='pid'
-                    type='text'
-                    className='grow'
-                    placeholder='2.0, 0.1, 0.01'
-                    value={formData.pid}
-                    onChange={onChange('pid')}
-                  />
-                </InputGroupField>
-                {machine.value.capabilities.dualBoiler && (
-                  <InputGroupField
-                    label={t`Steam PID Values`}
-                    htmlFor='steamPid'
-                    unit={
-                      <>
-                        K<sub>p</sub>, K<sub>i</sub>, K<sub>d</sub>
-                      </>
-                    }
-                    noMargin
-                  >
-                    <input
-                      id='steamPid'
-                      name='steamPid'
-                      type='text'
-                      className='grow'
-                      value={formData.steamPid ?? ''}
-                      onChange={onChange('steamPid')}
-                    />
-                  </InputGroupField>
-                )}
-                <InputGroupField
-                  label={t`Thermal Feedforward Gain`}
-                  htmlFor='kf'
-                  unit={
-                    <>
-                      K<sub>ff</sub>
-                    </>
-                  }
-                  helpText={t`Set to 0 to disable feedforward control.`}
-                  noMargin
-                >
-                  <input
-                    id='kf'
-                    name='kf'
-                    type='number'
-                    step='0.001'
-                    className='grow'
-                    placeholder='0.600'
-                    value={formData.kf}
-                    onChange={onChange('kf')}
-                  />
-                </InputGroupField>
-              </div>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                <InputGroupField
-                  label={t`Temperature Offset (°C)`}
-                  htmlFor='temperatureOffset'
-                  unit='°C'
-                  unitAriaLabel={t`celsius`}
-                  noMargin
-                >
-                  <input
-                    id='temperatureOffset'
-                    name='temperatureOffset'
-                    type='number'
-                    step='any'
-                    className='grow'
-                    placeholder='0'
-                    value={formData.temperatureOffset}
-                    onChange={onChange('temperatureOffset')}
-                  />
-                </InputGroupField>
-              </div>
-            </fieldset>
-          </details>
-          <details className='border-base-content/10 border-t pt-4'>
-            <summary className='cursor-pointer font-medium'>
-              <Trans>Pump Parameters</Trans>
-            </summary>
-            <fieldset disabled={!!formData.machineProfileSelection} className='mt-4'>
-              <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-                <SettingsFormField
-                  label={t`Pump Flow Coefficients`}
-                  htmlFor='pumpModelCoeffs'
-                  helpText={t`Enter 2 values (flow at 1 bar, flow at 9 bar)`}
-                  noMargin
-                >
-                  <input
-                    id='pumpModelCoeffs'
-                    name='pumpModelCoeffs'
-                    type='text'
-                    className='input input-bordered w-full'
-                    placeholder='10.205,5.521'
-                    value={formData.pumpModelCoeffs}
-                    onChange={onChange('pumpModelCoeffs')}
-                  />
-                </SettingsFormField>
-                {pressureAvailable.value && (
-                  <InputGroupField
-                    label={t`Pressure Offset`}
-                    htmlFor='pressureOffset'
-                    unit='bar'
-                    helpText={t`Cracking pressure of a grouphead mushroom valve (e.g. 4.0 on Delonghi machines). Subtracted from readings and added to targets only while a brew is running. Leave at 0.0 for a 3-way solenoid.`}
-                    noMargin
-                  >
-                    <input
-                      id='pressureOffset'
-                      name='pressureOffset'
-                      type='number'
-                      step='any'
-                      className='grow'
-                      placeholder='0.0'
-                      value={formData.pressureOffset}
-                      onChange={onChange('pressureOffset')}
-                    />
-                  </InputGroupField>
-                )}
-                {pressureAvailable.value && (
-                  <InputGroupField
-                    label={t`Pressure Sensor Rating`}
-                    htmlFor='pressureScaling'
-                    unit='bar'
-                    helpText={t`Enter the bar rating of the pressure sensor being used`}
-                    noMargin
-                  >
-                    <input
-                      id='pressureScaling'
-                      name='pressureScaling'
-                      type='number'
-                      step='any'
-                      className='grow'
-                      placeholder='0.0'
-                      value={formData.pressureScaling}
-                      onChange={onChange('pressureScaling')}
-                    />
-                  </InputGroupField>
-                )}
-                {!machine.value.capabilities.dualBoiler && (
-                  <InputGroupField
-                    label={t`Steam Pump Assist`}
-                    htmlFor='steamPumpPercentage'
-                    unit={pressureAvailable.value ? 'ml/s' : '%'}
-                    unitAriaLabel={pressureAvailable.value ? t`milliliter per second` : t`percent`}
-                    helpText={
-                      pressureAvailable.value
-                        ? t`How many ml/s to pump into the boiler during steaming`
-                        : t`What percentage to run the pump at during steaming`
-                    }
-                    noMargin
-                  >
-                    <input
-                      id='steamPumpPercentage'
-                      name='steamPumpPercentage'
-                      type='number'
-                      step='0.1'
-                      className='grow'
-                      placeholder={pressureAvailable.value ? '0.0' : '0.0 %'}
-                      value={
-                        steamPumpDraft ??
-                        String(formData.steamPumpPercentage / (pressureAvailable.value ? 10 : 1))
-                      }
-                      onChange={e => setSteamPumpDraft(e.target.value)}
-                      onBlur={e => {
-                        setSteamPumpDraft(null);
-                        setField(
-                          'steamPumpPercentage',
-                          (parseFloat(e.target.value) * (pressureAvailable.value ? 10 : 1)).toFixed(
-                            0,
-                          ),
-                        );
-                      }}
-                    />
-                  </InputGroupField>
-                )}
-                {pressureAvailable.value && !machine.value.capabilities.dualBoiler && (
-                  <InputGroupField
-                    label={t`Pump Assist Cutoff`}
-                    htmlFor='steamPumpCutoff'
-                    unit='bar'
-                    helpText={t`At how many bars should the pump assist stop. This makes it so the pump will only run when steam is flowing.`}
-                    noMargin
-                  >
-                    <input
-                      id='steamPumpCutoff'
-                      name='steamPumpCutoff'
-                      type='number'
-                      step='any'
-                      className='grow'
-                      placeholder='0.0'
-                      value={formData.steamPumpCutoff}
-                      onChange={onChange('steamPumpCutoff')}
-                    />
-                  </InputGroupField>
-                )}
-                {!machine.value.capabilities.dualBoiler && (
-                  <SettingsFormField
-                    label={t`Alt Relay / SSR2 Function`}
-                    htmlFor='altRelayFunction'
-                    noMargin
-                  >
-                    <select
-                      id='altRelayFunction'
-                      name='altRelayFunction'
-                      className='select select-bordered w-full'
-                      value={formData.altRelayFunction ?? 1}
-                      onChange={onChange('altRelayFunction')}
-                    >
-                      <option value={0}>{t({ message: 'None', context: 'relay function' })}</option>
-                      <option value={1}>
-                        {t({ message: 'Grind', context: 'relay function' })}
-                      </option>
-                      <option value={2} disabled className='text-gray-400'>
-                        {t`Steam Boiler (Coming Soon)`}
-                      </option>
-                    </select>
-                  </SettingsFormField>
-                )}
-              </div>
-            </fieldset>
-          </details>
-        </div>
+        )}
+      </Field>
+      <Field label={t`Brewing smoothing`} help={t`Filter alpha, 0.05 to 1`}>
+        {(id, helpId) => (
+          <Input
+            id={id}
+            name='hardwareScaleActiveAlpha'
+            aria-describedby={helpId}
+            type='number'
+            inputMode='decimal'
+            width={140}
+            min='0.05'
+            max='1'
+            step='0.01'
+            value={form.hardwareScaleActiveAlpha ?? ''}
+            onInput={e => set('hardwareScaleActiveAlpha', e.currentTarget.value)}
+          />
+        )}
+      </Field>
+      <Note className='mx-auto pb-2 text-center'>
+        <Trans>
+          A larger alpha reacts faster with less smoothing, a smaller one is smoother but slower.
+          The same alpha acts faster at 80 SPS because it is applied more often. Changing the sample
+          rate resets both to 0.80 at 10 SPS or 0.40 at 80 SPS.
+        </Trans>
+      </Note>
+      <Field
+        label={t`Weight now`}
+        help={t`Tare the scale, then place a known weight and calibrate each load cell.`}
+      >
+        <TextLink onClick={tareScale}>{t`Tare`}</TextLink>
+        <Numeral
+          value={Number.isFinite(s.currentWeight) ? s.currentWeight : 0}
+          decimals={1}
+          unit='g'
+          className='text-figure text-cream'
+        />
+      </Field>
+      <Field label={t`Calibration object`} help={t`Its actual weight`}>
+        {(id, helpId) => (
+          <Input
+            id={id}
+            aria-describedby={helpId}
+            type='number'
+            inputMode='decimal'
+            unit='g'
+            width={140}
+            placeholder='100.0'
+            min='0.1'
+            step='0.1'
+            value={calibrationWeight}
+            onInput={e => setCalibrationWeight(e.currentTarget.value)}
+          />
+        )}
+      </Field>
+      <Links className='pb-2'>
+        <TextLink
+          disabled={!s.hardwareScaleCell1Valid || !calibrationWeight}
+          onClick={() => calibrateLoadCell(1)}
+        >
+          {t`Calibrate load cell 1`}
+        </TextLink>
+        <TextLink
+          disabled={!s.hardwareScaleCell2Valid || !calibrationWeight}
+          onClick={() => calibrateLoadCell(2)}
+        >
+          {t`Calibrate load cell 2`}
+        </TextLink>
+      </Links>
+      {calibrationError && (
+        <InlineNotice tone='error' className='py-2'>
+          {calibrationError}
+        </InlineNotice>
+      )}
+      {cell(1)}
+      {cell(2)}
+    </Section>
+  );
+}
+
+export function MachineTab({ form, set, setFields, commit, profiles = [] }) {
+  const { t } = useLingui();
+  const caps = machine.value.capabilities;
+  const locked = !!form.machineProfileSelection;
+  const pressure = pressureAvailable.value;
+
+  const tankErrors = validateTankCalibration(form.emptyTankDistance, form.fullTankDistance);
+  const tankErrorMessages = {
+    invalid: t`Enter a whole number of millimetres, 0 or more.`,
+    order: t`Must be larger than the distance to the fill line.`,
+  };
+  const extBrightness = Number(form.sunriseExtBrightness ?? 0);
+
+  return (
+    <div className='desk:gap-12 flex flex-col gap-10'>
+      <Section title={t`Machine configuration`}>
+        <MachineProfileControl formData={form} setFields={setFields} />
       </Section>
 
-      {machine.value.capabilities.dualBoiler && (
-        <Section title={t`Dual Boiler Hardware`}>
-          <MachineProfileFields
-            formData={formData}
-            hardwareOnly
-            setFields={values =>
-              Object.entries(values).forEach(([key, value]) => setField(key, value))
-            }
-          />
-          <fieldset
-            disabled={!!formData.machineProfileSelection}
-            className='border-base-content/10 mt-6 border-t pt-4'
-          >
-            <HeaterCoordinationSection formData={formData} onChange={onChange} />
-          </fieldset>
-        </Section>
-      )}
-      <PhysicalButtonsSection formData={formData} onChange={onChange} profiles={profiles} />
-      {hardwareScaleAvailable.value && (
-        <Section title={t`Scales`}>
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-            <SettingsFormField
-              label={t`Preferred Scale Source`}
-              htmlFor='preferredScaleSource'
-              helpText={t`Choose which source to prefer when both hardware and Bluetooth scales are available.`}
-              noMargin
-            >
-              <select
-                id='preferredScaleSource'
-                name='preferredScaleSource'
-                className='select select-bordered w-full'
-                value={formData.preferredScaleSource || 'auto'}
-                onChange={onChange('preferredScaleSource')}
-              >
-                <option value='auto'>{t`Auto (Bluetooth when connected)`}</option>
-                <option value='hardware'>{t`Prefer Hardware Scale (Built-in)`}</option>
-                <option value='bluetooth'>{t`Prefer Bluetooth Scale`}</option>
-              </select>
-            </SettingsFormField>
-          </div>
-
-          <div className='border-base-content/5 mt-6 space-y-4 border-t pt-6'>
-            <div>
-              <h3 className='font-medium'>
-                <Trans>Hardware Scale</Trans>
-              </h3>
-              <p className='text-base-content/60 mt-1 text-sm'>
-                <Trans>
-                  Configure acquisition and filtering, then tare and calibrate each load cell.
-                </Trans>
-              </p>
-            </div>
-
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-              <SettingsFormField
-                label={t`HX711 Sample Rate`}
-                htmlFor='hardwareScaleSampleRateSps'
-                helpText={t`Must match the physical RATE-jumper configuration on the HX711 board. This setting does not switch the RATE pin.`}
-                noMargin
-              >
-                <select
-                  id='hardwareScaleSampleRateSps'
-                  name='hardwareScaleSampleRateSps'
-                  className='select select-bordered w-full'
-                  value={formData.hardwareScaleSampleRateSps || 10}
-                  onChange={changeHardwareScaleSampleRate}
-                >
-                  <option value='10'>10 SPS</option>
-                  <option value='80'>80 SPS</option>
-                </select>
-              </SettingsFormField>
-              <SettingsFormField
-                label={t`Idle Filter Alpha`}
-                htmlFor='hardwareScaleIdleAlpha'
-                helpText={t`Larger alpha responds faster with less smoothing; smaller alpha is smoother but slower.`}
-                noMargin
-              >
-                <input
-                  id='hardwareScaleIdleAlpha'
-                  name='hardwareScaleIdleAlpha'
-                  type='number'
-                  className='input input-bordered w-full'
-                  min='0.05'
-                  max='1'
-                  step='0.01'
-                  value={formData.hardwareScaleIdleAlpha}
-                  onChange={onChange('hardwareScaleIdleAlpha')}
-                />
-              </SettingsFormField>
-              <SettingsFormField
-                label={t`Brewing Filter Alpha`}
-                htmlFor='hardwareScaleActiveAlpha'
-                helpText={t`Larger alpha responds faster with less smoothing; smaller alpha is smoother but slower.`}
-                noMargin
-              >
-                <input
-                  id='hardwareScaleActiveAlpha'
-                  name='hardwareScaleActiveAlpha'
-                  type='number'
-                  className='input input-bordered w-full'
-                  min='0.05'
-                  max='1'
-                  step='0.01'
-                  value={formData.hardwareScaleActiveAlpha}
-                  onChange={onChange('hardwareScaleActiveAlpha')}
-                />
-              </SettingsFormField>
-            </div>
-
-            <p className='text-base-content/60 text-xs'>
-              <Trans>
-                A given alpha behaves faster in time at 80 SPS because it is applied more often.
-                Tune the two alpha values independently for your installed sample rate. Changing
-                sample rate resets both values to 0.80 at 10 SPS or 0.40 at 80 SPS as sensible
-                starting points.
-              </Trans>
-            </p>
-
-            <div>
-              <h4 className='font-medium'>
-                <Trans>Calibration</Trans>
-              </h4>
-              <p className='text-base-content/60 mt-1 text-sm'>
-                <Trans>
-                  Tare the scale, then place a known weight and calibrate each load cell.
-                </Trans>
-              </p>
-            </div>
-
-            <div className='bg-base-200 flex items-center justify-between rounded-lg p-3'>
-              <div className='flex items-center gap-2'>
-                <FontAwesomeIcon icon={faWeightScale} className='text-primary' />
-                <span className='text-2xl font-bold'>
-                  {status.value?.currentWeight?.toFixed(1) || '0.0'}g
-                </span>
-              </div>
-              <button type='button' className='btn btn-outline btn-sm' onClick={tareScale}>
-                <Trans>Tare</Trans>
-              </button>
-            </div>
-
-            <SettingsFormField
-              label={t`Actual Weight of Calibration Object`}
-              htmlFor='calibrationWeight'
-              noMargin
-            >
-              <label className='input input-bordered w-full'>
-                <input
-                  id='calibrationWeight'
-                  type='number'
-                  className='grow'
-                  placeholder='100.0'
-                  min='0.1'
-                  step='0.1'
-                  value={calibrationWeight}
-                  onChange={event => setCalibrationWeight(event.currentTarget.value)}
-                />
-                <span>g</span>
-              </label>
-            </SettingsFormField>
-
-            <div className='grid grid-cols-1 gap-3 sm:grid-cols-2'>
-              <button
-                type='button'
-                className='btn btn-primary btn-sm'
-                onClick={() => calibrateLoadCell(1)}
-                disabled={!status.value?.hardwareScaleCell1Valid || !calibrationWeight}
-              >
-                <Trans>Calibrate Load Cell 1</Trans>
-              </button>
-              <button
-                type='button'
-                className='btn btn-primary btn-sm'
-                onClick={() => calibrateLoadCell(2)}
-                disabled={!status.value?.hardwareScaleCell2Valid || !calibrationWeight}
-              >
-                <Trans>Calibrate Load Cell 2</Trans>
-              </button>
-            </div>
-
-            <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-              <div>
-                <p className='text-base-content/60 mb-1 text-xs'>
-                  {t`Current:`}{' '}
-                  {status.value?.hardwareScaleCell1Valid
-                    ? `${status.value.hardwareScaleCell1Weight.toFixed(1)} g`
-                    : t`Unavailable / uncalibrated`}
-                </p>
-                <SettingsFormField
-                  label={t`Load Cell 1 Scale Factor`}
-                  htmlFor='scaleFactor1'
-                  noMargin
-                >
-                  <input
-                    id='scaleFactor1'
-                    name='scaleFactor1'
-                    type='number'
-                    className='input input-bordered w-full'
-                    min='-50000'
-                    max='50000'
-                    step='0.01'
-                    value={formData.scaleFactor1}
-                    onChange={onChange('scaleFactor1')}
-                  />
-                </SettingsFormField>
-              </div>
-              <div>
-                <p className='text-base-content/60 mb-1 text-xs'>
-                  {t`Current:`}{' '}
-                  {status.value?.hardwareScaleCell2Valid
-                    ? `${status.value.hardwareScaleCell2Weight.toFixed(1)} g`
-                    : t`Unavailable / uncalibrated`}
-                </p>
-                <SettingsFormField
-                  label={t`Load Cell 2 Scale Factor`}
-                  htmlFor='scaleFactor2'
-                  noMargin
-                >
-                  <input
-                    id='scaleFactor2'
-                    name='scaleFactor2'
-                    type='number'
-                    className='input input-bordered w-full'
-                    min='-50000'
-                    max='50000'
-                    step='0.01'
-                    value={formData.scaleFactor2}
-                    onChange={onChange('scaleFactor2')}
-                  />
-                </SettingsFormField>
-              </div>
-            </div>
-          </div>
-        </Section>
-      )}
-
-      {/* Alba Settings */}
-      {ledControl.value && (
-        <Section title={t`Alba Settings`} className='h-full'>
-          {machine.value.capabilities.dualBoiler && (
-            <div className='mb-4 space-y-2'>
-              <label
-                htmlFor='albaRefillInterlock'
-                className='label cursor-pointer justify-start gap-3'
-              >
-                <input
-                  id='albaRefillInterlock'
-                  name='albaRefillInterlock'
-                  type='checkbox'
-                  className='toggle toggle-primary'
-                  checked={!!formData.albaRefillInterlock}
-                  disabled={!!formData.tankLevelEnabled}
-                  onChange={onChange('albaRefillInterlock')}
-                />
-                <span>
-                  <Trans>Use Alba reservoir level to interlock steam refill</Trans>
-                </span>
-              </label>
-              <p className='text-sm opacity-70'>
-                {formData.tankLevelEnabled ? (
-                  <Trans>The physical reservoir sensor takes priority.</Trans>
-                ) : (
-                  <Trans>
-                    Block steam boiler refill when Alba reports a low reservoir level or its reading
-                    is unavailable. Leave off if no reservoir distance sensor is installed.
-                  </Trans>
-                )}
-              </p>
-            </div>
+      <Section
+        title={t`Heating and pump`}
+        help={
+          locked ? t`Set by the machine configuration. Choose Custom above to edit them.` : null
+        }
+      >
+        <Field label={t`Steam temperature`} help={t`Default when steam starts`}>
+          {(id, helpId) => (
+            <Input
+              id={id}
+              name='targetSteamTemp'
+              aria-describedby={helpId}
+              disabled={isProfileFieldLocked(form, 'targetSteamTemp')}
+              type='number'
+              inputMode='numeric'
+              unit='°C'
+              placeholder='135'
+              value={form.targetSteamTemp ?? ''}
+              onInput={e => set('targetSteamTemp', e.currentTarget.value)}
+            />
           )}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-2'>
-            <TankDistanceField
-              id='emptyTankDistance'
-              label={t`Distance from sensor to bottom of the tank`}
-              value={formData.emptyTankDistance}
-              error={tankErrorMessages[tankErrors.empty]}
-              onChange={onChange('emptyTankDistance')}
-              onUseCurrent={() => setField('emptyTankDistance', tofDistance.value)}
-            />
-            <TankDistanceField
-              id='fullTankDistance'
-              label={t`Distance from sensor to the fill line`}
-              value={formData.fullTankDistance}
-              error={tankErrorMessages[tankErrors.full]}
-              onChange={onChange('fullTankDistance')}
-              onUseCurrent={() => setField('fullTankDistance', tofDistance.value)}
-            />
-          </div>
-          <div className='border-base-content/5 mt-6 grid grid-cols-1 gap-4 border-t pt-6 md:grid-cols-4'>
-            <SunriseColorField
-              id='sunriseIdle'
-              label={t`Idle Color`}
-              value={formData.sunriseIdle}
-              fallback='#00ffff'
-              onChange={onChange('sunriseIdle')}
-            />
-            <SunriseColorField
-              id='sunriseActive'
-              label={t`Brew Color`}
-              value={formData.sunriseActive}
-              fallback='#0000ff'
-              onChange={onChange('sunriseActive')}
-            />
-            <SunriseColorField
-              id='sunriseFinished'
-              label={t`Finished Color`}
-              value={formData.sunriseFinished}
-              fallback='#00ff00'
-              onChange={onChange('sunriseFinished')}
-            />
-            <SunriseColorField
-              id='sunriseError'
-              label={t`Error Color`}
-              value={formData.sunriseError}
-              fallback='#ff0000'
-              onChange={onChange('sunriseError')}
-            />
-          </div>
-          <SettingsFormField
-            label={t`External LED (${extLedPct}%)`}
-            htmlFor='sunriseExtBrightness'
-            className='mt-4'
-            noMargin
-          >
-            <input
-              id='sunriseExtBrightness'
-              name='sunriseExtBrightness'
-              type='range'
-              className='range w-full'
-              min={0}
-              max={255}
-              step={1}
-              value={formData.sunriseExtBrightness}
-              onChange={onChange('sunriseExtBrightness')}
-            />
-          </SettingsFormField>
-        </Section>
-      )}
+        </Field>
+        {!caps.dualBoiler && (
+          <Field label={t`Water temperature`} help={t`Default for hot water`}>
+            {(id, helpId) => (
+              <Input
+                id={id}
+                name='targetWaterTemp'
+                aria-describedby={helpId}
+                type='number'
+                inputMode='numeric'
+                unit='°C'
+                placeholder='80'
+                value={form.targetWaterTemp ?? ''}
+                onInput={e => set('targetWaterTemp', e.currentTarget.value)}
+              />
+            )}
+          </Field>
+        )}
+        <Locked locked={locked}>
+          <Field label={caps.dualBoiler ? t`Brew PID gains` : t`PID gains`} help={t`Kp, Ki, Kd`}>
+            {(id, helpId) => (
+              <Input
+                id={id}
+                name='pid'
+                aria-describedby={helpId}
+                type='text'
+                inputMode='decimal'
+                width={240}
+                placeholder='2.0, 0.1, 0.01'
+                value={form.pid ?? ''}
+                onInput={e => set('pid', e.currentTarget.value)}
+              />
+            )}
+          </Field>
+          {caps.dualBoiler && (
+            <Field label={t`Steam PID gains`} help={t`Kp, Ki, Kd`}>
+              {(id, helpId) => (
+                <Input
+                  id={id}
+                  name='steamPid'
+                  aria-describedby={helpId}
+                  type='text'
+                  inputMode='decimal'
+                  width={240}
+                  value={form.steamPid ?? ''}
+                  onInput={e => set('steamPid', e.currentTarget.value)}
+                />
+              )}
+            </Field>
+          )}
+          <Field label={t`Thermal feedforward`} help={t`Kff. Set to 0 to turn it off.`}>
+            {(id, helpId) => (
+              <Input
+                id={id}
+                name='kf'
+                aria-describedby={helpId}
+                type='number'
+                inputMode='decimal'
+                step='0.001'
+                placeholder='0.600'
+                value={form.kf ?? ''}
+                onInput={e => set('kf', e.currentTarget.value)}
+              />
+            )}
+          </Field>
+          <Field label={t`Pump flow coefficients`} help={t`Flow at 1 bar and at 9 bar`}>
+            {(id, helpId) => (
+              <Input
+                id={id}
+                name='pumpModelCoeffs'
+                aria-describedby={helpId}
+                type='text'
+                inputMode='decimal'
+                width={240}
+                placeholder='10.205,5.521'
+                value={form.pumpModelCoeffs ?? ''}
+                onInput={e => set('pumpModelCoeffs', e.currentTarget.value)}
+              />
+            )}
+          </Field>
+          {!caps.dualBoiler && (
+            <Field
+              label={t`Steam pump assist`}
+              help={
+                pressure
+                  ? t`Millilitres per second pumped into the boiler while steaming`
+                  : t`Pump power while steaming`
+              }
+            >
+              {(id, helpId) => (
+                <DraftInput
+                  id={id}
+                  name='steamPumpPercentage'
+                  aria-describedby={helpId}
+                  type='number'
+                  inputMode='decimal'
+                  step='0.1'
+                  unit={pressure ? 'ml/s' : '%'}
+                  placeholder='0.0'
+                  value={String(form.steamPumpPercentage / (pressure ? 10 : 1))}
+                  onCommit={text =>
+                    set('steamPumpPercentage', (parseFloat(text) * (pressure ? 10 : 1)).toFixed(0))
+                  }
+                />
+              )}
+            </Field>
+          )}
+          {pressure && !caps.dualBoiler && (
+            <Field
+              label={t`Pump assist cutoff`}
+              help={t`The assist stops above this pressure, so the pump only runs while steam flows.`}
+            >
+              {(id, helpId) => (
+                <Input
+                  id={id}
+                  name='steamPumpCutoff'
+                  aria-describedby={helpId}
+                  type='number'
+                  step='any'
+                  inputMode='decimal'
+                  unit='bar'
+                  placeholder='0.0'
+                  value={form.steamPumpCutoff ?? ''}
+                  onInput={e => set('steamPumpCutoff', e.currentTarget.value)}
+                />
+              )}
+            </Field>
+          )}
+          {!caps.dualBoiler && (
+            <Field label={t`Alt relay (SSR2)`}>
+              {id => (
+                <Select
+                  id={id}
+                  name='altRelayFunction'
+                  width={240}
+                  value={form.altRelayFunction ?? 1}
+                  onChange={e => set('altRelayFunction', e.currentTarget.value)}
+                >
+                  <option value={0}>{t({ message: 'None', context: 'relay function' })}</option>
+                  <option value={1}>{t({ message: 'Grind', context: 'relay function' })}</option>
+                  <option value={2} disabled>
+                    {t`Steam boiler (coming later)`}
+                  </option>
+                </Select>
+              )}
+            </Field>
+          )}
+        </Locked>
+      </Section>
+
+      <Section
+        title={t`Sensors`}
+        help={
+          locked ? t`Set by the machine configuration. Choose Custom above to edit them.` : null
+        }
+      >
+        <Locked locked={locked}>
+          <Field label={t`Temperature offset`}>
+            {id => (
+              <Input
+                id={id}
+                name='temperatureOffset'
+                type='number'
+                step='any'
+                inputMode='decimal'
+                unit='°C'
+                placeholder='0'
+                value={form.temperatureOffset ?? ''}
+                onInput={e => set('temperatureOffset', e.currentTarget.value)}
+              />
+            )}
+          </Field>
+          {pressure && (
+            <Field label={t`Pressure sensor rating`} help={t`The bar rating of the sensor`}>
+              {(id, helpId) => (
+                <Input
+                  id={id}
+                  name='pressureScaling'
+                  aria-describedby={helpId}
+                  type='number'
+                  step='any'
+                  inputMode='decimal'
+                  unit='bar'
+                  placeholder='0.0'
+                  value={form.pressureScaling ?? ''}
+                  onInput={e => set('pressureScaling', e.currentTarget.value)}
+                />
+              )}
+            </Field>
+          )}
+          {pressure && (
+            <Field
+              label={t`Pressure offset`}
+              help={t`Cracking pressure of a group head mushroom valve, for example 4.0 on DeLonghi machines. Subtracted from readings and added to targets only while brewing. Leave at 0.0 for a 3-way solenoid.`}
+            >
+              {(id, helpId) => (
+                <Input
+                  id={id}
+                  name='pressureOffset'
+                  aria-describedby={helpId}
+                  type='number'
+                  step='any'
+                  inputMode='decimal'
+                  unit='bar'
+                  placeholder='0.0'
+                  value={form.pressureOffset ?? ''}
+                  onInput={e => set('pressureOffset', e.currentTarget.value)}
+                />
+              )}
+            </Field>
+          )}
+        </Locked>
+      </Section>
+
       {gearpumpAddon.value && (
-        <Section title={t`BLDC Pump Settings`}>
-          <div className='space-y-4'>
-            <p className='text-sm opacity-70'>
-              <Trans>
-                The BLDC pump addon was detected in your system. You can change the pump control
-                characteristics using the values below.
-              </Trans>
-            </p>
-
-            <div className='form-control'>
-              <label htmlFor='commutationGain' className='mb-2 block text-sm font-medium'>
-                <Trans>Commutation Gain</Trans>
-              </label>
-              <input
-                id='commutationGain'
-                name='commutationGain'
-                type='number'
-                className='input input-bordered w-full'
-                placeholder='0'
-                min='0'
-                max='100'
-                step='any'
-                value={formData.commutationGain?.toString()}
-                onChange={onChange('commutationGain')}
-              />
-            </div>
-
-            <div className='form-control'>
-              <label htmlFor='convergenceGain' className='mb-2 block text-sm font-medium'>
-                <Trans>Convergence Gain</Trans>
-              </label>
-              <input
-                id='convergenceGain'
-                name='convergenceGain'
-                type='number'
-                className='input input-bordered w-full'
-                placeholder='0'
-                min='0'
-                max='100'
-                step='any'
-                value={formData.convergenceGain?.toString()}
-                onChange={onChange('convergenceGain')}
-              />
-            </div>
-
-            <div className='form-control'>
-              <label htmlFor='integralGain' className='mb-2 block text-sm font-medium'>
-                <Trans>Integral Gain</Trans>
-              </label>
-              <input
-                id='integralGain'
-                name='integralGain'
-                type='number'
-                className='input input-bordered w-full'
-                placeholder='0'
-                min='0'
-                max='100'
-                step='any'
-                value={formData.integralGain?.toString()}
-                onChange={onChange('integralGain')}
-              />
-            </div>
-            <div className='form-control'>
-              <label htmlFor='maxPumpPower' className='mb-2 block text-sm font-medium'>
-                <Trans>Maximum Pump Power (0 - 1)</Trans>
-              </label>
-              <input
-                id='maxPumpPower'
+        <Section
+          title={t`Gear pump`}
+          help={t`The BLDC pump add-on is installed. These values change how the pump is driven.`}
+        >
+          {[
+            ['commutationGain', t`Commutation gain`],
+            ['convergenceGain', t`Convergence gain`],
+            ['integralGain', t`Integral gain`],
+          ].map(([name, label]) => (
+            <Field key={name} label={label}>
+              {id => (
+                <Input
+                  id={id}
+                  name={name}
+                  type='number'
+                  inputMode='decimal'
+                  min='0'
+                  max='100'
+                  step='any'
+                  placeholder='0'
+                  value={form[name]?.toString() ?? ''}
+                  onInput={e => set(name, e.currentTarget.value)}
+                />
+              )}
+            </Field>
+          ))}
+          <Field label={t`Maximum pump power`} help={t`0 to 1`}>
+            {(id, helpId) => (
+              <Input
+                id={id}
                 name='maxPumpPower'
+                aria-describedby={helpId}
                 type='number'
-                placeholder='0'
+                inputMode='decimal'
                 min='0'
                 max='1'
                 step='any'
-                className='input input-bordered w-full'
-                value={formData.maxPumpPower?.toString()}
-                onChange={onChange('maxPumpPower')}
+                placeholder='0'
+                value={form.maxPumpPower?.toString() ?? ''}
+                onInput={e => set('maxPumpPower', e.currentTarget.value)}
               />
-            </div>
-            <div className='form-control'>
-              <label htmlFor='pumpSlipCoeffs' className='mb-2 block text-sm font-medium'>
-                <Trans>Pump Slip Coefficients</Trans>
-              </label>
-              <input
-                id='pumpSlipCoeffs'
+            )}
+          </Field>
+          <Field
+            label={t`Pump slip coefficients`}
+            help={t`Pressure polynomial a, b, c, d for internal leakage of vane and gear pumps. Leave at 0,0,0,0 if not calibrated.`}
+          >
+            {(id, helpId) => (
+              <Input
+                id={id}
                 name='pumpSlipCoeffs'
+                aria-describedby={helpId}
                 type='text'
-                className='input input-bordered w-full'
+                inputMode='decimal'
+                width={240}
                 placeholder='0,0,0,0'
-                value={formData.pumpSlipCoeffs}
-                onChange={onChange('pumpSlipCoeffs')}
+                value={form.pumpSlipCoeffs ?? ''}
+                onInput={e => set('pumpSlipCoeffs', e.currentTarget.value)}
               />
-              <span className='mt-1 text-xs opacity-70'>
-                <Trans>
-                  Pressure polynomial (a,b,c,d) for vane-/gear-pump internal leakage. Leave at
-                  0,0,0,0 if uncalibrated.
-                </Trans>
-              </span>
-            </div>
-          </div>
+            )}
+          </Field>
         </Section>
       )}
-      <CleaningSection formData={formData} onChange={onChange} setField={setField} />
+
+      {caps.dualBoiler && (
+        <Section title={t`Dual boiler hardware`}>
+          <MachineProfileFields formData={form} setFields={setFields} hardwareOnly />
+          <Locked locked={locked}>
+            <HeaterCoordinationSection form={form} set={set} />
+          </Locked>
+        </Section>
+      )}
+
+      <PhysicalButtonsSection form={form} set={set} profiles={profiles} />
+
+      {hardwareScaleAvailable.value && (
+        <HardwareScaleSection form={form} set={set} setFields={setFields} />
+      )}
+
+      {ledControl.value && (
+        <Section title={t`Alba`}>
+          {caps.dualBoiler && (
+            <Field
+              label={t`Reservoir refill interlock`}
+              help={
+                form.tankLevelEnabled
+                  ? t`The physical reservoir sensor takes priority.`
+                  : t`Blocks steam boiler refills when Alba reports a low reservoir or no reading. Leave off without a reservoir distance sensor.`
+              }
+            >
+              {id => (
+                <Toggle
+                  id={id}
+                  checked={!!form.albaRefillInterlock}
+                  disabled={!!form.tankLevelEnabled}
+                  onChange={value => set('albaRefillInterlock', value)}
+                />
+              )}
+            </Field>
+          )}
+          <TankDistanceField
+            name='emptyTankDistance'
+            label={t`Sensor to tank bottom`}
+            value={form.emptyTankDistance}
+            error={tankErrorMessages[tankErrors.empty]}
+            set={set}
+          />
+          <TankDistanceField
+            name='fullTankDistance'
+            label={t`Sensor to fill line`}
+            value={form.fullTankDistance}
+            error={tankErrorMessages[tankErrors.full]}
+            set={set}
+          />
+          <ColorField
+            name='sunriseIdle'
+            label={t`Idle colour`}
+            value={form.sunriseIdle}
+            fallback='#00ffff'
+            set={set}
+          />
+          <ColorField
+            name='sunriseActive'
+            label={t`Brewing colour`}
+            value={form.sunriseActive}
+            fallback='#0000ff'
+            set={set}
+          />
+          <ColorField
+            name='sunriseFinished'
+            label={t`Finished colour`}
+            value={form.sunriseFinished}
+            fallback='#00ff00'
+            set={set}
+          />
+          <ColorField
+            name='sunriseError'
+            label={t`Error colour`}
+            value={form.sunriseError}
+            fallback='#ff0000'
+            set={set}
+          />
+          <Field label={t`External LED brightness`}>
+            {id => (
+              <Range
+                id={id}
+                name='sunriseExtBrightness'
+                min={0}
+                max={255}
+                value={extBrightness}
+                figure={Number(((extBrightness / 255) * 100).toFixed(0))}
+                unit='%'
+                onInput={value => set('sunriseExtBrightness', value)}
+              />
+            )}
+          </Field>
+        </Section>
+      )}
+
+      <CleaningSection form={form} set={set} commit={commit} />
     </div>
   );
 }

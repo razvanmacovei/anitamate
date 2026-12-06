@@ -71,8 +71,8 @@ function RatingControl({ rating, onChange }) {
           type='button'
           className={`rounded-sm px-0.5 text-lg leading-none transition-colors ${
             value <= Number(rating || 0)
-              ? 'text-yellow-400 hover:text-yellow-300'
-              : 'text-base-content/25 hover:text-yellow-300'
+              ? 'text-honey hover:text-honey'
+              : 'text-faint hover:text-honey'
           }`}
           onClick={() => onChange(value)}
           title={`${value}/5`}
@@ -123,20 +123,20 @@ export function ShotMainInfoCard({
     >
       <div className='flex min-w-0 items-start gap-2'>
         <div className='min-w-0 flex-1'>
-          <div className='text-base-content truncate text-sm font-semibold'>
+          <div className='text-cream truncate text-sm font-normal'>
             {shotLabel}
-            <span className='text-base-content/45 ml-1.5 text-xs font-normal'>
+            <span className='text-latte ml-1.5 text-[13px] font-normal'>
               · {getRelativeDayLabel(entry?.shot?.timestamp)}
             </span>
           </div>
-          <div className='text-base-content/60 truncate text-xs'>{profileLabel}</div>
+          <div className='text-latte truncate text-[13px]'>{profileLabel}</div>
         </div>
         <div className='flex shrink-0 items-center gap-2'>
           {loading ? (
-            <FontAwesomeIcon icon={faCircleNotch} spin className='text-base-content/35 text-xs' />
+            <FontAwesomeIcon icon={faCircleNotch} spin className='text-latte text-[13px]' />
           ) : null}
           {entry?.shot?.source === 'temp' ? (
-            <FontAwesomeIcon icon={faEye} className='text-base-content/45 text-xs' />
+            <FontAwesomeIcon icon={faEye} className='text-latte text-[13px]' />
           ) : (
             <SourceMarker source={entry?.shot?.source} variant='library' />
           )}
@@ -150,8 +150,8 @@ export function ShotMainInfoCard({
       </div>
 
       <div className='mt-3 flex items-center justify-between'>
-        <span className='text-base-content/45 text-xs italic'>{dateLabel}</span>
-        <span className='text-base-content/45 text-xs italic'>
+        <span className='text-latte text-[13px]'>{dateLabel}</span>
+        <span className='text-latte text-[13px]'>
           <span
             style={
               entry?.results?.completionTone === 'warning'

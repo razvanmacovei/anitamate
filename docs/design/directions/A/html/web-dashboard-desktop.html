@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AnitaMate</title><style>
+@font-face{font-family:Fr;src:url(file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/FrauncesSoft-Regular.ttf)}
+@font-face{font-family:Nu;font-weight:500;src:url(file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/Nunito-Medium.ttf)}
+@font-face{font-family:Nu;font-weight:600;src:url(file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/Nunito-SemiBold.ttf)}
+@font-face{font-family:Nu;font-weight:700;src:url(file:///Users/razvanmac/Repositories/Crema/crema/assets/fonts/Nunito-Bold.ttf)}
+:root{--linen:#F0E8DD;--ink:#2A201B;--roast:#5E4B40;--haze:#9A8A7E;--caramel:#B4794A;--rust:#8E3E1E;--sage:#6F7F62;
+  --ease-out:cubic-bezier(0.23,1,0.32,1)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--linen);color:var(--ink);font:500 16px/1.45 Nu,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;user-select:none;touch-action:manipulation;transition:transform 160ms var(--ease-out),color 200ms ease}
+button:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--caramel);outline-offset:4px;border-radius:10px}
+.fig{font-family:Fr;letter-spacing:-.01em;white-space:nowrap;font-weight:400}
+.fig i{display:inline-block;width:.56em;text-align:center;font-style:normal}
+.fig i.n{width:.28em}
+.fig u{text-decoration:none;font-family:Nu;font-weight:600;color:var(--haze);font-size:.36em;letter-spacing:0;margin-left:.12em;vertical-align:.18em}
+.fig.s u{font-size:.5em;vertical-align:.08em}
+.fig b{font-family:Nu;font-weight:700;color:var(--caramel);font-size:.55em;margin:0 .3em;vertical-align:.12em}
+.brand{display:flex;align-items:center;gap:10px;font-family:Fr;font-size:23px;color:var(--ink)}
+.brand img{width:30px;height:30px}
+.seg{display:flex;gap:26px}
+.seg button{position:relative;padding:8px 0 12px;font-weight:600;font-size:15.5px;color:var(--haze)}
+.seg button::after{content:"";position:absolute;left:50%;bottom:0;width:10px;height:7px;margin-left:-5px;border-radius:50%;background:var(--caramel);transform:scale(.4);opacity:0;transition:transform 220ms var(--ease-out),opacity 220ms var(--ease-out)}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg button[aria-pressed=true]::after{transform:scale(1);opacity:1}
+.led{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sage);box-shadow:0 0 0 4px rgba(111,127,98,.16);margin-right:9px;vertical-align:1px}
+.status{font-weight:600;font-size:14.5px;color:var(--roast);white-space:nowrap}
+.status small{font-weight:500;color:var(--haze);font-size:14px;margin-left:16px}
+h2{margin:0;font-family:Fr;font-weight:400;font-size:22px;letter-spacing:-.01em}
+.cap{font-size:13.5px;color:var(--haze)}
+.read .fig{display:block;line-height:1}
+.read .cap{display:block;margin-top:6px}
+.stats{display:flex;gap:40px;margin-top:18px}
+.stats dt{font-size:13px;color:var(--haze)}
+.stats dd{margin:2px 0 0;font-size:26px;line-height:1.1}
+.key{font-size:13px;color:var(--haze)}
+.key i{display:inline-block;width:14px;height:2px;border-radius:2px;vertical-align:middle;margin:0 6px 3px 14px}
+.shots{list-style:none;margin:8px 0 0;padding:0}
+.shot{display:grid;grid-template-columns:76px 1fr 84px;align-items:center;gap:14px;width:100%;padding:11px 0;text-align:left}
+.shot .fig{font-size:28px;line-height:1}
+.shot b{display:block;font-weight:600;font-size:15px;color:var(--ink)}
+.shot small{display:block;color:var(--haze);font-size:13px}
+.link{font-weight:600;font-size:15px;color:var(--roast);text-decoration:underline;text-decoration-color:rgba(94,75,64,.35);text-underline-offset:3px}
+
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:26px 56px 0}
+.top .status{justify-self:end}
+.main{display:grid;grid-template-columns:800px 1fr;gap:64px;padding:0 56px}
+.stage{position:relative;height:790px}
+.cup{position:absolute;left:132px;top:40px}
+.rl{position:absolute;left:0;top:282px;width:118px;text-align:right}
+.rr{position:absolute;left:688px;top:282px;width:118px}
+.read .fig{font-size:42px}
+.modes{position:absolute;left:0;right:0;top:616px;display:flex;justify-content:center}
+.side{padding-top:64px;width:462px}
+.hero{font-size:50px;line-height:1;margin-top:14px}
+.recipe{margin:12px 0 0;font-size:15.5px;color:var(--roast)}
+.recipe .fig{font-size:21px;color:var(--ink)}
+.recipe .fig u{font-size:.66em}
+.chart{margin-top:30px}
+.earlier{margin-top:38px}
+</style></head><body>
+<header class="top"><div class="brand"><img src="file:///Users/razvanmac/Repositories/Personal/anitamate/docs/assets/anitamate-logo.svg" alt="">AnitaMate</div><nav class="seg"><button aria-pressed="true">Brew</button><button aria-pressed="false">Profiles</button><button aria-pressed="false">History</button><button aria-pressed="false">Settings</button></nav>
+<div class="status"><span class="led"></span>Anita is ready<small>Precisa, 0.0 g</small></div></header>
+<main class="main">
+ <section class="stage">
+  <div class="read rl"><span class="fig s" style="color:var(--ink)"><i>9</i><i>2</i><i class="n">.</i><i>9</i><u>°</u></span><span class="cap">of 93°C</span></div>
+  <div class="cup"><svg width="540" height="540" viewBox="-96 -96 672 672" style="display:block;overflow:visible">
+<circle cx="240" cy="240" r="334" fill="#E8DED1"/>
+<circle cx="244" cy="248" r="241" fill="#E0D3C3"/>
+<circle cx="240" cy="240" r="240" fill="#FCF9F4"/>
+<circle cx="240" cy="240" r="205" fill="#F4ECE2" stroke="#E2D5C5" stroke-width="1.5"/>
+<path d="M96.66 410.83 A223 223 0 0 1 96.66 69.17" stroke="#E6DACC" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M96.66 410.83 A223 223 0 0 1 18.25 216.39" stroke="#B4794A" stroke-width="5" fill="none" stroke-linecap="round"/><line x1="28.23" y1="217.17" x2="8.34" y2="215.02" stroke="#2A201B" stroke-width="2" stroke-linecap="round"/>
+<path d="M383.34 410.83 A223 223 0 0 0 383.34 69.17" stroke="#E6DACC" stroke-width="2" fill="none" stroke-linecap="round"/><line x1="433.04" y1="149.98" x2="451.17" y2="141.53" stroke="#2A201B" stroke-width="2" stroke-linecap="round"/>
+<circle cx="240.00" cy="112.00" r="1.6" fill="#9A8A7E"/><circle cx="252.55" cy="112.62" r="1.6" fill="#9A8A7E"/><circle cx="264.97" cy="114.46" r="1.6" fill="#9A8A7E"/><circle cx="277.16" cy="117.51" r="1.6" fill="#9A8A7E"/><circle cx="288.98" cy="121.74" r="1.6" fill="#9A8A7E"/><circle cx="300.34" cy="127.11" r="1.6" fill="#9A8A7E"/><circle cx="311.11" cy="133.57" r="1.6" fill="#9A8A7E"/><circle cx="321.20" cy="141.05" r="1.6" fill="#9A8A7E"/><circle cx="330.51" cy="149.49" r="1.6" fill="#9A8A7E"/><circle cx="338.95" cy="158.80" r="1.6" fill="#9A8A7E"/><circle cx="346.43" cy="168.89" r="1.6" fill="#9A8A7E"/><circle cx="352.89" cy="179.66" r="1.6" fill="#9A8A7E"/><circle cx="358.26" cy="191.02" r="1.6" fill="#9A8A7E"/><circle cx="362.49" cy="202.84" r="1.6" fill="#9A8A7E"/><circle cx="365.54" cy="215.03" r="1.6" fill="#9A8A7E"/><circle cx="367.38" cy="227.45" r="1.6" fill="#9A8A7E"/><circle cx="368.00" cy="240.00" r="1.6" fill="#9A8A7E"/><circle cx="367.38" cy="252.55" r="1.6" fill="#9A8A7E"/><circle cx="365.54" cy="264.97" r="1.6" fill="#9A8A7E"/><circle cx="362.49" cy="277.16" r="1.6" fill="#9A8A7E"/><circle cx="358.26" cy="288.98" r="1.6" fill="#9A8A7E"/><circle cx="352.89" cy="300.34" r="1.6" fill="#9A8A7E"/><circle cx="346.43" cy="311.11" r="1.6" fill="#9A8A7E"/><circle cx="338.95" cy="321.20" r="1.6" fill="#9A8A7E"/><circle cx="330.51" cy="330.51" r="1.6" fill="#9A8A7E"/><circle cx="321.20" cy="338.95" r="1.6" fill="#9A8A7E"/><circle cx="311.11" cy="346.43" r="1.6" fill="#9A8A7E"/><circle cx="300.34" cy="352.89" r="1.6" fill="#9A8A7E"/><circle cx="288.98" cy="358.26" r="1.6" fill="#9A8A7E"/><circle cx="277.16" cy="362.49" r="1.6" fill="#9A8A7E"/><circle cx="264.97" cy="365.54" r="1.6" fill="#9A8A7E"/><circle cx="252.55" cy="367.38" r="1.6" fill="#9A8A7E"/><circle cx="240.00" cy="368.00" r="1.6" fill="#9A8A7E"/><circle cx="227.45" cy="367.38" r="1.6" fill="#9A8A7E"/><circle cx="215.03" cy="365.54" r="1.6" fill="#9A8A7E"/><circle cx="202.84" cy="362.49" r="1.6" fill="#9A8A7E"/><circle cx="191.02" cy="358.26" r="1.6" fill="#9A8A7E"/><circle cx="179.66" cy="352.89" r="1.6" fill="#9A8A7E"/><circle cx="168.89" cy="346.43" r="1.6" fill="#9A8A7E"/><circle cx="158.80" cy="338.95" r="1.6" fill="#9A8A7E"/><circle cx="149.49" cy="330.51" r="1.6" fill="#9A8A7E"/><circle cx="141.05" cy="321.20" r="1.6" fill="#9A8A7E"/><circle cx="133.57" cy="311.11" r="1.6" fill="#9A8A7E"/><circle cx="127.11" cy="300.34" r="1.6" fill="#9A8A7E"/><circle cx="121.74" cy="288.98" r="1.6" fill="#9A8A7E"/><circle cx="117.51" cy="277.16" r="1.6" fill="#9A8A7E"/><circle cx="114.46" cy="264.97" r="1.6" fill="#9A8A7E"/><circle cx="112.62" cy="252.55" r="1.6" fill="#9A8A7E"/><circle cx="112.00" cy="240.00" r="1.6" fill="#9A8A7E"/><circle cx="112.62" cy="227.45" r="1.6" fill="#9A8A7E"/><circle cx="114.46" cy="215.03" r="1.6" fill="#9A8A7E"/><circle cx="117.51" cy="202.84" r="1.6" fill="#9A8A7E"/><circle cx="121.74" cy="191.02" r="1.6" fill="#9A8A7E"/><circle cx="127.11" cy="179.66" r="1.6" fill="#9A8A7E"/><circle cx="133.57" cy="168.89" r="1.6" fill="#9A8A7E"/><circle cx="141.05" cy="158.80" r="1.6" fill="#9A8A7E"/><circle cx="149.49" cy="149.49" r="1.6" fill="#9A8A7E"/><circle cx="158.80" cy="141.05" r="1.6" fill="#9A8A7E"/><circle cx="168.89" cy="133.57" r="1.6" fill="#9A8A7E"/><circle cx="179.66" cy="127.11" r="1.6" fill="#9A8A7E"/><circle cx="191.02" cy="121.74" r="1.6" fill="#9A8A7E"/><circle cx="202.84" cy="117.51" r="1.6" fill="#9A8A7E"/><circle cx="215.03" cy="114.46" r="1.6" fill="#9A8A7E"/><circle cx="227.45" cy="112.62" r="1.6" fill="#9A8A7E"/>
+<text x="240" y="96" text-anchor="middle" font-family="Nu" font-weight="600" font-size="30" fill="#5E4B40">Classic</text>
+<text x="240" y="272" text-anchor="middle" font-family="Fr" font-size="104" fill="#2A201B" letter-spacing="-1">36<tspan font-family="Nu" font-weight="600" font-size="38" fill="#9A8A7E" dx="4">g</tspan></text>
+<text x="240" y="330" text-anchor="middle" font-family="Fr" font-size="36" fill="#5E4B40">93<tspan font-family="Nu" font-weight="600" font-size="18" fill="#9A8A7E" dx="2">°C</tspan><tspan dx="26">30</tspan><tspan font-family="Nu" font-weight="600" font-size="18" fill="#9A8A7E" dx="2">s</tspan></text>
+<circle cx="240" cy="406" r="32" fill="none" stroke="#8E3E1E" stroke-width="2"/>
+<path d="M233 395 L250 406 L233 417 Z" fill="none" stroke="#8E3E1E" stroke-width="2.2" stroke-linejoin="round"/>
+</svg></div>
+  <div class="read rr"><span class="fig" style="color:var(--ink)"><i>0</i><i class="n">.</i><i>0</i><u>bar</u></span><span class="cap">of 9 bar</span></div>
+  <div class="modes"><nav class="seg"><button aria-pressed="true">Brew</button><button aria-pressed="false">Steam</button><button aria-pressed="false">Water</button><button aria-pressed="false">Flush</button></nav></div>
+ </section>
+ <section class="side">
+  <div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Last shot</h2><span class="cap">Today, 7:31</span></div>
+  <div class="fig hero"><i>2</i><i>8</i><u>s</u><b>·</b><i>3</i><i>6</i><i class="n">.</i><i>4</i><u>g</u></div>
+  <p class="recipe">Classic, from <span class="fig s"><i>1</i><i>8</i><i class="n">.</i><i>0</i><u>g</u></span> of coffee, peaking at <span class="fig s"><i>9</i><i class="n">.</i><i>1</i><u>bar</u></span></p>
+  <div class="chart"><svg width="462" height="170" viewBox="0 0 462 170" style="display:block;overflow:visible"><line x1="30" x2="454" y1="148.0" y2="148.0" stroke="#5E4B40" stroke-opacity="0.35" stroke-width="1"/><text x="22" y="152.0" text-anchor="end" font-family="Nu" font-weight="500" font-size="11" fill="#9A8A7E">0</text><line x1="30" x2="454" y1="113.5" y2="113.5" stroke="#5E4B40" stroke-opacity="0.12" stroke-width="0.7"/><text x="22" y="117.5" text-anchor="end" font-family="Nu" font-weight="500" font-size="11" fill="#9A8A7E">3</text><line x1="30" x2="454" y1="79.0" y2="79.0" stroke="#5E4B40" stroke-opacity="0.12" stroke-width="0.7"/><text x="22" y="83.0" text-anchor="end" font-family="Nu" font-weight="500" font-size="11" fill="#9A8A7E">6</text><line x1="30" x2="454" y1="44.5" y2="44.5" stroke="#5E4B40" stroke-opacity="0.12" stroke-width="0.7"/><text x="22" y="48.5" text-anchor="end" font-family="Nu" font-weight="500" font-size="11" fill="#9A8A7E">9</text><line x1="30" x2="454" y1="10.0" y2="10.0" stroke="#5E4B40" stroke-opacity="0.12" stroke-width="0.7"/><text x="22" y="14.0" text-anchor="end" font-family="Nu" font-weight="500" font-size="11" fill="#9A8A7E">12</text><circle cx="30.0" cy="161" r="1.3" fill="#9A8A7E"/><circle cx="171.3" cy="161" r="1.3" fill="#9A8A7E"/><text x="167.3" text-anchor="end" y="165" font-family="Nu" font-weight="500" font-size="11" fill="#9A8A7E">10 s</text><circle cx="312.7" cy="161" r="1.3" fill="#9A8A7E"/><text x="308.7" text-anchor="end" y="165" font-family="Nu" font-weight="500" font-size="11" fill="#9A8A7E">20 s</text><circle cx="454.0" cy="161" r="1.3" fill="#9A8A7E"/><text x="450.0" text-anchor="end" y="165" font-family="Nu" font-weight="500" font-size="11" fill="#9A8A7E">30 s</text><polyline points="30.0,148.0 44.1,118.1 114.8,113.5 143.1,61.8 171.3,43.4 312.7,44.5 383.3,58.3 425.7,74.4" fill="none" stroke="#8E3E1E" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><polyline points="30.0,148.0 114.8,148.0 143.1,145.7 171.3,138.8 227.9,120.4 284.4,100.9 340.9,79.6 397.5,57.2 425.7,43.4" fill="none" stroke="#2A201B" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="425.7" cy="43.4" r="4" fill="#FCF9F4" stroke="#2A201B" stroke-width="2"/></svg></div>
+  <div class="key" style="margin-top:6px"><i style="background:var(--rust);margin-left:30px"></i>Pressure, bar<i style="background:var(--ink)"></i>Weight</div>
+  <div class="earlier"><div style="display:flex;justify-content:space-between;align-items:baseline"><h2>Earlier</h2><button class="link">All shots</button></div><ul class="shots"><li><button class="shot"><span class="fig s"><i>2</i><i>7</i><u>s</u></span><span><b>Classic</b><small>Yesterday, 18:04</small></span><svg width="84" height="34" viewBox="0 0 84 34"><polyline points="1.0,32.0 16.4,23.0 24.1,5.0 52.2,5.0 70.2,12.5" fill="none" stroke="#2A201B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button></li><li><button class="shot"><span class="fig s"><i>3</i><i>1</i><u>s</u></span><span><b>Blooming 1:2.5</b><small>Yesterday, 7:12</small></span><svg width="84" height="34" viewBox="0 0 84 34"><polyline points="1.0,32.0 11.2,23.0 31.8,23.0 39.4,6.5 80.4,14.0" fill="none" stroke="#2A201B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button></li><li><button class="shot"><span class="fig s"><i>2</i><i>4</i><u>s</u></span><span><b>Turbo shot</b><small>Tuesday, 7:40</small></span><svg width="84" height="34" viewBox="0 0 84 34"><polyline points="1.0,32.0 8.7,14.0 62.5,14.0" fill="none" stroke="#2A201B" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg></button></li></ul></div>
+ </section>
+</main></body></html>

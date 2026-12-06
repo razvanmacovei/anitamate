@@ -20,11 +20,11 @@ const tasteOptions = [
 ];
 
 const fieldLabelClass =
-  'text-base-content/55 mb-0.5 flex items-center gap-1.5 text-xs leading-tight font-medium';
+  'text-latte mb-0.5 flex items-center gap-1.5 text-[13px] leading-tight font-normal';
 const inputClass =
-  'border-base-content/10 bg-base-100/80 text-base-content input input-xs min-h-8 w-full rounded-md text-xs lg:min-h-7 xl:min-h-8';
+  'border-transparent bg-glass-soft text-cream input input-xs min-h-9 w-full rounded-xl text-[14px] lg:min-h-8 xl:min-h-9';
 const textareaClass =
-  'border-base-content/10 bg-base-100/80 text-base-content textarea textarea-bordered textarea-xs min-h-[5rem] w-full rounded-md !text-xs leading-relaxed lg:min-h-[4rem] xl:min-h-[5rem]';
+  'border-transparent bg-glass-soft text-cream textarea textarea-xs min-h-[5rem] w-full rounded-xl !text-[14px] leading-relaxed lg:min-h-[4rem] xl:min-h-[5rem]';
 const EMPTY_DOSE_DEFAULTS = {
   doseIn: 18,
   doseOut: 36,
@@ -146,7 +146,7 @@ export function ShotDetailsCard({ entry, isCompare }) {
               type='text'
               readOnly
               aria-label={t`Ratio`}
-              className={`${inputClass} bg-base-200/50 text-base-content/70 cursor-default`}
+              className={`${inputClass} bg-glass-soft text-latte cursor-default`}
               value={notes.ratio ? `1:${notes.ratio}` : '—'}
             />
           </DetailField>
@@ -171,15 +171,15 @@ export function ShotDetailsCard({ entry, isCompare }) {
             />
           </DetailField>
           <DetailField icon={faYinYang} label={t`Balance / Taste`} className='col-span-2'>
-            <div className='bg-base-200/70 flex w-full min-w-0 rounded-full p-0.5'>
+            <div className='bg-glass-soft flex w-full min-w-0 rounded-full p-0.5'>
               {tasteOptions.map(option => (
                 <button
                   key={option.value}
                   type='button'
-                  className={`flex min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full px-2 py-1 text-xs transition-all duration-200 ${
+                  className={`flex min-w-0 flex-1 cursor-pointer items-center justify-center rounded-full px-2 py-1 text-[13px] transition-all duration-200 ${
                     notes.balanceTaste === option.value
-                      ? 'text-base-content bg-[var(--shot-details-taste-selected-bg)] font-medium'
-                      : 'text-base-content/60 hover:text-base-content'
+                      ? 'text-cream bg-[var(--shot-details-taste-selected-bg)] font-normal'
+                      : 'text-latte hover:text-cream'
                   }`}
                   style={getSelectedTasteButtonStyle(option.value)}
                   onClick={() => updateAndSave('balanceTaste', option.value)}
@@ -194,9 +194,7 @@ export function ShotDetailsCard({ entry, isCompare }) {
           icon={faPenToSquare}
           label={t`Notes`}
           className='flex min-h-0 flex-1 flex-col'
-          action={
-            <span className='text-base-content/45 text-xs'>{(notes.notes || '').length}/200</span>
-          }
+          action={<span className='text-latte text-[13px]'>{(notes.notes || '').length}/200</span>}
         >
           <textarea
             className={`${textareaClass} flex-1`}

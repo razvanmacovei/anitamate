@@ -1,12 +1,11 @@
 import { useState } from 'preact/hooks';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { plural } from '@lingui/core/macro';
-import PageLayout from '../components/PageLayout.jsx';
-import PageHeader from '../components/PageHeader.jsx';
-import Section from '../components/Card.jsx';
-import { SettingsFormField, ToggleField } from '../components/SettingsFormField.jsx';
 import { LanguageSelect } from '../components/LanguageSelect.jsx';
-import { getStoredTheme, handleThemeChange } from '../utils/themeManager.js';
+import { TextLink } from '../ui/Controls.jsx';
+import { Field, Select, Toggle } from '../ui/Field.jsx';
+import { PageTitle } from '../ui/PageTitle.jsx';
+import { Caption, Section, SectionStack } from '../ui/settings/parts.jsx';
 import {
   NOTIFICATION_EVENTS,
   appSettings,
@@ -19,10 +18,10 @@ import { Notice } from './Notice.jsx';
 import { nativePlatform } from './platform.js';
 import { bundleVersion, checkForUpdate, pendingUpdate } from './updates.js';
 
-// App-only settings stored on the phone; machine settings stay under Device Settings.
+// App-only settings stored on the phone; machine settings stay under Device Settings. Drawn like
+// Settings (plan 7.7): one centred column, Fraunces section names, Field rows, no cards.
 export function AppSettings() {
   const { t } = useLingui();
-  const [theme, setTheme] = useState(getStoredTheme);
   const machineCount = machines.value.length;
   const pending = pendingUpdate.value;
   const name = activeMachine.value?.name;
@@ -40,44 +39,25 @@ export function AppSettings() {
   };
 
   return (
-    <PageLayout variant='narrow'>
-      <PageHeader title={t`App Settings`} />
-
-      <Section title={t`Appearance`}>
-        <SettingsFormField label={t`Theme`} htmlFor='app-theme' noMargin>
-          <select
-            id='app-theme'
-            className='select select-bordered w-full'
-            value={theme}
-            onChange={e => {
-              setTheme(e.target.value);
-              handleThemeChange(e);
-            }}
-          >
-            <option value='system'>{t({ message: 'System', context: 'theme' })}</option>
-            <option value='light'>{t({ message: 'Light', context: 'theme' })}</option>
-            <option value='dark'>{t({ message: 'Dark', context: 'theme' })}</option>
-            <option value='coffee'>Coffee</option>
-            <option value='nord'>Nord</option>
-          </select>
-        </SettingsFormField>
-        <div className='mt-4'>
+    <div className='st-body min-w-0'>
+      <PageTitle title={t`App Settings`} />
+      <SectionStack>
+        <Section title={t`Appearance`}>
           <LanguageSelect />
-        </div>
-      </Section>
+        </Section>
 
-      <Section title={t`Notifications`}>
-        <div className='flex flex-col gap-2'>
-          <ToggleField
+        <Section title={t`Notifications`}>
+          <Field
             label={t`Enable notifications`}
-            htmlFor='notifications-enabled'
-            checked={notifications.enabled}
-            onChange={toggleNotifications}
-            helpText={plural(machineCount, {
+            help={plural(machineCount, {
               one: 'Watches # saved machine.',
               other: 'Watches all # saved machines.',
             })}
-          />
+          >
+            {id => (
+              <Toggle id={id} checked={notifications.enabled} onChange={toggleNotifications} />
+            )}
+          </Field>
           <Notice>
             {nativePlatform() === 'ios'
               ? t`iOS only lets AnitaMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone.`
@@ -90,76 +70,78 @@ export function AppSettings() {
               </Trans>
             </Notice>
           )}
-          <div className={`flex flex-col gap-2 ${notifications.enabled ? '' : 'opacity-50'}`}>
+          <div className={notifications.enabled ? '' : 'opacity-50'}>
             {NOTIFICATION_EVENTS.map(event => (
-              <ToggleField
-                key={event.key}
-                label={event.label}
-                htmlFor={`notify-${event.key}`}
-                checked={notifications[event.key]}
-                onChange={() =>
-                  updateNotificationSettings({ [event.key]: !notifications[event.key] })
-                }
-                helpText={event.help}
-              />
+              <Field key={event.key} label={event.label} help={event.help}>
+                {id => (
+                  <Toggle
+                    id={id}
+                    checked={!!notifications[event.key]}
+                    onChange={() =>
+                      updateNotificationSettings({ [event.key]: !notifications[event.key] })
+                    }
+                  />
+                )}
+              </Field>
             ))}
           </div>
-        </div>
-      </Section>
+        </Section>
 
-      <Section title={t`Updates`}>
-        <SettingsFormField
-          label={t`Update channel`}
-          htmlFor='app-update-channel'
-          helpText={t`Nightly gets new features first, built from the same code as the nightly firmware.`}
-          noMargin
-        >
-          <select
-            id='app-update-channel'
-            className='select select-bordered w-full'
-            value={appSettings.value.updateChannel}
-            onChange={async e => {
-              await setUpdateChannel(e.target.value);
-              checkForUpdate();
-            }}
+        <Section title={t`Updates`}>
+          <Field
+            label={t`Update channel`}
+            help={t`Nightly gets new features first, built from the same code as the nightly firmware.`}
           >
-            <option value='stable'>{t({ message: 'Stable', context: 'update channel' })}</option>
-            <option value='nightly'>{t({ message: 'Nightly', context: 'update channel' })}</option>
-          </select>
-        </SettingsFormField>
-        <p className='text-base-content/60 mt-3 text-xs'>
-          <Trans>Version {bundleVersion}</Trans>
-          {pending && (
-            <>
-              {' · '}
-              <Trans>{pending} installs the next time you leave the app</Trans>
-            </>
-          )}
-        </p>
-      </Section>
-
-      <Section title={t`Machines`}>
-        <div className='flex flex-wrap items-center justify-between gap-3'>
-          <span className='text-sm'>
-            <Trans>
-              Connected to <span className='font-medium'>{name}</span>
-            </Trans>
-            {machineCount > 1 && (
+            {(id, helpId) => (
+              <Select
+                id={id}
+                aria-describedby={helpId}
+                width={200}
+                value={appSettings.value.updateChannel}
+                onChange={async e => {
+                  await setUpdateChannel(e.currentTarget.value);
+                  checkForUpdate();
+                }}
+              >
+                <option value='stable'>
+                  {t({ message: 'Stable', context: 'update channel' })}
+                </option>
+                <option value='nightly'>
+                  {t({ message: 'Nightly', context: 'update channel' })}
+                </option>
+              </Select>
+            )}
+          </Field>
+          <Caption className='pt-2 text-center'>
+            <Trans>Version {bundleVersion}</Trans>
+            {pending && (
               <>
-                {' · '}
-                <Trans>{machineCount} saved</Trans>
+                {', '}
+                <Trans>{pending} installs the next time you leave the app</Trans>
               </>
             )}
-          </span>
-          <button
-            type='button'
-            className='btn btn-sm'
-            onClick={() => (showMachineSetup.value = true)}
-          >
-            <Trans>Manage machines</Trans>
-          </button>
-        </div>
-      </Section>
-    </PageLayout>
+          </Caption>
+        </Section>
+
+        <Section title={t`Machines`}>
+          <div className='flex flex-col items-center gap-3 text-center'>
+            <span className='text-body text-cream'>
+              <Trans>
+                Connected to <span className=''>{name}</span>
+              </Trans>
+              {machineCount > 1 && (
+                <>
+                  {', '}
+                  <Trans>{machineCount} saved</Trans>
+                </>
+              )}
+            </span>
+            <TextLink onClick={() => (showMachineSetup.value = true)}>
+              <Trans>Manage machines</Trans>
+            </TextLink>
+          </div>
+        </Section>
+      </SectionStack>
+    </div>
   );
 }

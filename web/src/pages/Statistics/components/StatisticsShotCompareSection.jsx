@@ -15,7 +15,7 @@ export function StatisticsShotCompareSection({
 
   const content = (
     <>
-      <p className='text-base-content/60 px-2 text-xs'>
+      <p className='text-latte px-2 text-[13px]'>
         <Trans>Showing up to 100 latest shots. Refine with filters.</Trans>
       </p>
       <CompareShotCharts

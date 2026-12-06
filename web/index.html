@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="anitamate">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#84432A" />
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="Pragma" content="no-cache" />
     <meta http-equiv="Expires" content="0" />
@@ -12,28 +13,36 @@
 
     <!-- iOS PWA support (older Safari only reads the apple- prefixed tag) -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="AnitaMate" />
 
     <link rel="manifest" href="/app.webmanifest" />
     <link rel="shortcut icon" type="image/svg+xml" href="/gm.svg" />
     <link rel="apple-touch-icon" href="/gm.png" />
     <title>AnitaMate Web UI</title>
-    <script>
-      // Apply the saved theme synchronously before any module loads, so we
-      // never flash the default-light theme on a fresh page load.
-      (function () {
-        try {
-          var key = 'gaggimate-daisyui-theme';
-          var allowed = ['light', 'dark', 'coffee', 'nord'];
-          var saved = localStorage.getItem(key);
-          var theme = allowed.indexOf(saved) >= 0 ? saved : 'light';
-          document.documentElement.setAttribute('data-theme', theme);
-        } catch (e) {}
-      })();
-    </script>
+    <style>
+      html {
+        background: #84432a;
+        color: #f6e8d8;
+      }
+    </style>
+    <!-- Preload the two v3 faces: Fraunces Soft (numerals) and Nunito Regular (every word). -->
+    <link
+      rel="preload"
+      href="/src/assets/fonts/FrauncesSoft-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/src/assets/fonts/Nunito-Regular.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
   </head>
-  <body class="bg-base-100">
+  <body>
     <div id="app"></div>
     <script type="module" src="/src/index.jsx"></script>
   </body>

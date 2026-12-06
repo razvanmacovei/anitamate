@@ -1,31 +1,30 @@
-// Notice styled like the dashboard's process cards (ProfileCard) instead of a daisyUI alert.
-// Status colors are pastels in the light theme; titles mix them with the text color so they stay readable in both themes.
-const TONES = {
-  primary: { card: 'bg-primary/10 border-primary/30', title: 'text-primary' },
-  success: {
-    card: 'bg-success/15 border-success/60',
-    title: 'text-[color-mix(in_oklch,var(--color-success)_45%,var(--color-base-content))]',
-  },
-  warning: {
-    card: 'bg-warning/20 border-warning',
-    title: 'text-[color-mix(in_oklch,var(--color-warning)_35%,var(--color-base-content))]',
-  },
-  error: {
-    card: 'bg-error/15 border-error/60',
-    title: 'text-[color-mix(in_oklch,var(--color-error)_50%,var(--color-base-content))]',
-  },
+import { Glyph } from '../../ui/Glyph.jsx';
+
+// A notice as type on the ground (no tinted box): a cream headline with the panel's glyphs, a latte
+// sentence under it. error = coral alert, warning = honey alert, success = cream check. The block
+// is centred on the column; its lines stay beside the glyph.
+const GLYPH = {
+  error: { name: 'alert', className: 'text-coral' },
+  warning: { name: 'alert', className: 'text-honey' },
+  success: { name: 'check', className: 'text-cream' },
 };
 
 export function InfoNote({ title, tone = 'primary', children }) {
-  const style = TONES[tone] || TONES.primary;
+  const glyph = GLYPH[tone];
   return (
-    <div className={`card ${style.card} flex flex-col gap-1 rounded-xl border p-3`}>
-      {title && (
-        <div className={`${style.title} text-[0.65rem] font-semibold tracking-wider uppercase`}>
-          {title}
-        </div>
-      )}
-      {children && <div className='text-base-content text-sm'>{children}</div>}
+    <div
+      className='mx-auto flex w-fit max-w-full items-start gap-3 py-2'
+      role={tone === 'error' ? 'alert' : tone === 'primary' ? undefined : 'status'}
+    >
+      {glyph ? (
+        <Glyph name={glyph.name} size={18} className={`mt-[2px] flex-none ${glyph.className}`} />
+      ) : null}
+      <div className='min-w-0'>
+        {title && <p className='text-body text-cream m-0'>{title}</p>}
+        {children && (
+          <div className={`text-small text-latte ${title ? 'mt-1' : ''}`}>{children}</div>
+        )}
+      </div>
     </div>
   );
 }

@@ -26,15 +26,15 @@ import { t } from '@lingui/core/macro';
  * @param {(newCoeffs: string) => void} [opts.onApplied] - Called after a successful save.
  *
  * Returns:
- * - phase: PHASE — current state (use the exported PHASE enum to compare)
- * - logs: Array<{ key, msg, tone }> — append-only progress log
- * - results: { oneBar, nineBar, newCoeffs } | null — populated when phase is DONE
- * - saving: boolean — true while POST /api/settings is in flight
- * - saved: boolean — true after a successful save
- * - busy: boolean — convenience: phase === RUNNING || ANALYZING
- * - start: () => Promise<void> — kick off a calibration run
- * - apply: () => Promise<void> — write `results.newCoeffs` to the machine
- * - reset: () => void — return to IDLE and clear logs/results
+ * - phase: PHASE: current state (use the exported PHASE enum to compare)
+ * - logs: Array<{ key, msg, tone }>: append-only progress log
+ * - results: { oneBar, nineBar, newCoeffs } | null: populated when phase is DONE
+ * - saving: boolean: true while POST /api/settings is in flight
+ * - saved: boolean: true after a successful save
+ * - busy: boolean: convenience: phase === RUNNING || ANALYZING
+ * - start: () => Promise<void>: kick off a calibration run
+ * - apply: () => Promise<void>: write `results.newCoeffs` to the machine
+ * - reset: () => void: return to IDLE and clear logs/results
  */
 export function usePumpFlowCalibration({ currentCoeffs, onApplied }) {
   const apiService = useContext(ApiServiceContext);
@@ -164,7 +164,7 @@ export function usePumpFlowCalibration({ currentCoeffs, onApplied }) {
       });
       savedWakeRef.current = null;
     }
-    throw new Error(t`New shot did not appear in history — was it cancelled?`);
+    throw new Error(t`The new shot did not appear in history. Was it cancelled?`);
   }, []);
 
   const start = useCallback(async () => {
@@ -207,7 +207,7 @@ export function usePumpFlowCalibration({ currentCoeffs, onApplied }) {
       const before = await fetchShotIndex();
       const preIds = new Set(before.map(e => e.id));
 
-      pushLog(t`Starting shot — adjust the steam valve to reach 1 bar, then 9 bar.`, 'ok');
+      pushLog(t`Starting the shot. Adjust the steam valve to reach 1 bar, then 9 bar.`, 'ok');
       // Subscribe to evt:status BEFORE activating so a fast a:0→1→0 transition
       // (or a status arriving in the same tick) can't slip past the listener.
       const shotEnd = waitForShotEnd();
@@ -246,7 +246,7 @@ export function usePumpFlowCalibration({ currentCoeffs, onApplied }) {
     } finally {
       // Best-effort cleanup: put the user back on their previous profile and
       // remove the calibration profile from the machine. Failures here are
-      // surfaced as warnings — they don't undo a successful calibration.
+      // surfaced as warnings; they don't undo a successful calibration.
       try {
         pushLog(t`Restoring previous profile...`);
         let profileToRestore = restoreProfileRef.current;

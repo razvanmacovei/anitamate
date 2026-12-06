@@ -15,8 +15,8 @@ const STATISTICS_SEARCH_HELP_FLOATING_ATTR = 'data-statistics-toolbar-floating-p
 
 function StatisticsSearchHelpContent() {
   return (
-    <div className='space-y-2 text-xs leading-relaxed'>
-      <p className='font-semibold'>
+    <div className='space-y-2 text-[13px] leading-relaxed'>
+      <p className='font-normal'>
         <Trans>Statistics Search DSL</Trans>
       </p>
       <p className='opacity-80'>
@@ -24,8 +24,8 @@ function StatisticsSearchHelpContent() {
           Rules are separated with <code>;</code>. Visual filters and DSL are combined with AND.
         </Trans>
       </p>
-      <div className='bg-base-200/60 rounded-lg p-2'>
-        <p className='font-semibold'>
+      <div className='bg-glass-soft rounded-lg p-2'>
+        <p className='font-normal'>
           <Trans>Fields</Trans>
         </p>
         <p>
@@ -33,8 +33,8 @@ function StatisticsSearchHelpContent() {
           <code>date</code>, <code>pinned</code>
         </p>
       </div>
-      <div className='bg-base-200/60 rounded-lg p-2'>
-        <p className='font-semibold'>
+      <div className='bg-glass-soft rounded-lg p-2'>
+        <p className='font-normal'>
           <Trans>Examples</Trans>
         </p>
         <p>
@@ -53,8 +53,8 @@ function StatisticsSearchHelpContent() {
           <code>date:&gt;=01.02.2026; date:&lt;=07.02.2026 23:59;</code>
         </p>
       </div>
-      <div className='bg-base-200/60 rounded-lg p-2'>
-        <p className='font-semibold'>
+      <div className='bg-glass-soft rounded-lg p-2'>
+        <p className='font-normal'>
           <Trans>Date</Trans>
         </p>
         <p>
@@ -148,7 +148,7 @@ export function StatisticsSearchHelp() {
       <summary
         className={`${getAnalyzerIconButtonClasses({
           className:
-            'text-base-content/60 hover:text-base-content flex h-9 min-h-0 w-9 list-none items-center justify-center bg-transparent px-0',
+            'text-latte hover:text-cream flex h-9 min-h-0 w-9 list-none items-center justify-center bg-transparent px-0',
         })} [&::-webkit-details-marker]:hidden`}
         aria-label={t`Search help`}
         title={t`Search help`}

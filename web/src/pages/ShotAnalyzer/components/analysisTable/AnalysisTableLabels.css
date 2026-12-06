@@ -16,13 +16,15 @@ div.analysis-table-label {
 
 .analysis-table-label--neutral {
   margin-top: 0.15em;
-  background: color-mix(in srgb, var(--color-base-content) 8%, transparent);
-  border-color: color-mix(in srgb, var(--color-base-content) 12%, transparent);
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 0;
+  color: var(--am-latte);
 }
 
 .analysis-table-label--stop {
   margin-top: 0.15em;
-  color: var(--color-white, #fff);
+  color: var(--am-deep);
   background: var(--analysis-stop-label-color, var(--analyzer-stop-label));
 }
 
@@ -43,7 +45,7 @@ div.analysis-table-label {
   margin-top: 0.15em;
   background: transparent;
   border-style: dashed;
-  border-color: color-mix(in srgb, var(--color-base-content) 35%, transparent);
+  border-color: var(--am-line);
 }
 
 .analysis-table-label--completion {

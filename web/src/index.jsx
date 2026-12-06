@@ -1,5 +1,4 @@
 import './style.css';
-import { initializeTheme } from './utils/themeManager.js';
 import { I18nProvider } from '@lingui/react';
 import { activateLocale, i18n } from './i18n.js';
 import { isApp } from './app/platform.js';
@@ -15,14 +14,12 @@ if (import.meta.env.DEV) {
 }
 
 import { render } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect } from 'preact/hooks';
 import { LocationProvider, Router, Route, ErrorBoundary, useLocation } from 'preact-iso';
 import lazy from 'preact-iso/lazy';
 
 import ApiService, { ApiServiceContext } from './services/ApiService.js';
-import { Navigation } from './components/Navigation.jsx';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBars } from '@fortawesome/free-solid-svg-icons/faBars';
+import { AppShell } from './ui/shell/AppShell.jsx';
 
 // Each page lazy-loads as its own Vite chunk so the initial bundle stays small.
 // Chart.js, FontAwesome icon sets, and the analyzer/statistics views are too
@@ -42,26 +39,9 @@ const AppSettings = /* @__PURE__ */ lazy(() =>
   import('./app/AppSettings.jsx').then(m => m.AppSettings),
 );
 const SetupWizard = lazy(() => import('./pages/SetupWizard/index.jsx').then(m => m.SetupWizard));
-const DashboardSettings = lazy(() =>
-  import('./pages/DashboardSettings/index.jsx').then(m => m.DashboardSettings),
-);
 
 // Created in boot() so the app knows which machine to connect to first.
 let apiService;
-const DESKTOP_NAV_COLLAPSED_STORAGE_KEY = 'gaggimate.desktopNavCollapsed';
-
-function readInitialDesktopNavCollapsed() {
-  // The drawer is an overlay below md, so it always starts closed there; the stored state is desktop-only.
-  if (globalThis.window?.innerWidth < 768) return true;
-  const storage = globalThis.window?.localStorage;
-  if (!storage) return true;
-
-  try {
-    return storage.getItem(DESKTOP_NAV_COLLAPSED_STORAGE_KEY) !== 'false';
-  } catch {
-    return true;
-  }
-}
 
 const RedirectTo = to =>
   function Redirect() {
@@ -72,26 +52,12 @@ const RedirectTo = to =>
     return null;
   };
 
+// Dev-only gallery of the src/ui primitives, for building pages. Not in production bundles.
+const UiGallery = import.meta.env.DEV
+  ? lazy(() => import('./ui/Gallery.jsx').then(m => m.Gallery))
+  : null;
+
 export function App() {
-  const [navCollapsed, setNavCollapsed] = useState(readInitialDesktopNavCollapsed);
-
-  useEffect(() => {
-    const storage = globalThis.window?.localStorage;
-    if (!storage || globalThis.window.innerWidth < 768) return;
-
-    try {
-      storage.setItem(DESKTOP_NAV_COLLAPSED_STORAGE_KEY, String(navCollapsed));
-    } catch {
-      // Ignore storage write failures so the navigation still works in restricted browsers.
-    }
-  }, [navCollapsed]);
-
-  useEffect(() => {
-    const handleOpenNav = () => setNavCollapsed(false);
-    window.addEventListener('open-mobile-nav', handleOpenNav);
-    return () => window.removeEventListener('open-mobile-nav', handleOpenNav);
-  }, []);
-
   const machineKey = activeMachine.value?.id;
   useEffect(() => {
     checkSetup({ fresh: isApp });
@@ -106,70 +72,47 @@ export function App() {
     <LocationProvider>
       <ApiServiceContext.Provider value={apiService}>
         {isApp && showMachineSetup.value && <MachineSetup />}
-        <div className='bg-base-300 flex h-screen overflow-hidden pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]'>
-          <Navigation
-            collapsed={navCollapsed}
-            onToggleCollapsed={() => setNavCollapsed(collapsed => !collapsed)}
-          />
-          <div className='flex flex-1 flex-col overflow-x-hidden overflow-y-auto'>
-            <div className='flex min-h-0 w-full flex-1 flex-col p-4'>
-              <div className='grid min-h-0 flex-1 grid-cols-1'>
-                <div className='min-h-0'>
-                  <ErrorBoundary>
-                    {setupNeeded.value ? (
-                      <SetupWizard />
-                    ) : (
-                      <Router>
-                        <Route path='/' component={Home} />
-                        <Route path='/setup' component={SetupWizard} />
-                        <Route path='/dashboard-settings' component={DashboardSettings} />
-                        <Route path='/profiles' component={ProfileList} />
-                        <Route path='/profiles/:id' component={ProfileEdit} />
-                        <Route path='/settings/:tab?' component={Settings} />
-                        {isApp && <Route path='/app-settings' component={AppSettings} />}
-                        {/* Legacy routes now live in settings tabs */}
-                        <Route path='/ota' component={RedirectTo('/settings/system')} />
-                        <Route path='/scales' component={RedirectTo('/settings/bluetooth')} />
-                        <Route path='/pidtune' component={RedirectTo('/settings/calibration')} />
-                        <Route path='/history' component={ShotHistory} />
-                        <Route path='/analyzer' component={ShotAnalyzer} />
-                        <Route path='/statistics' component={StatisticsPage} />
-                        <Route
-                          path='/statistics/:sourceAlias/:profileName'
-                          component={StatisticsPage}
-                        />
-                        <Route path='/analyzer/:source/:id' component={ShotAnalyzer} />{' '}
-                        {/*deep-link route (sorce & ID)*/}
-                        <Route default component={NotFound} />
-                      </Router>
-                    )}
-                  </ErrorBoundary>
-                </div>
-              </div>
-            </div>
-          </div>
-          {navCollapsed && (
-            <div className='fab end-auto bottom-[max(1rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] md:hidden landscape:hidden'>
-              <button
-                className='btn btn-lg btn-circle btn-primary'
-                onClick={() => setNavCollapsed(false)}
-              >
-                <FontAwesomeIcon icon={faBars} />
-              </button>
-            </div>
-          )}
-        </div>
+        <AppShell setup={setupNeeded.value}>
+          <ErrorBoundary>
+            {setupNeeded.value ? (
+              <SetupWizard />
+            ) : (
+              <Router>
+                <Route path='/' component={Home} />
+                <Route path='/setup' component={SetupWizard} />
+                <Route path='/profiles' component={ProfileList} />
+                <Route path='/profiles/:id' component={ProfileEdit} />
+                <Route path='/settings/:tab?' component={Settings} />
+                {isApp && <Route path='/app-settings' component={AppSettings} />}
+                {/* Legacy routes now live in settings tabs */}
+                <Route path='/ota' component={RedirectTo('/settings/system')} />
+                <Route path='/scales' component={RedirectTo('/settings/bluetooth')} />
+                <Route path='/pidtune' component={RedirectTo('/settings/calibration')} />
+                {/* The new dashboard has no layout options; keep old bookmarks working */}
+                <Route path='/dashboard-settings' component={RedirectTo('/settings/general')} />
+                <Route path='/history' component={ShotHistory} />
+                <Route path='/analyzer' component={ShotAnalyzer} />
+                <Route path='/statistics' component={StatisticsPage} />
+                <Route path='/statistics/:sourceAlias/:profileName' component={StatisticsPage} />
+                {/* deep-link route (source & ID) */}
+                <Route path='/analyzer/:source/:id' component={ShotAnalyzer} />
+                {UiGallery && <Route path='/_ui' component={UiGallery} />}
+                <Route default component={NotFound} />
+              </Router>
+            )}
+          </ErrorBoundary>
+        </AppShell>
       </ApiServiceContext.Provider>
     </LocationProvider>
   );
 }
 
 async function boot() {
+  // iOS Safari applies :active (the press feedback) only once a touchstart listener exists.
+  document.addEventListener('touchstart', () => {}, { passive: true });
   if (isApp) await initApp();
   apiService = new ApiService();
   apiService.connect();
-  // Must be called before render
-  initializeTheme();
   await activateLocale();
   render(
     <I18nProvider i18n={i18n}>

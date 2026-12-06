@@ -32,12 +32,12 @@ function getLibraryRowClasses({ isActive, isComparePending, isCompareHighlight, 
   if (isComparePending) return COMPARE_PENDING_ROW_CLASSES;
   if (isCompareHighlight) return COMPARE_ROW_CLASSES;
   if (isMatch) return MATCH_ROW_CLASSES;
-  return 'hover:bg-base-content/5';
+  return 'hover:bg-glass-soft';
 }
 
 function getLibraryNameClasses({ isActive, isCompareHighlight, isMatch }) {
-  if (isActive) return 'text-primary font-medium';
-  if (isCompareHighlight) return 'text-primary font-medium opacity-95';
+  if (isActive) return 'text-primary font-normal';
+  if (isCompareHighlight) return 'text-primary font-normal opacity-95';
   if (isMatch) return 'text-primary font-normal opacity-75';
   return 'font-normal';
 }
@@ -68,7 +68,7 @@ function CompareSelectionControl({
   return (
     <span className='flex h-6 w-6 shrink-0 items-center justify-center'>
       {isComparePending ? (
-        <FontAwesomeIcon icon={faCircleNotch} spin className='text-primary text-xs' />
+        <FontAwesomeIcon icon={faCircleNotch} spin className='text-primary text-[13px]' />
       ) : (
         <input
           type='checkbox'
@@ -78,7 +78,7 @@ function CompareSelectionControl({
           aria-label={compareLabel}
           onClick={event => event.stopPropagation()}
           onChange={event => onCompareToggle?.(event.currentTarget.checked)}
-          className='checkbox checkbox-xs border-base-content/20 rounded-sm'
+          className='checkbox checkbox-xs border-hair rounded-sm'
         />
       )}
     </span>
@@ -90,7 +90,7 @@ function LibraryCompareBadge({ compareBadgeNumber }) {
 
   return (
     <span
-      className={`ring-base-100 pointer-events-none absolute -top-1.5 -left-1 z-[1] inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] leading-none font-bold shadow-md ring-2 ${getCompareBadgeClasses(compareBadgeNumber)}`}
+      className={`ring-base-100 pointer-events-none absolute -top-1.5 -left-1 z-[1] inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[13px] leading-none font-normal ring-2 ${getCompareBadgeClasses(compareBadgeNumber)}`}
     >
       {compareBadgeNumber}
     </span>
@@ -119,7 +119,7 @@ function LibraryPinButton({ item, isPinned, pinDisabledReason, onPinToggle, disp
       }}
       className={getAnalyzerIconButtonClasses({
         tone: isPinned ? 'primary' : 'subtle',
-        className: `library-row-grid__pin-button h-5 w-5 shrink-0 bg-transparent p-0 text-xs ${
+        className: `library-row-grid__pin-button h-5 w-5 shrink-0 bg-transparent p-0 text-[13px] ${
           isPinned ? 'text-primary hover:text-primary' : ''
         } ${!isPinned && pinDisabledReason ? 'cursor-not-allowed opacity-35' : ''}`,
       })}
@@ -269,12 +269,12 @@ export function LibraryRow({
           </div>
           {isShot ? (
             <div className='library-row-grid__date min-w-0 leading-tight'>
-              <span className='block truncate text-xs font-medium'>{datePart}</span>
-              <span className='block truncate text-xs opacity-40'>{timePart}</span>
+              <span className='block truncate text-[13px] font-normal'>{datePart}</span>
+              <span className='block truncate text-[13px] opacity-40'>{timePart}</span>
             </div>
           ) : null}
           {isShot ? (
-            <div className='library-row-grid__profile text-base-content/60 min-w-0 text-sm font-normal'>
+            <div className='library-row-grid__profile text-latte min-w-0 text-sm font-normal'>
               {item.profileName || item.profile || '-'}
             </div>
           ) : null}

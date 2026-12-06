@@ -112,14 +112,15 @@ export function AnalyzerActionBar({
     enableKeyboardNavigation,
   ]);
 
-  const borderClasses = 'border-base-content/5 border-t';
+  // No seam under the status bar: the action row is a centred line of words and glyphs.
+  const borderClasses = '';
 
   const navButtonClasses = getAnalyzerIconButtonClasses({
-    className: 'btn btn-sm btn-ghost h-8 min-h-0 w-8 flex-shrink-0 rounded-lg p-0 text-sm',
+    className: 'h-10 min-h-0 w-10 flex-shrink-0 rounded-full p-0',
   });
   const actionButtonClasses = getAnalyzerIconButtonClasses({
     className:
-      'btn btn-sm btn-ghost h-8 min-h-0 flex-shrink-0 gap-1.5 rounded-lg px-2.5 text-sm font-medium hover:opacity-100',
+      'h-10 min-h-0 flex-shrink-0 gap-2 rounded-full px-3 text-[15px] font-normal hover:opacity-100',
   });
 
   const handleImportClick = event => {
@@ -143,7 +144,7 @@ export function AnalyzerActionBar({
   return (
     <div>
       <div className={`overflow-hidden transition-all duration-200 ${borderClasses}`}>
-        <div className='shot-analyzer-action-scroll shot-analyzer-status-actions flex w-full items-center gap-1.5 overflow-x-auto overflow-y-hidden px-1.5 py-1 sm:px-2'>
+        <div className='shot-analyzer-action-scroll shot-analyzer-status-actions flex w-full items-center justify-center-safe gap-1 overflow-x-auto overflow-y-hidden px-1.5 py-1.5 sm:gap-3 sm:px-2'>
           <ActionBarNavigationButtons
             navButtonClasses={navButtonClasses}
             canGoPrev={canGoPrev}

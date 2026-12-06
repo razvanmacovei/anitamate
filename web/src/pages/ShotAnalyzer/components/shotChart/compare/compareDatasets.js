@@ -4,6 +4,7 @@ import {
   SHOT_STYLE_PRESETS,
 } from './compareConstants';
 import { shouldShowTargetsForEntry } from './compareModel';
+import { COLORS } from '../../../../../ui/tokens.js';
 
 export function getCompareShotLegendItems({
   colors,
@@ -29,7 +30,7 @@ function resolveCanvasColor(color) {
   if (!ctx || !color) return color;
 
   try {
-    ctx.fillStyle = '#000000';
+    ctx.fillStyle = COLORS.deep; // reset so an invalid colour keeps a known value
     ctx.fillStyle = color;
     return ctx.fillStyle || color;
   } catch {

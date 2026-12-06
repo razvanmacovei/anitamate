@@ -10,6 +10,7 @@ import {
 import { t } from '@lingui/core/macro';
 import { getShotChartDisplayLabel } from '../labelVisuals';
 import { createHiddenExternalTooltipState } from './tooltipState';
+import { COLORS } from '../../../../../ui/tokens.js';
 
 export function shouldRenderTooltipLabel(label) {
   return Boolean(label) && label !== 'Phases' && label !== 'Stops';
@@ -159,7 +160,7 @@ function buildTooltipRowModel(tooltipItem, getHoverWaterValuesAtX, tooltipColorB
   return {
     label,
     valueText,
-    color: tooltipColorByLabel[label] || '#94a3b8',
+    color: tooltipColorByLabel[label] || COLORS.latte,
     spacerBefore: false,
   };
 }
@@ -221,7 +222,7 @@ function buildCompareExternalTooltipRows({ chart, xValue }) {
           phaseWaterMl,
           phaseTotalWaterMl,
           totalWaterMl,
-          color: dataset.borderColor || '#94a3b8',
+          color: dataset.borderColor || COLORS.latte,
         });
       }
 
@@ -233,7 +234,7 @@ function buildCompareExternalTooltipRows({ chart, xValue }) {
         numericValue: value,
         displayLabel: getShotChartDisplayLabel(baseLabel),
         valueText: unit ? `${value.toFixed(1)} ${unit}` : `${value.toFixed(1)}`,
-        color: dataset.borderColor || '#94a3b8',
+        color: dataset.borderColor || COLORS.latte,
       };
     })
     .filter(Boolean);

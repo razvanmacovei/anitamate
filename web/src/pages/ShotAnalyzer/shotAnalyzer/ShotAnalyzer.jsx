@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useContext, useRef, useCallback } from 'preact/hooks';
 import { useRoute } from 'preact-iso';
-import { Trans } from '@lingui/react/macro';
 import { LibraryPanel } from '../components/LibraryPanel';
 import { EmptyState } from '../components/EmptyState.jsx';
 import { useAnalyzerMobileSubpageNavigation } from '../components/useAnalyzerMobileSubpageNavigation';
@@ -956,16 +955,10 @@ export function ShotAnalyzer() {
 
   return (
     <div className='shot-analyzer-page pb-20'>
-      {/* Header */}
-      <div className='mb-4 flex flex-row items-center gap-2'>
-        <h2 className='flex-grow text-2xl font-bold sm:text-3xl'>
-          <Trans>Deep Dive Shot Analyzer</Trans>
-        </h2>
-      </div>
-
+      {/* The shell renders the "Shots" title and the Analyzer sub-nav above this page */}
       <div className='w-full'>
         {/* Library Panel (Always visible) */}
-        <div ref={libraryPanelRef} className='mt-4'>
+        <div ref={libraryPanelRef} className='mt-2'>
           <LibraryPanel
             currentShot={currentShot}
             currentProfile={currentProfile}

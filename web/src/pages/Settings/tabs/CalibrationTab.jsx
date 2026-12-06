@@ -1,18 +1,84 @@
 import { useState, useEffect, useCallback, useContext } from 'preact/hooks';
+import { computed } from '@preact/signals';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { ApiServiceContext } from '../../../services/ApiService.js';
-import { OverviewChart } from '../../../components/OverviewChart.jsx';
-import { Spinner } from '../../../components/Spinner.jsx';
-import Section from '../../../components/Card.jsx';
-import PumpFlowCalibration from '../../../components/PumpFlowCalibration/index.jsx';
-import { SettingsFormField } from '../../../components/SettingsFormField.jsx';
+import { ApiServiceContext, machine } from '../../../services/ApiService.js';
+import { Field, Input } from '../../../ui/Field.jsx';
+import { Capsule, TextLink } from '../../../ui/Controls.jsx';
+import { Numeral } from '../../../ui/Numeral.jsx';
+import { Ruler } from '../../../ui/Ruler.jsx';
+import { Sparkline } from '../../../ui/ListRow.jsx';
+import { InlineNotice } from '../../../ui/States.jsx';
+import { useIsDesktop } from '../../../ui/useMediaQuery.js';
+import { Links, Note, Section } from '../../../ui/settings/parts.jsx';
+import { PumpFlowCalibration } from '../../../ui/settings/PumpFlowCalibration.jsx';
 
-export function CalibrationTab({ formData, setField }) {
+const temperature = computed(() => machine.value.status.currentTemperature);
+
+/** The boiler curve since autotune started, as a honey trace: watch it rise and bend. */
+function TemperatureTrace({ since, width }) {
+  const { t } = useLingui();
+  const samples = machine.value.history.filter(
+    h => h.timestamp?.getTime?.() >= since - 10000 && Number.isFinite(h.currentTemperature),
+  );
+  if (samples.length < 2) return null;
+  const temps = samples.map(h => h.currentTemperature);
+  const lo = Math.floor(Math.min(...temps)) - 2;
+  const hi = Math.ceil(Math.max(...temps)) + 2;
+  return (
+    <Sparkline
+      points={samples.map(h => [h.timestamp.getTime(), h.currentTemperature - lo])}
+      max={hi - lo}
+      width={width}
+      height={72}
+      tone='honey'
+      label={t`Boiler temperature since the start, ${lo} to ${hi} °C`}
+      className='mt-4 block'
+    />
+  );
+}
+
+function AutotuneProgress({ startedAt, duration }) {
+  const { t } = useLingui();
+  const desk = useIsDesktop();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const elapsed = Math.max(0, Math.round((now - startedAt) / 1000));
+  return (
+    <div className='mt-3 flex flex-col items-center text-center' role='status'>
+      <Numeral
+        value={Number.isFinite(temperature.value) ? temperature.value : null}
+        decimals={1}
+        deg
+        className='text-hero text-cream'
+        label={t`Boiler temperature`}
+      />
+      <Ruler
+        value={elapsed / duration}
+        width={desk ? 300 : 220}
+        label={<Numeral value={elapsed} unit='s' className='text-figure-sm text-latte' />}
+        ariaLabel={t`${elapsed} of at most ${duration} seconds`}
+        className='mt-8'
+      />
+      <TemperatureTrace since={startedAt} width={desk ? 420 : 300} />
+      <Note className='mt-6 text-balance'>
+        <Trans>
+          Tuning the heater. The boiler heats at full power until its temperature curve bends, then
+          the SIMC rule works out the PID gains. This usually takes 1 to 3 minutes.
+        </Trans>
+      </Note>
+    </div>
+  );
+}
+
+export function CalibrationTab({ form, commit }) {
   const { t } = useLingui();
   const apiService = useContext(ApiServiceContext);
 
-  // Autotune state
   const [autotuneActive, setAutotuneActive] = useState(false);
+  const [autotuneStartedAt, setAutotuneStartedAt] = useState(0);
   const [autotuneResult, setAutotuneResult] = useState(null);
   const [autotuneFailed, setAutotuneFailed] = useState(false);
   const [autotuneTime, setAutotuneTime] = useState(120);
@@ -28,6 +94,7 @@ export function CalibrationTab({ formData, setField }) {
     });
     setAutotuneFailed(false);
     setAutotuneResult(null);
+    setAutotuneStartedAt(Date.now());
     setAutotuneActive(true);
   }, [autotuneTime, autotuneSamples, autotuneWattage, apiService]);
 
@@ -48,178 +115,129 @@ export function CalibrationTab({ formData, setField }) {
     };
   }, [apiService]);
 
+  const invalid =
+    autotuneTime < 30 ||
+    autotuneTime > 300 ||
+    autotuneSamples < 4 ||
+    autotuneSamples > 20 ||
+    autotuneWattage < 300 ||
+    autotuneWattage > 1500;
+  const idle = !autotuneActive && !autotuneResult && !autotuneFailed;
+
   return (
-    <div className='space-y-4 sm:space-y-6 lg:grid lg:grid-cols-2 lg:gap-4'>
-      {/* PID Autotune Section */}
-      <Section title={t`PID Autotune`} className='h-full'>
+    <div className='desk:gap-12 flex flex-col gap-10'>
+      <Section title={t`PID autotune`}>
         {autotuneActive && (
-          <div className='space-y-4'>
-            <div className='w-full'>
-              <OverviewChart />
-            </div>
-            <div className='flex flex-col items-center justify-center space-y-4 py-4'>
-              <div className='flex items-center space-x-3'>
-                <Spinner size={8} />
-                <span className='text-base-content text-lg font-medium'>
-                  <Trans>Autotune in Progress</Trans>
-                </span>
-              </div>
-              <div className='alert alert-warning max-w-md'>
-                <span>
-                  <Trans>
-                    The boiler will heat at full power until its temperature inflection is detected,
-                    then the SIMC tuning rule derives PID gains. Typically 1–3 minutes depending on
-                    machine.
-                  </Trans>
-                </span>
-              </div>
-            </div>
-          </div>
+          <AutotuneProgress startedAt={autotuneStartedAt} duration={autotuneTime} />
         )}
 
         {autotuneResult && (
-          <div className='space-y-4 text-center'>
-            <div className='alert alert-success mx-auto max-w-md'>
-              <div>
-                <h3 className='font-bold'>
-                  <Trans>Autotune Complete!</Trans>
-                </h3>
-                <div className='text-sm'>
-                  <Trans>Your new PID values have been saved successfully.</Trans>
-                </div>
-              </div>
-            </div>
-            <div className='mockup-code bg-base-200 mx-auto max-w-md'>
-              <pre data-prefix='$'>
-                <code>{autotuneResult}</code>
-              </pre>
-            </div>
-            <button
-              type='button'
-              className='btn btn-outline btn-sm mt-2'
-              onClick={() => setAutotuneResult(null)}
-            >
-              <Trans>Dismiss</Trans>
-            </button>
+          <div role='status' className='text-center'>
+            <Note className='mx-auto mt-1'>
+              <Trans>Autotune finished and saved the new PID gains.</Trans>
+            </Note>
+            <Field label={t`New gains`} help={t`Kp, Ki, Kd`}>
+              <span className='font-display text-figure-sm text-cream break-all'>
+                {autotuneResult}
+              </span>
+            </Field>
+            <Links>
+              <TextLink onClick={() => setAutotuneResult(null)}>{t`Done`}</TextLink>
+            </Links>
           </div>
         )}
 
         {autotuneFailed && (
-          <div className='space-y-4 text-center'>
-            <div className='alert alert-error mx-auto max-w-md'>
-              <div>
-                <h3 className='font-bold'>
-                  <Trans>Autotune Failed</Trans>
-                </h3>
-                <div className='text-sm'>
-                  <Trans>
-                    No valid gains were produced. Your existing PID settings have been preserved.
-                    Try increasing Test Duration or confirm the boiler was cold at start.
-                  </Trans>
-                </div>
-              </div>
-            </div>
-            <button
-              type='button'
-              className='btn btn-outline btn-sm mt-2'
-              onClick={() => setAutotuneFailed(false)}
-            >
-              <Trans>Retry</Trans>
-            </button>
+          <div>
+            <InlineNotice tone='error' className='mt-2'>
+              <Trans>
+                Autotune found no usable gains, so your PID settings are unchanged. Try a longer
+                test, or start with a cold boiler.
+              </Trans>
+            </InlineNotice>
+            <Links className='mt-6'>
+              <TextLink onClick={() => setAutotuneFailed(false)}>{t`Try again`}</TextLink>
+            </Links>
           </div>
         )}
 
-        {!autotuneActive && !autotuneResult && !autotuneFailed && (
-          <div className='space-y-4'>
-            <div className='alert alert-warning'>
-              <span>
-                <Trans>
-                  Please ensure the boiler temperature is below 50°C before starting the autotune
-                  process.
-                </Trans>
-              </span>
-            </div>
-
-            <div className='grid grid-cols-1 gap-4 sm:grid-cols-3'>
-              <SettingsFormField
-                label={t`Test Duration (seconds)`}
-                htmlFor='testTime'
-                helpText={t`Upper bound on the identification test. Most espresso boilers resolve within 60–120 s. Extend if Autotune fails before peak slope is detected.`}
-                noMargin
-              >
-                <input
-                  id='testTime'
+        {idle && (
+          <>
+            <InlineNotice tone='warning' className='mt-1 mb-2'>
+              <Trans>Let the boiler cool below 50 °C before you start.</Trans>
+            </InlineNotice>
+            <Field
+              label={t`Test duration`}
+              help={t`Upper limit for the test, 30 to 300 s. Most boilers settle within 60 to 120 s. Make it longer if autotune fails before it finds the peak slope.`}
+            >
+              {(id, helpId) => (
+                <Input
+                  id={id}
+                  aria-describedby={helpId}
                   type='number'
+                  inputMode='numeric'
+                  unit='s'
                   min='30'
                   max='300'
-                  className='input input-bordered w-full'
-                  value={autotuneTime}
-                  onChange={e => setAutotuneTime(Number.parseInt(e.target.value, 10) || 0)}
                   placeholder='120'
+                  invalid={autotuneTime < 30 || autotuneTime > 300}
+                  value={autotuneTime}
+                  onInput={e => setAutotuneTime(Number.parseInt(e.currentTarget.value, 10) || 0)}
                 />
-              </SettingsFormField>
-              <SettingsFormField
-                label={t`Slope Window`}
-                htmlFor='slopeWindow'
-                helpText={t`Moving-window length (samples) used for slope estimation. Larger values smooth MAX31855 quantisation but lag the inflection. 6 is the sweet spot.`}
-                noMargin
-              >
-                <input
-                  id='slopeWindow'
+              )}
+            </Field>
+            <Field
+              label={t`Slope window`}
+              help={t`Samples used to estimate the slope, 4 to 20. More smooths sensor steps but reacts later. 6 works for most machines.`}
+            >
+              {(id, helpId) => (
+                <Input
+                  id={id}
+                  aria-describedby={helpId}
                   type='number'
+                  inputMode='numeric'
                   min='4'
                   max='20'
-                  className='input input-bordered w-full'
-                  value={autotuneSamples}
-                  onChange={e => setAutotuneSamples(Number.parseInt(e.target.value, 10) || 4)}
                   placeholder='6'
+                  invalid={autotuneSamples < 4 || autotuneSamples > 20}
+                  value={autotuneSamples}
+                  onInput={e => setAutotuneSamples(Number.parseInt(e.currentTarget.value, 10) || 4)}
                 />
-              </SettingsFormField>
-              <SettingsFormField
-                label={t`Heater Wattage (W)`}
-                htmlFor='heaterWattage'
-                helpText={t`Heater wattage in Watts (e.g. Gaggia Classic: 1360 W, Rancilio Silvia 120V: 950W, Rancilio Silvia 230V: 1100W).`}
-                noMargin
-              >
-                <input
-                  id='heaterWattage'
+              )}
+            </Field>
+            <Field
+              label={t`Heater power`}
+              help={t`300 to 1500 W. For example Gaggia Classic 1360 W, Rancilio Silvia 950 W (120 V) or 1100 W (230 V).`}
+            >
+              {(id, helpId) => (
+                <Input
+                  id={id}
+                  aria-describedby={helpId}
                   type='number'
+                  inputMode='numeric'
+                  unit='W'
                   min='300'
                   max='1500'
-                  className='input input-bordered w-full'
-                  value={autotuneWattage}
-                  onChange={e => setAutotuneWattage(Number.parseInt(e.target.value, 10) || 0)}
                   placeholder='1360'
+                  invalid={autotuneWattage < 300 || autotuneWattage > 1500}
+                  value={autotuneWattage}
+                  onInput={e => setAutotuneWattage(Number.parseInt(e.currentTarget.value, 10) || 0)}
                 />
-              </SettingsFormField>
-            </div>
-
-            <div className='pt-2'>
-              <button
-                type='button'
-                className='btn btn-primary'
-                onClick={onStartAutotune}
-                disabled={
-                  autotuneTime < 30 ||
-                  autotuneTime > 300 ||
-                  autotuneSamples < 4 ||
-                  autotuneSamples > 20 ||
-                  autotuneWattage < 300 ||
-                  autotuneWattage > 1500
-                }
-              >
-                <Trans>Start Autotune</Trans>
-              </button>
-            </div>
-          </div>
+              )}
+            </Field>
+            <Links className='mt-6'>
+              <Capsule kind='glass' disabled={invalid} onClick={onStartAutotune}>
+                {t`Start autotune`}
+              </Capsule>
+            </Links>
+          </>
         )}
       </Section>
 
-      {/* Pump Flow Tuning Section */}
-      <Section title={t`Pump Flow Calibration`} className='h-full'>
+      <Section title={t`Pump flow calibration`}>
         <PumpFlowCalibration
-          currentCoeffs={formData.pumpModelCoeffs}
-          onApplied={coeffs => setField('pumpModelCoeffs', coeffs)}
+          currentCoeffs={form.pumpModelCoeffs}
+          onApplied={coeffs => commit('pumpModelCoeffs', coeffs)}
         />
       </Section>
     </div>
