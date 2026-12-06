@@ -1988,7 +1988,7 @@ static const lv_font_fmt_txt_glyph_dsc_t glyph_dsc[] = {
     {.bitmap_index = 0, .adv_w = 0, .box_w = 0, .box_h = 0, .ofs_x = 0, .ofs_y = 0} /* id = 0 reserved */,
     {.bitmap_index = 0, .adv_w = 297, .box_w = 0, .box_h = 0, .ofs_x = 0, .ofs_y = 0},
     {.bitmap_index = 0, .adv_w = 516, .box_w = 28, .box_h = 7, .ofs_x = 2, .ofs_y = 22},
-    {.bitmap_index = 98, .adv_w = 384, .box_w = 14, .box_h = 13, .ofs_x = 5, .ofs_y = -1},
+    {.bitmap_index = 98, .adv_w = 400, .box_w = 14, .box_h = 13, .ofs_x = 5, .ofs_y = -1},
     {.bitmap_index = 189, .adv_w = 832, .box_w = 51, .box_h = 67, .ofs_x = 0, .ofs_y = -1},
     {.bitmap_index = 1898, .adv_w = 832, .box_w = 34, .box_h = 67, .ofs_x = 9, .ofs_y = 0},
     {.bitmap_index = 3037, .adv_w = 832, .box_w = 47, .box_h = 67, .ofs_x = 2, .ofs_y = -1},
@@ -1999,7 +1999,7 @@ static const lv_font_fmt_txt_glyph_dsc_t glyph_dsc[] = {
     {.bitmap_index = 10609, .adv_w = 832, .box_w = 43, .box_h = 67, .ofs_x = 4, .ofs_y = -2},
     {.bitmap_index = 12050, .adv_w = 832, .box_w = 44, .box_h = 67, .ofs_x = 4, .ofs_y = -1},
     {.bitmap_index = 13524, .adv_w = 832, .box_w = 46, .box_h = 68, .ofs_x = 3, .ofs_y = -1},
-    {.bitmap_index = 15088, .adv_w = 384, .box_w = 14, .box_h = 41, .ofs_x = 5, .ofs_y = -1}
+    {.bitmap_index = 15088, .adv_w = 400, .box_w = 14, .box_h = 41, .ofs_x = 5, .ofs_y = -1}
 };
 
 /*---------------------

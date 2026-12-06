@@ -2,7 +2,7 @@
 #ifdef ANITA_ANIM_BENCH
 #include "BloomField.h"
 #ifdef ANITA_FAST_ARCS
-#include "FastArc.h"
+#include "../widgets/FastArc.h"
 #endif
 
 #include <initializer_list>

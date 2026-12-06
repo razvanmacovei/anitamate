@@ -4,8 +4,8 @@
 #include "AnimBench.h"
 
 #include "../theme.h"
-#include "../widgets/BloomField.h"
-#include "../widgets/SideArcs.h"
+#include "BloomField.h"
+#include "SideArcs.h"
 #include "BenchTypes.h"
 #include <Arduino.h>
 #include <algorithm>

@@ -1,57 +1,68 @@
-// What every control of the panel does. Ported one to one from the EEZ glue (ui/default/eez/actions.cpp) so the
-// machine behaves exactly as before; only the screen ids changed. Bind with anita::onClick(obj, actions::x).
+// What every control of the v3 panel does (docs/design/v2/spec.md v3.4 and the prototype's act()). Machine actions
+// go through the Controller exactly as the EEZ UI did (ui/default/eez/actions.cpp); the rest only changes the UI.
 #pragma once
 
 namespace anita::actions {
 
-// Navigation
-void wakeup();       // Standby touch: Brew screen + MODE_BREW (only when connected and ready)
-void menu();         // open the Menu (deactivates and returns to MODE_BREW like the old menu icon)
-void brewScreen();   // Menu > Brew
-void steamScreen();  // Menu > Steam
-void waterScreen();  // Menu > Water
-void grindScreen();  // Menu > Grind
-void infoScreen();   // Menu > Info
-void profilesScreen(); // Menu > Profiles / tap on the profile name (onProfileSwitch)
-void standby();      // power control
+// Power and navigation
+void powerOn();      // the woken clock's glass power disc: the machine turns on in Brew mode, the menu opens heating
+void powerOff();     // the menu's power button after a long press: standby, straight to the always-on clock
+void powerHoldHint(); // a short tap on the menu's power button: "Hold to turn off"
+void wake();         // a touch on the always-on clock
+void menu();         // the handle (or a swipe) on a mode screen: back to the menu, the mode stays
+void modeBrew();     // the menu's circles: switch the machine's mode and open its screen
+void modeSteam();
+void modeWater();
+void openModeScreen(); // a swipe on the menu: the current mode's screen
+void grindScreen();
+void infoScreen();
+void infoBack();     // Info returns to where it was opened (the clock while the machine is off)
+void profilesScreen(); // tap on the profile name
+void profilesBack();
 void welcomeContinue();
 
+// Status row
+void wifiTap();      // off: reconnect; on or setup: Info (never on the machine-off screens)
+void scaleTap();     // not connected: search; connected: battery
+void updateTap();    // Info (never on the machine-off screens)
+void nextWarning();  // the top line's warning: shows the next one
+
 // Brew
-void brewStart();    // play
-void brewCancel();   // stop / done check: deactivate + clear (back to Brew)
-void flush();        // long press: flush; with the 0 s ("Hold") setting it runs until the finger lifts
-void flushTap();     // tap: flush for the configured duration; "Hold" runs until Stop (at most 60 s)
-void tare();         // "Tare": was the long press on the mode switch
-void setDose();      // Smart Dose glyph
-void adjust();       // enter adjust mode
-void adjustAccept(); // leave adjust mode, use for this shot
-void profileSave();
-void profileSaveAsNew();
-void brewTempLower();
-void brewTempRaise();
-void brewTargetLower(); // weight or time, whichever the profile stops by
-void brewTargetRaise();
-void targetToggle();    // "Stop by weight" / "by time" (onTargetToggle), also grind mode
-void volumetricDelete(); // drop the weight target from the profile ("by time")
-void warningBack();     // confirm overlay: Back
-void warningIgnore();   // confirm overlay: Brew anyway
+void brewStart();    // solid play: only shown within the ready band
+void hint();         // the glass disc while not ready: "Ready at 93°"
+void brewStop();     // the glass Stop disc
+void finishShot();   // Done: a tap elsewhere, or 30 s
+void toggleChart();  // the shot chart page and back
+void flushFromMenu(); // the menu's shower head
+void flushToCool();  // the cooling disc on the brew screen
+void tare();         // tap on the live weight
+void setDose();      // Smart Dose: tap on the live weight while a dose is ready
+void previousProfile(); // ‹ and a swipe right on Brew
+void nextProfile();
+void adjust();       // tap on "36 g": Adjust
+void adjustSave();   // the check: saves into the profile, "Saved"
+void adjustBack();   // the handle: drops the changes, "Not saved"
+void adjustField(int field); // 0 temp, 1 dose, 2 yield (or time without a scale), 3 time
+void adjustLower();
+void adjustRaise();
+void warningBack();  // the brew-anyway question: back
+void warningIgnore(); // brew anyway
 
 // Steam / water / grind
 void steamTempLower();
 void steamTempRaise();
-void simpleProcessToggle(); // Start steam / Pour / Stop
+void simpleProcessToggle(); // pour / stop, dual boiler steam heater
 void grindTargetLower();
 void grindTargetRaise();
 void grindToggle();
-void grindMode(bool byWeight); // "By weight" / "by time" words: toggles the target only when it differs
+void grindMode(bool byWeight);
 
 // Profile picker
-void profileLoad(); // select the previewed profile and return to Brew
-void previousProfile();
-void nextProfile();
-void profileDetailToggle(); // curve <-> SD image
+void profileLoad();
+void pickerPrevious();
+void pickerNext();
 
-// Fault screen
+// Problems
 void restart();
 
 } // namespace anita::actions

@@ -1,6 +1,6 @@
 // Bench adapter for the optimised Bloom (widgets/BloomField). Only built by env:display-anim-bench.
 #ifdef ANITA_ANIM_BENCH
-#include "../widgets/BloomField.h"
+#include "BloomField.h"
 #include "BenchTypes.h"
 #include <lvgl.h>
 

@@ -3,7 +3,7 @@
 
 Fraunces has no tabular figures, so live numbers would jitter as they change.
 Per docs/design/final/spec.md section 6, digits 0 to 9 get a cell of 0.56 em with
-each glyph centred in it; with --punct, "." and ":" get a 0.26 em cell.
+each glyph centred in it; with --punct, "." and ":" get a 0.27 em cell.
 
 usage: anita_font_cells.py <font.c> <size_px> [--punct]
 """
@@ -11,7 +11,7 @@ import re
 import sys
 
 DIGIT_EM = 0.56
-PUNCT_EM = 0.26
+PUNCT_EM = 0.27
 
 
 def main():

@@ -3,19 +3,20 @@
 #include "../theme.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 
 namespace anita {
 
 namespace {
 
-constexpr lv_coord_t MARGIN = 10;         // object reaches past the plot for ticks and line caps
+constexpr lv_coord_t MARGIN = 40;         // object reaches past the plot for the labels and line caps
 constexpr float MIN_SPAN_S = 36.0f;
 constexpr float PRESSURE_MAX = 12.0f;     // bar
 constexpr float FLOW_MAX = 4.0f;          // g/s
 constexpr float WEIGHT_DEFAULT_MAX = 50.0f;
-constexpr lv_coord_t PRESSURE_WIDTH = 3;  // spec 2.5 px
+constexpr lv_coord_t PRESSURE_WIDTH = 2;
 constexpr lv_coord_t FLOW_WIDTH = 2;
-constexpr lv_coord_t WEIGHT_WIDTH = 3;    // spec 2.5 px
+constexpr lv_coord_t WEIGHT_WIDTH = 2;
 constexpr lv_coord_t DECIMATE_PX = 2;
 constexpr lv_coord_t LINE_MARGIN = 4; // round caps of the 3 px lines plus anti-aliasing
 
@@ -64,7 +65,7 @@ void ShotChart::refresh() {
         if (!std::isnan(wgt))
             weightPeak_ = std::max(weightPeak_, wgt);
     }
-    const float base = recorder_ != nullptr && recorder_->targetWeight() > 0.0f ? recorder_->targetWeight() * 1.1f
+    const float base = recorder_ != nullptr && recorder_->targetWeight() > 0.0f ? recorder_->targetWeight() * 1.6f
                                                                                 : WEIGHT_DEFAULT_MAX;
     const float span = spanFor(n);
     const float weightMax = std::max(base, weightPeak_);
@@ -115,21 +116,48 @@ void ShotChart::draw(lv_draw_ctx_t *ctx) {
     lv_draw_rect_dsc_init(&rect);
     rect.bg_opa = LV_OPA_COVER;
 
-    // Baseline.
-    rect.bg_color = theme::GRAD;
-    lv_area_t r = {x1, static_cast<lv_coord_t>(y2 - 1), x2, y2};
+    // Baseline only: no box, no grid, no ticks (v3).
+    rect.bg_color = theme::CREAM;
+    rect.bg_opa = theme::opa(0.25f);
+    lv_area_t r = {x1, y2, x2, y2};
     lv_draw_rect(ctx, &rect, &r);
-    // x ticks every 10 s, 6 px below; y ticks at 3/6/9/12 bar, 6 px left.
-    rect.bg_color = theme::SCALE;
-    for (float t = 10.0f; t < span; t += 10.0f) {
-        const auto x = static_cast<lv_coord_t>(x1 + w * t / span);
-        r = {static_cast<lv_coord_t>(x - 1), static_cast<lv_coord_t>(y2 + 2), x, static_cast<lv_coord_t>(y2 + 7)};
+    // the time window on the baseline (sage) and the target weight (honey dashes), with their words
+    const float profileT = recorder_ != nullptr ? recorder_->profileTimeS() : 0.0f;
+    const float target = recorder_ != nullptr ? recorder_->targetWeight() : 0.0f;
+    const float wMax = weightMax_ > 0.0f ? weightMax_ : WEIGHT_DEFAULT_MAX;
+    if (profileT > 0) {
+        rect.bg_color = theme::SAGE;
+        rect.bg_opa = LV_OPA_COVER;
+        r = {static_cast<lv_coord_t>(x1 + w * 0.85f * profileT / span), static_cast<lv_coord_t>(y2 - 1),
+             static_cast<lv_coord_t>(x1 + w * fminf(1.1f * profileT, span) / span), static_cast<lv_coord_t>(y2 + 1)};
         lv_draw_rect(ctx, &rect, &r);
     }
-    for (int bar = 3; bar <= 12; bar += 3) {
-        const auto y = static_cast<lv_coord_t>(y2 - h * bar / PRESSURE_MAX);
-        r = {static_cast<lv_coord_t>(x1 - 8), static_cast<lv_coord_t>(y - 1), static_cast<lv_coord_t>(x1 - 3), y};
-        lv_draw_rect(ctx, &rect, &r);
+    lv_draw_label_dsc_t text;
+    lv_draw_label_dsc_init(&text);
+    text.font = theme::FONT_N16;
+    if (target > 0 && weight_) {
+        const auto yw = static_cast<lv_coord_t>(y2 - h * target / wMax);
+        rect.bg_color = theme::HONEY;
+        rect.bg_opa = theme::opa(0.5f);
+        for (lv_coord_t x = x1; x < x2; x += 8) {
+            r = {x, yw, static_cast<lv_coord_t>(LV_MIN(x + 1, x2)), yw};
+            lv_draw_rect(ctx, &rect, &r);
+        }
+        char buf[16];
+        snprintf(buf, sizeof buf, "%d g", static_cast<int>(lroundf(target)));
+        text.color = theme::HONEY;
+        text.align = LV_TEXT_ALIGN_RIGHT;
+        const lv_area_t ta = {static_cast<lv_coord_t>(x2 - 80), static_cast<lv_coord_t>(yw - 24), x2, static_cast<lv_coord_t>(yw - 4)};
+        lv_draw_label(ctx, &text, &ta, buf, nullptr);
+    }
+    {
+        const auto yp = static_cast<lv_coord_t>(y2 - h * 9 / PRESSURE_MAX);
+        text.color = theme::LATTE;
+        text.opa = theme::opa(0.8f);
+        text.align = LV_TEXT_ALIGN_RIGHT;
+        const lv_area_t ta = {static_cast<lv_coord_t>(x1 - 44), static_cast<lv_coord_t>(yp - 10), static_cast<lv_coord_t>(x1 - 10),
+                              static_cast<lv_coord_t>(yp + 10)};
+        lv_draw_label(ctx, &text, &ta, "bar", nullptr);
     }
     if (n < 2)
         return;
@@ -138,13 +166,15 @@ void ShotChart::draw(lv_draw_ctx_t *ctx) {
 
     struct Series {
         lv_color_t color;
+        lv_opa_t opa;
         lv_coord_t width;
         float max;
         int field;
     };
-    const Series series[] = {{theme::SCALE, FLOW_WIDTH, FLOW_MAX, 1},
-                             {theme::ROAST, PRESSURE_WIDTH, PRESSURE_MAX, 0},
-                             {theme::INK, WEIGHT_WIDTH, weightMax, 2}};
+    // v3: flow cream 45 %, weight honey, pressure cream (spec v3, prototype chart())
+    const Series series[] = {{theme::CREAM, theme::opa(0.45f), FLOW_WIDTH, FLOW_MAX, 1},
+                             {theme::HONEY, LV_OPA_COVER, WEIGHT_WIDTH, weightMax, 2},
+                             {theme::CREAM, LV_OPA_COVER, PRESSURE_WIDTH, PRESSURE_MAX, 0}};
     lv_draw_line_dsc_t line;
     lv_draw_line_dsc_init(&line);
     line.round_start = 1;
@@ -153,6 +183,7 @@ void ShotChart::draw(lv_draw_ctx_t *ctx) {
         if (s.field == 2 && !weight_)
             continue;
         line.color = s.color;
+        line.opa = s.opa;
         line.width = s.width;
         bool havePrev = false;
         lv_point_t prev = {0, 0};

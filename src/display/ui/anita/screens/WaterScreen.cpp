@@ -1,96 +1,83 @@
-// Hot water (spec 4.10, screen-10-water.png). Same layout as Steam.
-//
-// Old EEZ WaterScreen, kept function by function:
-// - title "Water"                                 -> title "Hot water"
-// - target temperature (boiler.target_temperature) -> hero "90 °C"
-// - - / + (onSteamTempLower / Raise)              -> secondary circles, same actions
-// - start button (onSimpleProcessToggle),         -> primary circle, play / stop while active,
-//   checked while ui_flags.active                    caption "Pour" / "Stop"
-// - dials: menu icon (onMenuClick), swipe up      -> swipe up opens the Menu (AnitaUI gesture)
-// New: state line "Heating, now 84 °C" / "Ready" / "Pouring".
-#include "ScreenKit.h"
+// Hot water (spec v3.9, round 9): a mode, the same grammar as Steam. The disc is glass with a dimmed play until the
+// boiler is at least at the water temperature, then solid play; while pouring the hero is the time ("0:12") with the
+// target under it and the disc is the glass Stop. − + change the target when idle.
+#include "Parts.h"
 
 namespace anita {
 
+using namespace theme;
+using namespace parts;
+
 namespace {
-
-// The digit fonts' LVGL line box puts the hero 14 px higher than the mockup's CSS box, and the title 2 px lower
-// (measured against screen-10). Spec tops plus these offsets land on the mockup.
-constexpr lv_coord_t HERO_DY = 14;
-constexpr lv_coord_t TITLE_DY = -2;
-
-constexpr lv_coord_t TITLE_TOP = 72 + TITLE_DY;
-constexpr lv_coord_t HERO_TOP = 144 + HERO_DY;
-constexpr lv_coord_t STEP_Y = 200;
-constexpr lv_coord_t STATE_TOP = 272;
-constexpr lv_coord_t CONTROL_Y = 384;
-constexpr lv_coord_t CAPTION_TOP = 428;
-
-// Within this many degrees below the target the boiler counts as ready.
-constexpr float READY_BAND_C = 3.0f;
-
-const char *const DEGREES = "\xC2\xB0"
-                            "C";
 
 class WaterScreen : public Screen {
   public:
-    void create(lv_obj_t *root, const ViewModel &vm) override {
-        const theme::Styles &s = theme::styles();
-        title = theme::label(root, &s.title, "Hot water");
-        theme::placeCentered(title, TITLE_TOP);
-
-        hero.create(root, &s.hero, &s.unit, theme::CENTER, HERO_TOP);
-        minus.create(root, ActionCircle::Kind::Secondary, 84, STEP_Y, Glyph::Minus, nullptr, actions::steamTempLower);
-        plus.create(root, ActionCircle::Kind::Secondary, 396, STEP_Y, Glyph::Plus, nullptr, actions::steamTempRaise);
-
-        state = theme::label(root, &s.state, "");
-        theme::placeCentered(state, STATE_TOP);
-
-        pour.create(root, ActionCircle::Kind::Primary, theme::CENTER, CONTROL_Y, Glyph::Play, "Pour",
-                    actions::simpleProcessToggle, CAPTION_TOP);
+    void create(lv_obj_t *root, const ViewModel &) override {
+        status_.create(root, false);
+        top_.create(root);
+        word_ = label(root, FONT_N22, CREAM, "Water");
+        placeBaseline(word_, CENTER, NAME_Y);
+        boiler_.create(root);
+        timer_.create(root);
+        setLine_ = label(root, FONT_N20, LATTE);
+        sides_.create(root, Icon::Minus, Icon::Plus, actions::steamTempLower, actions::steamTempRaise, 0.8f);
+        handle(root, actions::menu);
     }
 
     void update(const ViewModel &vm) override {
-        char num[12];
-        hero.set(fmtNum(num, sizeof(num), vm.waterTarget, 0), DEGREES);
-
-        const float current = vm.boiler.currentTemp;
-        const float target = vm.waterTarget;
-        if (vm.ui.active)
-            theme::setText(state, "Pouring");
-        else if (target > 0.0f && current < target - READY_BAND_C)
-            theme::setTextFmt(state, "Heating, now %d %s", static_cast<int>(lroundf(current)), DEGREES);
+        status_.update(vm);
+        top_.update(vm, false);
+        const bool pouring = vm.ui.active;
+        if (pouring && pourAt_ == 0)
+            pourAt_ = lv_tick_get();
+        if (!pouring)
+            pourAt_ = 0;
+        boiler_.setVisible(!pouring);
+        timer_.setVisible(pouring);
+        setVisible(setLine_, pouring);
+        sides_.setVisible(!pouring);
+        char buf[16];
+        if (pouring) {
+            const uint32_t s = (lv_tick_get() - pourAt_) / 1000;
+            snprintf(buf, sizeof buf, "%u:%02u", static_cast<unsigned>(s / 60), static_cast<unsigned>(s % 60));
+            timer_.set(buf, Hero::Suffix::None);
+            setTextFmt(setLine_, "%s\xC2\xB0", deg(buf, sizeof buf, setTarget(vm)));
+            placeBaseline(setLine_, CENTER, LINE_Y);
+            ctx_->disc->set(Disc::Kind::Glass, Icon::StopLine, actions::simpleProcessToggle);
+            return;
+        }
+        boiler_.update(vm);
+        // hotter is fine: pouring cools it
+        if (warming(vm))
+            ctx_->disc->set(Disc::Kind::Glass, Icon::Play, actions::hint, true);
         else
-            theme::setText(state, "Ready");
-
-        pour.setGlyph(vm.ui.active ? Glyph::Stop : Glyph::Play);
-        pour.setCaption(vm.ui.active ? "Stop" : "Pour");
+            ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::simpleProcessToggle);
     }
 
-    // Temperature ok with the index at the water target; pressure idle. A target change from - / + moves the
-    // index with the 200 ms ease (spec 2.5).
-    void updateArcs(const ViewModel &vm, SideArcs &arcs) override {
-        arcs.temperature.setMode(SideScale::Mode::Ok);
-        arcs.temperature.setValue(vm.boiler.currentTemp);
-        arcs.temperature.setSetpoint(vm.waterTarget > 0.0f ? vm.waterTarget : NAN, arcsPrimed);
-        arcs.pressure.setMode(SideScale::Mode::Idle);
-        arcs.pressure.setValue(0);
-        arcs.pressure.setSetpoint(NAN);
-        arcsPrimed = true;
+    void tick(const ViewModel &vm, uint32_t) override {
+        status_.tick(vm, lv_tick_get());
+        if (vm.ui.active || (readyNow(vm) && vm.local.readyAgeMs < 700))
+            update(vm);
     }
 
-    bool swipeUpOpensMenu(const ViewModel &) const override { return true; }
+    bool onSwipe(lv_dir_t dir) override {
+        if (dir == LV_DIR_TOP || dir == LV_DIR_BOTTOM)
+            actions::menu();
+        return true;
+    }
 
   private:
-    lv_obj_t *title = nullptr;
-    lv_obj_t *state = nullptr;
-    Numeral hero;
-    ActionCircle minus, plus, pour;
-    bool arcsPrimed = false; // first arcs update on this screen jumps, later target changes animate
+    StatusRow status_;
+    TopLine top_;
+    lv_obj_t *word_ = nullptr, *setLine_ = nullptr;
+    BoilerHero boiler_;
+    Hero timer_;
+    Sides sides_;
+    uint32_t pourAt_ = 0;
 };
 
 } // namespace
 
-std::unique_ptr<Screen> makeWaterScreen() { return std::unique_ptr<Screen>(new WaterScreen()); }
+std::unique_ptr<Screen> makeWaterScreen() { return std::make_unique<WaterScreen>(); }
 
 } // namespace anita

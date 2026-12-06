@@ -1,6 +1,5 @@
 #include "Screen.h"
 
-#include "../widgets/SideArcs.h"
 
 namespace anita {
 
@@ -31,15 +30,6 @@ const char *screenName(ScreenId id) {
     default:
         return "?";
     }
-}
-
-void Screen::updateArcs(const ViewModel &vm, SideArcs &arcs) {
-    arcs.temperature.setMode(SideScale::Mode::Ok);
-    arcs.temperature.setValue(vm.boiler.currentTemp);
-    arcs.temperature.setSetpoint(vm.boiler.targetTemp);
-    arcs.pressure.setMode(SideScale::Mode::Idle);
-    arcs.pressure.setValue(0);
-    arcs.pressure.setSetpoint(NAN);
 }
 
 std::unique_ptr<Screen> makeScreen(ScreenId id) {

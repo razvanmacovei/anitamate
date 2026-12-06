@@ -1,13 +1,14 @@
-// Hand-made ViewModels for every screen state of the Anita UI, so `--screen <state> --screenshot out.bmp`
-// renders the same picture on every run (no clock, network or mock-controller timing involved).
+// Hand-made ViewModels for every v3 screen state of the Anita UI, named like the prototype's presets
+// (docs/design/v2/prototype, PRESETS), so `--screen <state> --screenshot out.bmp` renders the same picture on every
+// run and can be compared with the prototype's render of the same state.
 #ifndef ANITA_LEGACY_UI
 #include "AnitaPreview.h"
 
 #include <cmath>
 #include <cstdio>
 #include <cstring>
-#include <string>
 #include <display/ui/anita/AnitaUI.h>
+#include <string>
 
 using namespace anita;
 
@@ -15,145 +16,100 @@ namespace anita_preview {
 
 namespace {
 
-void setProfile(ProfileVM &p, const char *name, const char *description, float temp, float weight, float time) {
+constexpr int MODE_STANDBY = 0, MODE_BREW = 1, MODE_STEAM = 2, MODE_WATER = 3, MODE_GRIND = 4;
+
+void setProfile(ProfileVM &p, const char *name, float temp, float weight, float time) {
     p.valid = true;
     copyText(p.id, name);
     copyText(p.name, name);
-    copyText(p.description, description);
     p.temperature = temp;
     p.targetWeight = weight;
     p.volumetric = weight > 0;
     p.durationS = time;
     p.dose = 18.0f;
     p.mainPressure = 9.0f;
-    p.phaseCount = 2;
-    // The mockups' "Classic" curve (docs/design/final/html/build.py CLASSIC): short soak, ramp, easing 9 to 8 bar.
-    const float t[] = {0, 0.07f * time, 0.24f * time, 0.33f * time, time};
-    const float bar[] = {0, 2.5f, 2.5f, 9, 8};
-    p.curvePoints = 5;
-    for (int i = 0; i < 5; i++) {
-        p.curveT[i] = t[i];
-        p.curveP[i] = bar[i];
-    }
+    p.phaseCount = 3;
 }
 
-// A ready machine on the Brew screen with a scale: the base of every state.
+// A ready machine on the brew screen with a scale: the base of every state (prototype base()).
 ViewModel base() {
     ViewModel vm;
     SystemVM &s = vm.system;
     s.state = SystemState::Ready;
-    s.mode = 1; // MODE_BREW
+    s.mode = MODE_BREW;
     s.controllerConnected = true;
     s.wifi = true;
     s.pressureAvailable = true;
     s.volumetricAvailable = true;
     s.scaleAvailable = true;
-    s.grindAvailable = false;
     s.clock24h = true;
     copyText(s.time, "7:42");
+    copyText(s.date, "Sun 6 Dec");
     copyText(s.ip, "192.168.1.42");
     copyText(s.network, "Home Wi-Fi");
     copyText(s.hostname, "anitamate.local");
-    copyText(s.qrContent, "http://192.168.1.42/");
-    copyText(s.displayVersion, "1.6.2");
+    copyText(s.qrContent, "http://anitamate.local/");
+    copyText(s.displayVersion, "1.7.0");
     copyText(s.controllerVersion, "1.6.2");
-
     vm.boiler.currentTemp = 93.0f;
     vm.boiler.targetTemp = 93.0f;
     vm.boiler.temperatureStable = true;
-    vm.boiler.heatEtaS = 0;
-
     vm.ui.brewVolumetric = true;
     vm.ui.hasPrevProfile = true;
     vm.ui.hasNextProfile = true;
-
-    setProfile(vm.selected, "Classic 9 bar", "Short soak, then a steady 9 bar", 93.0f, 36.0f, 30.0f);
+    setProfile(vm.selected, "Classic espresso", 93.0f, 36.0f, 30.0f);
     vm.preview = vm.selected;
-    copyText(vm.previousName, "Turbo shot");
-    copyText(vm.nextName, "Blooming espresso");
     vm.steamTarget = 135.0f;
     vm.waterTarget = 90.0f;
     vm.grind.targetWeight = 18.0f;
-    vm.grind.targetTimeMs = 12000;
+    vm.grind.targetTimeMs = 12500;
+    vm.local.awake = true;
     return vm;
 }
 
-void brewing(ViewModel &vm, float seconds, float weight, bool complete) {
+void lastShot(ViewModel &vm) {
+    vm.local.lastValid = true;
+    vm.local.lastTimeS = 27.4f;
+    vm.local.lastWeight = 36.2f;
+    vm.local.lastZone = 1;
+}
+
+void shot(ViewModel &vm, float seconds, float weight, const char *phase, bool active) {
     BrewVM &b = vm.brew;
     b.valid = true;
-    b.active = !complete;
-    b.complete = complete;
-    copyText(b.phaseName, complete ? "Finished" : "Extraction");
-    b.phaseIsBrew = true;
-    b.phaseIndex = 1;
-    b.phaseCount = 2;
-    b.phaseTargetPressure = 9.0f;
-    b.phaseStartFraction = 8.0f / 30.0f;
+    b.active = active;
+    b.complete = !active;
+    copyText(b.phaseName, phase);
+    b.phaseIndex = 2;
+    b.phaseCount = 3;
     b.elapsedMs = static_cast<uint32_t>(seconds * 1000);
     b.volumetric = true;
     b.currentWeight = weight;
-    b.targetWeight = 40.0f;
+    b.targetWeight = 36.0f;
     b.targetTimeS = 30.0f;
-    b.progress = weight / 40.0f;
+    b.progress = weight / 36.0f;
     b.dose = 18.0f;
     b.temperature = 93.0f;
-    b.shotMaxPressure = 9.1f;
-    b.shotAvgFlow = 1.6f;
-    vm.boiler.currentPressure = complete ? 0.0f : 8.9f;
-    vm.boiler.targetPressure = complete ? 0.0f : 9.0f;
-    vm.boiler.currentFlow = complete ? 0.0f : 2.1f;
-    vm.boiler.currentTemp = 92.6f;
-    vm.ui.active = !complete;
+    vm.boiler.currentTemp = 93.0f - 7 * (1 - expf(-weight / 22));
+    vm.boiler.currentPressure = active ? 8.9f : 0;
+    vm.ui.active = active;
     vm.scale.weight = weight;
+    vm.local.doneAgeMs = active ? 100000 : 5000;
 }
 
-// Synthetic 24 s shot for the chart mode: 3 bar pre-infusion for 8 s, then 9 bar.
-void fillShot(ShotRecorder &shots, float seconds) {
-    shots.reset(30.0f, 40.0f);
+// Synthetic shot for the chart page: 3 bar soak for 8 s, then 9 bar.
+void fillShot(ShotRecorder &shots, float seconds, float weightEnd) {
+    shots.reset(30.0f, 36.0f);
     const int n = static_cast<int>(seconds * 1000 / ShotRecorder::INTERVAL_MS);
     for (int i = 0; i < n; i++) {
         const float t = i * ShotRecorder::INTERVAL_MS / 1000.0f;
         const float target = t < 8.0f ? 3.0f : 9.0f;
         const float start = t < 8.0f ? 0.0f : 8.0f;
         const float pressure = target * (1.0f - expf(-(t - start) / 1.2f)) + (t < 8.0f ? 0.0f : 3.0f * expf(-(t - 8.0f) / 1.2f));
-        const float flow = t < 3.0f ? 3.5f - t * 0.6f : t < 8.0f ? 1.2f : 2.0f + 0.2f * sinf(t);
-        const float weight = t < 6.0f ? 0.0f : 31.2f * (t - 6.0f) / (seconds - 6.0f);
+        const float flow = t < 6.5f ? 0.0f : 1.8f + 0.2f * sinf(t);
+        const float weight = t < 6.5f ? 0.0f : weightEnd * (t - 6.5f) / (seconds - 6.5f);
         shots.add(pressure, flow, weight, i == 32);
     }
-}
-
-// A 300 x 300 stand-in for an SD-card profile picture (the real ones come from ProfileManager): a crema disc
-// in a cup, so the picker's downscale and round edge can be checked in a screenshot.
-const lv_img_dsc_t *demoProfileImage() {
-    static lv_color_t pixels[300 * 300];
-    static lv_img_dsc_t dsc;
-    static bool made = false;
-    if (!made) {
-        made = true;
-        const lv_color_t cup = lv_color_hex(0xF7E7D6);
-        const lv_color_t crema = lv_color_hex(0xAD7942);
-        const lv_color_t dark = lv_color_hex(0x5A493A);
-        for (int y = 0; y < 300; y++) {
-            for (int x = 0; x < 300; x++) {
-                const float dx = x - 150.0f;
-                const float dy = y - 150.0f;
-                const float r = sqrtf(dx * dx + dy * dy);
-                lv_color_t c = cup;
-                if (r < 110.0f) {
-                    const float swirl = 0.5f + 0.5f * sinf(r / 9.0f + atan2f(dy, dx) * 2.0f);
-                    c = lv_color_mix(crema, dark, static_cast<lv_opa_t>(255 - swirl * 90.0f - r));
-                }
-                pixels[y * 300 + x] = c;
-            }
-        }
-        dsc.header.always_zero = 0;
-        dsc.header.cf = LV_IMG_CF_TRUE_COLOR;
-        dsc.header.w = 300;
-        dsc.header.h = 300;
-        dsc.data_size = sizeof(pixels);
-        dsc.data = reinterpret_cast<const uint8_t *>(pixels);
-    }
-    return &dsc;
 }
 
 struct State {
@@ -162,292 +118,257 @@ struct State {
 };
 
 const State STATES[] = {
-    {"standby", "Standby, clock and Ready"},
-    {"standby-warming", "Standby while heating, 78 of 93 degC"},
-    {"menu", "Menu, Brew current"},
-    {"brew", "Brew ready, Classic 9 bar"},
-    {"brew-adjust", "Brew in adjust mode, dirty"},
-    {"brew-confirm", "Brew with the confirm overlay (water low, scale lost)"},
-    {"brewing", "Status at 24 s / 31.2 g"},
-    {"brew-done", "Status, shot complete 40.2 g in 31 s"},
-    {"brew-chart", "Status in chart mode at 24 s"},
-    {"steam", "Steam heating, 128 of 135 degC (dual boiler, so the toggle shows)"},
-    {"water", "Hot water, ready"},
-    {"grind", "Grind by weight, 18.0 g"},
-    {"info", "Info with QR code"},
+    {"standby", "The always-on clock (machine off)"},
+    {"standby-awake", "A touch: the woken clock with the glass power disc"},
+    {"home-heating", "Menu right after power on, heating to 93"},
+    {"home", "Menu, ready"},
+    {"standby-hold", "Menu after a short tap on power: Hold to turn off"},
+    {"home-steam", "Menu in Steam mode, heating"},
+    {"home-steam-ready", "Menu in Steam mode, ready"},
+    {"home-cooling", "Menu back in Brew mode after steam, 128 above the tick"},
+    {"home-update", "Menu with an update waiting"},
+    {"home-grinder", "Menu with a grinder"},
+    {"heating", "Brew screen heating, 62 of 93"},
+    {"heating-late", "Brew screen heating, 84 of 93"},
+    {"heating-hint", "Brew screen heating after a tap on the disc"},
+    {"ready", "Ready"},
+    {"between", "Ready with the last shot on top"},
+    {"resting", "Resting after 5 min"},
+    {"cooling", "Cooling after steam, 124"},
+    {"after-shot", "After a shot, the boiler climbing back from 85.5"},
+    {"ready-noscale", "Ready without a scale"},
+    {"ready-search", "Ready, looking for the scale"},
+    {"ready-wifi-off", "Ready, Wi-Fi off"},
+    {"ready-wifi-search", "Ready, Wi-Fi reconnecting"},
+    {"ready-water", "Ready with the water low warning"},
+    {"ready-long", "Ready with a long profile name"},
+    {"ready-weighing", "Ready with 18.4 g on the scale"},
+    {"brew-saved", "Ready after Adjust saved"},
+    {"brew-confirm", "The brew-anyway question"},
+    {"adjust", "Adjust, yield"},
+    {"adjust-temp", "Adjust, temperature"},
     {"profiles", "Profile picker"},
-    {"welcome", "First-run welcome"},
-    {"error", "Fault T1: temperature runaway"},
-    {"updating", "Updating the display, 64 %"},
-    {"waiting", "Waiting for the controller"},
-    {"profiles-image", "Profile picker showing the SD-card picture"},
-    {"profiles-last", "Profile picker on the last favourite, not in use, by time, long texts"},
-    {"standby-notime", "Standby in MODE_STANDBY without a clock (heater off, no Wi-Fi)"},
-    {"mismatch", "Version mismatch, the display is behind"},
-    {"autotune", "Autotuning the heater"},
-    {"welcome-waiting", "First-run welcome while waiting for the controller"},
-    {"error-hot", "Fault T1 with the boiler at 172 degC"},
-    {"menu-grind", "Menu with six rows (grind available)"},
-    {"info-ap", "Info in access point mode"},
-    {"info-offline", "Info without Wi-Fi, update available"},
-    {"steam-active", "Steam on a single boiler, steaming at 134 degC"},
-    {"steam-off", "Steam on a dual boiler with the steam heater off"},
-    {"water-pouring", "Hot water while pouring"},
-    {"grind-time", "Grind by time without a scale"},
-    {"grind-active", "Grinding by weight, 12.4 g on the scale"},
-    {"brewing-noscale", "Status at 24 s without a scale (time alone)"},
-    {"brewing-heavy", "Status at 52 s / 104 g (weight drops its unit)"},
-    {"brew-chart-done", "Status in chart mode, shot complete"},
-    {"brew-dose", "Brew, Smart Dose waiting for the cup"},
-    {"brew-dose-ready", "Brew, Smart Dose portafilter glyph, 18.3 g on the scale"},
-    {"brew-noscale", "Brew without a scale (time hero, about 36 g)"},
-    {"brew-time", "Brew with a time-only profile and a long name"},
-    {"brew-warnings", "Brew with warnings in the status slot (tap it for the list)"},
-    {"brew-adjust-time", "Brew adjust mode, stop by time, nothing to save"},
-    {"brew-confirm-many", "Brew confirm overlay with every warning (and 4 more)"},
-    {"steam-knob", "Steam heating on a single boiler (use the steam knob)"},
-    {"brew-hint", "Brew on one of the first three visits (swipe up for the menu)"},
+    {"brewing-pre", "Brewing, preinfusion at 4 s"},
+    {"brewing", "Brewing at 17 s"},
+    {"brewing-window", "Brewing in the window at 27 s"},
+    {"brewing-noscale", "Brewing without a scale at 20 s"},
+    {"chart", "Brewing, the chart page at 20 s"},
+    {"done-recovering", "Done while the boiler recovers"},
+    {"done", "Done, ready again"},
+    {"flush", "Flush"},
+    {"steam", "Steam heating, 108 of 135"},
+    {"steam-123", "Steam heating to a 123 target"},
+    {"steam-ready", "Steam ready"},
+    {"water-heating", "Hot water heating, 64 of 90"},
+    {"water", "Hot water ready"},
+    {"water-pouring", "Hot water pouring"},
+    {"grind", "Grind by weight"},
+    {"grinding", "Grinding, 11.4 g"},
+    {"info", "Info"},
+    {"info-ap", "Info in setup mode"},
+    {"welcome", "First run"},
+    {"error-hot", "Too hot, 152"},
+    {"error-hot-ok", "Cool enough, 96"},
+    {"error-link", "Connecting to the controller"},
+    {"error-link-long", "The controller link after 60 s"},
+    {"error-mismatch", "Version mismatch"},
+    {"error-sensor", "Temperature sensor"},
+    {"update", "Software update 40 %"},
+    {"autotune", "Tuning the heater"},
 };
 
 } // namespace
 
 void list() {
     for (const State &s : STATES)
-        printf("%-16s %s\n", s.name, s.description);
+        printf("%-18s %s\n", s.name, s.description);
 }
 
 bool apply(AnitaUI *ui, const char *state) {
     ViewModel vm = base();
-    ScreenId screen;
-    const std::string name = state;
-    if (name == "standby") {
+    ScreenId screen = ScreenId::Brew;
+    const std::string n = state;
+    auto msg = [&vm](const char *t) { copyText(vm.local.message, t); };
+    if (n == "standby" || n == "standby-awake") {
         screen = ScreenId::Standby;
-    } else if (name == "standby-warming") {
-        screen = ScreenId::Standby;
-        vm.boiler.currentTemp = 78.0f;
-        vm.boiler.temperatureStable = false;
-        vm.boiler.heatEtaS = 240;
-    } else if (name == "menu") {
+        vm.system.mode = MODE_STANDBY;
+        vm.boiler.currentTemp = 31;
+        vm.local.awake = n == "standby-awake";
+    } else if (n == "home-heating") {
         screen = ScreenId::Menu;
-    } else if (name == "brew") {
-        screen = ScreenId::Brew;
-    } else if (name == "brew-adjust") {
-        screen = ScreenId::Brew;
-        vm.ui.brewAdjust = true;
-        vm.selected.dirty = true;
-    } else if (name == "brew-confirm") {
-        screen = ScreenId::Brew;
+        vm.boiler.currentTemp = 58;
+    } else if (n == "home") {
+        screen = ScreenId::Menu;
+    } else if (n == "standby-hold") {
+        screen = ScreenId::Menu;
+        msg("Hold to turn off");
+    } else if (n == "home-steam" || n == "home-steam-ready") {
+        screen = ScreenId::Menu;
+        vm.system.mode = MODE_STEAM;
+        vm.boiler.targetTemp = 135;
+        vm.boiler.currentTemp = n == "home-steam" ? 112 : 135;
+    } else if (n == "home-cooling") {
+        screen = ScreenId::Menu;
+        vm.boiler.currentTemp = 128;
+    } else if (n == "home-update") {
+        screen = ScreenId::Menu;
+        vm.system.updateAvailable = true;
+    } else if (n == "home-grinder") {
+        screen = ScreenId::Menu;
+        vm.system.grindAvailable = true;
+    } else if (n == "heating") {
+        vm.boiler.currentTemp = 62;
+    } else if (n == "heating-late") {
+        vm.boiler.currentTemp = 84;
+    } else if (n == "heating-hint") {
+        vm.boiler.currentTemp = 80;
+        msg("Ready at 93\xC2\xB0");
+    } else if (n == "ready") {
+    } else if (n == "between") {
+        lastShot(vm);
+    } else if (n == "resting") {
+        lastShot(vm);
+        vm.local.resting = true;
+    } else if (n == "cooling") {
+        vm.boiler.currentTemp = 124;
+    } else if (n == "after-shot") {
+        vm.boiler.currentTemp = 87;
+        vm.local.dipFrom = 85.5f;
+        lastShot(vm);
+    } else if (n == "ready-noscale") {
+        vm.system.volumetricAvailable = false;
+        vm.system.scaleAvailable = false;
+    } else if (n == "ready-search") {
+        vm.system.volumetricAvailable = false;
+        vm.local.scaleSearching = true;
+    } else if (n == "ready-wifi-off") {
+        vm.system.wifi = false;
+    } else if (n == "ready-wifi-search") {
+        vm.system.wifi = false;
+        vm.local.wifiSearching = true;
+    } else if (n == "ready-water") {
+        vm.warnings.warn[static_cast<int>(Warning::Water)] = true;
+    } else if (n == "ready-long") {
+        setProfile(vm.selected, "Blooming espresso with a long name", 92, 40, 38);
+        vm.boiler.targetTemp = 92;
+        vm.boiler.currentTemp = 92;
+    } else if (n == "ready-weighing") {
+        vm.scale.weight = 18.4f;
+    } else if (n == "brew-saved") {
+        msg("Saved");
+    } else if (n == "brew-confirm") {
         vm.ui.brewConfirmVisible = true;
         vm.warnings.error[static_cast<int>(Warning::Water)] = true;
-        vm.warnings.error[static_cast<int>(Warning::ScaleConnected)] = true;
-    } else if (name == "brewing") {
+    } else if (n == "adjust" || n == "adjust-temp") {
+        vm.ui.brewAdjust = true;
+        vm.local.adjustField = n == "adjust" ? 2 : 0;
+    } else if (n == "profiles") {
+        screen = ScreenId::Profiles;
+    } else if (n == "brewing-pre") {
         screen = ScreenId::Status;
-        brewing(vm, 24.0f, 31.2f, false);
-    } else if (name == "brew-done") {
+        shot(vm, 4, 0, "Preinfusion", true);
+    } else if (n == "brewing") {
         screen = ScreenId::Status;
-        brewing(vm, 31.0f, 40.2f, true);
-    } else if (name == "brew-chart") {
+        shot(vm, 17, 13.6f, "Extraction", true);
+    } else if (n == "brewing-window") {
         screen = ScreenId::Status;
-        brewing(vm, 24.0f, 21.6f, false);
-        vm.ui.chartMode = true;
-        fillShot(ui->shotRecorder(), 24.0f);
-    } else if (name == "steam" || name == "steam-knob") {
+        shot(vm, 27, 31.2f, "Extraction", true);
+    } else if (n == "brewing-noscale") {
+        screen = ScreenId::Status;
+        shot(vm, 20, 19, "Extraction", true);
+        vm.brew.volumetric = false;
+        vm.system.volumetricAvailable = false;
+    } else if (n == "chart") {
+        screen = ScreenId::Status;
+        shot(vm, 20, 17.5f, "Extraction", true);
+        vm.local.chart = true;
+        fillShot(ui->shotRecorder(), 20, 17.5f);
+    } else if (n == "done-recovering") {
+        screen = ScreenId::Status;
+        shot(vm, 29.3f, 36.2f, "Finished", false);
+        vm.boiler.currentTemp = 88.5f;
+    } else if (n == "done") {
+        screen = ScreenId::Status;
+        shot(vm, 29.3f, 36.2f, "Finished", false);
+        vm.boiler.currentTemp = 93;
+    } else if (n == "flush") {
+        screen = ScreenId::Status;
+        shot(vm, 1.6f, 0, "Flush", true);
+        vm.brew.isUtility = true;
+        vm.brew.targetTimeS = 5;
+        vm.boiler.currentTemp = 93;
+    } else if (n == "steam" || n == "steam-123" || n == "steam-ready") {
         screen = ScreenId::Steam;
-        vm.system.mode = 2;
-        vm.system.dualBoiler = name == "steam"; // single boiler: the steam knob starts steam, no toggle
-        vm.ui.steamActive = true;
-        vm.boiler.currentTemp = 128.0f;
-        vm.boiler.targetTemp = 135.0f;
-        vm.boiler.temperatureStable = false;
-    } else if (name == "water") {
+        vm.system.mode = MODE_STEAM;
+        vm.boiler.targetTemp = n == "steam-123" ? 123 : 135;
+        vm.boiler.currentTemp = n == "steam" ? 108 : n == "steam-123" ? 101 : 135;
+    } else if (n == "water-heating" || n == "water" || n == "water-pouring") {
         screen = ScreenId::Water;
-        vm.system.mode = 3;
-        vm.boiler.currentTemp = 90.0f;
-        vm.boiler.targetTemp = 90.0f;
-    } else if (name == "grind") {
+        vm.system.mode = MODE_WATER;
+        vm.boiler.targetTemp = 90;
+        vm.boiler.currentTemp = n == "water-heating" ? 64 : 90;
+        vm.ui.active = n == "water-pouring";
+    } else if (n == "grind" || n == "grinding") {
         screen = ScreenId::Grind;
-        vm.system.mode = 4;
+        vm.system.mode = MODE_GRIND;
         vm.system.grindAvailable = true;
         vm.ui.grindVolumetric = true;
-    } else if (name == "info") {
+        vm.ui.grindActive = n == "grinding";
+        vm.scale.weight = 11.4f;
+    } else if (n == "info") {
         screen = ScreenId::Info;
-    } else if (name == "profiles") {
-        screen = ScreenId::Profiles;
-    } else if (name == "welcome") {
-        screen = ScreenId::Welcome;
-        vm.system.setupDone = false;
-        copyText(vm.system.qrContent, "WIFI:S:AnitaMate;;;;");
-    } else if (name == "error") {
-        screen = ScreenId::Error;
-        vm.system.state = SystemState::Error;
-        vm.system.errorCode = 4; // ERROR_CODE_RUNAWAY
-        copyText(vm.system.errorLabel, "Temperature error, restart...");
-        vm.boiler.tempSensorFault = true;
-    } else if (name == "updating") {
-        screen = ScreenId::Standby;
-        vm.system.state = SystemState::Updating;
-        vm.system.otaProgress = 64;
-        copyText(vm.system.errorLabel, "Updating...");
-    } else if (name == "waiting") {
-        screen = ScreenId::Standby;
-        vm.system.state = SystemState::WaitingController;
-        vm.system.controllerConnected = false;
-        copyText(vm.system.errorLabel, "Waiting for controller...");
-    } else if (name == "standby-notime") {
-        screen = ScreenId::Standby;
-        vm.system.mode = 0; // MODE_STANDBY: no target temperature
-        vm.system.wifi = false;
-        vm.system.time[0] = '\0';
-        vm.boiler.currentTemp = 61.0f;
-        vm.boiler.targetTemp = 0.0f;
-        vm.boiler.temperatureStable = false;
-        vm.boiler.heatEtaS = -1;
-    } else if (name == "mismatch") {
-        screen = ScreenId::Standby;
-        vm.system.state = SystemState::ProtocolMismatch;
-        copyText(vm.system.errorLabel, "Version mismatch, update display");
-    } else if (name == "autotune") {
-        screen = ScreenId::Standby;
-        vm.system.state = SystemState::Autotuning;
-        vm.boiler.currentTemp = 104.0f;
-        vm.boiler.temperatureStable = false;
-        copyText(vm.system.errorLabel, "Autotuning...");
-    } else if (name == "welcome-waiting") {
-        screen = ScreenId::Welcome;
-        vm.system.setupDone = false;
-        vm.system.state = SystemState::WaitingController;
-        vm.system.controllerConnected = false;
-        copyText(vm.system.errorLabel, "Waiting for controller...");
-        copyText(vm.system.qrContent, "WIFI:S:AnitaMate;;;;");
-    } else if (name == "error-hot") {
-        screen = ScreenId::Error;
-        vm.system.state = SystemState::Error;
-        vm.system.errorCode = 4; // ERROR_CODE_RUNAWAY
-        copyText(vm.system.errorLabel, "Temperature error, restart...");
-        vm.boiler.currentTemp = 172.0f;
-        vm.boiler.tempSensorFault = true;
-    } else if (name == "menu-grind") {
-        screen = ScreenId::Menu;
-        vm.system.grindAvailable = true;
-        vm.warnings.warn[static_cast<int>(Warning::Water)] = true;
-    } else if (name == "info-ap") {
+    } else if (n == "info-ap") {
         screen = ScreenId::Info;
         vm.system.wifi = false;
         vm.system.apActive = true;
-        copyText(vm.system.ip, "4.4.4.1");
-        copyText(vm.system.network, "AnitaMate");
-        copyText(vm.system.qrContent, "WIFI:S:AnitaMate;;;;");
-    } else if (name == "info-offline") {
-        screen = ScreenId::Info;
+        copyText(vm.system.qrContent, "WIFI:S:AnitaMate-Setup;;;;");
+    } else if (n == "welcome") {
+        screen = ScreenId::Welcome;
+        vm.system.mode = MODE_STANDBY;
+        vm.system.setupDone = false;
+        vm.system.apActive = true;
         vm.system.wifi = false;
-        vm.system.updateAvailable = true;
-        copyText(vm.system.ip, "0.0.0.0");
-        copyText(vm.system.network, "Disconnected");
-        vm.system.qrContent[0] = '\0';
-    } else if (name == "steam-active") {
-        screen = ScreenId::Steam;
-        vm.system.mode = 2;
-        vm.boiler.currentTemp = 134.0f;
-        vm.boiler.targetTemp = 135.0f;
-        vm.ui.active = true;
-    } else if (name == "steam-off") {
-        screen = ScreenId::Steam;
-        vm.system.dualBoiler = true;
-        vm.ui.steamActive = false;
-        vm.ui.active = false;
-        vm.steamTarget = 0.0f;
-        vm.boiler.currentTemp = 41.0f;
-        vm.boiler.targetTemp = 0.0f;
-    } else if (name == "water-pouring") {
-        screen = ScreenId::Water;
-        vm.system.mode = 3;
-        vm.boiler.currentTemp = 89.0f;
-        vm.boiler.targetTemp = 90.0f;
-        vm.ui.active = true;
-    } else if (name == "grind-time") {
-        screen = ScreenId::Grind;
-        vm.system.mode = 4;
-        vm.system.grindAvailable = true;
-        vm.system.volumetricAvailable = false;
-        vm.system.scaleAvailable = false;
-        vm.ui.grindVolumetric = false;
-    } else if (name == "grind-active") {
-        screen = ScreenId::Grind;
-        vm.system.mode = 4;
-        vm.system.grindAvailable = true;
-        vm.ui.grindVolumetric = true;
-        vm.ui.grindActive = true;
-        vm.scale.weight = 12.4f;
-    } else if (name == "brewing-noscale") {
-        screen = ScreenId::Status;
-        brewing(vm, 24.0f, 0.0f, false);
-        vm.system.volumetricAvailable = false;
-        vm.system.scaleAvailable = false;
-        vm.ui.brewVolumetric = false;
-        vm.brew.volumetric = false;
-        vm.brew.progress = 24.0f / 30.0f;
-    } else if (name == "brewing-heavy") {
-        screen = ScreenId::Status;
-        brewing(vm, 52.0f, 104.0f, false);
-        vm.brew.targetWeight = 110.0f;
-        vm.brew.progress = 104.0f / 110.0f;
-    } else if (name == "brew-chart-done") {
-        screen = ScreenId::Status;
-        brewing(vm, 31.0f, 40.2f, true);
-        vm.ui.chartMode = true;
-        fillShot(ui->shotRecorder(), 31.0f);
-    } else if (name == "profiles-image") {
-        screen = ScreenId::Profiles;
-        vm.preview.hasImage = true;
-        vm.ui.profileDetailsVisible = true;
-        vm.previewImage = demoProfileImage();
-    } else if (name == "profiles-last") {
-        screen = ScreenId::Profiles;
-        setProfile(vm.preview, "Blooming espresso with a very long name", "", 92.5f, 0.0f, 42.0f);
-        copyText(vm.preview.id, "blooming");
-        copyText(vm.preview.description,
-                 "A long bloom at low pressure, then a gentle rise to 6 bar and a slow decline to the end of the shot");
-        copyText(vm.previousName, "Classic 9 bar");
-        vm.nextName[0] = '\0';
-        vm.ui.hasNextProfile = false;
-    } else if (name == "brew-dose") {
-        screen = ScreenId::Brew;
-        vm.scale.doseState = 1; // cup claimed, no dose yet
-        vm.scale.doseAvailable = false;
-        vm.scale.doseWaiting = true;
-    } else if (name == "brew-dose-ready") {
-        screen = ScreenId::Brew;
-        vm.scale.doseState = 3; // portafilter, dose ready
-        vm.scale.doseAvailable = true;
-        vm.scale.weight = 18.3f;
-    } else if (name == "brew-noscale") {
-        screen = ScreenId::Brew;
-        vm.system.volumetricAvailable = false;
-        vm.system.scaleAvailable = false;
-        vm.ui.brewVolumetric = false;
-    } else if (name == "brew-hint") {
-        screen = ScreenId::Brew;
-        vm.ui.swipeHint = true;
-    } else if (name == "brew-time") {
-        screen = ScreenId::Brew;
-        setProfile(vm.selected, "Turbo shot with a long name that does not fit", "Fast and bright", 94.0f, 0.0f, 28.0f);
-    } else if (name == "brew-warnings") {
-        screen = ScreenId::Brew;
-        vm.warnings.warn[static_cast<int>(Warning::Temperature)] = true;
-        vm.warnings.warn[static_cast<int>(Warning::Flush)] = true;
-        vm.warnings.error[static_cast<int>(Warning::Clean)] = true;
-    } else if (name == "brew-adjust-time") {
-        screen = ScreenId::Brew;
-        vm.ui.brewAdjust = true;
-        setProfile(vm.selected, "Turbo shot", "Fast and bright", 94.0f, 0.0f, 28.0f);
-    } else if (name == "brew-confirm-many") {
-        screen = ScreenId::Brew;
-        vm.ui.brewConfirmVisible = true;
-        for (int i = 0; i < static_cast<int>(Warning::Count); i++)
-            vm.warnings.error[i] = true;
+        copyText(vm.system.qrContent, "WIFI:S:AnitaMate-Setup;;;;");
+    } else if (n == "error-hot" || n == "error-hot-ok") {
+        screen = ScreenId::Error;
+        vm.system.state = SystemState::Error;
+        vm.system.errorCode = 4;
+        vm.system.mode = MODE_STANDBY;
+        vm.boiler.currentTemp = n == "error-hot" ? 152 : 96;
+        vm.boiler.tempSensorFault = true;
+    } else if (n == "error-sensor") {
+        screen = ScreenId::Error;
+        vm.system.state = SystemState::Error;
+        vm.system.errorCode = 4;
+        vm.system.mode = MODE_STANDBY;
+        vm.boiler.currentTemp = 0;
+        vm.boiler.tempSensorFault = true;
+    } else if (n == "error-link") {
+        screen = ScreenId::Error;
+        vm.system.state = SystemState::WaitingController;
+        vm.system.controllerConnected = false;
+    } else if (n == "error-link-long") {
+        screen = ScreenId::Error;
+        vm.system.state = SystemState::Error;
+        vm.system.errorCode = 5; // ERROR_CODE_TIMEOUT
+        vm.system.controllerConnected = false;
+    } else if (n == "error-mismatch") {
+        screen = ScreenId::Error;
+        vm.system.state = SystemState::ProtocolMismatch;
+    } else if (n == "update") {
+        screen = ScreenId::Standby;
+        vm.system.state = SystemState::Updating;
+        vm.system.otaProgress = 40;
+        vm.system.mode = MODE_STANDBY;
+    } else if (n == "autotune") {
+        screen = ScreenId::Standby;
+        vm.system.state = SystemState::Autotuning;
+        vm.system.mode = MODE_STANDBY;
     } else {
         return false;
     }
+    if (screen == ScreenId::Profiles)
+        vm.preview = vm.selected;
     ui->setPreview(screen, vm);
     return true;
 }

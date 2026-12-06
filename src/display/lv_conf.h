@@ -430,13 +430,23 @@
 #define LV_FONT_DEFAULT &lv_font_montserrat_14
 #else
 #define LV_FONT_CUSTOM_DECLARE                                                                                                   \
-    LV_FONT_DECLARE(am_fraunces_112)                                                                                             \
+    LV_FONT_DECLARE(am_fraunces_120)                                                                                             \
     LV_FONT_DECLARE(am_fraunces_92)                                                                                              \
-    LV_FONT_DECLARE(am_fraunces_34)                                                                                              \
-    LV_FONT_DECLARE(am_fraunces_26)                                                                                              \
+    LV_FONT_DECLARE(am_fraunces_64)                                                                                              \
+    LV_FONT_DECLARE(am_fraunces_36)                                                                                              \
+    LV_FONT_DECLARE(am_fraunces_32)                                                                                              \
+    LV_FONT_DECLARE(am_nunito_30)                                                                                                \
     LV_FONT_DECLARE(am_nunito_22)                                                                                                \
+    LV_FONT_DECLARE(am_nunito_20)                                                                                                \
     LV_FONT_DECLARE(am_nunito_18)                                                                                                \
-    LV_FONT_DECLARE(am_nunito_32u)
+    LV_FONT_DECLARE(am_nunito_16)                                                                                                \
+    LV_FONT_DECLARE(am_nunito_28u)
+
+/*Invalidated areas kept per refresh before LVGL merges them into one: the Bloom invalidates many small areas
+ *where it moves under text (docs/design/v2/spec.md v3.6)*/
+#ifndef LV_INV_BUF_SIZE
+#define LV_INV_BUF_SIZE 96
+#endif
 
 /*Always set a default font*/
 #define LV_FONT_DEFAULT &am_nunito_18

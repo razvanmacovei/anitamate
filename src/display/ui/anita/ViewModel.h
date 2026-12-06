@@ -3,6 +3,7 @@
 // only call actions (Actions.h) to change it. The simulator builds ViewModels by hand for screenshots.
 #pragma once
 
+#include <cmath>
 #include <cstdint>
 #include <cstring>
 #include <lvgl.h>
@@ -61,6 +62,7 @@ struct SystemVM {
     bool clock24h = true;
     char time[8] = "";          // "7:42" without leading zero, empty when there is no time
     char timeSuffix[4] = "";    // "AM" / "PM" in 12 h mode
+    char date[16] = "";         // "Sun 6 Dec", empty when there is no time
     char ip[20] = "";
     char network[40] = "";      // SSID, "AnitaMate" in AP mode, "Disconnected"
     char hostname[48] = "";     // "anitamate.local"
@@ -153,6 +155,29 @@ struct GrindVM {
     int targetTimeMs = 15000;
 };
 
+// UI-only state of the v3 design (docs/design/v2/spec.md v3.3 and v3.4) that the Controller does not hold: the
+// transient top line, the last shot, resting, the woken clock, the ready moment. AnitaUI keeps it; the simulator
+// sets it by hand for screenshots.
+struct LocalVM {
+    char message[48] = "";      // transient top line ("Ready at 93°", "Saved", "Hold to turn off"), empty = none
+    bool lastValid = false;     // the last shot, on the ready screen's top line
+    float lastTimeS = 0;
+    float lastWeight = 0;
+    uint8_t lastZone = 1;       // 0 fast, 1 in the window, 2 slow
+    bool resting = false;       // 5 min untouched on the ready brew screen
+    bool awake = true;          // the woken clock (false: the always-on clock)
+    uint32_t readyAgeMs = 100000; // since the ready moment (hero, line and disc fade in)
+    uint32_t doneAgeMs = 100000;  // since the shot ended (the disc waits 1.5 s)
+    float dipFrom = NAN;        // boiler temperature where it bottomed out after a shot (bud reopens from there)
+    float holdK = 0;            // menu power button long press, 0..1
+    bool scaleSearching = false; // a scale search was asked for and nothing is connected yet
+    bool wifiSearching = false;  // a reconnect was asked for
+    int8_t scaleBattery = -1;    // %, -1 unknown
+    bool chart = false;          // the shot chart page instead of the bloom
+    int adjustField = 2;         // Adjust: 0 temp, 1 dose, 2 yield (or time without a scale)
+    bool tareFlash = false;      // "0.0 g" for 1.4 s after a tare
+};
+
 struct ViewModel {
     SystemVM system;
     BoilerVM boiler;
@@ -168,7 +193,16 @@ struct ViewModel {
     float steamTarget = 0;  // °C (Steam screen)
     float waterTarget = 0;  // °C (Water screen)
     const lv_img_dsc_t *previewImage = nullptr; // SD image of the previewed profile once loaded, else null
+    LocalVM local;
 };
+
+// ---- Derived machine state (spec v3.3): the ready band is 1.5 degC either side of the mode's target ----
+constexpr float READY_BAND = 1.5f;
+inline bool heaterOn(const ViewModel &vm) { return vm.system.mode != 0; } // MODE_STANDBY = 0: the machine is off
+inline float setTarget(const ViewModel &vm) { return vm.boiler.targetTemp; }
+inline bool warming(const ViewModel &vm) { return heaterOn(vm) && vm.boiler.currentTemp < setTarget(vm) - READY_BAND; }
+inline bool cooling(const ViewModel &vm) { return heaterOn(vm) && vm.boiler.currentTemp > setTarget(vm) + READY_BAND; }
+inline bool readyNow(const ViewModel &vm) { return heaterOn(vm) && !warming(vm) && !cooling(vm); }
 
 // Fills a ProfileVM from a profile (name, figures and the picker curve).
 void fillProfile(ProfileVM &out, const Profile &profile);

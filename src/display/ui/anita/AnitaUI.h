@@ -1,15 +1,20 @@
-// Hand-written LVGL touch UI in the "Manometer" design (docs/design/final/spec.md), replacing the EEZ UI.
-// Same lifecycle and public surface as DefaultUI towards the Controller, the WebUI plugin and the simulator:
-// a FreeRTOS render task on core 1 (every 25 ms), a profile loader task on core 0, the same plugin events and
-// the same screen changes. Each render fills a ViewModel from the Controller and hands it to the current screen.
+// Hand-written LVGL touch UI in the v3 "Copper, minimal" design (docs/design/v2/spec.md, prototype
+// docs/design/v2/prototype/index.html), replacing the EEZ UI. Same lifecycle and public surface as DefaultUI towards
+// the Controller, the WebUI plugin and the simulator: a FreeRTOS render task on core 1, a profile loader task on
+// core 0, the same plugin events and the same screen changes.
+//
+// One persistent LVGL screen holds, bottom to top: the ground and Bloom (widgets/Bloom), the current screen's words
+// in a transparent container, the two edge arcs and the one disc. Every render fills a ViewModel from the
+// Controller and hands it to the current screen; the Bloom, the arcs and the disc are stepped here at up to 20 fps.
 #ifndef ANITAUI_H
 #define ANITAUI_H
 
 #include "ShotRecorder.h"
 #include "ViewModel.h"
 #include "screens/Screen.h"
-#include "widgets/SideArcs.h"
-#include <Preferences.h>
+#include "widgets/Bloom.h"
+#include "widgets/Disc.h"
+#include "widgets/EdgeArcs.h"
 #include <atomic>
 #include <display/core/PluginManager.h>
 #include <display/core/ProfileManager.h>
@@ -26,10 +31,8 @@ class Controller;
 
 namespace anita {
 enum class BrewMode : uint8_t { Ready, Adjust };
-constexpr int RERENDER_INTERVAL_IDLE = 2500;
+constexpr int RERENDER_INTERVAL_IDLE = 1000;
 constexpr int RERENDER_INTERVAL_ACTIVE = 100;
-constexpr uint32_t ARC_TICK_MS = 100; // side arc smoothing at 10 Hz
-constexpr int SWIPE_HINT_COUNT = 3;   // Brew screens that show "Swipe up for the menu" (spec 4)
 } // namespace anita
 
 class AnitaUI {
@@ -45,23 +48,42 @@ class AnitaUI {
     void changeScreen(anita::ScreenId screen);
     void onWelcomeContinue();
     anita::ScreenId getCurrentScreen() const { return currentScreen; }
+    const anita::ViewModel &viewModel() const { return vm; }
 
     void changeBrewScreenMode(anita::BrewMode mode);
-    void onProfileSwitch();
-    void onNextProfile();
+    void onProfileSwitch();  // open the picker on the selected profile
+    void onNextProfile();    // Brew: select the next favourite
     void onPreviousProfile();
-    void onProfileSelect();
-    void onProfileDetailToggle();
+    void onPickerStep(int dir);
+    void onProfileSelect();  // picker: select the previewed profile
     void setBrightness(int brightness) {
         if (panelDriver)
             panelDriver->setBrightness(brightness);
     }
 
-    void onVolumetricDelete();
-    // Flush started from the touch control; loop() releases it once the pointer lifts (GM-201).
-    void onTouchFlushStart() { touchFlushHeld = true; }
+    // v3 UI state
+    void onPowerOn();
+    void onPowerOff();
+    void wake();
+    void openInfo();
+    void closeInfo();
+    void onWifiSearch();
+    void onScaleSearch();
+    void onTare();
+    void showNextWarning();
+    void showMessage(const char *text, uint32_t ms);
+    void setFlushReturn(anita::ScreenId screen) { flushReturn = screen; }
+    void toggleChart() {
+        chart = !chart;
+        rerender = true;
+    }
+    void setAdjustField(int field) {
+        adjustField_ = field;
+        rerender = true;
+    }
+    int adjustField() const { return adjustField_; }
 
-    // Brew confirmation overlay, shown when the controller asks to confirm a brew start.
+    // Brew confirmation question, shown when the controller asks to confirm a brew start.
     void setBrewConfirmVisible(bool visible) {
         brewConfirmVisible = visible;
         rerender = true;
@@ -72,7 +94,7 @@ class AnitaUI {
     void markProfileDirty() { profileDirty = true; }
     void markProfileClean() { profileDirty = false; }
 
-    // The Manometer design has one light theme; kept for interface parity with DefaultUI.
+    // One theme; kept for interface parity with DefaultUI.
     void applyTheme() {}
 
     bool isTaskHealthy() const {
@@ -81,7 +103,6 @@ class AnitaUI {
 
 #ifdef GAGGIMATE_SIM
     // Simulator only: freeze the UI on a screen with a hand-made ViewModel (deterministic screenshots).
-    // Controller events no longer change the screen and the ViewModel is not refilled from the Controller.
     void setPreview(anita::ScreenId screen, const anita::ViewModel &vm);
     anita::ShotRecorder &shotRecorder() { return shots; }
 #endif
@@ -90,14 +111,13 @@ class AnitaUI {
     void setupPanel();
     void handleScreenChange();
     void loadScreen(anita::ScreenId id);
-    void applyArcs();
-    static anita::ScreenId screenForMode(int mode);
+    anita::ScreenId screenForMode(int mode) const;
+    anita::ScreenId systemScreen() const;
     static void gestureCb(lv_event_t *e);
-    bool takeSwipeHint();
-    // A controller fault shows the Error screen, except during an OTA (Standby shows its progress).
+    static void backgroundCb(lv_event_t *e);
     bool showErrorScreen() const;
 
-    // ViewModel filling (ported from DefaultUI::update*)
+    // ViewModel filling
     void fillViewModel(anita::ViewModel &vm);
     void fillSystem(anita::ViewModel &vm, const SystemInfo &info);
     void fillNetwork(anita::SystemVM &s);
@@ -106,28 +126,26 @@ class AnitaUI {
     void fillBoiler(anita::ViewModel &vm, bool dualBoiler);
     void fillBrew(anita::ViewModel &vm);
     void fillUi(anita::ViewModel &vm, const SystemInfo &info);
+    void fillLocal(anita::ViewModel &vm, unsigned long now);
     String accessQrContent() const;
     void updateShotRecorder();
-    void updateHeatEta(float current, float target, unsigned long now);
-    bool isChartShot();
+    void trackMoments(unsigned long now);
 
-    // Profile image: the UI task asks for an id, the profile task loads it from SD into PSRAM and hands it over.
-    void updateProfileImage();
-    void loadRequestedImage();
-    std::mutex imageMutex;
-    String imageWantedId;            // UI -> loader
-    int imageRequest = 0;            // bumped whenever imageWantedId changes
-    uint8_t *imagePending = nullptr; // loader -> UI
-    String imagePendingId;
-    std::atomic<int> imageGeneration{0}; // bumped when an image is uploaded or removed
-    int imageLoadedRequest = -1;         // loader-only
-    int imageLoadedGeneration = -1;
-    lv_img_dsc_t imageDsc[2] = {};
-    uint8_t imageDscIndex = 0;
-    uint8_t *imageShown = nullptr; // UI-only
-    String imageShownId;
+    // The persistent layers
+    void animate(unsigned long now);
+    void stepBloom(float dt, unsigned long now);
+    void updateArcs(float dt, unsigned long now);
+    void protectOverlays();
+    void applyBrightness();
+    bool inShot() const;
+    void logStats(unsigned long now);
+#ifdef ANITA_BLOOM_DEMO
+    void demo(unsigned long now);
+#endif
+    uint16_t *directFb = nullptr;
 
     void reloadProfiles() { profileLoaded = 0; }
+    int selectedIndexLocked() const;
 
     Driver *panelDriver = nullptr;
     Controller *controller;
@@ -141,53 +159,77 @@ class AnitaUI {
     int initialized = false;
     bool welcomeActive = false; // first-run welcome screen, shown until setup is done or skipped
     int mode = MODE_STANDBY;
-    float pressure = 0.0f;
-    float currentTemp = 0.0f;
-    float targetTemp = 0.0f;
     double activeWeight = 0.0;
 
     bool rerender = false;
-    std::atomic<bool> networkDirty{true}; // IP, network, hostname and QR are refilled only after a change
+    std::atomic<bool> networkDirty{true};
     bool lastWifi = false;
-    int swipeHintsShown = 0; // persisted: the hint shows on the first SWIPE_HINT_COUNT Brew screens
-    static constexpr const char *PREFS_NAMESPACE = "anitaui";
-    static constexpr const char *PREFS_SWIPE_HINTS = "swipeHints";
-    bool touchFlushHeld = false;
     unsigned long lastRender = 0;
-    unsigned long lastArcTick = 0;
     anita::BrewMode brewMode = anita::BrewMode::Ready;
     bool brewConfirmVisible = false;
-    bool profileDetailsVisible = false;
     int profileDirty = 0;
 
-    // Heating ETA
-    float etaRefTemp = 0.0f;
-    unsigned long etaRefTime = 0;
-    int heatEtaS = -1;
+    // v3 UI state (vm.local is filled from it)
+    char message[48] = "";
+    unsigned long messageUntil = 0;
+    int warningIndex = 0;
+    bool landOnMenu = false;
+    bool awake = true;
+    unsigned long readyAt = 0;
+    bool wasOffTarget = true;
+    unsigned long doneAt = 0;
+    bool wasBrewActive = false;
+    float dipFrom = NAN;
+    bool lastValid = false;
+    float lastTimeS = 0, lastWeight = 0;
+    uint8_t lastZone = 1;
+    unsigned long scaleSearchUntil = 0, wifiSearchUntil = 0, tareAt = 0;
+    anita::ScreenId infoFrom = anita::ScreenId::Menu;
+    anita::ScreenId flushReturn = anita::ScreenId::Count;
+    int adjustField_ = 2;
+    bool chart = false;
+    bool lastProcessUtility = false;
+    int appliedBrightness = -1;
 
-    // Profiles (favourites, the selected one first), rebuilt by the profile task (GM-147).
-    int currentProfileIdx = 0;
+    // Profiles (favourites in their saved order, the selected one added in front if it is not one), rebuilt by the
+    // profile task (GM-147).
+    int currentProfileIdx = 0; // picker position
     std::atomic<int> profileLoaded{0};
-    std::mutex profilesMutex;
+    mutable std::mutex profilesMutex;
     std::vector<String> favoritedProfileIds;
     std::vector<Profile> favoritedProfiles;
-    std::vector<bool> favoritedHasImage;
-    int profilesGeneration = 0;
 
     // Screens
     anita::ViewModel vm;
-    anita::SideArcs arcs;
     anita::ShotRecorder shots;
     anita::ScreenContext screenContext;
     std::unique_ptr<anita::Screen> screen;
-    lv_obj_t *screenRoot = nullptr;
+    lv_obj_t *scr = nullptr;     // the persistent screen
+    lv_obj_t *content = nullptr; // the current screen's container
+    anita::Bloom bloom;
+    anita::EdgeArcs arcs;
+    anita::Disc disc;
     anita::ScreenId targetScreen = anita::ScreenId::Standby;
     anita::ScreenId currentScreen = anita::ScreenId::Standby;
     bool screenLoaded = false;
     bool previewActive = false;
 
-    // Standby brightness control
-    unsigned long standbyEnterTime = 0;
+    // Bloom state (one flower for the whole day, spec v3.3)
+    struct BloomState {
+        float p = 0.36f, rot = 0, w = 0, br = 0, bt = 0, grams = 0, gramsV = 0;
+        float tweenFrom = 0;
+        unsigned long tweenAt = 0;
+        uint32_t tweenMs = 0;
+        bool shot = false;
+    } bl;
+    float arcHi = 140;
+    float arcMelt = 1;
+    unsigned long lastAnim = 0, lastField = 0;
+    float fieldPeriodMs = 50;
+    // stats
+    unsigned long statsAt = 0;
+    uint32_t statFrames = 0, statFieldUs = 0;
+    uint64_t statBusyUs = 0, statLvglUs = 0;
 
     xTaskHandle taskHandle;
     static void loopTask(void *arg);

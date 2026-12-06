@@ -120,6 +120,7 @@ class WiFiClass {
     void setSortMethod(wifi_sort_method_t) {}
     void setTxPower(wifi_power_t) {}
     wl_status_t status() { return _status; }
+    bool reconnect() { return true; }
     IPAddress localIP() { return _ip; }
     bool disconnect(bool = false, bool = false) {
         _status = WL_DISCONNECTED;

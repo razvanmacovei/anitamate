@@ -1,15 +1,14 @@
-// Per-screen interface of the Anita UI. Every screen lives in its own file (screens/<Name>Screen.cpp) with a
-// factory make<Name>Screen(); AnitaUI's screen manager creates the screen on entry and deletes it on exit.
+// Per-screen interface of the Anita UI (v3, docs/design/v2/spec.md). Every screen lives in its own file
+// (screens/<Name>Screen.cpp) with a factory make<Name>Screen(); AnitaUI creates the screen on entry and deletes it
+// on exit. The ground and Bloom, the edge arcs and the one disc are persistent (AnitaUI); a screen holds only its
+// words and touch targets, in a transparent full-screen container, and tells the disc what it wants.
 //
 // Lifecycle (all on the UI task, LVGL locked):
-//   create(root, vm)  build the widgets as children of root (a fresh paper screen object). Bind controls to
-//                     anita::actions with onClick(). Do not keep pointers to other screens.
-//   update(vm)        called on every render (10 Hz while active, 0.4 Hz idle, or when dirty). Only touch
-//                     LVGL when a value changed (theme::setText, Numeral::set and the widgets already skip
-//                     unchanged values).
-//   updateArcs(vm, a) set the side arcs for this screen (mode, value, setpoint). Called after update().
-//   destroy()         release anything that is not an LVGL child of root (timers, anims on this, heap).
-//                     The manager deletes root afterwards.
+//   create(root, vm)  build the widgets as children of root. Bind controls to anita::actions.
+//   update(vm)        on every render (10 Hz while active, or when dirty). Touch LVGL only when a value changed.
+//                     Call ctx->disc->set(...) here.
+//   tick(vm, dtMs)    about 30 Hz: short animations (searching pulse, the power button's hold ring, fades).
+//   destroy()         release anything that is not an LVGL child of root.
 #pragma once
 
 #include "../ViewModel.h"
@@ -18,30 +17,31 @@
 
 namespace anita {
 
-class SideArcs;
 class ShotRecorder;
+class Disc;
 
 enum class ScreenId : uint8_t {
-    Standby,  // clock, state line, logo; also the system states (waiting, mismatch, updating, autotune)
-    Menu,     // index of modes
-    Brew,     // ready / adjust (vm.ui.brewAdjust) / confirm overlay (vm.ui.brewConfirmVisible)
-    Status,   // brewing / done (vm.brew.complete) / chart mode (vm.ui.chartMode)
+    Standby,  // the always-on clock and the woken clock; also update and heater tuning progress
+    Menu,     // the hub: Brew, Steam, Water, flush, info, power
+    Brew,     // heating / ready / resting / cooling; Adjust (vm.ui.brewAdjust); the brew-anyway question
+    Status,   // brewing / done / flush
     Steam,
     Water,
     Grind,
     Info,
     Profiles, // picker
     Welcome,  // first run
-    Error,    // fault (SYSTEM_ERROR), e.g. temperature runaway
+    Error,    // problems: too hot, sensor, controller link, version mismatch
     Count
 };
 
 const char *screenName(ScreenId id);
 
-// Shared things a screen may read, owned by AnitaUI.
+// Shared things a screen may use, owned by AnitaUI.
 struct ScreenContext {
-    const ShotRecorder *shots = nullptr; // live shot samples for the chart mode
-    ScreenId previous = ScreenId::Brew;  // the screen shown before this one (Menu marks it as current)
+    const ShotRecorder *shots = nullptr; // live shot samples for the chart page
+    ScreenId previous = ScreenId::Brew;  // the screen shown before this one
+    Disc *disc = nullptr;                // the one disc
 };
 
 class Screen {
@@ -50,17 +50,14 @@ class Screen {
 
     virtual void create(lv_obj_t *root, const ViewModel &vm) = 0;
     virtual void update(const ViewModel &vm) = 0;
+    virtual void tick(const ViewModel &vm, uint32_t dtMs) {}
     virtual void destroy() {}
 
-    // Default: temperature ok (current, index at the target), pressure idle.
-    virtual void updateArcs(const ViewModel &vm, SideArcs &arcs);
-    // Swipe up opens the Menu (spec 4: Brew, Status after completion, Steam, Water, Grind, Info, Profiles).
-    virtual bool swipeUpOpensMenu(const ViewModel &vm) const { return false; }
-    // Swipe left / right (Profiles: next / previous). Returns true when handled.
+    // Swipes: up or down (back), left or right. Return true when handled.
     virtual bool onSwipe(lv_dir_t dir) { return false; }
-    // By default a swipe cancels the click on the control it started on. Standby keeps it: a swipe there wakes.
-    virtual bool clickThroughGestures() const { return false; }
-
+    // A tap on the screen outside every control (Standby wakes, Done dismisses).
+    virtual void onBackgroundTap() {}
+    // Whether the status row icons act in place only (machine off: they never open Info).
     void setContext(const ScreenContext *context) { ctx_ = context; }
 
   protected:

@@ -1,5 +1,6 @@
 #include "theme.h"
 
+#include <cmath>
 #include <cstdarg>
 #include <cstdio>
 #include <cstring>
@@ -7,94 +8,33 @@
 namespace anita::theme {
 
 namespace {
-
-Styles g_styles;
 lv_theme_t g_theme;
 bool g_initialized = false;
-
-const lv_style_prop_t PRESS_PROPS[] = {LV_STYLE_BG_COLOR, LV_STYLE_BG_OPA, LV_STYLE_PROP_INV};
-lv_style_transition_dsc_t g_pressOut; // pressed -> default: 120 ms ease out
-lv_style_transition_dsc_t g_pressIn;  // default -> pressed: instant
-
-void textStyle(lv_style_t *style, const lv_font_t *font, lv_color_t color, lv_coord_t lineHeight) {
-    lv_style_init(style);
-    lv_style_set_text_font(style, font);
-    lv_style_set_text_color(style, color);
-    lv_style_set_text_opa(style, LV_OPA_COVER);
-    if (lineHeight > 0)
-        lv_style_set_text_line_space(style, lineHeight - lv_font_get_line_height(font));
-}
-
-void ringStyle(lv_style_t *style, lv_color_t color, lv_coord_t width) {
-    lv_style_init(style);
-    lv_style_set_radius(style, LV_RADIUS_CIRCLE);
-    lv_style_set_bg_color(style, PAPER);
-    lv_style_set_bg_opa(style, LV_OPA_COVER);
-    lv_style_set_border_color(style, color);
-    lv_style_set_border_width(style, width);
-    lv_style_set_border_opa(style, LV_OPA_COVER);
-    lv_style_set_transition(style, &g_pressOut);
-}
-
 } // namespace
 
 void init() {
     if (g_initialized)
         return;
     g_initialized = true;
-
-    // Empty theme: lv_theme_apply() strips every style from new objects and adds nothing back, so the default
-    // theme's blue accents, scrollbars, grow-on-press and transitions never reach this UI.
+    // Empty theme: new objects start unstyled, so the default theme's accents, scrollbars and transitions never
+    // reach this UI.
     memset(&g_theme, 0, sizeof(g_theme));
     g_theme.disp = lv_disp_get_default();
-    g_theme.color_primary = RUST;
-    g_theme.color_secondary = ROAST;
-    g_theme.font_small = FONT_LABEL;
-    g_theme.font_normal = FONT_LABEL;
-    g_theme.font_large = FONT_STATE;
+    g_theme.color_primary = CREAM;
+    g_theme.color_secondary = LATTE;
+    g_theme.font_small = FONT_N18;
+    g_theme.font_normal = FONT_N18;
+    g_theme.font_large = FONT_N22;
     lv_disp_set_theme(lv_disp_get_default(), &g_theme);
-    lv_disp_set_bg_color(lv_disp_get_default(), PAPER);
+    lv_disp_set_bg_color(lv_disp_get_default(), lv_color_black());
     lv_disp_set_bg_opa(lv_disp_get_default(), LV_OPA_COVER);
-
-    lv_style_transition_dsc_init(&g_pressOut, PRESS_PROPS, lv_anim_path_ease_out, PRESS_FADE_MS, 0, nullptr);
-    lv_style_transition_dsc_init(&g_pressIn, PRESS_PROPS, lv_anim_path_linear, 0, 0, nullptr);
-
-    Styles &s = g_styles;
-    lv_style_init(&s.screen);
-    lv_style_set_bg_color(&s.screen, PAPER);
-    lv_style_set_bg_opa(&s.screen, LV_OPA_COVER);
-    lv_style_set_border_width(&s.screen, 0);
-    lv_style_set_pad_all(&s.screen, 0);
-
-    textStyle(&s.hero, FONT_HERO, INK, 0);
-    textStyle(&s.pair, FONT_PAIR, INK, 0);
-    textStyle(&s.title, FONT_TITLE, INK, 38);
-    textStyle(&s.figure, FONT_FIGURE, ROAST, 30);
-    textStyle(&s.state, FONT_STATE, ROAST, 28);
-    textStyle(&s.label, FONT_LABEL, ROAST, 24);
-    textStyle(&s.unit, FONT_UNIT, HAZE, 0);
-
-    ringStyle(&s.ringPrimary, RUST, 2);
-    ringStyle(&s.ringSecondary, SCALE, 2); // spec says 1.5 px; LVGL borders are whole pixels
-    ringStyle(&s.ringDisabled, GRAD, 2);
-
-    lv_style_init(&s.pressed);
-    lv_style_set_bg_color(&s.pressed, PRESS);
-    lv_style_set_bg_opa(&s.pressed, LV_OPA_COVER);
-    lv_style_set_transition(&s.pressed, &g_pressIn);
-
-    lv_style_init(&s.hit);
-    lv_style_set_bg_opa(&s.hit, LV_OPA_TRANSP);
-    lv_style_set_border_width(&s.hit, 0);
-    lv_style_set_pad_all(&s.hit, 0);
 }
-
-const Styles &styles() { return g_styles; }
 
 lv_obj_t *box(lv_obj_t *parent) {
     lv_obj_t *obj = lv_obj_create(parent);
     lv_obj_remove_style_all(obj);
-    lv_obj_clear_flag(obj, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_CLICK_FOCUSABLE);
+    lv_obj_clear_flag(obj, LV_OBJ_FLAG_SCROLLABLE | LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_CLICK_FOCUSABLE |
+                               LV_OBJ_FLAG_SCROLL_ON_FOCUS);
     return obj;
 }
 
@@ -157,9 +97,11 @@ void rememberSource(lv_obj_t *label, const char *text) {
 
 } // namespace
 
-lv_obj_t *label(lv_obj_t *parent, const lv_style_t *style, const char *text, lv_coord_t maxWidth) {
+lv_obj_t *label(lv_obj_t *parent, const lv_font_t *font, lv_color_t color, const char *text, lv_coord_t maxWidth) {
     lv_obj_t *obj = lv_label_create(parent);
-    lv_obj_add_style(obj, const_cast<lv_style_t *>(style), LV_PART_MAIN);
+    lv_obj_remove_style_all(obj);
+    lv_obj_set_style_text_font(obj, font, LV_PART_MAIN);
+    lv_obj_set_style_text_color(obj, color, LV_PART_MAIN);
     lv_obj_clear_flag(obj, LV_OBJ_FLAG_CLICKABLE | LV_OBJ_FLAG_SCROLLABLE);
     if (maxWidth > 0) {
         lv_label_set_long_mode(obj, LV_LABEL_LONG_CLIP);
@@ -199,8 +141,67 @@ void setTextFmt(lv_obj_t *label, const char *fmt, ...) {
     setText(label, buf);
 }
 
-void placeCentered(lv_obj_t *obj, lv_coord_t top, lv_coord_t centerX) {
-    lv_obj_align(obj, LV_ALIGN_TOP_MID, centerX - CENTER, top);
+void setTextColor(lv_obj_t *obj, lv_color_t color) {
+    if (obj == nullptr || lv_color_to32(lv_obj_get_style_text_color(obj, LV_PART_MAIN)) == lv_color_to32(color))
+        return;
+    lv_obj_set_style_text_color(obj, color, LV_PART_MAIN);
+}
+
+void setOpa(lv_obj_t *obj, lv_opa_t value) {
+    if (obj == nullptr)
+        return;
+    // Labels fade with text_opa; LVGL 8 renders a whole-object opa through a layer, which is slow here.
+    if (lv_obj_check_type(obj, &lv_label_class)) {
+        // LVGL 8.4's letter renderer applies a label's opacity twice (in its coverage table and again when it
+        // blends, lv_draw_sw_letter.c), so the square root gives the opacity asked for.
+        if (value < LV_OPA_MAX)
+            value = static_cast<lv_opa_t>(sqrtf(value / 255.0f) * 255.0f + 0.5f);
+        if (lv_obj_get_style_text_opa(obj, LV_PART_MAIN) != value)
+            lv_obj_set_style_text_opa(obj, value, LV_PART_MAIN);
+        return;
+    }
+    if (lv_obj_get_style_opa(obj, LV_PART_MAIN) != value)
+        lv_obj_set_style_opa(obj, value, LV_PART_MAIN);
+}
+
+lv_coord_t ascent(const lv_font_t *font) { return font->line_height - font->base_line; }
+
+lv_coord_t textWidth(const lv_font_t *font, const char *text) { return lineWidth(font, 0, text); }
+
+void placeBaseline(lv_obj_t *obj, lv_coord_t cx, lv_coord_t baseline) {
+    const lv_font_t *font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    const lv_coord_t x = cx - CENTER, y = baseline - ascent(font);
+    if (lv_obj_get_style_align(obj, LV_PART_MAIN) == LV_ALIGN_TOP_MID && lv_obj_get_style_x(obj, LV_PART_MAIN) == x &&
+        lv_obj_get_style_y(obj, LV_PART_MAIN) == y)
+        return;
+    lv_obj_align(obj, LV_ALIGN_TOP_MID, x, y);
+}
+
+void placeBaselineLeft(lv_obj_t *obj, lv_coord_t x, lv_coord_t baseline) {
+    const lv_font_t *font = lv_obj_get_style_text_font(obj, LV_PART_MAIN);
+    setPos(obj, x, baseline - ascent(font));
+}
+
+void setPos(lv_obj_t *obj, lv_coord_t x, lv_coord_t y) {
+    if (lv_obj_get_style_x(obj, LV_PART_MAIN) != x || lv_obj_get_style_y(obj, LV_PART_MAIN) != y)
+        lv_obj_set_pos(obj, x, y);
+}
+
+void setWidth(lv_obj_t *obj, lv_coord_t w) {
+    if (lv_obj_get_style_width(obj, LV_PART_MAIN) != w)
+        lv_obj_set_width(obj, w);
+}
+
+void setSize(lv_obj_t *obj, lv_coord_t w, lv_coord_t h) {
+    if (lv_obj_get_style_width(obj, LV_PART_MAIN) != w || lv_obj_get_style_height(obj, LV_PART_MAIN) != h)
+        lv_obj_set_size(obj, w, h);
+}
+
+void setBg(lv_obj_t *obj, lv_color_t color, lv_opa_t value) {
+    if (lv_color_to32(lv_obj_get_style_bg_color(obj, LV_PART_MAIN)) != lv_color_to32(color))
+        lv_obj_set_style_bg_color(obj, color, LV_PART_MAIN);
+    if (lv_obj_get_style_bg_opa(obj, LV_PART_MAIN) != value)
+        lv_obj_set_style_bg_opa(obj, value, LV_PART_MAIN);
 }
 
 void setVisible(lv_obj_t *obj, bool visible) {
@@ -214,5 +215,9 @@ void setVisible(lv_obj_t *obj, bool visible) {
     else
         lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
 }
+
+void markHitArea(lv_obj_t *obj) { lv_obj_add_flag(obj, LV_OBJ_FLAG_USER_1); }
+
+bool isHitArea(const lv_obj_t *obj) { return lv_obj_has_flag(obj, LV_OBJ_FLAG_USER_1); }
 
 } // namespace anita::theme

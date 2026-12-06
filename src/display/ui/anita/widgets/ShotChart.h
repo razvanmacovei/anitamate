@@ -1,6 +1,5 @@
-// Recorder trace of the running shot (spec 4.8): no box, no grid; 2 px grad baseline, x ticks every 10 s,
-// y ticks at 3/6/9/12 bar on the left. Pressure (roast, 0..12 bar), flow (scale, 0..4 g/s) and weight (ink,
-// 0..target + 10 %) from a ShotRecorder. Temperature is not plotted (the left arc shows it). The x span is
+// Recorder trace of the running shot (v3 chart page): no box, no grid, a cream 25 % baseline. Pressure (cream,
+// 0..12 bar), flow (cream 45 %, 0..4 g/s) and weight (honey, 0..target + 10 %) from a ShotRecorder. Temperature is not plotted (the left arc shows it). The x span is
 // max(profile time, 36 s) and grows when the shot runs longer. Decimated to one point per 2 px.
 #pragma once
 

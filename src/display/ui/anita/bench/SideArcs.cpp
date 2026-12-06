@@ -1,9 +1,15 @@
 #include "SideArcs.h"
 
 #include "../theme.h"
+
+namespace {
+// The v1 "Manometer" colours this bench overlay was measured with.
+const lv_color_t SCALE = lv_color_hex(0xAD9A84), RUST = lv_color_hex(0x8C3D21), GRAD = lv_color_hex(0xCEBEAD);
+const lv_color_t CARAMEL = lv_color_hex(0xAD7942), ROAST = lv_color_hex(0x5A493A);
+} // namespace
 #include <algorithm>
 #ifdef ANITA_FAST_ARCS
-#include "FastArc.h"
+#include "../widgets/FastArc.h"
 #endif
 
 namespace anita {
@@ -199,7 +205,7 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
 #ifndef ANITA_NO_GRADUATIONS
     lv_draw_line_dsc_t line;
     lv_draw_line_dsc_init(&line);
-    line.color = theme::SCALE;
+    line.color = SCALE;
     line.width = 2;
     for (int i = 0; i < GRADUATIONS; i++) {
         const float a = bottom + dir * SWEEP * i / (GRADUATIONS - 1);
@@ -214,7 +220,7 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
 
     // Error: 7 rust dashes, nothing else.
     if (mode_ == Mode::Error) {
-        arc.color = theme::RUST;
+        arc.color = RUST;
         arc.width = 3;
         arc.rounded = 0;
         const float part = SWEEP / (2 * FAULT_DASHES - 1);
@@ -231,7 +237,7 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
     }
 
     // 2. Track.
-    arc.color = theme::GRAD;
+    arc.color = GRAD;
     arc.width = 2;
     arc.rounded = 1;
     const float top = bottom + dir * SWEEP;
@@ -247,7 +253,7 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
     // 3. Value: whole degrees with lv_draw_arc, the last fraction of a degree as a chord, so the end moves
     // in 1 px steps although LVGL arc angles are integers.
     if (drawnValue_ > 0.0f) {
-        const lv_color_t color = side_ == Side::Left ? theme::CARAMEL : theme::ROAST;
+        const lv_color_t color = side_ == Side::Left ? CARAMEL : ROAST;
         const float end = angleFor(drawnValue_);
 #ifdef ANITA_FAST_ARCS // fractional angles directly: the end moves smoothly without the arc + chord trick
         fastArc(ctx, CX, CY, R_ARC, 4, std::min(bottom, end), std::max(bottom, end), color, LV_OPA_COVER, true);
@@ -277,7 +283,7 @@ void SideScale::draw(lv_draw_ctx_t *ctx) {
     if (!std::isnan(setpointAngle_)) {
         lv_draw_line_dsc_t index;
         lv_draw_line_dsc_init(&index);
-        index.color = theme::RUST;
+        index.color = RUST;
         index.width = 4;
         index.round_start = 1;
         index.round_end = 1;
