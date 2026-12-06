@@ -128,7 +128,13 @@ function BloomDemo() {
       />
       <Stage
         arcs={{
-          left: { value: brewing ? 92 : temp, moving: state === 'heat' && temp < 93 },
+          left: {
+            value: brewing ? 92 : temp,
+            setpoint: 93,
+            min: 20,
+            max: 140,
+            moving: state === 'heat' && temp < 93,
+          },
           right: { value: state === 'shot' ? 9 : 0 },
         }}
         bloom={<Bloom state={state} p={p} swellKey={ready} holes={brewing ? [pair] : [hero]} />}
@@ -173,7 +179,7 @@ function BloomDemo() {
           {state === 'shot' ? (
             <Disc kind='stop' label='Stop' onClick={() => setState('done')} />
           ) : state === 'heat' ? (
-            <Disc kind='progress' progress={(temp - 20) / 73} label='Heating' hint='Ready at 93°' />
+            <Disc kind='glass' label='Heating' hint='Ready at 93°' />
           ) : state === 'off' ? (
             <Disc kind='glass' glyph='power' label='Turn on' onClick={() => setState('rest')} />
           ) : (
@@ -263,7 +269,7 @@ export function Gallery() {
         <div className='flex flex-wrap items-center justify-center gap-10'>
           <Disc glyph='play' label='Start' hint='Start' />
           <Disc kind='stop' label='Stop' />
-          <Disc kind='progress' progress={0.62} label='Heating' />
+          <Disc kind='progress' progress={0.62} label='Progress' />
           <Disc kind='progress' progress={0.4} queued label='Queued' />
           <Disc kind='glass' glyph='flush' label='Flush' />
           <Disc glyph='check' label='Save' />

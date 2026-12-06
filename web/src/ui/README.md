@@ -93,7 +93,8 @@ divider uses 20 / 16 px units; `items[].className` colours one figure.
 ```jsx
 <Disc glyph='play' label={t`Start`} onClick={start} />                  // solid cream
 <Disc kind='stop' label={t`Stop`} onClick={stop} />                     // glass + outlined square
-<Disc kind='progress' progress={0.62} label={t`Heating`} hint={t`Ready at 93°`} />
+<Disc kind='glass' label={t`Heating`} hint={t`Ready at 93°`} />       // heating (round 7): empty, the arc shows it
+<Disc kind='progress' progress={0.62} label={t`Progress`} />
 <Disc kind='progress' progress={0.4} queued label={t`Queued`} />        // honey core
 <Disc kind='glass' glyph='power' label={t`Turn on`} />
 <GlyphButton glyph='plus' label={t`Raise the target`} onClick={raise} />
@@ -156,7 +157,7 @@ around a Fraunces figure).
 
 ```jsx
 <Stage
-  arcs={{ left: { value: boiler, moving }, right: { value: pressure } }}
+  arcs={{ left: { value: boiler, setpoint: 93, min: 20, max: 140, moving }, right: { value: pressure } }}
   bloom={<Bloom state='shot' p={grams / target} swellKey={readyAt} holes={[pairRef]} />}
   role='progressbar' aria-valuenow={...}
 >
@@ -186,8 +187,12 @@ around a Fraunces figure).
   `scrims` (explicit, 480 space). Animates only while something moves (zero frames at rest),
   pauses when hidden or off screen; under reduced motion it never turns, breathes or swells.
 - `BloomMark` (`size`, `fill`, `title`): the static flower (header mark, empty states, 404).
-- `SideArc` (`side`, `value`, `min`, `max`, `state` ok | idle | error, `moving`, `radius`,
-  `label`): a v3 arc as its own SVG; `SideArcShape` is the drawing, for custom SVGs.
+- `SideArc` (`side`, `value`, `min`, `max`, `setpoint`, `state` ok | idle | error, `moving`,
+  `radius`, `label`): a v3 arc as its own SVG; `SideArcShape` is the drawing, for custom SVGs.
+  `setpoint` (left only, round 7): the target as an 18 px hairline tick across the arc, no label;
+  it is drawn over the fill, which climbs to it, meets it at the target and runs past it above.
+  Home passes a scale fixed per mode, the same as the panel (`pages/Home/boilerArc.js`: steam and
+  the hot-boiler fault 20 to 170 °C, everything else 20 to 140 °C).
 - `Instrument`: a small Stage with arcs around free content (setup test step); `leftValue` /
   `rightValue` are ignored in v3.
 

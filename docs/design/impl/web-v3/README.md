@@ -36,6 +36,32 @@ The plan is in `plan.md`.
 - **Size**: about 28 KB less flash than HEAD. The dead Home cards, `panelDefinitions.js`, 11
   unused components, 2 unused utils and Nunito SemiBold are deleted.
 
+## Round 7 (owner feedback, Home only)
+
+- **Always-on clock in standby.** The Stage darkens to a deep round face, the clock is drawn
+  smaller (96) at half strength with the short date under it in latte, and it changes once a
+  minute (`useClock` only re-renders on the minute; the Bloom is off). No arcs on it. On the panel
+  this is a minimum-PWM backlight with one redraw a minute; the T-RGB panel is an IPS LCD, so no
+  burn-in, but a shift of a few px every few minutes costs nothing.
+- **Power-on is a power button.** Standby's disc is the quiet glass ⏻ (cream 10 % on the dark face,
+  14 % glass on hover), never the solid cream Start. "Turning off" keeps its glass ⏻.
+- **No circle fills with the heating.** The menu's current mode keeps its cream ring when ready
+  and a faint ring while heating, and the disc on the brew, steam, water and Done screens is an
+  empty glass disc while the boiler heats or recovers (it was a disc filling from the centre); it
+  turns into the solid ▶ only at the target. The heating shows only on the left arc.
+- **The left arc on every screen of a machine that is on** (menu, brew heating, ready and cooling,
+  adjust, brewing, done, steam, water and pouring, flush, grind, turning off), with the target as a
+  hairline tick across the arc and the fill rising from the bottom to the reading. Scales fixed
+  per mode (`web/src/pages/Home/boilerArc.js`), the same as the panel: steam and the hot-boiler
+  fault 20 to 170 °C (135 at 77 %), brew, water, grind and turning off 20 to 140 °C (93 at 61 %, so
+  135 after steam still shows above the tick). The tick is drawn over the fill, as on the panel.
+  Honey while more than 1.5 ° from the target (climbing, recovering after a shot, or above it and
+  cooling back past the tick), cream at it; cream while brewing. Turning off aims at 50 °.
+  No labels, the right (pressure) arc is unchanged.
+- Screenshots in `r7/` (`<state>-1440.png`, `<state>-390.png`): standby, shutdown, menu,
+  menu-heating, heating, ready, cooling, adjust, brewing, done, steam, steam-ready, water,
+  water-run, flush, grind.
+
 ## Screenshots
 
 - `overview.png`: contact sheet of the main routes, each at 1440 and 390.

@@ -563,6 +563,13 @@
   .am-arc--fault {
     stroke: var(--am-honey);
   }
+  /* The target on the boiler arc (round 7): a hairline across the arc, no label. */
+  .am-arc-tick {
+    stroke: var(--am-cream);
+    stroke-opacity: 0.85;
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
+  }
   .am-side-arc {
     display: block;
     overflow: visible;

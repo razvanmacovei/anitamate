@@ -1,15 +1,39 @@
 import { useLingui } from '@lingui/react/macro';
-import { Glyph, StageAt, StageText, TextLink } from '../../ui/index.js';
+import { Glyph, Numeral, StageAt, StageText, TextLink } from '../../ui/index.js';
 import { Hero, SIZE, TargetLine } from './StageParts.jsx';
 import { useClock } from './useClock.js';
 import { OFF_TEMPERATURE } from './useStageState.js';
 
 const round = v => (Number.isFinite(v) ? Math.round(v) : null);
+const pad = n => String(n).padStart(2, '0');
+const isoDay = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-/** Standby (prototype SCR.standby, awake): only the clock as the hero, and the power disc. */
+/**
+ * Standby, the always-on clock (round 7, like the iPhone's Always-On display): the machine is
+ * off, the panel keeps a dim clock on a darkened face (the Stage's `hm-stage--aod`) and redraws
+ * it once a minute; nothing else moves. The clock is smaller and dimmer than a hero (96, cream at
+ * half strength), the date small and quieter under it. The quiet glass power disc is the page's.
+ */
 export function StandbyWords({ heroRef }) {
-  const { time, period } = useClock();
-  return <Hero value={time} unit={period ?? undefined} heroRef={heroRef} />;
+  const { i18n } = useLingui();
+  const { time, period, now } = useClock();
+  const date = now.toLocaleDateString(i18n.locale || [], {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+  });
+  return (
+    <>
+      <StageText y={262} font='display' size={96} min={68} className='hm-aod__clock'>
+        <span ref={heroRef} className='hm-hero'>
+          <Numeral value={time} unit={period ?? undefined} unitScale={period ? 0.24 : undefined} />
+        </span>
+      </StageText>
+      <StageText y={306} size={16} min={14} className='hm-aod__date'>
+        <time dateTime={isoDay(now)}>{date}</time>
+      </StageText>
+    </>
+  );
 }
 
 /**

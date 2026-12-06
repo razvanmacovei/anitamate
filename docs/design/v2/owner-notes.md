@@ -25,3 +25,18 @@ Review fixes after round 6 (spec v3.9 item 9):
 - Done while the boiler recovers: "87° ↑ 93°" above the verdict, and the glass core empties to the dip and refills, so the wait reads at a glance.
 - The menu says "• Steam ready" / "• Water ready" away from Brew. Hot water ▶ waits until the boiler is at least at the water temperature.
 - Stale v3 spec lines fixed (queued shot, "15 min: Standby", Done "▶ after 1.5 s", solid ■ for Stop, undo timers). Romanian: "o atingere face tara".
+
+- 2026-12-06, round 7 (verbatim): "Mai sint cateva detalii mici de fixat dar in rest mergem pe directia buna. In primil rand dacs se poate ca ceasul cand ii aparul inchis sa foe ca un fel de all is on dosplay cun ii la iphone, nu trevuie multe fps, stii ce zic? Daca nu se poate ii ok cum ii acum. Dupa la touch buton de trebuie sa fie din aia dd turn on, acum ii start ca la brew ai ii prea alb, dupa temperatura cim se incarca apare pe cercul de la brew, trebuie sa fie marginea stanga mereu. Indicatorul de temperatura de pd margina mereu tevuie sa fie acolo, trebuie sa arata si nivelul setat la care trevuie sa ajunga si valoarea reala. Indicatorul gen are o linie unde trebuie sa ajunga la 93 la brew sau 123 la steam sau cat ii setat, stii ce zic ?"
+
+Applied in round 7 (spec v3.10):
+- Always-on clock: with the machine off the clock never times out. Ground under 82% black, clock Fraunces 92 cream 42%, the date under it (Nunito 18 latte 30%), nothing else (no arc, no disc, no status row). Redrawn once a minute; the group shifts by at most 4 px every 3 minutes. Firmware: minimum backlight PWM, a 1-minute lv_timer, no bloom task (IPS LCD, no burn-in, the shift is optional).
+- Power button on the woken clock: glass disc (cream 14%) with a cream ⏻ (30 px box), never the solid white disc on the standby screen. Same glass ⏻ while turning off.
+- Menu: the heating ring around the current mode's circle is gone; the circle is only marked (ring cream 90%, fill 8%, cream word).
+- Left edge arc on every screen while the machine is on (menu, brew, brewing, Done, Steam, Water, Flush, Grind, Adjust, Profiles, Info, cooling) and while turning off; absent on the clock. Value from the bottom to the live temperature (honey while travelling, cream at target) plus an 18 px hairline tick across the arc at the setpoint (93 Brew, the steam target, the water target, 50 while turning off). Scale fixed per mode: Brew and Water 20 to 140, Steam 20 to 170 (after review, was 160), eased on a mode change. No labels; no text within 13 px of the tick band on any state.
+- Presets: home-cooling and steam-123 added; standby, standby-awake, home-heating, cooling, shutdown show the new look. Page: "Runda 7" block, one open decision left (a dim arc on the clock).
+
+Review fixes after round 7 (spec v3.10 item 7):
+- No circle shows the heating any more: the glass disc on the brew screen, Done, Steam and Water stays empty while the boiler heats or recovers (it used to fill from the centre) and turns into ▶ only at the target. The heating is read only on the left arc, against its tick. Same on the web.
+- Arc scales are the same on the panel and the web: Brew, Water, Grind and turning off 20 to 140 (93 at 61%), Steam and the hot error 20 to 170 (135 at 77%; steam targets go up to 165).
+- Done while the boiler recovers: the arc is honey below the tick (it was cream), matching the honey "89° ↑ 93°".
+- The tick is drawn over the fill on both, so it stays readable when the fill passes it.

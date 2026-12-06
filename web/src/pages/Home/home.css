@@ -15,6 +15,44 @@
   .hm-stage .am-stage-text {
     pointer-events: none;
   }
+
+  /* ── The always-on clock (round 7): the machine is off, the face darkens, the clock dims ──
+     A deep round face, feathered at its edge, eases in under everything when the machine goes to
+     standby and out when it turns on. Nothing on it animates: the clock changes once a minute. */
+  .hm-stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      rgb(34 12 4 / 0.62) 0%,
+      rgb(34 12 4 / 0.56) 93%,
+      rgb(34 12 4 / 0) 100%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 900ms var(--am-ease-out);
+  }
+  .hm-stage--aod::before {
+    opacity: 1;
+  }
+  .hm-aod__clock {
+    color: var(--am-cream);
+    opacity: 0.5;
+  }
+  .hm-aod__clock .am-num .u {
+    color: var(--am-cream);
+  }
+  .hm-aod__date {
+    color: var(--am-latte);
+    opacity: 0.6;
+  }
+  /* The power disc stays quiet on the dark face; full glass again when hovered or focused. */
+  .hm-stage--aod .am-disc__face {
+    background: rgb(246 232 216 / 0.1);
+    color: rgb(246 232 216 / 0.8);
+  }
   .hm-stage .am-stage-text :is(button, a) {
     pointer-events: auto;
   }
@@ -248,11 +286,6 @@
   .hm-mode__faint {
     stroke: var(--am-hair);
   }
-  .hm-mode__heat {
-    stroke: var(--am-honey);
-    stroke-linecap: round;
-    transition: stroke-dasharray 600ms var(--am-ease-out);
-  }
   .hm-mode .hm-mode__glyph {
     position: absolute;
     left: 50%;
@@ -354,7 +387,7 @@
     }
     .hm-hero .am-num,
     .hm-hero .am-num .u,
-    .hm-mode__heat {
+    .hm-stage::before {
       transition: none;
     }
   }

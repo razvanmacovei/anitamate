@@ -1,13 +1,17 @@
 import { useLingui } from '@lingui/react/macro';
 
-// v3 side arcs (plan 3, spec v3): value only. No track, no graduations, no setpoint index, no
-// labels; 2 px, round caps. Angles in degrees, 0 = 3 o'clock, growing clockwise (y down).
-// Left (boiler) 130 -> 230 deg = 20 to 160 degC, rising from the bottom; right (pump) 50 -> -50 deg
-// = 0 to 12 bar. On the Stage the arcs sit at r 228 of the 480 design space.
+// v3 side arcs (plan 3, spec v3): the value, no graduations, no labels; 2 px, round caps. Round 7:
+// the left arc also carries the target, a short hairline tick across it. Angles in degrees,
+// 0 = 3 o'clock, growing clockwise (y down). Left (boiler) 130 -> 230 deg = 20 to 160 degC by
+// default (the Machine page passes a scale per mode), rising from the bottom; right (pump)
+// 50 -> -50 deg = 0 to 12 bar. On the Stage the arcs sit at r 228 of the 480 design space.
 const SIDES = {
   left: { a0: 130, a1: 230, min: 20, max: 160 },
   right: { a0: 50, a1: -50, min: 0, max: 12 },
 };
+
+// Half length of the setpoint tick, across the arc, in px of the arc's own space.
+const TICK = 9;
 
 const SIN50 = Math.sin((50 * Math.PI) / 180);
 const COS50 = Math.cos((50 * Math.PI) / 180);
@@ -60,6 +64,7 @@ export function SideArcShape({
   value = null,
   min,
   max,
+  setpoint = null,
   state = 'ok',
   moving = false,
   radius = 228,
@@ -82,13 +87,15 @@ export function SideArcShape({
       />
     );
   }
-  if (state !== 'ok' || !Number.isFinite(value) || value <= lo) return null;
-  const d = arcPath(radius, s.a0, angleOf(s, value, lo, hi), cx, cy);
-  if (!d) return null;
+  if (state !== 'ok') return null;
+  const tick = side === 'left' && Number.isFinite(setpoint) && setpoint > 0 ? setpoint : null;
+  const d =
+    Number.isFinite(value) && value > lo
+      ? arcPath(radius, s.a0, angleOf(s, value, lo, hi), cx, cy)
+      : null;
   // The pump arc appears with the pressure: hidden at 0, full from 0.8 bar.
   const opacity = side === 'right' ? Math.max(0, Math.min(1, (value - 0.3) / 0.5)) : 1;
-  if (opacity <= 0) return null;
-  return (
+  const fill = d && opacity > 0 && (
     <path
       d={d}
       className={`am-arc ${moving && side === 'left' ? 'am-arc--moving' : ''}`}
@@ -97,14 +104,36 @@ export function SideArcShape({
       stroke-linecap='round'
     />
   );
+  if (tick === null) return fill || null;
+  // The target: a short line across the arc, drawn over the fill (as on the panel) so it stays
+  // readable when the fill reaches it or runs past it.
+  const a = angleOf(s, tick, lo, hi);
+  const [x0, y0] = point(radius - TICK, a, cx, cy);
+  const [x1, y1] = point(radius + TICK, a, cx, cy);
+  return (
+    <>
+      {fill}
+      <line
+        x1={fmt(x0)}
+        y1={fmt(y0)}
+        x2={fmt(x1)}
+        y2={fmt(y1)}
+        className='am-arc-tick'
+        stroke-linecap='round'
+      />
+    </>
+  );
 }
 
-function useArcLabel(side, value, state, label) {
+function useArcLabel(side, value, state, label, setpoint = null) {
   const { t } = useLingui();
   if (label) return label;
   const v = Number.isFinite(value) ? Math.round(value * 10) / 10 : null;
+  const target = Number.isFinite(setpoint) && setpoint > 0 ? Math.round(setpoint) : null;
   if (state === 'error')
     return side === 'left' ? t`Boiler temperature sensor fault` : t`Pressure sensor fault`;
+  if (side === 'left' && v !== null && target !== null)
+    return t`Boiler ${v} degrees, target ${target} degrees`;
   if (side === 'left') return v === null ? t`Boiler temperature` : t`Boiler ${v} degrees`;
   return v === null ? t`Pump pressure` : t`Pump ${v} bar`;
 }
@@ -119,13 +148,14 @@ function useArcLabel(side, value, state, label) {
  * @param {number|null} [props.value] current reading; nothing drawn when null or at the minimum
  * @param {number} [props.min] defaults: 20 (left, degC), 0 (right, bar)
  * @param {number} [props.max] defaults: 160 (left), 12 (right)
+ * @param {number|null} [props.setpoint] left only: the target, an 18 px hairline tick across the
+ *   arc (round 7); the fill climbs to it, meets it at the target and runs past it above
  * @param {'ok'|'idle'|'error'} [props.state='ok'] idle = nothing; error = honey dashes (left)
  * @param {boolean} [props.moving] the boiler is travelling (more than 1.5 deg from its target, or
  *   above 150 degC): the left arc is honey, and melts back to cream over 900 ms on arrival
  * @param {number} [props.radius=166] centreline radius in px
  * @param {string} [props.tone] explicit stroke colour
  * @param {string} [props.label] accessible label; a translated default is built from the value
- * @param {number|null} [props.setpoint] ignored in v3 (no setpoint index); kept for old call sites
  * @param {string} [props.className]
  * @param {object} [props.style]
  */
@@ -134,6 +164,7 @@ export function SideArc({
   value = null,
   min,
   max,
+  setpoint = null,
   state = 'ok',
   moving = false,
   radius = 166,
@@ -142,7 +173,7 @@ export function SideArc({
   className = '',
   style,
 }) {
-  const aria = useArcLabel(side, value, state, label);
+  const aria = useArcLabel(side, value, state, label, setpoint);
   const box = sideArcBox(radius);
   const vx = side === 'left' ? -box.outer : box.inner;
   const viewBox = `${fmt(vx)} ${fmt(-box.half)} ${fmt(box.width)} ${fmt(box.height)}`;
@@ -161,6 +192,7 @@ export function SideArc({
         value={value}
         min={min}
         max={max}
+        setpoint={setpoint}
         state={state}
         moving={moving}
         radius={radius}

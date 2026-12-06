@@ -4,7 +4,8 @@ import { ApiServiceContext } from '../../services/ApiService.js';
 import { useProfileList } from '../../services/hooks.js';
 import { activeWarnings } from '../../utils/warnings.js';
 import { BLOOM, Bloom, Disc, Stage, StageDisc, StageSides, StageSwap } from '../../ui/index.js';
-import { heatFraction, heatOpenness, shotZone } from './format.js';
+import { ARC_SCALE, boilerArc } from './boilerArc.js';
+import { heatOpenness, shotZone } from './format.js';
 import { ModeMenu } from './ModeMenu.jsx';
 import { Handle } from './StageParts.jsx';
 import {
@@ -24,7 +25,9 @@ import { modeLabel } from './utils.js';
 const fixed = v => (Number.isFinite(v) && v > 0 ? v : null);
 const round = v => (Number.isFinite(v) ? Math.round(v) : null);
 const clamp = v => Math.max(0, Math.min(1, v));
-const WITH_ARCS = new Set(['brew', 'steam', 'water', 'brewing', 'done', 'flush', 'shutdown']);
+// Screens without the boiler arc: the machine is off (the always-on clock), not there yet, or
+// faulted (the fault draws its own). Every other screen has it, the menu included (round 7).
+const WITHOUT_ARCS = new Set(['connecting', 'fault', 'standby']);
 
 /** The shot's progress toward its target: grams of the target weight, else seconds of the time. */
 function shotProgress(ds) {
@@ -92,15 +95,10 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
   const warning = warnings[0] ?? null;
 
   // ── The disc's actions ───────────────────────────────────────────────────────────────────
+  // Round 7: while the boiler heats the glass disc stays empty. The heating shows only on the
+  // left arc, against its tick; no circle fills with the temperature.
   const hint = () => st.say(t`Ready at ${target}°`);
-  const heating = (
-    <Disc
-      kind='progress'
-      progress={heatFraction(ds.currentTemperature, ds.targetTemperature)}
-      label={t`Heating, ready at ${target}°`}
-      onClick={hint}
-    />
-  );
+  const heating = <Disc kind='glass' label={t`Heating, ready at ${target}°`} onClick={hint} />;
   const powerOn = () => {
     st.openMenu();
     ds.changeMode(1);
@@ -200,8 +198,10 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
       break;
     }
     case 'standby':
+      // The always-on clock: a dim clock on a darkened face, and a quiet glass power disc (round
+      // 7: a power button, never the solid cream Start).
       words = <StandbyWords heroRef={heroRef} />;
-      disc = <Disc glyph='power' label={t`Turn on`} onClick={powerOn} />;
+      disc = <Disc kind='glass' glyph='power' label={t`Turn on`} onClick={powerOn} />;
       break;
     case 'shutdown':
       words = <ShutdownWords ds={ds} heroRef={heroRef} />;
@@ -450,23 +450,35 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
     }
   }
 
-  // ── Arcs: the boiler left (honey while it travels), the pump right (only above 0.3 bar) ──────
+  // ── Arcs: the boiler left, the pump right (only above 0.3 bar) ─────────────────────────────
+  // Left (round 7): on every screen of a machine that is on, a tick at the mode's target on a
+  // scale fixed per mode, the fill up to the reading; honey while it travels (to the tick, or
+  // back down past it), cream at the target. Turning off aims at 50 degrees, where the clock
+  // returns. A shot keeps it cream: the dip while brewing is not a journey.
   const pumping = view === 'brewing' || view === 'flush' || (view === 'water' && ds.isActive);
   const sensorFault =
     view === 'fault' &&
     /temperature/i.test(ds.systemMessage || '') &&
     Number(ds.currentTemperature) < 125;
+  const hotFault = view === 'fault' && Number(ds.currentTemperature) >= 125;
+  const boilerLeft = () => {
+    const arc = boilerArc({
+      mode: ds.mode,
+      current: ds.currentTemperature,
+      target: view === 'shutdown' ? OFF_TEMPERATURE : ds.targetTemperature,
+    });
+    return { ...arc, moving: arc.moving && view !== 'brewing' };
+  };
   const arcs = sensorFault
     ? { left: { state: 'error' } }
-    : WITH_ARCS.has(view) || (view === 'fault' && Number(ds.currentTemperature) >= 125)
-      ? {
-          left: {
-            value: ds.currentTemperature,
-            moving: view === 'shutdown' || (boiler !== 'ready' && view !== 'brewing'),
-          },
-          right: pumping ? { value: ds.currentPressure } : undefined,
-        }
-      : null;
+    : hotFault
+      ? { left: { ...ARC_SCALE.steam, value: ds.currentTemperature, moving: true } }
+      : WITHOUT_ARCS.has(view)
+        ? null
+        : {
+            left: boilerLeft(),
+            right: pumping ? { value: ds.currentPressure } : undefined,
+          };
 
   const progressbar =
     view === 'brewing'
@@ -481,7 +493,7 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
 
   return (
     <Stage
-      className='hm-stage'
+      className={`hm-stage ${view === 'standby' ? 'hm-stage--aod' : ''}`}
       arcs={arcs}
       bloom={
         <Bloom

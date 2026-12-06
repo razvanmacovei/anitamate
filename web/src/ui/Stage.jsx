@@ -20,7 +20,13 @@ export const STAGE = Object.freeze({
 });
 
 function StageArc(props) {
-  const label = useArcLabel(props.side, props.value, props.state ?? 'ok', props.label);
+  const label = useArcLabel(
+    props.side,
+    props.value,
+    props.state ?? 'ok',
+    props.label,
+    props.setpoint,
+  );
   return (
     <g role='img' aria-label={label}>
       <SideArcShape cx={240} cy={240} radius={STAGE.arcR} {...props} />
@@ -41,7 +47,7 @@ function StageArc(props) {
  * @param {object} props
  * @param {number} [props.size] fixed side in px (the setup wizard's test step uses 320)
  * @param {{left?: object, right?: object}} [props.arcs] SideArcShape props per side: value,
- *   moving, state, min, max, label
+ *   moving, state, min, max, setpoint (left: the target tick), label
  * @param {preact.ComponentChildren} [props.bloom] usually <Bloom ... />
  * @param {string} [props.className]
  * Other props (role, aria-*) go to the root element: e.g. role='progressbar' during a shot.

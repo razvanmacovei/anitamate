@@ -789,6 +789,10 @@ msgstr ""
 msgid "Boiler {v} degrees"
 msgstr ""
 
+#: src/ui/SideArc.jsx
+msgid "Boiler {v} degrees, target {target} degrees"
+msgstr ""
+
 #: src/app/notifications.js
 msgid "Boiler at {temperature} °C"
 msgstr "Chaudière à {temperature} °C"

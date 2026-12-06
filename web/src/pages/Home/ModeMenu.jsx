@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { Glyph, GlyphButton, StageAt, StageText } from '../../ui/index.js';
-import { boilerState, heatFraction } from './format.js';
+import { boilerState } from './format.js';
 import { ReadyWord, RiseLine, SIZE } from './StageParts.jsx';
 import { useClock } from './useClock.js';
 import { modeLabel } from './utils.js';
@@ -21,13 +21,11 @@ const SPOTS = {
 const RING_R = 61.25; // 124 / 2 - 0.75, in the circle's own 124 box
 
 /**
- * One mode circle: a 124 hairline ring with the mode's glyph and word. The machine's current mode
- * carries the boiler: cream 8 % inside, a cream ring when ready, else a faint ring with the honey
- * heating arc from 12 o'clock.
+ * One mode circle: a 124 hairline ring with the mode's glyph and word. The machine's current mode:
+ * cream 8 % inside, a cream ring when ready, else a faint ring. The heating itself is drawn only on
+ * the left arc of the Stage (round 7), never around a circle.
  */
-function ModeCircle({ x, y, glyph, label, active, state, progress, disabled, onClick }) {
-  const k = state === 'cooling' ? 1 : Math.max(0, Math.min(1, progress || 0));
-  const arc = active && state !== 'ready' && k > 0.005;
+function ModeCircle({ x, y, glyph, label, active, state, disabled, onClick }) {
   return (
     <StageAt x={x} y={y}>
       <button
@@ -46,17 +44,6 @@ function ModeCircle({ x, y, glyph, label, active, state, progress, disabled, onC
               !active ? 'hm-mode__track' : state === 'ready' ? 'hm-mode__ready' : 'hm-mode__faint'
             }
           />
-          {arc && (
-            <circle
-              cx='62'
-              cy='62'
-              r={RING_R}
-              className='hm-mode__heat'
-              pathLength='100'
-              stroke-dasharray={`${(k * 100).toFixed(2)} 100`}
-              transform='rotate(-90 62 62)'
-            />
-          )}
         </svg>
         <Glyph name={glyph} size={34} strokeWidth={1.6} className='hm-mode__glyph' />
         <span className='hm-mode__word'>{label}</span>
@@ -77,7 +64,6 @@ export function ModeMenu({ ds, onChoose, onPowerOff }) {
   const current = ds.currentTemperature;
   const target = ds.targetTemperature;
   const boiler = boilerState(current, target);
-  const progress = heatFraction(current, target);
 
   const circles = [];
   for (const id of [1, 2, 3]) {
@@ -96,7 +82,6 @@ export function ModeMenu({ ds, onChoose, onPowerOff }) {
         label: modeLabel(2),
         active: ds.steamActive,
         state: steamState,
-        progress: heatFraction(ds.currentSteamTemperature, ds.targetSteamTemperature),
         disabled: !ds.steamControlsAvailable,
         onClick: ds.toggleSteam,
       });
@@ -108,7 +93,6 @@ export function ModeMenu({ ds, onChoose, onPowerOff }) {
       label: modeLabel(id),
       active: ds.mode === id,
       state: boiler,
-      progress,
       onClick: () => onChoose(id),
     });
   }

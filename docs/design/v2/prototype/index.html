@@ -204,13 +204,27 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
 <section aria-labelledby="roT">
   <div class="ro">
     <h2 id="roT">Ce am înțeles din mesajul tău</h2>
+    <h3>Runda 7: ceasul mereu aprins, butonul de pornire, arcul de temperatură</h3>
+    <ul>
+      <li><q>Mai sunt câteva detalii mici de fixat, dar în rest mergem pe direcția bună. În primul rând, dacă se poate, ceasul când e aparatul închis să fie ca un fel de always on display cum e la iPhone, nu trebuie multe fps, știi ce zic? Dacă nu se poate, e ok cum e acum.</q><br>Se poate, și e făcut. Cu aparatul oprit, ecranul nu mai „doarme”: ceasul stă mereu aprins, ca Always-On la iPhone. Fundalul coboară aproape la negru (cuprul la 18%), ceasul e crem, stins (42%), iar dedesubt, mic, data („Sun 6 Dec”). Nimic altceva: fără iconițe, fără butoane, fără arc. Nu expiră niciodată. Se redesenează o dată pe minut, când se schimbă minutul, deci aproape nu consumă nimic. Pe placă: lumina de fundal la minim (PWM), un singur redesen pe minut, floarea și senzorul tactil rămân în așteptare. Ecranul T-RGB e un LCD IPS, nu OLED, deci nu se „arde”; chiar și așa, la fiecare 3 minute ceasul se mută cu cel mult 4 px, ca să fie fără griji. O atingere oriunde îl trezește, ca înainte.</li>
+      <li><q>După, la touch, butonul trebuie să fie din ăla de turn on; acum e Start ca la brew și e prea alb.</q><br>Pe ceasul trezit, butonul e acum un buton de pornire discret: cerc de sticlă (crem 14%) cu simbolul ⏻ în crem, puțin mai mare decât înainte. Nu mai e niciodată cercul alb plin pe ecranul de standby; acela rămâne doar pentru Start (▶) și pentru bifă. Același buton de sticlă apare și cât aparatul se oprește, ca să-l pornești la loc.</li>
+      <li><q>După, temperatura cum se încarcă apare pe cercul de la Brew; trebuie să fie marginea stângă mereu.</q><br>Niciun cerc nu se mai umple cu temperatura. În meniu, cercul modului curent e doar marcat (contur mai deschis, fond abia vizibil, cuvântul în crem). Pe ecranul de cafea (și la abur și apă), cercul de sticlă de jos rămâne gol cât se încălzește; devine ▶ plin abia la temperatură. Încălzirea se vede numai pe marginea din stânga.</li>
+      <li><q>Indicatorul de temperatură de pe margine mereu trebuie să fie acolo, trebuie să arate și nivelul setat la care trebuie să ajungă și valoarea reală. Indicatorul, gen, are o linie unde trebuie să ajungă: la 93 la brew sau 123 la steam sau cât e setat, știi ce zic?</q><br>Da. Arcul din stânga e acum pe toate ecranele cât aparatul e pornit: meniu, cafea (se încălzește, gata, între cafele), shot, Done, abur, apă, flush, Adjust, profile, Info, răcirea după abur și oprirea. Arată două lucruri:
+        <ul class="pts">
+          <li><b>Linia.</b> O liniuță scurtă, subțire, de-a curmezișul arcului, exact la temperatura setată: 93° la Brew, ținta de abur la Steam (135°, sau 123° dacă așa o pui; linia se mută când schimbi cu − +), ținta apei la Water, iar 50° cât se oprește.</li>
+          <li><b>Valoarea reală.</b> Arcul se umple de jos în sus până la temperatura boilerului. Cât se încălzește, urcă în miere spre linie; când ajunge, atinge linia și devine crem. După un shot, boilerul coboară puțin: arcul e în miere, puțin sub linie, și urcă iar spre ea. După abur, înapoi la Brew, arcul e peste linie și coboară spre ea.</li>
+          <li><b>Scara e fixă pe mod,</b> ca linia să stea mereu în același loc: Brew și Water de la 20° la 140° (93° cade cam la 60% din arc), Steam de la 20° la 170° (135° cade cam la 77%; ținta de abur se poate pune până la 165°, deci încape mereu pe arc). Aceleași scări și pe pagina web, ca linia să fie în același loc pe aparat și în browser. Când schimbi modul, linia și arcul alunecă lin în noua poziție. Fără cifre și fără etichete, cum îți plac; nicio literă nu atinge arcul sau linia (am măsurat pe toate ecranele: cel mai aproape e la 13 px).</li>
+          <li>Pe ceasul mereu aprins nu e arc: aparatul e oprit, boilerul nu are spre ce să meargă. Arcul din dreapta (presiunea) a rămas cum era.</li>
+        </ul>
+      </li>
+    </ul>
     <h3>Runda 6: ceasul, pornirea, meniul, iconițele, a doua cafea</h3>
     <ul>
       <li><q>în standby trebuie să arate ceasul, după dacă îi dai un touch, se deschide ecranul mai mare și apare butonul de pornește aparat, apare Meniu, aparatul începe să se încălzească default în brew mode, user selectează brew și face cafea, din meniu principal să poată să închidă aparatul și după el începe să se răcească și să se oprească</q><br>Așa merge acum, pas cu pas (și așa arată „Ciclul complet”):
         <ul class="pts">
-          <li><b>Standby.</b> Aparatul e oprit, ecranul doarme: doar ceasul, mic și stins. Fără temperatură, fără butoane, fără Undo.</li>
-          <li><b>O atingere.</b> Ecranul se trezește: ceasul crește lin la 120 px și se luminează, sus apar iconițele, jos cercul plin cu ⏻ (e singurul pas următor). Dacă nu mai atingi nimic 8 s, rămâne iar doar ceasul.</li>
-          <li><b>⏻.</b> Aparatul pornește și apare meniul (Brew, Steam, Water). Se încălzește singur, în modul Brew: cercul Brew e cel marcat, iar conturul lui se umple cu miere pe măsură ce urcă temperatura; sus scrie „58° ↑ 93°”, apoi „• Ready”. Dacă modul curent e Steam sau Water, scrie „• Steam ready” sau „• Water ready”, ca să nu pară că e gata cafeaua.</li>
+          <li><b>Standby.</b> Aparatul e oprit: doar ceasul, mic și stins (din runda 7, mereu aprins, ca Always-On). Fără temperatură, fără butoane, fără Undo.</li>
+          <li><b>O atingere.</b> Ecranul se trezește: ceasul crește lin la 120 px și se luminează, sus apar iconițele, jos cercul cu ⏻ (din runda 7, de sticlă, discret, nu alb). Dacă nu mai atingi nimic 8 s, rămâne iar doar ceasul.</li>
+          <li><b>⏻.</b> Aparatul pornește și apare meniul (Brew, Steam, Water). Se încălzește singur, în modul Brew: cercul Brew e cel marcat, iar temperatura urcă pe arcul din stânga, spre linia de la 93° (runda 7; înainte se umplea conturul cercului); sus scrie „58° ↑ 93°”, apoi „• Ready”. Dacă modul curent e Steam sau Water, scrie „• Steam ready” sau „• Water ready”, ca să nu pară că e gata cafeaua.</li>
           <li><b>Brew.</b> Ecranul de cafea. Dacă încă se încălzește, cifra urcă și cercul de jos e de sticlă; la 93° apare ▶ și faci cafeaua.</li>
           <li><b>Oprire din meniu.</b> Jos, în meniu, ⏻ a luat locul lunii. Încălzirea se oprește, ecranul scrie „Turning off”, cifra coboară, floarea se închide încet, iar sub 50° rămâne doar ceasul. Dacă ai apăsat din greșeală, cercul ⏻ (de sticlă, cât se răcește) îl pornește la loc.</li>
           <li>Întrerupătorul de pe aparat duce tot la ceas, treaz (ca setarea „Startup mode: Standby” din GaggiMate). După 15 minute fără nicio atingere, aparatul se oprește singur, pe același drum.</li>
@@ -221,7 +235,7 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
       <li><b>Iconițele mici de sus, ca în GaggiMate.</b> Am citit ecranele originale (EEZ): pe Standby, Meniu, Info și Welcome, sus, la mijloc, erau Wi-Fi, Bluetooth și săgeata de update, fiecare vizibilă doar când era activă. Acum e un rând mic, centrat, la 42 px de margine, unde ecranul rotund e încă destul de lat: Wi-Fi și cântarul (Bluetooth) mereu, cu starea lor, plus săgeata de update doar când există unul. Conectat: crem, abia vizibil. Neconectat: tăiat și mai stins. Caută: miere, pulsează încet. Mod setup: Wi-Fi în miere. Atingi Wi-Fi tăiat și se reconectează; atingi cântarul tăiat și îl caută; atingi săgeata și vezi Info. Cât aparatul e oprit (ceasul treaz, „Turning off”), iconițele doar se reconectează sau caută: nu te duc în Info și nici în meniu, deci aparatul nu poate fi pornit pe ocolite. Info se întoarce mereu de unde l-ai deschis. Rândul apare pe ecranul de cafea, în meniu, pe standby treaz, la abur, apă, flush, râșniță, Info și la oprire; nu și cât curge cafeaua. În GaggiMate, Bluetooth însemna legătura cu placa de control; la AnitaMate, când lipsește placa apare ecranul „Connecting”, așa că sus Bluetooth înseamnă cântarul.</li>
       <li><b>Meniul schimbă modul aparatului.</b> Brew, Steam și Water nu mai sunt doar ecrane: aparatul trece în acel mod, ca la comutatorul de mod din GaggiMate. Steam încălzește boilerul spre 135°, Water îl duce la 90°, iar Brew îl aduce înapoi la 93° (după abur, se răcește). Cercul modului curent e marcat discret: un fond abia vizibil, cuvântul în crem și conturul care arată încălzirea.</li>
       <li><b>Abur: temperatura reală.</b> Cifra mare e acum boilerul, live. Cât urcă, e mai stinsă și dedesubt scrie „↑ 135°”; la temperatură cifra se aprinde, arată ținta (ca la cafea) și scrie „• Ready”. − și + schimbă ținta. Când e gata nu mai e niciun cerc: aburul îl dai de la robinetul aparatului, iar ecranul nu are ce să-ți ceară. Înainte era un cerc plin cu ✓ care te scotea din modul abur; era o capcană (o singură atingere și boilerul începea să se răcească înainte să fi făcut spumă), așa că l-am scos. Înapoi la cafea: linia de jos, meniul, Brew. Cât se încălzește, cercul e de sticlă și o atingere arată sus „Ready at 135°”.</li>
-      <li><q>trebuie să le lase doar după ce ajunge iar la temperatura necesară</q><br>În timpul shot-ului boilerul coboară câteva grade (vreo 6° la 36 g), iar simulatorul arată asta. După Done, cercul e de sticlă și se umple pe măsură ce boilerul revine; ▶ apare doar la 93°, cu momentul „gata”. Cât boilerul revine, sus pe Done scrie „87° ↑ 93°”, iar cercul se golește la scădere și se umple pe măsură ce revine, ca să se vadă cât mai e. Atingerea cercului cât nu e gata nu mai programează cafeaua: sus apare doar „Ready at 93°”. Aceeași regulă e și pentru comutatorul brew de pe aparat: dacă nu e la temperatură, pompa nu pornește și sus apare „Ready at 93°” (sau „Brew mode first”, dacă aparatul e în modul abur sau apă). Apa caldă curge doar după ce boilerul a ajuns la temperatura apei.</li>
+      <li><q>trebuie să le lase doar după ce ajunge iar la temperatura necesară</q><br>În timpul shot-ului boilerul coboară câteva grade (vreo 6° la 36 g), iar simulatorul arată asta. După Done, cercul e de sticlă (din runda 7 gol; revenirea se vede pe arcul din stânga, sub linie); ▶ apare doar la 93°, cu momentul „gata”. Cât boilerul revine, sus pe Done scrie „87° ↑ 93°”. Atingerea cercului cât nu e gata nu mai programează cafeaua: sus apare doar „Ready at 93°”. Aceeași regulă e și pentru comutatorul brew de pe aparat: dacă nu e la temperatură, pompa nu pornește și sus apare „Ready at 93°” (sau „Brew mode first”, dacă aparatul e în modul abur sau apă). Apa caldă curge doar după ce boilerul a ajuns la temperatura apei.</li>
     </ul>
     <h3>Mai puțin, mai lin, toată ziua</h3>
     <ul>
@@ -229,10 +243,10 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
       <li><q>tot mi se pare cam încărcată interfața, aș vrea ceva mai minimalist, nu așa mult text</q><br>Pe ecranul de cafea rămân numele profilului, cifra mare, un rând mic și un cerc. Săgețile ‹ › apar doar când aparatul e gata, abia vizibile. Starea cântarului și a Wi-Fi-ului stă acum în rândul mic de iconițe de sus (runda 6), nu lângă „36 g”. Arcul de timp de sus a dispărut: secundele devin verzi în fereastră, roșii după. Adjust nu mai are raportul și nici cuvântul „Save”.</li>
       <li><q>sau border pentru tot și așa gros</q><br>Floarea nu mai are contururi: doar cercuri pline, translucide. Marginile petalelor apar din suprapuneri, ca la Meraki. Au dispărut floarea-fantomă din spate, șinele și semnele de pe margine și arcul de sus. Rămân doar două arce subțiri: temperatura în stânga, presiunea în dreapta, și aceasta doar cât curge apa. Cercul de jos e mai mic (72 px), deci cifra e cel mai luminos lucru de pe ecran.</li>
       <li><q>animația de când se face o cafea e frumoasă dar merge cam sacadat</q><br>Pe placă floarea mergea cu 4 cadre pe secundă. După lucrul pe placă merge cu 20 în prima parte a shot-ului și coboară lin spre 15 când acoperă aproape tot ecranul; după Stop, 12, vreo 3 secunde, apoi stă. Procesorul rămâne sub 60%. Simulatorul arată exact acest ritm („Ritmul plăcii”, pornit din start); îl poți opri ca să compari cu 60 de cadre. Ca să încapă, petalele se opresc la 212 px, înăuntrul arcelor, nu la marginea ecranului. Floarea e acum un singur obiect: la Start se strânge în mugur în 0,45 s, după Done se închide la loc în 1,2 s, fără să apară două flori una peste alta. La schimbarea ecranului, cuvintele vechi dispar întâi, apoi apar cele noi, deci nu se mai suprapun.</li>
-      <li><q>trebuie să fie totul frumos de când se dă drumul la aparat până se oprește, să vedem când se încălzește, că e la temperatura ok să facem o cafea sau între cafele</q><br>„Ciclul complet” arată toată ziua în aproximativ 105 secunde.
+      <li><q>trebuie să fie totul frumos de când se dă drumul la aparat până se oprește, să vedem când se încălzește, că e la temperatura ok să facem o cafea sau între cafele</q><br>„Ciclul complet” arată toată ziua în aproximativ 110 secunde.
         <ul class="pts">
-          <li><b>Ceasul, apoi pornirea.</b> Ceasul mic; o atingere îl face mare; ⏻ pornește aparatul în meniu.</li>
-          <li><b>Se încălzește.</b> Cifra urcă, încă stinsă. Floarea se deschide odată cu temperatura. Cercul de jos e de sticlă și se umple din centru: de peste bucătărie vezi cât mai e. Dacă îl atingi, nu pornește nimic; sus scrie „Ready at 93°”.</li>
+          <li><b>Ceasul, apoi pornirea.</b> Ceasul mereu aprins, stins; o atingere îl face mare; ⏻ de sticlă pornește aparatul în meniu.</li>
+          <li><b>Se încălzește.</b> Cifra urcă, încă stinsă. Floarea se deschide odată cu temperatura. Cercul de jos e de sticlă și gol (runda 7: nu se mai umple); cât mai e se vede pe arcul din stânga, față de linie. Dacă îl atingi, nu pornește nimic; sus scrie „Ready at 93°”.</li>
           <li><b>Gata.</b> Cifra se aprinde, floarea se umflă o dată, cercul devine plin, cu ▶, iar arcul din stânga trece din miere în crem. Fără niciun mesaj.</li>
           <li><b>Între cafele.</b> Ultimul shot stă mic sus. După 5 minute se stinge doar fundalul; 93° rămâne, ceasul e dedesubt, iar Start pornește din prima atingere.</li>
           <li><b>Shot.</b> Floarea se închide în mugur, apoi se deschide după grame. Pe aparat, shot-ul pornește doar la temperatură; dacă unul e pornit de la distanță (pagina web) înainte să fie gata, sus scrie „Cold 78°”.</li>
@@ -261,7 +275,7 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
       <li><q>nu îmi place că nu e totul centrat pe mijloc, pagina asta trebuie să fie ok și pe mobile</q><br>Pagina e o coloană centrată. Pagina de setări (anitamate.local) se repară separat; capturile sunt la „Pagina web”.</li>
       <li><q>mai aproape de Meraki, cu acel background color cum au ei și cu scris deschis</q><br>Disc cupru, scris crem, un singur accent, miere, pentru ce se mișcă spre o țintă.</li>
       <li><q>nu îmi place cum arată pagina de start, prea mică</q><br>Standby: ceasul; o atingere îl face mare (120 px) și aduce cercul cu ⏻.</li>
-      <li><q>ușor de înțeles pentru user cum și ce trebuie să apese</q><br>Un singur cerc pe ecran: plin înseamnă „apasă aici”, de sticlă înseamnă „încă nu e gata”.</li>
+      <li><q>ușor de înțeles pentru user cum și ce trebuie să apese</q><br>Un singur cerc pe ecran: plin înseamnă pasul următor (Start, bifa); de sticlă cu un simbol e o opțiune discretă (⏻, Stop); de sticlă, gol, înseamnă „încă nu e gata” (cât mai e se vede pe arcul din stânga).</li>
       <li><q>să poți să schimbi profilele din ecran</q><br>‹ › sau swipe stânga-dreapta; lista cu imagini se deschide atingând numele.</li>
       <li><q>să vezi icon mic de bluetooth dacă cântarul e conectat sau nu</q><br>Acum stă mereu sus, în rândul de iconițe: crem când e conectat, tăiată când nu e, pulsând cât îl caută. O atingi ca să-l cauți.</li>
       <li><q>să faci și un artifact cu tot UI-ul și toate flow-urile</q><br>Pagina asta: simulatorul, ciclul complet, toate stările și harta.</li>
@@ -276,6 +290,7 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
       <li>Cifrele: Fraunces Soft (acum) sau un sans subțire, mai aproape de Meraki?</li>
       <li>O setare „Calm screen”, în care floarea nu respiră și nu se rotește, doar crește?</li>
       <li>Rândul de sus: adăugăm și o iconiță pentru Home Assistant (MQTT), când e configurat? GaggiMate nu avea una.</li>
+      <li>Ceasul mereu aprins: doar ora și data (acum), sau și un arc foarte stins cu temperatura boilerului cât încă e cald după oprire?</li>
     </ol>
     <div class="palette" aria-label="Paleta">
       <span class="sw"><i style="background:#8C4A2C"></i>copper #8C4A2C</span>
@@ -554,11 +569,12 @@ function btn(act,inner,hit){
 function appear(st,t0,dur){if(st.thumb||!t0||REDUCE&&dur<1000)return 1;return eo((now()-t0)/dur)}
 /* ---------- the one disc ----------
    Same place on every screen (centre 240,394), drawn 72 px, touched 88 px. Solid cream = the next step.
-   Glass (cream 14%) = not ready yet; while the boiler heats, a solid core grows inside it with the temperature,
-   so "how far from coffee" reads from across the room. Only the glyph changes between screens (150 ms).
+   Glass (cream 14%) = not ready yet. Round 7 (owner: the heating must not show on a circle, only on the left edge):
+   the glass disc stays empty while the boiler heats; how far from coffee reads on the left arc, against its tick.
+   Only the glyph changes between screens (150 ms).
    It lives on its own layer and never fades with the words. */
 const DISC={x:240,y:PRIM_Y,d:72,hit:44};
-/* after a shot the core empties to the dip and refills as the boiler recovers, so the wait is visible */
+/* heating progress 0..1 (after a shot, from the dip): drives the bud opening, never a circle */
 const heatK=st=>{const tg=setTarget(st),lo=st.dipFrom!=null&&st.mode==='brew'?st.dipFrom:TMIN;return clamp((st.temp-lo)/(tg-(lo===TMIN?0:1.5)-lo))};
 function primOf(st){
   const solid=(act,icon,o={})=>Object.assign({act,icon,kind:'solid'},o),glass=(act,icon,o={})=>Object.assign({act,icon,kind:'glass'},o);
@@ -568,20 +584,20 @@ function primOf(st){
     case 'brew':
       if(readyOf(st))return solid('start','play');
       if(coolingOf(st))return glass('coolFlush','flush');
-      return st.heater?glass('hint',null,{core:heatK(st)}):null;
-    /* the power-on button is the one next step of the woken screen: solid. While turning off it stays glass,
-       a quiet way back on */
-    case 'standby':return st.dim?null:solid('powerOn','power');
+      return st.heater?glass('hint',null):null;
+    /* round 7 (owner: the power button "is too white", it looked like Start): ⏻ is always a quiet power button,
+       glass with a cream glyph, on the woken clock and while turning off. Never the solid disc on the standby screen */
+    case 'standby':return st.dim?null:glass('powerOn','power');
     case 'shutdown':return glass('powerOn','power');
     case 'brewing':return glass('stop','stopLine');
     case 'done':if(!st.thumb&&now()-st.doneAt<1500)return null;
-      return readyOf(st)?solid('again','play'):glass('hint',null,{core:heatK(st)});
+      return readyOf(st)?solid('again','play'):glass('hint',null);
     /* Steam mode heats by itself. At the steam temperature there is nothing to press: the steam knob on the machine
        does the work, and the disc goes away so no tap can end Steam mode by accident. Back to Brew is the menu */
-    case 'steam':return readyOf(st)?null:glass('hint',null,{core:heatK(st)});
+    case 'steam':return readyOf(st)?null:glass('hint',null);
     /* hot water pours once the boiler is at least at the water temperature (hotter is fine: pouring cools it) */
     case 'water':if(st.water.on)return glass('waterTog','stopLine');
-      return warmingOf(st)?glass('hint',null,{core:heatK(st)}):solid('waterTog','play');
+      return warmingOf(st)?glass('hint',null):solid('waterTog','play');
     case 'grind':return st.grind.on?glass('grindTog','stopLine'):solid('grindTog','play');
     case 'flush':return glass('stopFlush','stopLine');
     case 'adjust':return solid('saveAdj','check');
@@ -595,15 +611,13 @@ function primOf(st){
   }
   return null;
 }
-const GLYPH={play:30,stop:30,stopLine:28,check:28,chevR:28,restart:28,power:28,flush:32,info:28};
-/* v = {k visibility, solid 0..1, core 0..1, icons {name: opacity}, dim glyph factor, sc size} */
+const GLYPH={play:30,stop:30,stopLine:28,check:28,chevR:28,restart:28,power:30,flush:32,info:28};
+/* v = {k visibility, solid 0..1, icons {name: opacity}, dim glyph factor, sc size} */
 function discSvg(v,act,pressed){
   if(!v||v.k<=.003)return '';
   const {x,y}=DISC,r=DISC.d/2,sc=(.92+.08*v.k)*(v.sc||1);
   let s=`<g transform="translate(${x} ${y}) scale(${sc.toFixed(4)}) translate(${-x} ${-y})" opacity="${Math.min(1,v.k).toFixed(3)}">`;
   s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${C.cream}" fill-opacity="${(.14+.86*v.solid).toFixed(3)}"/>`;
-  if(v.core>.01&&v.solid<.995){const cr=r*v.core;
-    s+=`<circle cx="${x}" cy="${y}" r="${cr.toFixed(2)}" fill="${C.cream}" fill-opacity="${(.5*(1-v.solid)).toFixed(3)}"/>`}
   for(const n in v.icons){const o=v.icons[n];if(o<=.01)continue;const is=GLYPH[n]||26,gx=x;
     if(v.solid>.01)s+=icon(n,gx,y,is,C.deep,{vw:2,op:(o*v.solid).toFixed(3)});
     if(v.solid<.99)s+=icon(n,gx,y,is,C.cream,{vw:1.8,op:(o*(1-v.solid)*(v.dim||1)).toFixed(3)});}
@@ -612,7 +626,7 @@ function discSvg(v,act,pressed){
 }
 /* thumbnails: the settled disc */
 function discStatic(st){const o=primOf(st);if(!o)return '';
-  return discSvg({k:1,solid:o.kind==='solid'?1:0,core:o.core||0,icons:o.icon?{[o.icon]:1}:{},dim:o.dim?.55:1},null)}
+  return discSvg({k:1,solid:o.kind==='solid'?1:0,icons:o.icon?{[o.icon]:1}:{},dim:o.dim?.55:1},null)}
 function bare(o){
   const {act,x,y,icon:ic}=o,size=o.size||26,col=o.color||C.cream;
   const s=`<circle class="hl" cx="${x}" cy="${y}" r="${Math.round(size*1.15)}" fill="${C.cream}" fill-opacity=".14"/>`+icon(ic,x,y,size,col,{vw:o.vw||1.6,op:o.op});
@@ -624,18 +638,13 @@ function word(o){
   return btn(act,s,{x:x-Math.max(44,w/2+14),y:y-size-16,w:Math.max(88,w+28),h:size+36,rx:20});
 }
 /* the Meraki grammar, used on the menu only: a hairline icon in a hairline circle, one tiny word.
-   Round 6: the circle of the machine's current mode is marked, quietly: a faint fill, a cream word, and its ring
-   is the boiler's progress (honey from 12 o'clock while it travels, full cream once it is there) */
+   The circle of the machine's current mode is marked, quietly: a faint fill, a brighter ring, a cream word.
+   Round 7: the ring no longer fills with the heating; the temperature lives only on the left edge arc */
 function ringBtn(o){
   const {act,x,y,d,icon:ic,label}=o,r=d/2,rr=r-.75;
   let s=`<circle class="hl" cx="${x}" cy="${y}" r="${r}" fill="${C.cream}" fill-opacity=".12"/>`;
-  if(o.active){
-    s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${C.cream}" fill-opacity=".08"/>`;
-    if(o.state==='ready')s+=`<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="${C.cream}" stroke-opacity=".9" stroke-width="1.5"/>`;
-    else{const k=o.state==='cool'?1:clamp(o.prog||0);
-      s+=`<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="${C.cream}" stroke-opacity=".22" stroke-width="1.5"/>`;
-      if(k>.005)s+=(k>.998?`<circle cx="${x}" cy="${y}" r="${rr}"`:`<path d="${arc(rr,-90,-90+360*k,x,y)}"`)+` fill="none" stroke="${C.honey}" stroke-width="1.5" stroke-linecap="round"/>`}
-  }else s+=`<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="${C.cream}" stroke-opacity=".4" stroke-width="1.5"/>`;
+  if(o.active)s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${C.cream}" fill-opacity=".08"/>`;
+  s+=`<circle cx="${x}" cy="${y}" r="${rr}" fill="none" stroke="${C.cream}" stroke-opacity="${o.active?.9:.4}" stroke-width="1.5"/>`;
   s+=icon(ic,x,y-10,o.is||34,C.cream,{vw:1.6,op:o.active?1:.8})+T(label,x,y+30,16,{fill:o.active?C.cream:C.latte});
   return btn(act,s,{x,y,r});
 }
@@ -683,7 +692,7 @@ const REST_MS=5*60000,DONE_MS=30000,SLEEP_MS=15*60000,DIM_MS=8000,BOOT_MS=2400;
 /* mode: what the machine is set to while it is on (the menu switches it, as GaggiMate's mode switch does):
    'brew' heats to the profile, 'steam' to the steam temperature, 'water' to the hot water temperature.
    heater false = the machine is off (standby, or cooling down on its way there). wk: how awake standby is, 0..1 */
-function base(){return{scr:'brew',clock:'7:42',wifi:'on',scale:'on',batt:72,grinder:false,waterLow:false,upd:false,
+function base(){return{scr:'brew',clock:'7:42',date:'Sun 6 Dec',wifi:'on',scale:'on',batt:72,grinder:false,waterLow:false,upd:false,
   temp:93,heater:true,mode:'brew',press:0,prof:0,pick:0,adj:null,ovr:null,shot:null,chart:false,
   steam:{set:135},water:{on:false,set:90,t:0},grind:{mode:'weight',w:18,s:12.5,on:false,cur:0},
   err:'hot',linkT:0,ota:.4,tune:.62,msg:null,flush:0,fxT:0,fxSpin:0,slide:null,doneAt:0,live:false,thumb:false,
@@ -787,23 +796,46 @@ function dots(n,cur,y){
   return s;
 }
 
-/* ---------- side arcs: thin, unlabelled, value only (no track, no ticks). Left = boiler, right = pressure.
-   Drawn only where temperature or pressure means something; the pressure arc exists only above 0.3 bar ---------- */
-const TMIN=20,TMAX=160,PMAX=12;
-function arcsOn(st){const sc=st.scr;if(['brew','steam','brewing','done','water','flush','shutdown'].includes(sc))return true;return sc==='error'&&(st.err==='hot'||st.err==='sensor')}
+/* ---------- side arcs: thin, unlabelled. Left = boiler, right = pressure (only above 0.3 bar).
+   Round 7 (owner: "the temperature indicator on the edge must always be there, and show the set level it must reach
+   and the real value"): the left arc is on every screen while the machine is on (and while it turns off), and it
+   carries two things: the value, filling from the bottom up to the real temperature, and one short hairline across
+   the arc at the setpoint (93° in Brew, the steam target in Steam, the water target in Water, 50° while turning off).
+   The scale is fixed per mode, so the tick never wanders: Brew and Water 20 to 140 °C (room for the fall after
+   steam), Steam (and the hot error) 20 to 170 °C, the same scales as the web app. Heating: honey climbs to the tick; at the target it meets the tick and turns cream;
+   above it (cooling after steam) the fill runs past the tick. No labels, no track. Absent on the clock (machine off) */
+const TMIN=20,PMAX=12,ARC_R=228,ARC_A0=130,ARC_SPAN=100;
+const tmaxOf=st=>st.scr==='error'||st.mode==='steam'?170:140;
+const AS={hi:140};   /* the live scale, eased when the mode changes (tau 0.35 s) so the fill and the tick glide */
+const arcAng=(t,hi)=>ARC_A0+ARC_SPAN*clamp((t-TMIN)/(hi-TMIN));
+const ARC_HIDE=['off','boot','standby','welcome','update','autotune'];
+function arcsOn(st){const sc=st.scr;
+  if(sc==='shutdown')return true;
+  if(sc==='error')return st.err==='hot'||st.err==='sensor';
+  return st.heater&&!ARC_HIDE.includes(sc);
+}
+/* the setpoint the boiler is heading for; none in an error */
+const arcSet=st=>st.scr==='shutdown'?OFF_T:st.scr==='error'?null:setTarget(st);
 function sideArcs(st){
   if(!arcsOn(st))return '';
   const dim=st.scr==='brew'&&st.rest?.5:1;let s=`<g opacity="${dim}" fill="none" stroke-linecap="round">`;
-  const R=228,tf=clamp((st.temp-TMIN)/(TMAX-TMIN)),pk=clamp((st.press-.3)/.5),pf=clamp(st.press/PMAX);
+  const R=ARC_R,hi=st.thumb?tmaxOf(st):AS.hi,a=arcAng(st.temp,hi),pk=clamp((st.press-.3)/.5),pf=clamp(st.press/PMAX);
   const fault=st.scr==='error'&&st.err==='sensor';
-  const moving=st.scr==='shutdown'||st.heater&&!fault&&offTarget(st)&&!['error','brewing','done'].includes(st.scr);
-  if(fault)s+=`<path d="${arc(R,130,230)}" stroke="${C.honey}" stroke-width="2" stroke-dasharray="3 9"/>`;
-  else if(tf>.002){
-    const d=arc(R,130,130+100*tf),hot=st.temp>150;
-    /* honey while the boiler travels; on arrival the honey melts into cream over 900 ms */
-    const k=moving||hot?0:appear(st,st.readyAt,900);
-    s+=`<path d="${d}" stroke="${C.cream}" stroke-width="2"${k<1?` stroke-opacity="${k.toFixed(3)}"`:''}/>`;
-    if(k<1)s+=`<path d="${d}" stroke="${C.honey}" stroke-width="2" stroke-opacity="${(1-k).toFixed(3)}"/>`;
+  const moving=st.scr==='shutdown'||st.heater&&!fault&&offTarget(st)&&!['error','brewing'].includes(st.scr);
+  if(fault)s+=`<path d="${arc(R,ARC_A0,ARC_A0+ARC_SPAN)}" stroke="${C.honey}" stroke-width="2" stroke-dasharray="3 9"/>`;
+  else{
+    if(a>ARC_A0+.2){
+      const d=arc(R,ARC_A0,a),hot=st.temp>150;
+      /* honey while the boiler travels; on arrival the honey melts into cream over 900 ms */
+      const k=moving||hot?0:appear(st,st.readyAt,900);
+      s+=`<path d="${d}" stroke="${C.cream}" stroke-width="2"${k<1?` stroke-opacity="${k.toFixed(3)}"`:''}/>`;
+      if(k<1)s+=`<path d="${d}" stroke="${C.honey}" stroke-width="2" stroke-opacity="${(1-k).toFixed(3)}"/>`;
+    }
+    /* the setpoint: an 18 px hairline across the arc (r 219 to 237), cream. It stays readable when the fill
+       passes it, because it crosses the 2 px arc */
+    const set=arcSet(st);
+    if(set!=null){const ta=arcAng(set,hi),[x0,y0]=P(ta,R-9),[x1,y1]=P(ta,R+9);
+      s+=`<path d="M${x0.toFixed(2)} ${y0.toFixed(2)}L${x1.toFixed(2)} ${y1.toFixed(2)}" stroke="${C.cream}" stroke-width="1.5" stroke-opacity=".85"/>`}
   }
   if(pk>.003)s+=`<path d="${arc(R,50,50-100*pf)}" stroke="${C.cream}" stroke-width="2" stroke-opacity="${pk.toFixed(3)}"/>`;
   return s+'</g>';
@@ -923,7 +955,8 @@ SCR.brew=st=>{
   return s+handle();
 };
 /* the menu is the hub once the machine is on (round 6). Brew, Steam and Water switch the machine into that mode
-   (as GaggiMate's mode switch did) and open its screen; the current mode's circle carries the boiler's progress.
+   (as GaggiMate's mode switch did) and open its screen; the current mode's circle is marked. The boiler's progress is
+   the left edge arc (round 7), as on every screen while the machine is on.
    The top line says where the boiler is going ("62° ↑ 93°") or "• Ready" ("• Steam ready" away from Brew). ⏻ at the bottom turns the machine off */
 /* "87° ↑ 93°": the live boiler and where it is going (the menu, Done while the boiler recovers) */
 function riseLine(st,y,size=18){
@@ -939,20 +972,27 @@ function modeLine(st,y=TOP_Y){
 SCR.home=st=>{
   let s=statusRow(st);
   const m=st.msg;s+=m&&m.until>now()?topLine(st,{noWarn:true}):modeLine(st);
-  const state=!st.heater?'off':readyOf(st)?'ready':coolingOf(st)?'cool':'warm',prog=st.heater?heatK(st):0;
   [['brew',240,172,'cupTop','Brew'],['steam',168,298,'jug','Steam'],['water',312,298,'water','Water']].forEach(([m0,x,y,ic,l])=>{
-    s+=ringBtn({act:'mode:'+m0,x,y,d:124,icon:ic,label:l,active:st.mode===m0,state,prog})});
+    s+=ringBtn({act:'mode:'+m0,x,y,d:124,icon:ic,label:l,active:st.mode===m0})});
   s+=T(st.clock,240,398,18,{fill:C.latte,op:.85});
   const row=[['flush','flush']];if(st.grinder)row.push(['go:grind','grind']);row.push(['go:info','info'],['powerOff','power']);
   const g=64,x0=240-(row.length-1)*g/2;
   row.forEach((r,i)=>{s+=bare({act:r[0],x:x0+i*g,y:436,icon:r[1],size:25,color:C.latte,hit:30})});
   return s;
 };
-/* standby: the machine is off. Asleep, only the clock, small and dim. One touch wakes it: the clock grows to 120 and
-   brightens (wk eases 0 to 1, tau 0.16 s), the status row and the solid ⏻ appear. 8 s untouched, it falls asleep again */
+/* standby: the machine is off. Round 7 (owner: "like the iPhone's always-on display, it does not need many fps"):
+   asleep is an always-on clock that never times out. The ground sinks to 82% black, the clock is Fraunces 92 in
+   cream at 42%, the date sits under it in latte at 30%; nothing else, no arc, no disc. It is redrawn once a minute
+   (the picture only changes when the minute does), and every 3 minutes the group moves by at most 4 px (optional on
+   the IPS panel, which has no burn-in, but cheap). One touch wakes it: the clock grows to 120 and brightens
+   (wk eases 0 to 1, tau 0.16 s), the status row and the glass ⏻ appear. 8 s untouched, it goes back to the clock */
+const AOD_SHIFT=[[0,0],[3,-2],[-2,3],[-3,-2],[2,3],[4,0],[-4,1],[1,-4]];
+function aodShift(st,k){if(st.thumb||REDUCE)return [0,0];const [x,y]=AOD_SHIFT[Math.floor(Date.now()/180000)%AOD_SHIFT.length];return [x*(1-k),y*(1-k)]}
 SCR.standby=st=>{
-  const k=st.thumb?(st.dim?0:1):st.wk;
-  return statusRow(st,k)+fnum(st.clock,240,HERO_Y,Math.round(92+28*k),{op:(.55+.45*k).toFixed(3)}).s;
+  const k=st.thumb?(st.dim?0:1):st.wk,[dx,dy]=aodShift(st,k);
+  return statusRow(st,k)+`<g transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})">`+
+    fnum(st.clock,240,HERO_Y,Math.round(92+28*k),{op:(.42+.58*k).toFixed(3)}).s+
+    T(st.date,240,LINE_Y,18,{fill:C.latte,op:(.3+.45*k).toFixed(3)})+'</g>';
 };
 /* turning off (round 6): the heater is off; the boiler cools, the number falls, the flower closes with it.
    Below 50° the screen goes back to the sleeping clock. The glass ⏻ turns the machine back on */
@@ -1078,13 +1118,16 @@ const LAST={t:27.4,w:36.2,zone:1};
 const PRESETS={
   'off':st=>{st.scr='off';st.heater=false;st.temp=24},
   'boot':st=>{st.scr='boot';st.heater=false;st.temp=24;st.bootAt=now()},
-  /* the power flow (round 6): asleep clock, a touch wakes it, ⏻ turns the machine on into the menu, heating in Brew mode */
+  /* the power flow (round 6): asleep clock, a touch wakes it, ⏻ turns the machine on into the menu, heating in Brew mode.
+     Round 7: asleep is the always-on clock (dark ground, dim clock, the date); awake shows the quiet glass ⏻ */
   'standby':st=>{st.scr='standby';st.heater=false;st.temp=31;st.dim=true},
   'standby-awake':st=>{st.scr='standby';st.heater=false;st.temp=31},
   'home-heating':st=>{st.scr='home';st.temp=58},
   'home':st=>{st.scr='home'},
   'home-steam':st=>{st.scr='home';st.mode='steam';st.temp=112},
   'home-steam-ready':st=>{st.scr='home';st.mode='steam';st.temp=135},
+  /* round 7: back to Brew after steam, the boiler above its tick on the left arc, falling toward 93° */
+  'home-cooling':st=>{st.scr='home';st.temp=128},
   'home-update':st=>{st.scr='home';st.upd=true},
   'home-grinder':st=>{st.scr='home';st.grinder=true},
   'shutdown':st=>{st.scr='shutdown';st.heater=false;st.temp=78},
@@ -1123,6 +1166,8 @@ const PRESETS={
   'done-chart':st=>{st.scr='done';st.chart=true;st.shot=shotRun(PR(st),120);st.recovered=true},
   'flush':st=>{st.scr='flush';st.flush=st.thumb?1.6:0},
   'steam':st=>{st.scr='steam';st.mode='steam';st.temp=108},
+  /* round 7: the tick follows the setpoint, here a lower steam target (123°) */
+  'steam-123':st=>{st.scr='steam';st.mode='steam';st.steam.set=123;st.temp=101},
   'steam-ready':st=>{st.scr='steam';st.mode='steam';st.temp=135;st.readyAt=st.thumb?0:now()},
   'water-heating':st=>{st.scr='water';st.mode='water';st.temp=64},
   'water':st=>{st.scr='water';st.mode='water';st.temp=90},
@@ -1141,9 +1186,9 @@ const PRESETS={
   'autotune':st=>{st.scr='autotune';st.tune=st.thumb?.62:.1},
 };
 const GROUPS=[
-  ['Pornire și oprire',[['standby','Standby: doar ceasul'],['standby-awake','O atingere: se trezește'],['home-heating','Pornit: meniul, se încălzește'],['shutdown','Oprit din meniu: se răcește'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
-  ['Meniu și moduri',[['home','Meniu, gata'],['home-steam','Meniu, modul abur'],['home-steam-ready','Meniu, abur gata'],['home-update','Meniu, update disponibil'],['home-grinder','Meniu cu râșniță'],['steam','Abur, se încălzește'],['steam-ready','Abur gata'],['water-heating','Apă, se încălzește'],['water','Apă'],['water-pouring','Curge apa'],['flush','Flush'],['grind','Grind'],['grinding','Macină'],['info','Info'],['info-ap','Info, mod setup']]],
-  ['Cafeaua',[['heating','Se încălzește'],['heating-late','Aproape gata'],['heating-hint','Atingi cât se încălzește'],['ready-moment','Momentul „gata”'],['ready','Gata'],['between','Între cafele'],['resting','Repaus'],['cooling','Se răcește după abur']]],
+  ['Pornire și oprire',[['standby','Standby: ceasul mereu aprins'],['standby-awake','O atingere: se trezește, ⏻ discret'],['home-heating','Pornit: meniul, se încălzește'],['shutdown','Oprit din meniu: se răcește'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
+  ['Meniu și moduri',[['home','Meniu, gata'],['home-steam','Meniu, modul abur'],['home-steam-ready','Meniu, abur gata'],['home-cooling','Meniu, înapoi la Brew după abur'],['home-update','Meniu, update disponibil'],['home-grinder','Meniu cu râșniță'],['steam','Abur, se încălzește'],['steam-123','Abur la 123°'],['steam-ready','Abur gata'],['water-heating','Apă, se încălzește'],['water','Apă'],['water-pouring','Curge apa'],['flush','Flush'],['grind','Grind'],['grinding','Macină'],['info','Info'],['info-ap','Info, mod setup']]],
+  ['Cafeaua',[['heating','Se încălzește'],['heating-late','Aproape gata'],['heating-hint','Atingi cât se încălzește'],['ready-moment','Momentul „gata”'],['ready','Gata'],['between','Între cafele'],['resting','Repaus'],['cooling','Se răcește după abur, peste linie']]],
   ['Shot',[['brewing-pre','Preinfuzie'],['brewing-cold','Pornit la rece'],['brewing','Brewing'],['brewing-window','În fereastră'],['brewing-noscale','Fără cântar'],['brewing-lost','Cântar pierdut'],['chart','Grafic'],['done-recovering','Done, boilerul revine'],['done','Done, gata din nou'],['done-chart','Done, grafic'],['after-shot','După shot, se reîncălzește']]],
   ['Iconițele de sus și ecranul Gata',[['ready-noscale','Cântar neconectat'],['ready-search','Caută cântarul'],['ready-wifi-off','Wi-Fi oprit'],['ready-wifi-search','Wi-Fi se conectează'],['ready-water','Apă puțină'],['ready-long','Nume lung'],['ready-weighing','Cântărești doza'],['brew-saved','Salvat'],['adjust','Adjust'],['adjust-temp','Adjust, temperatura'],['profiles','Profile'],['profiles-image','Profil cu imagine']]],
   ['Sistem',[['error-hot','Prea fierbinte'],['error-hot-ok','S-a răcit'],['error-link','Fără controller'],['error-link-long','Fără controller, 60 s'],['error-mismatch','Versiuni diferite'],['error-sensor','Senzor'],['update','Update'],['autotune','Calibrare încălzire']]],
@@ -1155,20 +1200,20 @@ const GL={Tap:'Atingi',Swipe:'Glisezi',Switch:'Comutator',Auto:'Automat'};
 const FLOW=[
   ['off','Oprit','off',[['Switch','Întrerupătorul aparatului','boot'],['Tap','Oriunde','boot']]],
   ['boot','Pornire','boot',[['Auto','După 2 s apare ceasul: aparatul pornește oprit, ca în GaggiMate (Startup mode: Standby)','standby']]],
-  ['standby','Standby, ceasul','standby',[['Tap','O atingere oriunde: ceasul crește și se luminează, apar iconițele de sus și cercul plin ⏻','standby'],['Tap','Iconițele de sus: Wi-Fi tăiat se reconectează, cântarul tăiat e căutat; nu duc nicăieri','standby'],['Tap','Cercul ⏻, pe ecranul treaz: aparatul pornește în modul Brew și se încălzește','home'],['Auto','8 s fără atingere: din nou doar ceasul, mic și stins','standby'],['Switch','Întrerupătorul oprit','off']]],
-  ['home','Meniu','home-heating',[['Auto','Cercul modului curent arată încălzirea; sus „58° ↑ 93°”, apoi „• Ready”','home'],['Tap','Brew: modul Brew, ecranul de cafea','brew'],['Tap','Steam: aparatul trece în modul abur, boilerul urcă spre 135°','steam'],['Tap','Water: modul apă caldă, boilerul merge spre 90°','water'],['Tap','Duș: Flush','flush'],['Tap','Râșnița, dacă ai una','grind'],['Tap','(i): Info','info'],['Tap','⏻: oprește aparatul','shutdown'],['Tap','Wi-Fi tăiat, sus: se reconectează; cântarul tăiat: îl caută','home'],['Swipe','Sus sau jos: ecranul modului curent','brew']]],
-  ['brew','Se încălzește, Gata, Între cafele','ready',[['Auto','Cifra urcă spre 93°, mugurul se deschide, miezul cercului crește; la țintă cifra se aprinde, floarea se umflă o dată, cercul devine plin','brew'],['Tap','Cercul de sticlă, cât se încălzește: nu pornește nimic, sus apare „Ready at 93°”','brew'],['Tap','Cercul plin, Start (există doar la 93°)','brewing'],['Tap','Cercul de răcire: un flush răcește mai repede','flush'],['Swipe','Stânga sau dreapta, sau ‹ ›: alt profil','brew'],['Tap','Numele profilului','profiles'],['Tap','„36 g”','adjust'],['Tap','Greutatea de pe cântar: face tara','brew'],['Swipe','Sus sau jos, sau linia de jos: meniul','home'],['Auto','5 min fără atingere: repaus, fundalul mai stins, Start rămâne activ','brew'],['Auto','15 min fără atingere: aparatul se oprește singur','shutdown'],['Switch','Comutatorul brew, doar la 93°; altfel sus „Ready at 93°”','brewing'],['Switch','Comutatorul steam','steam']]],
+  ['standby','Standby, ceasul mereu aprins','standby',[['Auto','Aparatul e oprit: ceasul stă mereu aprins, stins, pe fundal aproape negru, cu data dedesubt; se redesenează o dată pe minut','standby'],['Tap','O atingere oriunde: ceasul crește și se luminează, apar iconițele de sus și cercul ⏻ de sticlă','standby'],['Tap','Iconițele de sus: Wi-Fi tăiat se reconectează, cântarul tăiat e căutat; nu duc nicăieri','standby'],['Tap','Cercul ⏻, pe ecranul treaz: aparatul pornește în modul Brew și se încălzește','home'],['Auto','8 s fără atingere: înapoi la ceasul mereu aprins','standby'],['Switch','Întrerupătorul oprit','off']]],
+  ['home','Meniu','home-heating',[['Auto','Arcul din stânga urcă spre linia de la 93°; sus „58° ↑ 93°”, apoi „• Ready”','home'],['Tap','Brew: modul Brew, ecranul de cafea','brew'],['Tap','Steam: aparatul trece în modul abur, boilerul urcă spre 135°','steam'],['Tap','Water: modul apă caldă, boilerul merge spre 90°','water'],['Tap','Duș: Flush','flush'],['Tap','Râșnița, dacă ai una','grind'],['Tap','(i): Info','info'],['Tap','⏻: oprește aparatul','shutdown'],['Tap','Wi-Fi tăiat, sus: se reconectează; cântarul tăiat: îl caută','home'],['Swipe','Sus sau jos: ecranul modului curent','brew']]],
+  ['brew','Se încălzește, Gata, Între cafele','ready',[['Auto','Cifra urcă spre 93°, arcul din stânga urcă spre linia lui, mugurul se deschide, cercul de sticlă rămâne gol; la țintă cifra se aprinde, arcul atinge linia și devine crem, floarea se umflă o dată, cercul devine plin','brew'],['Tap','Cercul de sticlă, cât se încălzește: nu pornește nimic, sus apare „Ready at 93°”','brew'],['Tap','Cercul plin, Start (există doar la 93°)','brewing'],['Tap','Cercul de răcire: un flush răcește mai repede','flush'],['Swipe','Stânga sau dreapta, sau ‹ ›: alt profil','brew'],['Tap','Numele profilului','profiles'],['Tap','„36 g”','adjust'],['Tap','Greutatea de pe cântar: face tara','brew'],['Swipe','Sus sau jos, sau linia de jos: meniul','home'],['Auto','5 min fără atingere: repaus, fundalul mai stins, Start rămâne activ','brew'],['Auto','15 min fără atingere: aparatul se oprește singur','shutdown'],['Switch','Comutatorul brew, doar la 93°; altfel sus „Ready at 93°”','brewing'],['Switch','Comutatorul steam','steam']]],
   ['adjust','Adjust','adjust',[['Tap','Temp, Dose, Yield sau Time','adjust'],['Tap','− sau +','adjust'],['Tap','Bifa: salvează în profil','brew'],['Swipe','Sus sau jos: renunță','brew']]],
   ['profiles','Profile','profiles-image',[['Swipe','Stânga sau dreapta, sau ‹ ›','profiles'],['Tap','Bifa','brew'],['Swipe','Sus sau jos: înapoi','brew']]],
   ['brewing','Brewing','brewing',[['Tap','Stop, pătratul','done'],['Swipe','Stânga, sau atingi floarea: graficul','chart'],['Auto','Greutatea țintă','done'],['Auto','Cântarul se pierde: continuă pe timp','brewing'],['Switch','Comutatorul brew oprit','done']]],
   ['chart','Grafic','chart',[['Swipe','Dreapta, sau atingi graficul','brewing'],['Tap','Stop','done']]],
-  ['done','Done','done-recovering',[['Auto','Boilerul a coborât câteva grade în timpul shot-ului: sus „87° ↑ 93°”, cercul e de sticlă și se umple','done'],['Tap','Cercul de sticlă: nu pornește nimic, sus „Ready at 93°”','done'],['Tap','Cercul ▶, doar după ce boilerul a revenit la 93°: următorul shot','brewing'],['Tap','Oriunde altundeva','brew'],['Auto','După 30 s floarea se închide la loc','brew'],['Swipe','Stânga: graficul','done'],['Switch','Comutatorul brew, doar după ce a revenit la 93°','brewing']]],
+  ['done','Done','done-recovering',[['Auto','Boilerul a coborât câteva grade în timpul shot-ului: sus „87° ↑ 93°”, cercul e de sticlă și gol, arcul din stânga în miere urcă spre linie','done'],['Tap','Cercul de sticlă: nu pornește nimic, sus „Ready at 93°”','done'],['Tap','Cercul ▶, doar după ce boilerul a revenit la 93°: următorul shot','brewing'],['Tap','Oriunde altundeva','brew'],['Auto','După 30 s floarea se închide la loc','brew'],['Swipe','Stânga: graficul','done'],['Switch','Comutatorul brew, doar după ce a revenit la 93°','brewing']]],
   ['flush','Flush','flush',[['Auto','După 5 s, înapoi de unde ai venit','home'],['Tap','Stop','home']]],
-  ['steam','Abur','steam',[['Auto','Cifra mare e boilerul, live, spre 135°; la țintă „• Ready”, fără niciun cerc','steam'],['Tap','Cercul de sticlă, cât se încălzește: sus „Ready at 135°”','steam'],['Tap','− sau +: ținta','steam'],['Swipe','Sus sau jos, sau linia: meniul (aparatul rămâne în modul abur)','home'],['Switch','Comutatorul steam oprit: înapoi în modul Brew','brew']]],
+  ['steam','Abur','steam',[['Auto','Cifra mare e boilerul, live, spre 135°; arcul din stânga are linia la 135° (sau la ținta ta); la țintă „• Ready”, fără niciun cerc','steam'],['Tap','Cercul de sticlă, cât se încălzește: sus „Ready at 135°”','steam'],['Tap','− sau +: ținta','steam'],['Swipe','Sus sau jos, sau linia: meniul (aparatul rămâne în modul abur)','home'],['Switch','Comutatorul steam oprit: înapoi în modul Brew','brew']]],
   ['water','Apă caldă','water-pouring',[['Tap','− sau +: ținta','water'],['Tap','Start sau Stop; Start doar după ce boilerul a ajuns la temperatura apei','water'],['Swipe','Sus sau jos: meniul','home']]],
   ['grind','Grind','grinding',[['Tap','Weight sau Time','grind'],['Tap','− sau +','grind'],['Tap','Start sau Stop','grind'],['Swipe','Sus sau jos','home']]],
   ['info','Info','info',[['Swipe','Sus sau jos: înapoi de unde l-ai deschis','home']]],
-  ['shutdown','Se oprește','shutdown',[['Auto','Încălzirea e oprită; cifra coboară, floarea se închide; sub 50° rămâne doar ceasul','standby'],['Tap','Cercul ⏻: pornește la loc','home']]],
+  ['shutdown','Se oprește','shutdown',[['Auto','Încălzirea e oprită; cifra și arcul coboară spre linia de la 50°, floarea se închide; sub 50° rămâne ceasul mereu aprins','standby'],['Tap','Cercul ⏻: pornește la loc','home']]],
   ['welcome','Prima pornire','welcome',[['Tap','Săgeata','home'],['Auto','Wi-Fi setat din telefon','home']]],
   ['error','Problemă','error-hot',[['Tap','Restart, activ sub 100°','standby'],['Tap','(i), la versiuni diferite','info'],['Auto','Problema dispare','brew']]],
   ['update','Update','update',[['Auto','Gata, repornește','boot']]],
@@ -1180,7 +1225,7 @@ const flowIdOf=st=>st.scr==='brewing'&&st.chart?'chart':st.scr;
 /* ---------- render ---------- */
 function content(st){return (SCR[st.scr]||SCR.brew)(st)}
 /* dimming darkens only the ground and the bloom (under the words); "off" is a black layer over everything */
-const dimOf=st=>st.scr==='standby'&&st.dim?.5:st.scr==='brew'&&st.rest&&readyOf(st)?.35:0;
+const dimOf=st=>st.scr==='standby'&&st.dim?.82:st.scr==='brew'&&st.rest&&readyOf(st)?.35:0;
 const offOf=st=>st.scr==='off'?1:0;
 function fullSvg(st,px=240){const d=dimOf(st),o=offOf(st);return `<svg viewBox="0 0 480 480" class="scr" aria-hidden="true"><circle cx="240" cy="240" r="240" fill="url(#gGround)"/><use href="#imgGrain" opacity=".07"/>${fxImage(st,px)}${d?`<circle cx="240" cy="240" r="240" fill="#000" fill-opacity="${d}"/>`:''}${sideArcs(st)}${content(st)}${discStatic(st)}${o?`<circle cx="240" cy="240" r="240" fill="#000" fill-opacity="${o}"/>`:''}</svg>`}
 const csvg=$('#csvg'),cold=$('#csvgOld'),asvg=$('#asvg'),psvg=$('#psvg'),cwrap=$('#cwrap'),dimEl=$('#dim'),offEl=$('#offl'),fxc=$('#fx');
@@ -1195,14 +1240,13 @@ function paint(){
   RENDER_PRESSED=null;
 }
 /* the disc layer: one visual state, eased toward what the screen wants */
-const D={k:0,solid:0,core:0,icons:{},dim:1,act:null};
+const D={k:0,solid:0,icons:{},dim:1,act:null};
 function stepDisc(dt,snap){
   const o=primOf(S),f=tau=>snap?1:1-Math.exp(-dt/tau);
-  if(o&&D.k<.05){D.icons={};if(o.icon)D.icons[o.icon]=1;if(snap||D.k<.01){D.solid=o.kind==='solid'?1:0;D.core=o.core||0}}
+  if(o&&D.k<.05){D.icons={};if(o.icon)D.icons[o.icon]=1;if(snap||D.k<.01){D.solid=o.kind==='solid'?1:0}}
   D.k+=((o?1:0)-D.k)*f(.07);
   if(o){D.act=o.act;
     D.solid+=((o.kind==='solid'?1:0)-D.solid)*f(.08);
-    D.core+=((o.core||0)-D.core)*f(.3);
     D.dim+=((o.dim?.55:1)-D.dim)*f(.1);
     if(o.icon&&D.icons[o.icon]==null)D.icons[o.icon]=0;
   }else if(D.k<.01)D.act=null;
@@ -1296,7 +1340,7 @@ function openPreset(name,o={}){
   const tg=bloomTarget(S);BL.tw=null;BL.p=tg.p==null?P_REST:tg.p;BL.a=o.fade?0:(tg.shot?1:tg.a);BL.br=tg.breath?1:0;BL.w=tg.spin?rad(BLOOM.TURN):0;
   BL.fill=tg.shot?BLOOM.FILL_A:BLOOM.FILL_REST;BL.mix=tg.shot?1:0;BL.ov=dimOf(S);BL.off=offOf(S);
   if(S.shot){const v=shotView(S);BL.g=Math.max(0,v.w);BL.gv=0;BL.p=clamp(BL.g/PR(S).yield);BL.rot=rad(BLOOM.TURN)*(S.shot.tStop!=null?S.shot.tStop:S.shot.t);BL.w=S.shot.stopped?0:rad(BLOOM.TURN)}
-  S.clock=clockNow();if(!o.quiet)enterAnim();lastId='';lastC='';
+  S.clock=clockNow();S.date=dateNow();AS.hi=tmaxOf(S);if(!o.quiet)enterAnim();lastId='';lastC='';
   stepDisc(0,true);paint();applyOverlays();
   paintField();howto();syncToggles();
 }
@@ -1415,11 +1459,12 @@ function power(on){
 
 /* ---------- simulation, on the 100 ms device tick ---------- */
 function clockNow(){const d=new Date();return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')}
+function dateNow(){const d=new Date();return 'Sun Mon Tue Wed Thu Fri Sat'.split(' ')[d.getDay()]+' '+d.getDate()+' '+'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')[d.getMonth()]}
 S.speed=1;
 let last=now();
 function sim(dt){
   const t=now(),sp=S.speed;
-  if(t-(sim.ct||0)>1000){sim.ct=t;S.clock=clockNow()}
+  if(t-(sim.ct||0)>1000){sim.ct=t;S.clock=clockNow();S.date=dateNow()}
   if(S.scale==='search'&&t-S.searchAt>3000/sp){S.scale='on';syncToggles()}
   if(S.wifi==='search'&&t-(S.wifiAt||0)>4000/sp){S.wifi='on';syncToggles()}
   if(S.hold)return;
@@ -1466,6 +1511,7 @@ function frame(){
   const t=now(),dt=Math.min(1.5,(t-lastF)/1000);lastF=t;
   stepField(dt);stepDisc(dt);
   {const want=S.scr==='standby'&&!S.dim?1:0;S.wk+=(want-S.wk)*(REDUCE?1:1-Math.exp(-dt/.16));if(Math.abs(want-S.wk)<.002)S.wk=want}
+  {const hi=tmaxOf(S);AS.hi+=(hi-AS.hi)*(REDUCE?1:1-Math.exp(-dt/.35));if(Math.abs(hi-AS.hi)<.05)AS.hi=hi}
   let present=true,lag=0;
   if(DEV.on){const v=Math.floor(t/DEV.vs);present=v!==DEV.v;DEV.v=v}
   if(present){
@@ -1491,31 +1537,31 @@ async function lifePlay(){
   const press=async a=>{S.pressed=a;paint();await wait(180);S.pressed=null;act(a)};
   const shot=async(cap)=>{await step(cap,300,()=>{press('start')});S.speed=2.2;await until(()=>S.scr==='done',40000);S.speed=1};
   try{
-    await step('Standby: aparatul e oprit, ecranul doarme. Doar ceasul, mic și stins.',2600,()=>{openPreset('standby',{keepLife:true});S.speed=1;S.temp=31});
-    await step('O atingere: ecranul se trezește. Ceasul crește și se luminează, sus apar Wi-Fi și cântarul, jos cercul ⏻.',2800,()=>{wake()});
-    await step('Atingi ⏻: aparatul pornește. Apare meniul, iar aparatul se încălzește în modul Brew; cercul Brew se umple cu încălzirea.',4200,()=>{S.rateK=2.6;press('powerOn')});
-    await step('Alegi Brew: ecranul de cafea. Cifra urcă, cercul de jos e de sticlă și se umple.',300,()=>{press('mode:brew')});
+    await step('Standby: aparatul e oprit. Ceasul stă mereu aprins, ca Always-On la iPhone: fundal aproape negru, ceasul stins, data dedesubt, redesenat o dată pe minut.',3200,()=>{openPreset('standby',{keepLife:true});S.speed=1;S.temp=31});
+    await step('O atingere: ecranul se trezește. Ceasul crește și se luminează, sus apar Wi-Fi și cântarul, jos butonul de pornire: un cerc de sticlă cu ⏻, nu unul alb.',3000,()=>{wake()});
+    await step('Atingi ⏻: aparatul pornește. Apare meniul, iar aparatul se încălzește în modul Brew. Arcul din stânga urcă, în miere, spre linia de la 93°.',4200,()=>{S.rateK=2.6;press('powerOn')});
+    await step('Alegi Brew: ecranul de cafea. Arcul din stânga e tot acolo și urcă spre linie; cifra urcă, cercul de jos e de sticlă și rămâne gol.',300,()=>{press('mode:brew')});
     await until(()=>readyOf(S),22000);
-    await step('Gata: cifra se aprinde, floarea se umflă o dată, cercul devine plin cu ▶.',3200,()=>{S.rateK=1});
+    await step('Gata: arcul a ajuns la linie și devine crem, cifra se aprinde, floarea se umflă o dată, cercul devine plin cu ▶.',3200,()=>{S.rateK=1});
     await shot('Start. Floarea se închide în mugur, apoi se deschide după grame.');
-    await step('Done. În timpul shot-ului boilerul a coborât câteva grade: sus „87° ↑ 93°”, cercul e de sticlă și se umple din nou.',3600);
+    await step('Done. În timpul shot-ului boilerul a coborât câteva grade: arcul a coborât puțin sub linie, sus „87° ↑ 93°”, arcul e în miere și urcă iar spre linie, cercul de sticlă e gol.',3600);
     await step('Înapoi la cafea: cifra arată boilerul care urcă. ▶ revine doar când e iar la 93°.',300,()=>{finishShot()});
     await until(()=>readyOf(S),20000);
     await step('Din nou la 93°: cercul plin, a doua cafea.',2400);
     await shot('A doua cafea.');
     await step('Done.',2200);
     await step('Meniul: alegi Steam. Aparatul trece în modul abur și încălzește boilerul spre 135°.',1600,()=>{finishShot();go('home')});
-    await step('Abur: cifra mare e boilerul, live; dedesubt „↑ 135°”.',300,()=>{S.rateK=3;press('mode:steam')});
+    await step('Abur: cifra mare e boilerul, live; dedesubt „↑ 135°”. Linia de pe arcul din stânga sare la 135°, iar arcul urcă spre ea.',300,()=>{S.rateK=3;press('mode:steam')});
     await until(()=>readyOf(S),14000);
     await step('Abur gata: cifra se aprinde, „• Ready”. Nu e nimic de apăsat pe ecran: aburul îl dai de la robinetul aparatului.',3200,()=>{S.rateK=1});
     await step('Înapoi în meniu: cercul Steam e cel marcat, sus „• Steam ready”.',2400,()=>{go('home')});
-    await step('Alegi Brew: aparatul revine în modul Brew, boilerul se răcește spre 93°.',300,()=>{S.rateK=6;press('mode:brew')});
+    await step('Alegi Brew: aparatul revine în modul Brew. Linia trece înapoi la 93°, iar arcul e peste ea și coboară spre ea.',300,()=>{S.rateK=6;press('mode:brew')});
     await until(()=>readyOf(S),14000);
     await step('Gata din nou.',2200,()=>{S.rateK=1});
     await step('Din meniu, ⏻: aparatul se oprește.',1600,()=>{go('home')});
-    await step('Se oprește: încălzirea e oprită, cifra coboară, floarea se închide încet.',300,()=>{S.rateK=5;press('powerOff')});
+    await step('Se oprește: încălzirea e oprită, cifra și arcul coboară spre linia de la 50°, floarea se închide încet.',300,()=>{S.rateK=5;press('powerOff')});
     await until(()=>S.scr==='standby',20000);
-    await step('Standby: doar ceasul.',3000,()=>{S.rateK=1});
+    await step('Standby: ceasul mereu aprins, stins, până la următoarea atingere.',3000,()=>{S.rateK=1});
     lifeCap('Gata. Apasă din nou „Ciclul complet” ca să-l revezi.');
     LIFE=null;S.rateK=1;$('#life').setAttribute('aria-pressed','false');$('#life').textContent='Ciclul complet';
   }catch(_){}
@@ -1560,7 +1606,7 @@ $('#realSize').onclick=e=>{const on=$('#device').classList.toggle('real');e.curr
 /* ---------- flow map ---------- */
 function thumb(preset,uid){return `<span class="thumb">${fullSvg(snapshot(preset,uid))}</span>`}
 function buildMap(){
-  const sp=[['standby','Standby, ceasul'],['O atingere'],['standby-awake','Se trezește'],['Atingi ⏻'],['home-heating','Meniu, se încălzește'],['Atingi Brew'],['heating','Se încălzește'],['Ajunge la 93°'],['ready','Gata'],['Atingi Start'],['brewing','Brewing'],['Greutatea țintă'],['done-recovering','Done, revine la 93°'],['Din nou la 93°'],['between','Între cafele'],['Meniu, ⏻'],['shutdown','Se răcește'],['Sub 50°'],['standby','Standby']];
+  const sp=[['standby','Ceasul mereu aprins'],['O atingere'],['standby-awake','Se trezește'],['Atingi ⏻'],['home-heating','Meniu, se încălzește'],['Atingi Brew'],['heating','Se încălzește'],['Ajunge la 93°'],['ready','Gata'],['Atingi Start'],['brewing','Brewing'],['Greutatea țintă'],['done-recovering','Done, revine la 93°'],['Din nou la 93°'],['between','Între cafele'],['Meniu, ⏻'],['shutdown','Se răcește'],['Sub 50°'],['standby','Ceasul mereu aprins']];
   const arrow='<svg viewBox="0 0 56 14" aria-hidden="true"><path d="M2 7h48M44 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   let n=0;
   $('#spine').innerHTML=sp.map(x=>x.length===2?`<button class="node" data-open="${x[0]}" aria-label="Deschide ${esc(x[1])}">${thumb(x[0],'s'+(n++))}<span>${esc(x[1])}</span></button>`:`<div class="arrow">${arrow}<span>${esc(x[0])}</span></div>`).join('');
