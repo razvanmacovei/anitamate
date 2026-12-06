@@ -2375,6 +2375,10 @@ msgstr "Hold"
 msgid "Hold a power, a pressure or a flow"
 msgstr "Hold a power, a pressure or a flow"
 
+#: src/pages/Home/ModeMenu.jsx
+msgid "Hold to turn off"
+msgstr "Hold to turn off"
+
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Hold whatever the previous phase reached"
 msgstr "Hold whatever the previous phase reached"
@@ -3790,6 +3794,10 @@ msgstr "Presets..."
 #: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
 msgid "Press <0/> to build a statistic."
 msgstr "Press <0/> to build a statistic."
+
+#: src/pages/Home/ModeMenu.jsx
+msgid "Press again to turn off"
+msgstr "Press again to turn off"
 
 #: src/components/ExtendedProfileChart.jsx
 #: src/pages/SetupWizard/TestStep.jsx
@@ -6287,10 +6295,6 @@ msgstr "Turn on at start, off at target"
 #: src/pages/Home/StandbyView.jsx
 msgid "Turn the machine off and on again"
 msgstr "Turn the machine off and on again"
-
-#: src/pages/Home/StandbyView.jsx
-msgid "Turning off"
-msgstr "Turning off"
 
 #: src/pages/Home/SmartDosePanel.jsx
 msgid "unavailable"

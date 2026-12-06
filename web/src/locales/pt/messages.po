@@ -2383,6 +2383,10 @@ msgstr "Manter pressionado"
 msgid "Hold a power, a pressure or a flow"
 msgstr ""
 
+#: src/pages/Home/ModeMenu.jsx
+msgid "Hold to turn off"
+msgstr ""
+
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Hold whatever the previous phase reached"
 msgstr ""
@@ -3797,6 +3801,10 @@ msgstr "Predefinições..."
 
 #: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
 msgid "Press <0/> to build a statistic."
+msgstr ""
+
+#: src/pages/Home/ModeMenu.jsx
+msgid "Press again to turn off"
 msgstr ""
 
 #: src/components/ExtendedProfileChart.jsx
@@ -6294,10 +6302,6 @@ msgstr "Ligar no início, desligar ao atingir o alvo"
 
 #: src/pages/Home/StandbyView.jsx
 msgid "Turn the machine off and on again"
-msgstr ""
-
-#: src/pages/Home/StandbyView.jsx
-msgid "Turning off"
 msgstr ""
 
 #: src/pages/Home/SmartDosePanel.jsx

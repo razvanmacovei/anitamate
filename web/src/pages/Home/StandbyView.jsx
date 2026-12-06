@@ -1,8 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { Glyph, Numeral, StageAt, StageText, TextLink } from '../../ui/index.js';
-import { Hero, SIZE, TargetLine } from './StageParts.jsx';
+import { Hero, SIZE } from './StageParts.jsx';
 import { useClock } from './useClock.js';
-import { OFF_TEMPERATURE } from './useStageState.js';
 
 const round = v => (Number.isFinite(v) ? Math.round(v) : null);
 const pad = n => String(n).padStart(2, '0');
@@ -32,23 +31,6 @@ export function StandbyWords({ heroRef }) {
       <StageText y={306} size={16} min={14} className='hm-aod__date'>
         <time dateTime={isoDay(now)}>{date}</time>
       </StageText>
-    </>
-  );
-}
-
-/**
- * Turning off (prototype SCR.shutdown): the heater is off and the boiler cools; under 50 degrees
- * the page goes back to the clock.
- */
-export function ShutdownWords({ ds, heroRef }) {
-  const { t } = useLingui();
-  return (
-    <>
-      <StageText y={152} {...SIZE.name} className='text-cream'>
-        {t`Turning off`}
-      </StageText>
-      <Hero value={round(ds.currentTemperature)} deg dim heroRef={heroRef} />
-      <TargetLine y={316} target={OFF_TEMPERATURE} warming={false} />
     </>
   );
 }

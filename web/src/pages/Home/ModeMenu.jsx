@@ -1,7 +1,9 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLingui } from '@lingui/react/macro';
 import { Glyph, GlyphButton, StageAt, StageText } from '../../ui/index.js';
 import { boilerState } from './format.js';
 import { ReadyWord, RiseLine, SIZE } from './StageParts.jsx';
+import { TopLine } from './StageViews.jsx';
 import { useClock } from './useClock.js';
 import { modeLabel } from './utils.js';
 
@@ -19,6 +21,128 @@ const SPOTS = {
   1: [[240, 236]],
 };
 const RING_R = 61.25; // 124 / 2 - 0.75, in the circle's own 124 box
+
+// Round 8: turning off takes a long press on the power glyph. Held this long it turns off; let go
+// sooner and nothing happens. A tap shorter than TAP_MS only says "Hold to turn off". A finger
+// that slides more than SLOP units off the glyph cancels, like the panel.
+export const HOLD_MS = 900;
+const TAP_MS = 250;
+const SLOP = 16;
+// A click arriving this soon after a press we handled ourselves is that press's own click.
+const CLICK_AFTER_MS = 600;
+// Assistive tech that clicks without a press (a screen reader's activate): a second click within
+// this long confirms.
+const CONFIRM_MS = 4000;
+
+/**
+ * The menu's power glyph (prototype 'powerHold'). Mouse, touch and pen hold it down; the keyboard
+ * holds Enter or Space, the same 900 ms, so a stray key press never turns the machine off. While
+ * held, a 2-unit cream ring (radius 22) draws clockwise from 12 o'clock; it is the CSS animation
+ * only, the timer decides. A screen reader's activate sends a bare click with no press to hold, so
+ * that path confirms instead: the first click says "Press again to turn off", a second one within
+ * 4 s turns it off.
+ */
+function PowerHold({ label, onHint, onPowerOff }) {
+  const { t } = useLingui();
+  const [holding, setHolding] = useState(false);
+  const hold = useRef({ t0: 0, timer: 0, x: 0, y: 0, released: 0, armed: 0 });
+
+  const stop = () => {
+    clearTimeout(hold.current.timer);
+    hold.current.timer = 0;
+    hold.current.t0 = 0;
+    setHolding(false);
+  };
+  useEffect(() => () => clearTimeout(hold.current.timer), []);
+
+  const start = (x = 0, y = 0) => {
+    stop();
+    Object.assign(hold.current, { t0: Date.now(), x, y });
+    hold.current.timer = setTimeout(() => {
+      stop();
+      onPowerOff();
+    }, HOLD_MS);
+    setHolding(true);
+  };
+  // Let go: before TAP_MS it was a tap (say how), later it was a hold given up (nothing).
+  const release = () => {
+    const { t0 } = hold.current;
+    if (!t0) return;
+    stop();
+    hold.current.released = Date.now();
+    if (Date.now() - t0 < TAP_MS) onHint(t`Hold to turn off`);
+  };
+  const cancel = () => {
+    if (hold.current.t0) hold.current.released = Date.now();
+    stop();
+  };
+
+  const onPointerDown = e => {
+    if (e.button !== 0) return;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId); // keep the release even off the glyph
+    } catch {
+      // A pointer the browser no longer tracks: the hold still runs, pointerup still ends it.
+    }
+    start(e.clientX, e.clientY);
+  };
+  const onPointerMove = e => {
+    if (!hold.current.t0) return;
+    // One design unit in px: the Stage is 480 units wide.
+    const unit = (e.currentTarget.closest('.am-stage')?.clientWidth ?? 480) / 480;
+    const moved = Math.hypot(e.clientX - hold.current.x, e.clientY - hold.current.y);
+    if (moved > SLOP * unit) cancel();
+  };
+  const isKey = e => e.key === 'Enter' || e.key === ' ';
+  const onKeyDown = e => {
+    if (!isKey(e)) return;
+    e.preventDefault(); // no click: the hold decides
+    if (!e.repeat) start();
+  };
+  const onKeyUp = e => {
+    if (!isKey(e)) return;
+    e.preventDefault();
+    release();
+  };
+  const onClick = () => {
+    const h = hold.current;
+    if (h.t0 || Date.now() - h.released < CLICK_AFTER_MS) return;
+    if (Date.now() - h.armed < CONFIRM_MS) {
+      h.armed = 0;
+      onPowerOff();
+      return;
+    }
+    h.armed = Date.now();
+    onHint(t`Press again to turn off`);
+  };
+
+  return (
+    <span className={`hm-hold ${holding ? 'hm-hold--on' : ''}`}>
+      <GlyphButton
+        glyph='power'
+        size={25}
+        label={label}
+        data-pressed={holding ? 'true' : undefined}
+        className='hm-hold__btn'
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={release}
+        onPointerCancel={cancel}
+        onLostPointerCapture={cancel}
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
+        onBlur={cancel}
+        onContextMenu={e => e.preventDefault()}
+        onClick={onClick}
+      />
+      {holding && (
+        <svg className='hm-hold__ring' viewBox='0 0 48 48' aria-hidden='true' focusable='false'>
+          <circle cx='24' cy='24' r='22' pathLength='1' />
+        </svg>
+      )}
+    </span>
+  );
+}
 
 /**
  * One mode circle: a 124 hairline ring with the mode's glyph and word. The machine's current mode:
@@ -55,9 +179,10 @@ function ModeCircle({ x, y, glyph, label, active, state, disabled, onClick }) {
 /**
  * The menu, the hub once the machine is on (round 6, prototype SCR.home): the boiler on the top
  * line, Brew / Steam / Water as circles that switch the machine's mode and open its screen, the
- * clock, and a row of glyphs: flush, grind (when there is a grinder), power off.
+ * clock, and a row of glyphs: flush, grind (when there is a grinder), power off (a long press,
+ * round 8). `message` takes the top line for a moment ("Hold to turn off"); `onHint` asks for one.
  */
-export function ModeMenu({ ds, onChoose, onPowerOff }) {
+export function ModeMenu({ ds, message, onHint, onChoose, onPowerOff }) {
   const { t } = useLingui();
   const clock = useClock();
   const clockText = clock.period ? `${clock.time} ${clock.period}` : clock.time;
@@ -112,18 +237,20 @@ export function ModeMenu({ ds, onChoose, onPowerOff }) {
           },
         ]
       : []),
-    { glyph: 'power', label: t`Turn off`, onClick: onPowerOff },
+    { glyph: 'power', hold: true },
   ];
   const gap = 64;
   const x0 = 240 - ((row.length - 1) * gap) / 2;
 
   return (
     <>
-      {boiler === 'ready' ? (
-        <ReadyWord y={80} size={SIZE.top} text={readyText} />
-      ) : (
-        <RiseLine y={80} current={current} target={target} />
-      )}
+      <TopLine message={message}>
+        {boiler === 'ready' ? (
+          <ReadyWord y={80} size={SIZE.top} text={readyText} />
+        ) : (
+          <RiseLine y={80} current={current} target={target} />
+        )}
+      </TopLine>
       <div role='group' aria-label={t`Mode`}>
         {circles.map((c, i) => (
           <ModeCircle key={c.id} x={spots[i][0]} y={spots[i][1]} {...c} />
@@ -134,7 +261,11 @@ export function ModeMenu({ ds, onChoose, onPowerOff }) {
       </StageText>
       {row.map((r, i) => (
         <StageAt key={r.glyph} x={x0 + i * gap} y={436}>
-          <GlyphButton size={25} {...r} />
+          {r.hold ? (
+            <PowerHold label={t`Turn off`} onHint={onHint} onPowerOff={onPowerOff} />
+          ) : (
+            <GlyphButton size={25} {...r} />
+          )}
         </StageAt>
       ))}
     </>

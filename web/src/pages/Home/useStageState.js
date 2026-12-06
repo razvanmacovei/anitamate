@@ -6,8 +6,6 @@ const HINT_MS = 2200;
 const SAVED_MS = 2500;
 // After a shot the disc stays away this long, so a tap meant for Stop never starts the next one.
 const DONE_QUIET_MS = 1500;
-// Under this the machine is off and cool: the clock. Above it, just turned off: "Turning off".
-export const OFF_TEMPERATURE = 50;
 
 /**
  * Which screen the Stage shows (plan 7.1), from the machine's state plus what the visitor opened:
@@ -15,7 +13,10 @@ export const OFF_TEMPERATURE = 50;
  * (a tap on the Bloom while brewing). The machine always wins: a shot, a flush or a fault takes
  * over whatever was open.
  *
- * Views: connecting, fault, flush, standby, shutdown, menu, brewing, done, adjust, brew, steam,
+ * Turning the machine off goes straight to the always-on clock (round 8): there is no cooling
+ * screen, whatever the boiler still reads.
+ *
+ * Views: connecting, fault, flush, standby, menu, brewing, done, adjust, brew, steam,
  * water, grind.
  */
 export function useStageState({ ds, connected, systemState }) {
@@ -37,8 +38,7 @@ export function useStageState({ ds, connected, systemState }) {
   if (!connected || (!ds.systemReady && !failed)) view = 'connecting';
   else if (failed) view = 'fault';
   else if (ds.isFlushing) view = 'flush';
-  else if (mode === 0)
-    view = Number(ds.currentTemperature) > OFF_TEMPERATURE ? 'shutdown' : 'standby';
+  else if (mode === 0) view = 'standby';
   else if (brewing) view = 'brewing';
   else if (done) view = 'done';
   else if (menu) view = 'menu';

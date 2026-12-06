@@ -379,7 +379,44 @@
     animation: hm-slide-prev var(--am-dur-slide) var(--am-ease-out);
   }
 
+  /* ── The menu's power glyph (round 8): a long press, a thin cream ring drawn while held ────
+     2 units wide at radius 22, from 12 o'clock clockwise, over the hold's 900 ms (HOLD_MS). */
+  .hm-hold {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+  }
+  .hm-hold__btn {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .hm-hold__ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--u) * 48);
+    height: calc(var(--u) * 48);
+    transform: translate(-50%, -50%) rotate(-90deg);
+    overflow: visible;
+    pointer-events: none;
+  }
+  .hm-hold__ring circle {
+    fill: none;
+    stroke: var(--am-cream);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    animation: hm-hold 900ms linear forwards;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    /* The ring still shows the hold's progress, in four quarter steps instead of a sweep. */
+    .hm-hold__ring circle {
+      animation-timing-function: steps(4, jump-start);
+    }
     .hm-spinner,
     .hm-slide--next,
     .hm-slide--prev {
@@ -393,6 +430,11 @@
   }
 }
 
+@keyframes hm-hold {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
 @keyframes hm-turn {
   to {
     transform: rotate(360deg);

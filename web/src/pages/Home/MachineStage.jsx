@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { ApiServiceContext } from '../../services/ApiService.js';
 import { useProfileList } from '../../services/hooks.js';
 import { activeWarnings } from '../../utils/warnings.js';
-import { BLOOM, Bloom, Disc, Stage, StageDisc, StageSides, StageSwap } from '../../ui/index.js';
+import { Bloom, Disc, Stage, StageDisc, StageSides, StageSwap } from '../../ui/index.js';
 import { ARC_SCALE, boilerArc } from './boilerArc.js';
 import { heatOpenness, shotZone } from './format.js';
 import { ModeMenu } from './ModeMenu.jsx';
@@ -18,8 +18,8 @@ import {
   GrindWords,
   PouringWords,
 } from './StageViews.jsx';
-import { ConnectingWords, FaultWords, ShutdownWords, StandbyWords } from './StandbyView.jsx';
-import { OFF_TEMPERATURE, useStageState } from './useStageState.js';
+import { ConnectingWords, FaultWords, StandbyWords } from './StandbyView.jsx';
+import { useStageState } from './useStageState.js';
 import { modeLabel } from './utils.js';
 
 const fixed = v => (Number.isFinite(v) && v > 0 ? v : null);
@@ -28,6 +28,8 @@ const clamp = v => Math.max(0, Math.min(1, v));
 // Screens without the boiler arc: the machine is off (the always-on clock), not there yet, or
 // faulted (the fault draws its own). Every other screen has it, the menu included (round 7).
 const WITHOUT_ARCS = new Set(['connecting', 'fault', 'standby']);
+// A short tap on the menu's power glyph says "Hold to turn off" for this long (round 8).
+const POWER_HINT_MS = 2000;
 
 /** The shot's progress toward its target: grams of the target weight, else seconds of the time. */
 function shotProgress(ds) {
@@ -203,20 +205,12 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
       words = <StandbyWords heroRef={heroRef} />;
       disc = <Disc kind='glass' glyph='power' label={t`Turn on`} onClick={powerOn} />;
       break;
-    case 'shutdown':
-      words = <ShutdownWords ds={ds} heroRef={heroRef} />;
-      disc = <Disc kind='glass' glyph='power' label={t`Turn on`} onClick={powerOn} />;
-      bloom = {
-        state: 'cool',
-        p:
-          BLOOM.P_REST *
-          Math.pow(clamp((Number(ds.currentTemperature) - OFF_TEMPERATURE) / 43), 1 / 0.7),
-      };
-      break;
     case 'menu':
       words = (
         <ModeMenu
           ds={ds}
+          message={st.message}
+          onHint={text => st.say(text, POWER_HINT_MS)}
           onChoose={id => {
             st.closeMenu();
             if (id !== ds.mode) ds.changeMode(id);
@@ -453,8 +447,8 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
   // ── Arcs: the boiler left, the pump right (only above 0.3 bar) ─────────────────────────────
   // Left (round 7): on every screen of a machine that is on, a tick at the mode's target on a
   // scale fixed per mode, the fill up to the reading; honey while it travels (to the tick, or
-  // back down past it), cream at the target. Turning off aims at 50 degrees, where the clock
-  // returns. A shot keeps it cream: the dip while brewing is not a journey.
+  // back down past it), cream at the target. A shot keeps it cream: the dip while brewing is not
+  // a journey.
   const pumping = view === 'brewing' || view === 'flush' || (view === 'water' && ds.isActive);
   const sensorFault =
     view === 'fault' &&
@@ -465,7 +459,7 @@ export function MachineStage({ ds, connected, systemState, scaleSource, flushDur
     const arc = boilerArc({
       mode: ds.mode,
       current: ds.currentTemperature,
-      target: view === 'shutdown' ? OFF_TEMPERATURE : ds.targetTemperature,
+      target: ds.targetTemperature,
     });
     return { ...arc, moving: arc.moving && view !== 'brewing' };
   };
