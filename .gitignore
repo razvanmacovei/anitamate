@@ -24,7 +24,6 @@ out/
 web/store
 
 # design screenshots (large, local only)
-docs/design/impl/web-v3/*/
-!docs/design/impl/web-v3/r7/
-docs/design/impl/web-v3/r7/*
+docs/design/impl/web-v3/**/*.png
+!docs/design/impl/web-v3/overview.png
 !docs/design/impl/web-v3/r7/overview.png
