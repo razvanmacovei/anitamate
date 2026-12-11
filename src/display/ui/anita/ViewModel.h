@@ -117,6 +117,7 @@ struct BrewVM {
     bool valid = false;     // a brew process (running or last) exists
     bool active = false;    // pump running
     bool complete = false;  // finished by its targets (is_complete)
+    bool endedOnWeight = false; // finished on a weight or ratio target (round 13: only these teach the grind)
     bool isUtility = false; // flush, backflush, descale: not a coffee shot
     char phaseName[32] = "";
     bool phaseIsBrew = true; // false = pre-infusion
@@ -211,6 +212,14 @@ inline bool heaterOn(const ViewModel &vm) { return vm.system.mode != 0; } // MOD
 inline float setTarget(const ViewModel &vm) { return vm.boiler.targetTemp; }
 inline bool warming(const ViewModel &vm) { return heaterOn(vm) && vm.boiler.currentTemp < setTarget(vm) - READY_BAND; }
 inline bool cooling(const ViewModel &vm) { return heaterOn(vm) && vm.boiler.currentTemp > setTarget(vm) + READY_BAND; }
+// The time a coffee shot is judged by (Fast, Good, Slow). A shot that ends on weight: the profile's typical time
+// (ProfileVM::expectedS), since its phases' durations are only maximums. Any other (time, no scale): the profile's own
+// total time, which it runs by design.
+inline float judgedTimeS(const ViewModel &vm) {
+    if (vm.brew.volumetric && vm.selected.expectedS > 0)
+        return vm.selected.expectedS;
+    return vm.brew.targetTimeS > 0 ? vm.brew.targetTimeS : 30;
+}
 inline bool readyNow(const ViewModel &vm) { return heaterOn(vm) && !warming(vm) && !cooling(vm); }
 
 // Fills a ProfileVM from a profile (name, figures and the picker curve).

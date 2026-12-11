@@ -49,6 +49,11 @@ const READ_ONLY_KEYS = [
   'machineHardwareConfiguration',
   'machineProfileSupportedFields',
   'grindShots',
+  // The grinder saves itself, field by field (GeneralTab GrinderSection): the device changes these on its own (it
+  // learns after each shot, Done's Set moves the dial), so a page loaded earlier must never post them back.
+  'grinderModel',
+  'grindSetting',
+  'grindSecondsPerUnit',
 ];
 
 // Form-only fields that never come back from GET /api/settings.

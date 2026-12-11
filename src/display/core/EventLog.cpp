@@ -1,6 +1,7 @@
 #include "EventLog.h"
 
 #include <Arduino.h>
+#include <esp_heap_caps.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
@@ -16,6 +17,9 @@ constexpr size_t MAX_LINE = 200;
 } // namespace
 
 void EventLog::begin(fs::FS *fs) {
+    out_ = static_cast<char *>(heap_caps_malloc(BUFFER_BYTES, MALLOC_CAP_SPIRAM));
+    if (out_ == nullptr)
+        return; // no log rather than a flush on someone's stack
     fs_ = fs;
     if (fs_ && !fs_->exists(LOG_DIR))
         fs_->mkdir(LOG_DIR);
@@ -98,26 +102,26 @@ void EventLog::rotateIfFull() {
 void EventLog::loop(bool force) {
     if (!fs_)
         return;
+    std::lock_guard<std::mutex> file(fileMutex_);
     const unsigned long now = millis();
-    char out[BUFFER_BYTES];
     size_t n = 0, dropped = 0;
     {
         std::lock_guard<std::mutex> lock(mutex_);
         if (len_ == 0 || (!force && !urgent_ && now - lastFlush_ < FLUSH_MS))
             return;
-        memcpy(out, buf_, len_);
+        memcpy(out_, buf_, len_);
         n = len_;
         dropped = dropped_;
         len_ = 0;
         dropped_ = 0;
         urgent_ = false;
+        lastFlush_ = now;
     }
-    lastFlush_ = now;
     rotateIfFull();
     File f = fs_->open(LOG_CUR, "a");
     if (!f)
         return;
-    f.write(reinterpret_cast<const uint8_t *>(out), n);
+    f.write(reinterpret_cast<const uint8_t *>(out_), n);
     if (dropped > 0)
         f.printf("(%u events dropped, the log was busy)\n", static_cast<unsigned>(dropped));
     f.close();

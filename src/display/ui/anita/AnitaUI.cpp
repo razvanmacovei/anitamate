@@ -133,10 +133,10 @@ void AnitaUI::init() {
             onWelcomeContinue();
     });
     pluginManager->on("controller:brew:start", [this](Event const &) {
-        // A shot stopped before the next render is never seen active: count it as started here, so its end still
-        // sets doneAt (Done's discs at 1.5 s, back by itself at 30 s) instead of leaving the Done screen stuck.
-        wasBrewActive = true;
-        doneAt = 0;
+        // A shot stopped before the next render is never seen active: note the start here (any task), and the UI task
+        // counts it as started on its next render, before it reads the new process, so its end still sets doneAt
+        // instead of leaving the Done screen stuck, and the last shot is never taken to end a second time.
+        brewStartPending = true;
         brewConfirmVisible = false;
         if (flushReturn == ScreenId::Count)
             flushReturn = currentScreen == ScreenId::Menu ? ScreenId::Menu : ScreenId::Brew;
@@ -297,6 +297,7 @@ void AnitaUI::loop() {
                 changeScreen(forced);
             else if (forced == ScreenId::Count && currentScreen == ScreenId::Error && targetScreen == ScreenId::Error)
                 changeScreen(mode == MODE_STANDBY ? ScreenId::Standby : screenForMode(mode)); // the problem went away
+            startedThisFrame = brewStartPending.exchange(false); // before the process is read, on this task
             fillViewModel(vm);
             updateShotRecorder();
             trackMoments(now);
@@ -1018,6 +1019,11 @@ void AnitaUI::trackMoments(unsigned long now) {
         dipFrom = NAN;
     // the end of a shot
     const bool active = vm.brew.valid && vm.brew.active;
+    if (startedThisFrame) { // a shot started since the last render: vm.brew is already the new one
+        startedThisFrame = false;
+        wasBrewActive = true;
+        doneAt = 0;
+    }
     if (wasBrewActive && !active) {
         doneAt = now;
         lastProcessUtility = vm.brew.isUtility;
@@ -1029,10 +1035,14 @@ void AnitaUI::trackMoments(unsigned long now) {
                 lastValid = true;
                 lastTimeS = t;
                 lastWeight = w;
-                // judged by the profile's typical time, as the shot screen does
-                const float T = vm.selected.expectedS > 0 ? vm.selected.expectedS : vm.brew.targetTimeS > 0 ? vm.brew.targetTimeS : 30;
+                const float T = anita::judgedTimeS(vm);
                 lastZone = t < 0.85f * T ? 0 : (t <= 1.1f * T ? 1 : 2);
-                adviseGrind(t, T);
+                // only a shot the cup stopped (weight or ratio) says anything about the grind; one stopped by hand, by
+                // time or without a scale would teach the advisor the wrong slope
+                if (vm.brew.endedOnWeight)
+                    adviseGrind(t, T);
+                else
+                    grindFrom = grindTo = 0;
             }
         }
     }
@@ -1299,6 +1309,9 @@ void AnitaUI::fillBrew(ViewModel &out) {
     b.valid = true;
     b.active = active;
     b.complete = process->isComplete();
+    b.endedOnWeight = !active && bp->processPhase == ProcessPhase::FINISHED &&
+                      (bp->lastExitReason == PhaseExitReason::TARGET_VOLUMETRIC ||
+                       bp->lastExitReason == PhaseExitReason::TARGET_RATIO);
     b.isUtility = bp->profile.utility;
     b.phaseIsBrew = phase.phase == PhaseType::PHASE_TYPE_BREW;
     b.phaseIndex = static_cast<int>(bp->phaseIndex);

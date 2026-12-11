@@ -69,7 +69,7 @@ struct RingButton {
 
 class MenuScreen : public Screen {
   public:
-    void create(lv_obj_t *root, const ViewModel &) override {
+    void create(lv_obj_t *root, const ViewModel &vm) override {
         status_.create(root, false);
         temp_.create(root, TempTop::Kind::Full);
         top_.create(root);
@@ -78,13 +78,18 @@ class MenuScreen : public Screen {
         brew_.create(root, 240, 172, Icon::CupTop, "Brew", actions::modeBrew);
         steam_.create(root, 168, 298, Icon::Jug, "Steam", actions::modeSteam);
         water_.create(root, 312, 298, Icon::Water, "Water", actions::modeWater);
-        // round 13: only flush and settings at the bottom, 64 apart; turning off is a hold anywhere (AnitaUI)
-        const Icon icons[2] = {Icon::Flush, Icon::Gear};
-        const Action acts[2] = {actions::flushFromMenu, actions::settingsScreen};
-        for (int i = 0; i < 2; i++) {
-            const lv_coord_t x = CENTER - ROW_PITCH / 2 + i * ROW_PITCH;
-            hit(root, x - 30, ROW_Y - 30, 60, 60, acts[i], LV_RADIUS_CIRCLE);
-            placeIcon(iconObj(root, icons[i], 25, LATTE, 1.6f), x, ROW_Y);
+        // round 13: only flush and settings at the bottom, 64 apart (and Grind between them when a grinder is set up,
+        // its only way in); turning off is a hold anywhere (AnitaUI)
+        const bool grind = vm.system.grindAvailable;
+        const Icon icons[3] = {Icon::Flush, Icon::Grind, Icon::Gear};
+        const Action acts[3] = {actions::flushFromMenu, actions::grindScreen, actions::settingsScreen};
+        const int n = grind ? 3 : 2;
+        for (int j = 0, i = 0; j < 3; j++) {
+            if (j == 1 && !grind)
+                continue;
+            const lv_coord_t x = CENTER - (n - 1) * ROW_PITCH / 2 + i++ * ROW_PITCH;
+            hit(root, x - 30, ROW_Y - 30, 60, 60, acts[j], LV_RADIUS_CIRCLE);
+            placeIcon(iconObj(root, icons[j], 25, LATTE, 1.6f), x, ROW_Y);
         }
     }
 

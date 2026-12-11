@@ -94,7 +94,7 @@ class StatusScreen : public Screen {
 
         const float t = b.elapsedMs / 1000.0f;
         // judged by the profile's typical time (its phases end on targets, so their sum is only a maximum)
-        const float T = vm.selected.expectedS > 0 ? vm.selected.expectedS : b.targetTimeS > 0 ? b.targetTimeS : 30;
+        const float T = judgedTimeS(vm);
         const int zone = t < 0.85f * T ? 0 : (t <= 1.1f * T ? 1 : 2);
         const lv_color_t zc[3] = {CREAM, SAGE, CORAL};
         char buf[32];
@@ -138,7 +138,9 @@ class StatusScreen : public Screen {
             // (tap the line) saves the new position once it is turned
             const bool dial = !shortShot && vm.local.grindTo > 0 && vm.local.grindFrom > 0;
             char tipBuf[48];
-            const char *tip = shortShot ? "" : zone == 0 ? "Grind finer next time" : zone == 1 ? "Keep the grind" : "Grind coarser next time";
+            // grind advice only for a shot the cup stopped (weight or ratio): stopped by hand or by time says nothing
+            const char *tip = shortShot || !b.endedOnWeight ? ""
+                              : zone == 0 ? "Grind finer next time" : zone == 1 ? "Keep the grind" : "Grind coarser next time";
             if (dial) {
                 snprintf(tipBuf, sizeof tipBuf, "%s %g to %g  \xC2\xB7  Set", vm.local.grindTo < vm.local.grindFrom ? "Finer:" : "Coarser:",
                          static_cast<double>(vm.local.grindFrom), static_cast<double>(vm.local.grindTo));

@@ -21,31 +21,39 @@ const FLUSH_DURATION_STEPS = [0, 5, 10, 15, 20];
 // ("Finer: 12 to 10.5"). Seconds per dial unit is learned from shots at different positions; New beans forgets it.
 function GrinderSection({ form, set }) {
   const { t } = useLingui();
-  const [reset, setReset] = useState('');
+  const [note, setNote] = useState('');
   const shots = Number(form.grindShots || 0);
-  const newBeans = async () => {
+  // One field at a time, as soon as it is committed (not with the page's Save): the device keeps learning these.
+  const post = async (key, value) => {
     const body = new FormData();
-    body.append('grindReset', '1');
+    body.append(key, String(value));
     const response = await fetch('/api/settings', { method: 'POST', body });
-    if (!response.ok) return setReset(t`Could not reset, try again`);
+    if (!response.ok) {
+      setNote(t`Could not save, try again`);
+      return null;
+    }
     const data = await response.json();
-    set('grindSecondsPerUnit', data.grindSecondsPerUnit);
-    set('grindShots', 0);
-    setReset(t`Forgotten: the next shots teach it again`);
+    for (const k of ['grinderModel', 'grindSetting', 'grindSecondsPerUnit', 'grindShots'])
+      set(k, data[k]);
+    setNote(t`Saved`);
+    return data;
+  };
+  const newBeans = async () => {
+    if (await post('grindReset', 1)) setNote(t`Forgotten: the next shots teach it again`);
   };
   return (
     <Section
       title={t`Grinder`}
-      help={t`Set the dial position you grind at. After a shot that ran fast or slow, the screen says where to turn the dial; tap Set there once you have turned it.`}
+      help={t`Set the dial position you grind at. After a shot that ran fast or slow, the screen says where to turn the dial; tap Set there once you have turned it. Each field saves on its own.`}
     >
       <Field label={t`Model`}>
         {id => (
           <Input
             id={id}
-            name='grinderModel'
             maxLength={40}
             value={form.grinderModel ?? ''}
             onInput={e => set('grinderModel', e.currentTarget.value)}
+            onChange={e => post('grinderModel', e.currentTarget.value)}
           />
         )}
       </Field>
@@ -56,7 +64,6 @@ function GrinderSection({ form, set }) {
         {id => (
           <Input
             id={id}
-            name='grindSetting'
             type='number'
             step='0.1'
             min='0'
@@ -64,6 +71,7 @@ function GrinderSection({ form, set }) {
             inputMode='decimal'
             value={form.grindSetting ?? ''}
             onInput={e => set('grindSetting', e.currentTarget.value)}
+            onChange={e => post('grindSetting', e.currentTarget.value)}
           />
         )}
       </Field>
@@ -78,7 +86,6 @@ function GrinderSection({ form, set }) {
         {id => (
           <Input
             id={id}
-            name='grindSecondsPerUnit'
             type='number'
             step='0.5'
             min='1'
@@ -87,15 +94,12 @@ function GrinderSection({ form, set }) {
             unit='s'
             value={form.grindSecondsPerUnit ?? ''}
             onInput={e => set('grindSecondsPerUnit', e.currentTarget.value)}
+            onChange={e => post('grindSecondsPerUnit', e.currentTarget.value)}
           />
         )}
       </Field>
-      <Field label={t`New beans`} help={reset || t`Forget what it learned, for a new coffee`}>
-        {() => (
-          <TextLink onClick={newBeans}>
-            {t`Start again`}
-          </TextLink>
-        )}
+      <Field label={t`New beans`} help={note || t`Forget what it learned, for a new coffee`}>
+        {() => <TextLink onClick={newBeans}>{t`Start again`}</TextLink>}
       </Field>
     </Section>
   );

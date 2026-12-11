@@ -25,7 +25,8 @@ class EventLog {
     void info(const char *fmt, ...) __attribute__((format(printf, 2, 3)));
     void warn(const char *fmt, ...) __attribute__((format(printf, 2, 3)));
     void error(const char *fmt, ...) __attribute__((format(printf, 2, 3)));
-    // Writes the buffer out when it is due (or forced). Call from one task only.
+    // Writes the buffer out when it is due (or forced). Safe from any task: one write at a time (the plugin loop
+    // flushes every few seconds, a requested restart flushes from the web task).
     void loop(bool force = false);
 
   private:
@@ -34,8 +35,10 @@ class EventLog {
     void rotateIfFull();
 
     fs::FS *fs_ = nullptr;
-    std::mutex mutex_;
+    std::mutex mutex_;     // the line buffer
+    std::mutex fileMutex_; // the files: rotation and append, and the flush buffer below
     char buf_[BUFFER_BYTES];
+    char *out_ = nullptr; // what one flush writes: PSRAM (not 2 KB on the caller's stack, nor internal RAM)
     size_t len_ = 0;
     size_t dropped_ = 0;
     bool urgent_ = false;
