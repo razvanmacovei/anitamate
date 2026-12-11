@@ -1,5 +1,6 @@
 // The v3 ground and Bloom, see Bloom.h. Geometry mirrors docs/design/v2 anim-bloom.js (paintBloom).
 #include "Bloom.h"
+#include "../theme.h"
 
 #include <initializer_list>
 #include <math.h>
@@ -102,7 +103,10 @@ inline int16_t fx(float v) { return static_cast<int16_t>(static_cast<int>(v * 16
 
 // ---------------------------------------------------------------- tables
 void groundRgb(float f, float *rgb) { // copper radial gradient, f = distance / 278.4
-    const float s0[3] = {0x8C, 0x4A, 0x2C}, s1[3] = {0x84, 0x43, 0x2A}, s2[3] = {0x6A, 0x30, 0x18};
+    constexpr uint32_t C[3] = {theme::COPPER_HEX, theme::GROUND_HEX, theme::RIM_HEX};
+    const float s0[3] = {C[0] >> 16 & 0xFF, C[0] >> 8 & 0xFF, C[0] & 0xFF};
+    const float s1[3] = {C[1] >> 16 & 0xFF, C[1] >> 8 & 0xFF, C[1] & 0xFF};
+    const float s2[3] = {C[2] >> 16 & 0xFF, C[2] >> 8 & 0xFF, C[2] & 0xFF};
     const float *a = f < 0.6f ? s0 : s1, *b = f < 0.6f ? s1 : s2;
     const float t = f < 0.6f ? f / 0.6f : (f - 0.6f) / 0.4f;
     for (int i = 0; i < 3; i++)

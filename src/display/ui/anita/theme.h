@@ -7,10 +7,12 @@
 namespace anita::theme {
 
 // ---- Palette (spec 1.1) ----
-constexpr uint32_t COPPER_HEX = 0x8C4A2C; // centre of the ground gradient
-constexpr uint32_t GROUND_HEX = 0x84432A; // 60% radius, flat fallback
-constexpr uint32_t RIM_HEX = 0x6A3018;    // edge of the ground
-constexpr uint32_t DEEP_HEX = 0x5A2813;   // glyphs on solid cream, QR modules
+// The ground on the panel is deeper and more saturated than the web's (#8C4A2C, #84432A, #6A3018, #5A2813): the
+// T-RGB's IPS shows mid copper paler than a computer screen does. Chosen on the panel by the owner (round 12).
+constexpr uint32_t COPPER_HEX = 0x8A3212; // centre of the ground gradient
+constexpr uint32_t GROUND_HEX = 0x822D11; // 60% radius, flat fallback
+constexpr uint32_t RIM_HEX = 0x69200A;    // edge of the ground
+constexpr uint32_t DEEP_HEX = 0x591B08;   // glyphs on solid cream, QR modules
 constexpr uint32_t CREAM_HEX = 0xF6E8D8;  // text, numerals, arcs, the solid disc
 constexpr uint32_t LATTE_HEX = 0xF0DCC8;  // secondary text, units
 constexpr uint32_t HONEY_HEX = 0xF8D38A;  // "moving toward a target", warnings
