@@ -605,8 +605,10 @@ function ringBtn(o){
   return btn(act,s,{x,y,r});
 }
 /* back: a short hairline at the bottom edge (or swipe up or down) */
+/* round 13 (owner: Start and the handle sat too close, one press could land on the other): the handle is only a sign
+   now, not a button. Back is a swipe up or down anywhere on the screen; the disc is the only control at the bottom */
 function handle(){
-  return btn('back',`<rect class="hl" x="204" y="${HANDLE_Y-14}" width="72" height="28" rx="14" fill="${C.cream}" fill-opacity=".12"/><path d="M226 ${HANDLE_Y}h28" stroke="${C.cream}" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>`,{x:184,y:HANDLE_Y-22,w:112,h:40,rx:20});
+  return `<path d="M226 ${HANDLE_Y}h28" stroke="${C.cream}" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>`;
 }
 function sides(st,actL,actR,icL,icR,op){
   return bare({act:actL,x:SIDE_X[0],y:SIDE_Y,icon:icL,size:26,color:C.latte,op})+bare({act:actR,x:SIDE_X[1],y:SIDE_Y,icon:icR,size:26,color:C.latte,op});
@@ -1067,7 +1069,8 @@ SCR.steam=st=>statusRow(st)+topLine(st)+T('Steam',240,NAME_Y,22)+boilerHero(st)+
 SCR.water=st=>{
   const set=st.water.set,on=st.water.on;
   let s=statusRow(st)+topLine(st)+T('Water',240,NAME_Y,22);
-  if(on)s+=fnum('0:'+String(Math.floor(st.water.t)).padStart(2,'0'),240,HERO_Y,120).s+T(`${set}°`,240,LINE_Y,20,{fill:C.latte});
+  /* round 13 (owner: "on water it should show only the real temperature and the target"): no timer while it pours */
+  if(on)s+=fnum(String(Math.round(st.temp)),240,HERO_Y,120,{deg:true}).s+T(`Target ${set}°`,240,LINE_Y,20,{fill:C.latte});
   else s+=boilerHero(st)+sides(st,'wdec','winc','minus','plus',.8);
   return s+handle();
 };
