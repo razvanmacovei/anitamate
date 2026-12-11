@@ -118,7 +118,8 @@ void PressureGraph::draw(lv_draw_ctx_t *ctx) {
     const float x1 = a.x1 + MARGIN, x2 = a.x2 - MARGIN, y1 = a.y1 + MARGIN, y2 = a.y2 - MARGIN;
     const float w = x2 - x1, h = y2 - y1, span = span_ > 0 ? span_ : 30;
     auto X = [&](float t) { return x1 + w * t / span; };
-    auto Y = [&](float p) { return y2 - h * std::max(0.0f, std::min(1.1f, p / P_MAX)); };
+    const float pMax = std::max(P_MAX, peakP_ * 1.15f); // an 11 bar peak stays inside, its label clear of the name
+    auto Y = [&](float p) { return y2 - h * std::max(0.0f, std::min(1.1f, p / pMax)); };
 
     lv_draw_rect_dsc_t rect;
     lv_draw_rect_dsc_init(&rect);

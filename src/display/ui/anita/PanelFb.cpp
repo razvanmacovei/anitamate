@@ -10,6 +10,7 @@
 #include <soc/soc_memory_layout.h>
 
 extern "C" int Cache_WriteBack_Addr(uint32_t addr, uint32_t size);
+extern "C" bool rgbpanel_wait_frame(uint32_t timeoutMs) __attribute__((weak)); // the T-RGB driver
 
 namespace anita::panelfb {
 
@@ -41,29 +42,39 @@ uint16_t *findPanelFb(lv_disp_t *disp) {
 
 bool g_rotated = false;
 
+constexpr int WRITEBACK_ROWS = 8; // rows copied before they are written back, so the scan never overtakes the copy
+
+void writeBack(int w, int r1, int r2) {
+    const uint32_t from = reinterpret_cast<uint32_t>(g_fb + r1 * w) & ~31u; // whole cache lines
+    const uint32_t to = reinterpret_cast<uint32_t>(g_fb + (r2 + 1) * w);
+    Cache_WriteBack_Addr(from, to - from);
+}
+
 // Copy one area LVGL drew in the shadow onto the panel's buffer: straight, or turned 180 degrees (row y lands on
-// row H - 1 - y, read right to left), and write those panel rows back so the DMA (which reads PSRAM, not the cache)
-// sees them.
+// row H - 1 - y, read right to left). Panel rows are filled top to bottom, the way the panel scans, and written back
+// every few rows so the DMA (which reads PSRAM, not the cache) sees them before the scan reaches them.
 void present(const lv_area_t &a, int w, int h) {
     const int x1 = std::max<int>(a.x1, 0), x2 = std::min<int>(a.x2, w - 1);
     const int y1 = std::max<int>(a.y1, 0), y2 = std::min<int>(a.y2, h - 1);
     if (x2 < x1 || y2 < y1)
         return;
     const int n = x2 - x1 + 1;
-    for (int y = y1; y <= y2; y++) {
-        const uint16_t *src = g_shadow + y * w + x1;
+    const int r1 = g_rotated ? h - 1 - y2 : y1, r2 = g_rotated ? h - 1 - y1 : y2; // panel rows, top to bottom
+    int done = r1;
+    for (int r = r1; r <= r2; r++) {
         if (!g_rotated) {
-            memcpy(g_fb + y * w + x1, src, n * 2);
+            memcpy(g_fb + r * w + x1, g_shadow + r * w + x1, n * 2);
         } else {
-            uint16_t *dst = g_fb + (h - 1 - y) * w + (w - 1 - x1);
+            const uint16_t *src = g_shadow + (h - 1 - r) * w + x1;
+            uint16_t *dst = g_fb + r * w + (w - 1 - x1);
             for (int i = 0; i < n; i++)
                 *dst-- = src[i];
         }
+        if (r - done + 1 >= WRITEBACK_ROWS || r == r2) {
+            writeBack(w, done, r);
+            done = r + 1;
+        }
     }
-    const int r1 = g_rotated ? h - 1 - y2 : y1, r2 = g_rotated ? h - 1 - y1 : y2;
-    const uint32_t from = reinterpret_cast<uint32_t>(g_fb + r1 * w) & ~31u; // whole cache lines
-    const uint32_t to = reinterpret_cast<uint32_t>(g_fb + (r2 + 1) * w);
-    Cache_WriteBack_Addr(from, to - from);
 }
 
 // LVGL draws a refresh into the shadow, out of the panel's sight; at its end every area it drew is copied onto the
@@ -71,6 +82,10 @@ void present(const lv_area_t &a, int w, int h) {
 void shadowFlush(lv_disp_drv_t *drv, const lv_area_t *, lv_color_t *) {
     if (lv_disp_flush_is_last(drv)) {
         lv_disp_t *disp = _lv_refr_get_disp_refreshing();
+        // start right as a frame ends: the copy (a few ms even for the whole screen) then stays ahead of the scan,
+        // which takes about 22 ms top to bottom at 12 MHz, so no frame shows half the old picture and half the new
+        if (rgbpanel_wait_frame)
+            rgbpanel_wait_frame(40);
         for (uint16_t i = 0; i < disp->inv_p; i++)
             if (!disp->inv_area_joined[i])
                 present(disp->inv_areas[i], drv->hor_res, drv->ver_res);

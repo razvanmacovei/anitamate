@@ -49,14 +49,18 @@ function GrinderSection({ form, set }) {
           />
         )}
       </Field>
-      <Field label={t`Dial now`} help={t`0 = not set (no numbers in the advice). Lower is finer.`}>
+      <Field
+        label={t`Dial now`}
+        help={t`1 to 12, lower is finer. Four dots between two numbers: each dot is 0.2 (7.4 = two dots past 7). 0 = not set.`}
+      >
         {id => (
           <Input
             id={id}
             name='grindSetting'
             type='number'
-            step='0.5'
+            step='0.1'
             min='0'
+            max='12'
             inputMode='decimal'
             value={form.grindSetting ?? ''}
             onInput={e => set('grindSetting', e.currentTarget.value)}
@@ -64,7 +68,7 @@ function GrinderSection({ form, set }) {
         )}
       </Field>
       <Field
-        label={t`Seconds per dial step`}
+        label={t`Seconds per dial number`}
         help={
           shots > 1
             ? t`Learned from your shots (${shots} so far)`
@@ -76,9 +80,9 @@ function GrinderSection({ form, set }) {
             id={id}
             name='grindSecondsPerUnit'
             type='number'
-            step='0.1'
-            min='0.5'
-            max='15'
+            step='0.5'
+            min='1'
+            max='40'
             inputMode='decimal'
             unit='s'
             value={form.grindSecondsPerUnit ?? ''}

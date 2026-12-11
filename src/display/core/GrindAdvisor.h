@@ -1,7 +1,8 @@
-// The grind advice (round 13, owner's Mahlkönig X64 SD: stepless, a numbered dial, lower = finer).
+// The grind advice (round 13, owner's Mahlkönig X64 SD: stepless, numbers 1 to 12 with four dots between two numbers,
+// so a dot is 0.2 of a number; lower = finer).
 //
 // After a shot that ran too fast or too slow it says how far to turn the dial: the time the shot missed by, divided
-// by how many seconds one dial unit moves a shot, rounded to half a unit and kept within MAX_STEP. Seconds per unit
+// by how many seconds one dial number moves a shot, rounded to a dot (STEP) and kept within MAX_STEP. Seconds per number
 // starts at a guess (DEFAULT_SPU, not a Mahlkönig figure) and is learned: when a shot of the same profile was pulled
 // at another dial position, the pair gives a measured slope, which the estimate moves toward (EMA). New beans reset it.
 //
@@ -17,11 +18,12 @@
 class GrindAdvisor {
   public:
     static constexpr int HISTORY = 12;
-    static constexpr float DEFAULT_SPU = 3.5f; // seconds of shot time per dial unit: a starting guess
-    static constexpr float MIN_SPU = 0.5f, MAX_SPU = 15.0f;
-    static constexpr float LEARN = 0.5f;       // how far one new measurement moves the estimate
-    static constexpr float MAX_STEP = 4.0f;    // never advise more than this many units at once
-    static constexpr float MIN_DIFF = 0.25f;   // dial positions closer than this teach nothing
+    static constexpr float STEP = 0.2f;         // one dot on the dial
+    static constexpr float DEFAULT_SPU = 10.0f; // seconds of shot time per dial number (2 s a dot): a starting guess
+    static constexpr float MIN_SPU = 1.0f, MAX_SPU = 40.0f;
+    static constexpr float LEARN = 0.5f;        // how far one new measurement moves the estimate
+    static constexpr float MAX_STEP = 2.0f;     // never advise more than two numbers at once
+    static constexpr float MIN_DIFF = 0.1f;     // dial positions closer than this teach nothing
 
     struct Shot {
         float grind = 0;
@@ -63,14 +65,14 @@ class GrindAdvisor {
     }
 
     // How far to turn the dial after a shot of timeS: negative = finer (lower number), 0 inside the good window
-    // [lo, hi]. Aims at target (the window's middle), in half units, at least half a unit, at most MAX_STEP.
+    // [lo, hi]. Aims at target (the window's middle), in dots, at least one dot, at most MAX_STEP.
     float advise(float timeS, float lo, float hi, float target) const {
         if (timeS >= lo && timeS <= hi)
             return 0;
         float d = -(target - timeS) / spu_;
-        d = roundf(d * 2) / 2;
-        if (d == 0)
-            d = timeS < lo ? -0.5f : 0.5f;
+        d = roundf(d / STEP) * STEP;
+        if (fabsf(d) < STEP / 2)
+            d = timeS < lo ? -STEP : STEP;
         return d < -MAX_STEP ? -MAX_STEP : d > MAX_STEP ? MAX_STEP : d;
     }
 

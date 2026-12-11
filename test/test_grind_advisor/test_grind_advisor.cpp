@@ -6,24 +6,24 @@
 void setUp() { /* no shared fixture state */ }
 void tearDown() { /* no shared fixture state */ }
 
-// Inside the window: no advice. Fast: finer (negative), slow: coarser, in half units, never more than MAX_STEP.
+// Inside the window: no advice. Fast: finer (negative), slow: coarser, in dots of 0.2, never more than MAX_STEP.
 void test_advice_direction_and_rounding() {
-    GrindAdvisor a; // 3.5 s per unit
+    GrindAdvisor a; // 10 s per dial number, 2 s per dot
     TEST_ASSERT_EQUAL_FLOAT(0, a.advise(27, 24, 31, 28));
-    TEST_ASSERT_EQUAL_FLOAT(-2.0f, a.advise(21, 24, 31, 28)); // 7 s short / 3.5 = 2 units finer
-    TEST_ASSERT_EQUAL_FLOAT(1.0f, a.advise(32, 24, 31, 28));  // 4 s long / 3.5 = 1.14 -> 1 unit coarser
-    TEST_ASSERT_EQUAL_FLOAT(-0.5f, a.advise(23.9f, 24, 31, 24.5f)); // just outside: at least half a unit
-    TEST_ASSERT_EQUAL_FLOAT(-GrindAdvisor::MAX_STEP, a.advise(5, 24, 31, 28));
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, -0.6f, a.advise(22, 24, 31, 28)); // 6 s short: 3 dots finer
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.4f, a.advise(32, 24, 31, 28));  // 4 s long: 2 dots coarser
+    TEST_ASSERT_FLOAT_WITHIN(1e-4f, -0.2f, a.advise(23.9f, 24, 31, 24.2f)); // just outside: at least one dot
+    TEST_ASSERT_EQUAL_FLOAT(-GrindAdvisor::MAX_STEP, a.advise(1, 24, 31, 28));
 }
 
-// A second shot of the same profile at another dial position teaches the seconds per unit (EMA toward the measured).
+// A second shot of the same profile at another dial position teaches the seconds per number (EMA toward it).
 void test_learns_from_a_pair() {
     GrindAdvisor a;
     const uint32_t p = GrindAdvisor::profileKey("adapt");
-    a.record(12, 20, p);
+    a.record(7.4f, 20, p);
     TEST_ASSERT_EQUAL_FLOAT(GrindAdvisor::DEFAULT_SPU, a.secondsPerUnit()); // nothing to compare yet
-    a.record(10, 30, p); // 2 units finer gave 10 s more: 5 s per unit measured
-    TEST_ASSERT_FLOAT_WITHIN(0.01f, 3.5f + 0.5f * (5.0f - 3.5f), a.secondsPerUnit());
+    a.record(6.8f, 29, p); // 3 dots finer gave 9 s more: 15 s per number measured
+    TEST_ASSERT_FLOAT_WITHIN(0.05f, 10.0f + 0.5f * (15.0f - 10.0f), a.secondsPerUnit());
 }
 
 // Other profiles, the same position, or an absurd slope teach nothing.
@@ -31,9 +31,9 @@ void test_ignores_unrelated_shots() {
     GrindAdvisor a;
     a.record(12, 20, 1);
     a.record(10, 30, 2);   // another profile
-    a.record(10.1f, 31, 2); // within MIN_DIFF of the previous one of its profile
+    a.record(10.05f, 31, 2); // within MIN_DIFF of the previous one of its profile
     a.record(12, 20, 3);
-    a.record(11, 80, 3);   // 60 s per unit: not believable
+    a.record(11, 80, 3);   // 60 s per number: not believable
     TEST_ASSERT_EQUAL_FLOAT(GrindAdvisor::DEFAULT_SPU, a.secondsPerUnit());
 }
 

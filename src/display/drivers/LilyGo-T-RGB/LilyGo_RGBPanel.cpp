@@ -11,6 +11,28 @@
 #include "utilities.h"
 #include <display/drivers/common/RGBPanelInit.h>
 #include <esp_adc_cal.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
+
+// The end of every frame the panel scans out (IDF 4.4: on_frame_trans_done fires once per frame in continuous
+// mode). The Anita UI waits for it before it copies a new picture in, so the copy runs ahead of the scan instead of
+// across it (no torn frame: a band, doubled digits). See rgbpanel_wait_frame().
+namespace {
+SemaphoreHandle_t s_frameSem = nullptr;
+bool IRAM_ATTR onFrameDone(esp_lcd_panel_handle_t, esp_lcd_rgb_panel_event_data_t *, void *) {
+    BaseType_t woken = pdFALSE;
+    if (s_frameSem)
+        xSemaphoreGiveFromISR(s_frameSem, &woken);
+    return woken == pdTRUE;
+}
+} // namespace
+
+extern "C" bool rgbpanel_wait_frame(uint32_t timeoutMs) {
+    if (s_frameSem == nullptr)
+        return false;
+    xSemaphoreTake(s_frameSem, 0); // drop a frame end that is already past: wait for the next one
+    return xSemaphoreTake(s_frameSem, pdMS_TO_TICKS(timeoutMs)) == pdTRUE;
+}
 
 static void TouchDrvDigitalWrite(uint32_t gpio, uint8_t level);
 static int TouchDrvDigitalRead(uint32_t gpio);
@@ -412,7 +434,7 @@ void LilyGo_RGBPanel::initBUS() {
                 BOARD_TFT_DATA5,
             },
         .disp_gpio_num = GPIO_NUM_NC,
-        .on_frame_trans_done = NULL,
+        .on_frame_trans_done = onFrameDone,
         .user_ctx = NULL,
         .flags =
             {
@@ -431,6 +453,8 @@ void LilyGo_RGBPanel::initBUS() {
         memcpy(panel_config.data_gpio_nums, bus_rbg_order, sizeof(panel_config.data_gpio_nums));
     }
 
+    if (s_frameSem == nullptr)
+        s_frameSem = xSemaphoreCreateBinary();
     ESP_ERROR_CHECK(esp_lcd_new_rgb_panel(&panel_config, &_panelDrv));
     ESP_ERROR_CHECK(esp_lcd_panel_init(_panelDrv));
 }

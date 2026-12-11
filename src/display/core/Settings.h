@@ -590,7 +590,7 @@ class Settings {
     Property<bool> displayRotated{registry, "rot180", false};
     Property<String> grinderModel{registry, "grmodel", "Mahlk\xC3\xB6nig X64 SD"};
     Property<float> grindSetting{registry, "grset", 0.0f};
-    Property<float> grindSpu{registry, "grspu", 3.5f};
+    Property<float> grindSpu{registry, "grspu", 10.0f};
     Property<String> grindHistory{registry, "grhist", ""};
     Property<String> otaChannel{registry, "oc", DEFAULT_OTA_CHANNEL};
     Property<std::vector<String>> favoritedProfiles{registry, "fp", {}};

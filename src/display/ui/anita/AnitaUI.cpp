@@ -747,7 +747,7 @@ void AnitaUI::adviseGrind(float timeS, float expectedS) {
     const float d = advisor.advise(timeS, 0.85f * expectedS, 1.1f * expectedS, expectedS);
     if (d != 0) {
         grindFrom = g;
-        grindTo = std::max(0.5f, g + d);
+        grindTo = std::max(GrindAdvisor::STEP, roundf((g + d) * 10) / 10); // one decimal, as on the dial
     }
     eventLog.info("grind: %.1f, %.1f s, %.1f s per unit, advice %.1f", static_cast<double>(g), static_cast<double>(timeS),
                   static_cast<double>(advisor.secondsPerUnit()), static_cast<double>(grindTo));
