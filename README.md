@@ -7,14 +7,10 @@
 </p>
 
 <p align="center">
-  <a href="https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de"><img alt="Try the interactive demo" src="https://img.shields.io/badge/%E2%96%B6%20%20Try%20the%20demo-every%20screen%2C%20in%20the%20browser-b5532f?style=for-the-badge" height="44"></a>
+  <a href="https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de"><img alt="Try the demo" src="https://img.shields.io/badge/%E2%96%B6%20%20Try%20the%20demo-b5532f?style=for-the-badge" height="44"></a>
 </p>
 
-<p align="center">
-  <img src="docs/assets/screen/ready.png" alt="Ready: the profile's pressure graph" width="30%" />
-  <img src="docs/assets/screen/brewing.png" alt="A shot: the live pressure over the profile" width="30%" />
-  <img src="docs/assets/screen/done.png" alt="Done: a verdict and what to change" width="30%" />
-</p>
+<p align="center">You can try every screen in the browser in the <a href="https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de">interactive demo</a>.</p>
 
 
 AnitaMate is a community fork of [GaggiMate](https://github.com/jniebuhr/gaggimate) by [@jniebuhr](https://github.com/jniebuhr) and contributors. It runs on the standard GaggiMate hardware (LilyGo T-RGB round display and GaggiMate Pro controller board) and keeps the firmware close to upstream, so fixes from new GaggiMate releases can be brought in. What it adds is a calmer, single-purpose interface designed around one machine.
