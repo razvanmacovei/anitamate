@@ -1656,7 +1656,7 @@ function sim(dt){
   else if(S.scr!=='done')S.press=Math.max(0,S.press-dt*6);
   if(S.scr==='grind'&&S.grind.on){const g=S.grind,tgt=g.mode==='weight'?g.w:g.s;g.cur=Math.min(tgt,g.cur+dt*sp*(g.mode==='weight'?1.5:1));if(g.cur>=tgt)g.on=false}
   /* heating slows near the target (the PID easing in): full speed from cold, a slow climb back after a shot */
-  const tgt=S.heater?setTarget(S):24,rate=(S.temp<tgt?2.2*clamp((tgt-S.temp)/16,.12,1):1)*S.rateK;
+  const tgt=S.heater?setTarget(S):24,rate=(S.temp<tgt?7*clamp((tgt-S.temp)/16,.3,1):2)*S.rateK;   /* round 13 (owner): the demo heats about 3x faster */
   if(Math.abs(S.temp-tgt)>.05)S.temp+=Math.sign(tgt-S.temp)*Math.min(Math.abs(tgt-S.temp),rate*dt*sp);
   const off=offTarget(S);
   if(S.wasWarm&&!off&&S.heater)S.readyAt=t;   /* the ready moment: the number lights up, one swell, the disc turns solid, the arc turns cream */
