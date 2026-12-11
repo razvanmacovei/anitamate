@@ -1,5 +1,6 @@
 // AnitaMate web v3: stand-alone mock backend for `npm run dev` (vite proxies /api and /ws to :8080).
-// Never talks to a real machine. Every write is acknowledged and ignored.
+// Never talks to a real machine. Every write is acknowledged and ignored, except the settings in
+// STORED_SETTINGS, which POST /api/settings keeps so they round-trip.
 //   node mock-backend.mjs            -> http://localhost:8080 (then `npm run dev` in web/, open :5173)
 //   Scenario per browser: cookie am_scenario=ready|heating|brewing|brewing-noscale|done|standby|steam|water|fault|offline-scale
 //   and am_t0=<epoch ms the shot started> (shot.mjs sets both per job, so parallel runs never collide).
@@ -18,6 +19,9 @@ const SETTINGS = JSON.parse(fs.readFileSync(path.join(SP, 'settings-mock.json'),
 SETTINGS.setupDone = process.env.SETUP === '1' ? false : true;
 SETTINGS.emptyTankDistance = 200;
 SETTINGS.fullTankDistance = 50;
+SETTINGS.displayRotated ??= false;
+// Booleans the mock remembers across POST /api/settings, parsed like the firmware ("1"/"true").
+const STORED_SETTINGS = ['displayRotated'];
 const PROFILES = JSON.parse(
   fs.readFileSync(path.join(REPO, 'web/src/mocks/profiles.json'), 'utf8'),
 );
@@ -44,6 +48,19 @@ function cookieScenario(req) {
   return { name: c.am_scenario || scenario, t0: c.am_t0 ? Number(c.am_t0) : t0 };
 }
 
+async function storeSettings(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const form = await new Response(Buffer.concat(chunks), {
+    headers: { 'content-type': req.headers['content-type'] || '' },
+  }).formData();
+  for (const key of STORED_SETTINGS) {
+    const value = form.get(key);
+    if (value !== null) SETTINGS[key] = value === '1' || value === 'true';
+  }
+  console.log('POST /api/settings', Object.fromEntries(STORED_SETTINGS.map(k => [k, SETTINGS[k]])));
+}
+
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
@@ -52,6 +69,13 @@ const server = http.createServer((req, res) => {
     scenario = url.searchParams.get('name') || 'ready';
     t0 = Date.now() + Number(url.searchParams.get('offset') || 0);
     return res.end(`scenario ${scenario}\n`);
+  }
+  if (req.method === 'POST' && p === '/api/settings') {
+    storeSettings(req).then(
+      () => json(res, SETTINGS),
+      err => json(res, { error: String(err) }, 400),
+    );
+    return;
   }
   if (req.method !== 'GET') {
     console.log('IGNORED', req.method, p);

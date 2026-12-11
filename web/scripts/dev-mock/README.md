@@ -12,7 +12,8 @@ node scripts/dev-mock/shot.mjs /tmp/jobs.json   # CDP_PORT=93xx for a second Chr
 - `mock-backend.mjs` answers `/api/settings` (`fixtures/settings-mock.json`; `SETUP=1` shows the
   wizard), `/api/history/*` (`fixtures/fakehist`), `/api/scales/*`, `/api/machine-profiles`, and
   `/ws` (every `req:*` gets its `res:*`, profiles from `src/mocks/profiles.json`, `evt:status` at
-  4 Hz). Writes are acknowledged and ignored.
+  4 Hz). Writes are acknowledged and ignored, except `displayRotated`, which
+  `POST /api/settings` stores so it round-trips.
 - Scenario per browser through cookies: `am_scenario` (ready, heating, cooling, brewing, done,
   done-recovering, standby, shutdown, steam, steam-ready, water, water-run, grind, flush, weighing,
   warning, fault, offline-scale) and `am_t0` (shot start, epoch ms). In a browser console:

@@ -115,6 +115,8 @@ function transformFetchedSettings(fetchedSettings) {
       fetchedSettings.standbyDisplayEnabled !== undefined
         ? fetchedSettings.standbyDisplayEnabled
         : fetchedSettings.standbyBrightness > 0,
+    // Older firmware does not report it; the screen is then upright.
+    displayRotated: !!fetchedSettings.displayRotated,
     // Stored locally, never returned by the machine.
     dashboardLayout: getDashboardLayout(),
   };
@@ -446,6 +448,7 @@ export function Settings() {
           ...buttonFields,
           standbyDisplayEnabled:
             data.standbyBrightness > 0 ? formData.standbyDisplayEnabled : false,
+          displayRotated: !!data.displayRotated,
           dashboardLayout: getDashboardLayout(),
         };
 

@@ -116,6 +116,18 @@ export function GeneralTab({ form, set, profiles }) {
             )}
           </Field>
           <Field
+            label={t`Rotate screen 180°`}
+            help={t`For a screen mounted upside down. Applies right away.`}
+          >
+            {id => (
+              <Toggle
+                id={id}
+                checked={!!form.displayRotated}
+                onChange={value => set('displayRotated', value)}
+              />
+            )}
+          </Field>
+          <Field
             label={t`Always-on display`}
             help={t`Shows a dim clock while the machine is off. Off keeps the screen dark until you touch it.`}
           >

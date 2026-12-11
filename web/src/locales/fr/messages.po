@@ -2154,6 +2154,10 @@ msgstr ""
 msgid "Flush water"
 msgstr "Rincer"
 
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "For a screen mounted upside down. Applies right away."
+msgstr ""
+
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "For cleaning and maintenance. Listed under Care, apart from brew profiles."
 msgstr ""
@@ -4506,6 +4510,10 @@ msgstr "VÉRIFIER LA PHASE {phaseNumber}"
 #: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "Review the stop reason for this phase. The algorithm was only able to identify it after several intermediate calculations."
 msgstr "Vérifiez la raison d'arrêt de cette phase. L'algorithme n'a pu l'identifier qu'après plusieurs calculs intermédiaires."
+
+#: src/pages/Settings/tabs/GeneralTab.jsx
+msgid "Rotate screen 180°"
+msgstr ""
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "roundtrip {lat} ms"
