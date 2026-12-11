@@ -2,9 +2,15 @@
 // (Nunito 30, cream) at 240; number pages get − + at x 150 and 330, toggle pages flip on a tap of the value ("Tap to
 // change" under it). Page dots at 318, ‹ › and a swipe left or right step the pages (wrapping), a swipe up or
 // down (the handle, round 13 only a sign) goes back to the menu. Changes apply at once and are saved like the web app's.
+// Round 13: the last page, "Web app", is the QR code that was Info's (name at 146, the code 136 px centred at 236,
+// the dots at 324); its - + and tap do nothing.
 #include "Parts.h"
 
+#include <cstring>
+
 namespace anita {
+
+lv_obj_t *groundQr(lv_obj_t *parent, lv_coord_t size, lv_color_t color); // InfoScreen.cpp
 
 using namespace theme;
 using namespace parts;
@@ -15,8 +21,10 @@ namespace {
 constexpr int PAGES = static_cast<int>(Setting::Count);
 constexpr lv_coord_t NAME_BASE = 176, VALUE_BASE = 240, HINT_BASE = 278, ROW_Y = 228, DOTS_Y = 318;
 constexpr lv_coord_t MINUS_X = 150, PLUS_X = 330;
+// the Web app page: the name higher, the code (136 px with its quiet zone) centred at 236, the dots lower
+constexpr lv_coord_t QR_NAME_BASE = 146, QR_Y = 236, QR_SIZE = 122, QR_DOTS_Y = 324;
 
-const char *const NAMES[PAGES] = {"Screen", "Brightness", "Always-on clock", "Clock", "Turn off after"};
+const char *const NAMES[PAGES] = {"Screen", "Brightness", "Always-on clock", "Clock", "Turn off after", "Web app"};
 
 int g_firstPage = 0;
 
@@ -51,6 +59,9 @@ class SettingsScreen : public Screen {
             lv_obj_set_style_bg_color(dots_[i], CREAM, LV_PART_MAIN);
             lv_obj_set_style_bg_opa(dots_[i], LV_OPA_COVER, LV_PART_MAIN);
         }
+        qr_ = groundQr(root, QR_SIZE, CREAM);
+        setPos(qr_, CENTER - QR_SIZE / 2, QR_Y - QR_SIZE / 2);
+        setVisible(qr_, false);
         sides_.create(root, Icon::ChevronLeft, Icon::ChevronRight, onPrevious, onNext, 0.8f);
         handle(root);
         shownPage_ = -1;
@@ -61,16 +72,26 @@ class SettingsScreen : public Screen {
         if (shownPage_ != page_) {
             shownPage_ = page_;
             setText(name_, NAMES[page_]);
-            placeBaseline(name_, CENTER, NAME_BASE);
+            const bool web = s == Setting::WebApp;
+            placeBaseline(name_, CENTER, web ? QR_NAME_BASE : NAME_BASE);
+            setVisible(value_, !web);
             const bool toggle = isToggle(s);
             setVisible(hint_, toggle);
             setVisible(tapHit_, toggle);
-            setVisible(minus_, !toggle);
-            setVisible(plus_, !toggle);
-            setVisible(minusHit_, !toggle);
-            setVisible(plusHit_, !toggle);
-            for (int i = 0; i < PAGES; i++)
+            setVisible(minus_, !toggle && !web);
+            setVisible(plus_, !toggle && !web);
+            setVisible(minusHit_, !toggle && !web);
+            setVisible(plusHit_, !toggle && !web);
+            for (int i = 0; i < PAGES; i++) {
                 lv_obj_set_style_bg_opa(dots_[i], i == page_ ? LV_OPA_COVER : opa(0.35f), LV_PART_MAIN);
+                setPos(dots_[i], CENTER - (PAGES - 1) * 8 + i * 16 - 3, (web ? QR_DOTS_Y : DOTS_Y) - 3);
+            }
+        }
+        // the Web app page: the device's address on Wi-Fi, the setup network's join code in AP mode (as Info)
+        const bool web = s == Setting::WebApp;
+        if (web && strcmp(qrShown_, vm.system.qrContent) != 0) {
+            copyText(qrShown_, vm.system.qrContent);
+            qrOk_ = qrShown_[0] != '\0' && lv_qrcode_update(qr_, qrShown_, strlen(qrShown_)) == LV_RES_OK;
         }
         char buf[24];
         const SystemVM &sys = vm.system;
@@ -100,6 +121,7 @@ class SettingsScreen : public Screen {
         default:
             buf[0] = '\0';
         }
+        setVisible(qr_, web && qrOk_);
         setText(value_, buf);
         placeBaseline(value_, CENTER, VALUE_BASE);
         ctx_->disc->set(Disc::Kind::None, Icon::None, nullptr);
@@ -137,6 +159,9 @@ class SettingsScreen : public Screen {
     lv_obj_t *name_ = nullptr, *value_ = nullptr, *hint_ = nullptr, *minus_ = nullptr, *plus_ = nullptr;
     lv_obj_t *tapHit_ = nullptr, *minusHit_ = nullptr, *plusHit_ = nullptr;
     lv_obj_t *dots_[PAGES] = {};
+    lv_obj_t *qr_ = nullptr;
+    char qrShown_[sizeof(SystemVM::qrContent)] = "";
+    bool qrOk_ = false;
     Sides sides_;
 };
 

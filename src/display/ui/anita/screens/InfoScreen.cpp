@@ -9,11 +9,8 @@ namespace anita {
 using namespace theme;
 using namespace parts;
 
-namespace {
-
-constexpr lv_coord_t QR_SIZE = 212; // the code inside the 236 px the quiet zone leaves
-
-// A QR code drawn in colour on a transparent ground (the light modules let the copper through).
+// A QR code drawn in colour on a transparent ground (the light modules let the copper through). Shared with the
+// Settings screen's Web app page.
 lv_obj_t *groundQr(lv_obj_t *parent, lv_coord_t size, lv_color_t color) {
     lv_obj_t *qr = lv_qrcode_create(parent, size, color, lv_color_black());
     lv_img_dsc_t *img = lv_canvas_get_img(qr);
@@ -21,6 +18,10 @@ lv_obj_t *groundQr(lv_obj_t *parent, lv_coord_t size, lv_color_t color) {
     palette[1].ch.alpha = 0;
     return qr;
 }
+
+namespace {
+
+constexpr lv_coord_t QR_SIZE = 212; // the code inside the 236 px the quiet zone leaves
 
 class InfoScreen : public Screen {
   public:

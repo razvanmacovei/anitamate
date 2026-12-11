@@ -137,7 +137,7 @@ void settingChange(Setting s, int dir) {
     case Setting::AutoOff:
         settings.setStandbyTimeout(AUTO_OFF_STEPS[constrain(autoOffStep(settings.getStandbyTimeout()) + dir, 0, AUTO_OFF_N - 1)]);
         break;
-    default: // Count: a page turn, nothing to change
+    default: // WebApp (the QR only) or Count (a page turn): nothing to change
         break;
     }
     ui()->settingsEdited();

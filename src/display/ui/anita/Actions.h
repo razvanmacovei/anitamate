@@ -20,7 +20,8 @@ void infoScreen();
 void settingsScreen(); // the menu's gear
 void settingsBack();   // the handle or a swipe up or down: back to the menu
 // Settings pages (SettingsScreen): step a value by dir (-1, +1) or flip a toggle (0).
-enum class Setting : uint8_t { Rotation, Brightness, AlwaysOn, Clock, AutoOff, Count };
+// WebApp (round 13) is the last page, the web app's QR code: nothing to change there.
+enum class Setting : uint8_t { Rotation, Brightness, AlwaysOn, Clock, AutoOff, WebApp, Count };
 void settingChange(Setting s, int dir);
 void infoBack();     // Info returns to where it was opened (the clock while the machine is off)
 void profilesScreen(); // tap on the profile name

@@ -171,6 +171,7 @@ const State STATES[] = {
     {"error-popup", "The error popup: machine not connected"},
     {"settings-brightness", "Settings: brightness"},
     {"settings-autooff", "Settings: turn off after"},
+    {"settings-qr", "Settings: the web app's QR code"},
     {"welcome", "First run"},
     {"error-hot", "Too hot, 152"},
     {"error-hot-ok", "Cool enough, 96"},
@@ -327,9 +328,9 @@ bool apply(AnitaUI *ui, const char *state) {
     } else if (n == "error-popup") {
         screen = ScreenId::Standby;
         vm.local.awake = true;
-    } else if (n == "settings" || n == "settings-brightness" || n == "settings-autooff") {
+    } else if (n == "settings" || n == "settings-brightness" || n == "settings-autooff" || n == "settings-qr") {
         screen = ScreenId::Settings;
-        setSettingsFirstPage(n == "settings-brightness" ? 1 : n == "settings-autooff" ? 4 : 0);
+        setSettingsFirstPage(n == "settings-brightness" ? 1 : n == "settings-autooff" ? 4 : n == "settings-qr" ? 5 : 0);
         vm.system.brightness = 12;
         vm.system.standbyTimeoutMs = 30 * 60000;
     } else if (n == "info-ap") {
