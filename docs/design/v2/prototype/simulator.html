@@ -972,8 +972,8 @@ function shotGraph(st){
 }
 /* round 13 (owner: "a short verdict after the shot"): the ratio from the profile's dose, and what to change next */
 function shotAdvice(st){const v=shotView(st),pr=PR(st);if(v.w<3)return '';
-  const r='1:'+(v.w/(pr.dose||18)).toFixed(1),tip=v.sh&&v.sh.lost?'':['Grind finer next time','Keep the grind','Grind coarser next time'][v.zone];
-  return r+(tip?' · '+tip:'')}
+  /* round 13 (owner): no ratio, only the advice */
+  return v.sh&&v.sh.lost?'':['Grind finer next time','Keep the grind','Grind coarser next time'][v.zone]}
 
 /* ---------- screens: words only. The disc, the arcs and the bloom live on their own layers ---------- */
 const SCR={};
