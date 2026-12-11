@@ -195,6 +195,15 @@ void AnitaUI::init() {
         updateAvailable = event.getInt("value");
     });
     pluginManager->on("controller:error", [this](Event const &) { rerender = true; });
+    pluginManager->on("scale:scan:complete", [this](Event const &event) {
+        if (event.getInt("count") == 0 && scaleSearchUntil != 0 && ::millis() < scaleSearchUntil + 2000)
+            scanEmpty = true;
+        rerender = true;
+    });
+    pluginManager->on("controller:autotune:failed", [this](Event const &) {
+        tuneFailed = true;
+        rerender = true;
+    });
     pluginManager->on("controller:protocol:mismatch", [this](Event const &) { rerender = true; });
     pluginManager->on("controller:autotune:start", [this](Event const &) { changeScreen(ScreenId::Standby); });
     pluginManager->on("controller:autotune:result", [this](Event const &) { changeScreen(ScreenId::Standby); });
@@ -232,6 +241,7 @@ void AnitaUI::setupPanel() {
     disc2.create(scr);
     disc2.setCenterX(294);
     lv_scr_load(scr);
+    errors.create(lv_layer_top());
     screenContext.shots = &shots;
     screenContext.disc = &disc;
     screenContext.disc2 = &disc2;
@@ -283,6 +293,7 @@ void AnitaUI::loop() {
             updateShotRecorder();
             trackMoments(now);
             fillLocal(vm, now);
+            collectErrors();
 #ifdef ANITA_BLOOM_DEMO
             demo(now);
 #endif
@@ -294,6 +305,8 @@ void AnitaUI::loop() {
         applyRotation();
     }
 
+    if (errors.visible() != popupShown) // closed with its X
+        updateBloomBuffer();
     animate(now);
     const uint64_t tl = nowUs();
     lv_task_handler();
@@ -321,8 +334,51 @@ void AnitaUI::applyRotation() {
     if (want == rotated)
         return;
     rotated = want;
-    uint16_t *fb = anita::panelfb::setRotated(want);
-    bloom.setFrameBuffer(fb);
+    anita::panelfb::setRotated(want);
+    updateBloomBuffer();
+}
+
+// The Bloom writes straight into the panel's frame buffer only when nothing is drawn over it that LVGL does not know
+// of: upright, and no popup on the top layer. Otherwise it invalidates through LVGL like every other widget.
+void AnitaUI::updateBloomBuffer() {
+    popupShown = errors.visible();
+    bloom.setFrameBuffer(rotated || popupShown ? nullptr : directFb);
+}
+
+void AnitaUI::showError(const char *title, const char *message) {
+    if (errors.push(title, message)) {
+        wake();
+        updateBloomBuffer();
+    }
+}
+
+// Errors that arrive as state or plugin events: a warning set to "error" level as it appears, a scale search that
+// found nothing, a heater tuning that failed.
+void AnitaUI::collectErrors() {
+    struct W {
+        anita::Warning w;
+        const char *title, *message;
+    };
+    static const W TEXTS[] = {
+        {anita::Warning::Water, "Water tank empty", "Fill the tank before you brew."},
+        {anita::Warning::Flush, "Flush first", "Run some water through the group before the shot."},
+        {anita::Warning::Switch, "Check the switch", "The brew switch is on. Turn it off, then start from the screen."},
+        {anita::Warning::ScaleConnected, "Scale not connected", "Wake the scale and tap its icon at the top, or brew by time."},
+        {anita::Warning::ScaleBattery, "Scale battery low", "Charge the scale soon."},
+        {anita::Warning::Temperature, "Temperature not steady", "Wait a moment for the boiler to settle."},
+        {anita::Warning::Clean, "Time to clean", "Backflush or descale the machine."},
+    };
+    for (const W &t : TEXTS) {
+        const int i = static_cast<int>(t.w);
+        const bool on = vm.warnings.isError(t.w);
+        if (on && !warningError[i])
+            showError(t.title, t.message);
+        warningError[i] = on;
+    }
+    if (scanEmpty.exchange(false))
+        showError("No scale found", "Wake the scale, keep it close, and tap the scale icon again.");
+    if (tuneFailed.exchange(false))
+        showError("Heater tuning failed", "The old settings are kept. Try again with the machine cold.");
 }
 
 void AnitaUI::loopProfiles() {
@@ -618,6 +674,8 @@ void AnitaUI::gestureCb(lv_event_t *e) {
     if (indev == nullptr || !ui->screen)
         return;
     lv_indev_wait_release(indev); // a swipe never clicks the control it started on
+    if (ui->errors.visible())
+        return; // the popup holds the screen until its X
     ui->screen->onSwipe(lv_indev_get_gesture_dir(indev));
 }
 

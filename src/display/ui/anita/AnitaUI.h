@@ -15,6 +15,7 @@
 #include "widgets/Bloom.h"
 #include "widgets/Disc.h"
 #include "widgets/EdgeArcs.h"
+#include "widgets/ErrorPopup.h"
 #include <atomic>
 #include <display/core/PluginManager.h>
 #include <display/core/ProfileManager.h>
@@ -72,6 +73,7 @@ class AnitaUI {
     void onTare();
     void showNextWarning();
     void showMessage(const char *text, uint32_t ms);
+    void showError(const char *title, const char *message); // the round popup with X (UI task only)
     void setFlushReturn(anita::ScreenId screen) { flushReturn = screen; }
     void settingsEdited() { // a value changed on the Settings screen: show it and apply it now
         rerender = true;
@@ -142,6 +144,8 @@ class AnitaUI {
     void protectOverlays();
     void applyBrightness();
     void applyRotation();
+    void updateBloomBuffer();
+    void collectErrors();
     bool inShot() const;
     void logStats(unsigned long now);
 #ifdef ANITA_BLOOM_DEMO
@@ -216,6 +220,10 @@ class AnitaUI {
     anita::EdgeArcs arcs;
     anita::Disc disc;
     anita::Disc disc2; // Done: Steam at 294 beside Again
+    anita::ErrorPopup errors;
+    bool popupShown = false;
+    bool warningError[static_cast<int>(anita::Warning::Count)] = {};
+    std::atomic<bool> scanEmpty{false}, tuneFailed{false}; // set by plugin events, shown on the UI task
     anita::ScreenId targetScreen = anita::ScreenId::Standby;
     anita::ScreenId currentScreen = anita::ScreenId::Standby;
     bool screenLoaded = false;

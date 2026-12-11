@@ -167,6 +167,7 @@ const State STATES[] = {
     {"info", "Info"},
     {"info-ap", "Info in setup mode"},
     {"settings", "Settings: screen rotation"},
+    {"error-popup", "The error popup: machine not connected"},
     {"settings-brightness", "Settings: brightness"},
     {"settings-autooff", "Settings: turn off after"},
     {"welcome", "First run"},
@@ -320,6 +321,9 @@ bool apply(AnitaUI *ui, const char *state) {
         vm.scale.weight = 11.4f;
     } else if (n == "info") {
         screen = ScreenId::Info;
+    } else if (n == "error-popup") {
+        screen = ScreenId::Standby;
+        vm.local.awake = true;
     } else if (n == "settings" || n == "settings-brightness" || n == "settings-autooff") {
         screen = ScreenId::Settings;
         setSettingsFirstPage(n == "settings-brightness" ? 1 : n == "settings-autooff" ? 4 : 0);
@@ -378,6 +382,9 @@ bool apply(AnitaUI *ui, const char *state) {
     if (screen == ScreenId::Profiles)
         vm.preview = vm.selected;
     ui->setPreview(screen, vm);
+    if (n == "error-popup")
+        ui->showError("Machine not connected",
+                      "The screen can't reach the controller. Check the cable and that the machine is switched on.");
     return true;
 }
 

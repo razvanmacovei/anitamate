@@ -25,8 +25,15 @@ bool machineOffScreen() {
 // ---- Power and navigation ----
 
 void powerOn() {
-    if (!machineReady())
+    if (!controller.getClientController()->isConnected()) {
+        ui()->showError("Machine not connected",
+                        "The screen can't reach the controller. Check the cable and that the machine is switched on.");
         return;
+    }
+    if (!machineReady()) {
+        ui()->showError("Machine not ready", "The controller is still starting. Try again in a moment.");
+        return;
+    }
     ui()->onPowerOn();
     controller.deactivateStandby(); // MODE_BREW: the mode event opens the menu (AnitaUI::onPowerOn)
 }
