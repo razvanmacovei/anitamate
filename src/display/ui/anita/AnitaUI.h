@@ -16,6 +16,7 @@
 #include "widgets/Disc.h"
 #include "widgets/EdgeArcs.h"
 #include "widgets/ErrorPopup.h"
+#include "widgets/HoldRing.h"
 #include <atomic>
 #include <display/core/PluginManager.h>
 #include <display/core/ProfileManager.h>
@@ -147,6 +148,8 @@ class AnitaUI {
     void updateBloomBuffer();
     void collectErrors();
     bool inShot() const;
+    bool holdable() const;
+    void trackHold(unsigned long now);
     void logStats(unsigned long now);
 #ifdef ANITA_BLOOM_DEMO
     void demo(unsigned long now);
@@ -222,6 +225,12 @@ class AnitaUI {
     anita::Disc disc2; // Done: Steam at 294 beside Again
     anita::ErrorPopup errors;
     bool popupShown = false;
+    // hold anywhere to turn off (round 13): the press, where it started, whether its release was taken from LVGL
+    anita::HoldRing holdRing;
+    unsigned long holdAt = 0;
+    lv_point_t holdFrom = {0, 0};
+    bool holdPressed = false, holdClaimed = false, ringShown = false;
+    float holdK = 0;
     bool warningError[static_cast<int>(anita::Warning::Count)] = {};
     std::atomic<bool> scanEmpty{false}, tuneFailed{false}; // set by plugin events, shown on the UI task
     anita::ScreenId targetScreen = anita::ScreenId::Standby;

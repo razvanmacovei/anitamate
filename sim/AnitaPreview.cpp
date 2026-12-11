@@ -122,7 +122,8 @@ const State STATES[] = {
     {"standby-awake", "A touch: the woken clock with the glass power disc"},
     {"home-heating", "Menu right after power on, heating to 93"},
     {"home", "Menu, ready"},
-    {"standby-hold", "Menu after a short tap on power: Hold to turn off"},
+    {"standby-hold", "Menu, held for 1.35 s: the turn-off ring at 62 %"},
+    {"brew-hold", "Ready, held for 0.8 s: the turn-off ring at 30 %, the arcs gone"},
     {"home-steam", "Menu in Steam mode, heating"},
     {"home-steam-ready", "Menu in Steam mode, ready"},
     {"home-cooling", "Menu back in Brew mode after steam, 128 above the tick"},
@@ -205,7 +206,9 @@ bool apply(AnitaUI *ui, const char *state) {
         screen = ScreenId::Menu;
     } else if (n == "standby-hold") {
         screen = ScreenId::Menu;
-        msg("Hold to turn off");
+        vm.local.holdK = 0.62f;
+    } else if (n == "brew-hold") {
+        vm.local.holdK = 0.3f;
     } else if (n == "home-steam" || n == "home-steam-ready") {
         screen = ScreenId::Menu;
         vm.system.mode = MODE_STEAM;

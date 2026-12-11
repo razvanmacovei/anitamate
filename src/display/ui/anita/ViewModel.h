@@ -163,7 +163,7 @@ struct GrindVM {
 // transient top line, the last shot, resting, the woken clock, the ready moment. AnitaUI keeps it; the simulator
 // sets it by hand for screenshots.
 struct LocalVM {
-    char message[48] = "";      // transient top line ("Ready at 93°", "Saved", "Hold to turn off"), empty = none
+    char message[48] = "";      // transient top line ("Ready at 93°", "Saved"), empty = none
     bool lastValid = false;     // the last shot, on the ready screen's top line
     float lastTimeS = 0;
     float lastWeight = 0;
@@ -173,7 +173,7 @@ struct LocalVM {
     uint32_t readyAgeMs = 100000; // since the ready moment (hero, line and disc fade in)
     uint32_t doneAgeMs = 100000;  // since the shot ended (the disc waits 1.5 s)
     float dipFrom = NAN;        // boiler temperature where it bottomed out after a shot (bud reopens from there)
-    float holdK = 0;            // menu power button long press, 0..1
+    float holdK = 0;            // hold anywhere to turn off (round 13): the ring, 0..1 (set by hand in the simulator)
     bool scaleSearching = false; // a scale search was asked for and nothing is connected yet
     bool wifiSearching = false;  // a reconnect was asked for
     int8_t scaleBattery = -1;    // %, -1 unknown

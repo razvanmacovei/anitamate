@@ -43,8 +43,6 @@ void powerOff() {
     ui()->onPowerOff();
 }
 
-void powerHoldHint() { ui()->showMessage("Hold to turn off", 2000); }
-
 void wake() { ui()->wake(); }
 
 void menu() {

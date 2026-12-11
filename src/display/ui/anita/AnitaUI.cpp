@@ -246,6 +246,7 @@ void AnitaUI::setupPanel() {
     disc2.setCenterX(294);
     lv_scr_load(scr);
     errors.create(lv_layer_top());
+    holdRing.create(lv_layer_top());
     screenContext.shots = &shots;
     screenContext.disc = &disc;
     screenContext.disc2 = &disc2;
@@ -347,7 +348,7 @@ void AnitaUI::applyRotation() {
 // every other widget, which redraws and copies most of the screen each frame.
 void AnitaUI::updateBloomBuffer() {
     popupShown = errors.visible();
-    bloom.setFrameBuffer(popupShown ? nullptr : directFb, rotated);
+    bloom.setFrameBuffer(popupShown || holdRing.shown() ? nullptr : directFb, rotated);
 }
 
 void AnitaUI::showError(const char *title, const char *message) {
@@ -716,9 +717,74 @@ void AnitaUI::animate(unsigned long now) {
         swell = 1 + 0.08f * powf(sinf(3.14159265f * ra / 600.0f), 2);
     disc.step(dt, swell);
     disc2.step(dt, 1);
+    trackHold(now);
     updateArcs(dt, now);
     if (screen)
         screen->tick(vm, static_cast<uint32_t>(dt * 1000));
+}
+
+// Round 13 (prototype holdable): the hold turns the machine off from any screen while it is on, except while a shot or
+// a flush runs (Stop is there), on the error and first-run screens and under a popup.
+bool AnitaUI::holdable() const {
+    if (!anita::heaterOn(vm) || errors.visible())
+        return false;
+    if (vm.system.state == anita::SystemState::Updating || vm.system.state == anita::SystemState::Autotuning)
+        return false;
+    switch (currentScreen) {
+    case ScreenId::Standby:
+    case ScreenId::Error:
+    case ScreenId::Welcome:
+        return false;
+    case ScreenId::Status:
+        return !(vm.brew.valid && vm.brew.active);
+    default:
+        return true;
+    }
+}
+
+// Hold anywhere to turn off (round 13, prototype holdRing): a press that stays within 16 px for 2 s calls powerOff. From
+// 300 ms the ring runs round the rim and the press is taken from LVGL (lv_indev_wait_release), so letting go never clicks
+// the control under the finger; a move or an early release cancels.
+void AnitaUI::trackHold(unsigned long now) {
+    constexpr unsigned long SHOW_MS = 300, HOLD_MS = 2000;
+    constexpr int SLOP = 16;
+    if (previewActive) {
+        holdRing.set(holdK); // the simulator's previews set it by hand
+    } else {
+        lv_indev_t *indev = nullptr;
+        for (lv_indev_t *i = lv_indev_get_next(nullptr); i != nullptr; i = lv_indev_get_next(i))
+            if (lv_indev_get_type(i) == LV_INDEV_TYPE_POINTER)
+                indev = i;
+        const bool pressed = indev != nullptr && indev->proc.state == LV_INDEV_STATE_PRESSED;
+        const lv_point_t p = indev != nullptr ? indev->proc.types.pointer.act_point : lv_point_t{0, 0};
+        if (pressed && !holdPressed) { // a new press: only one that starts while the machine can be turned off
+            holdAt = holdable() ? (now != 0 ? now : 1) : 0;
+            holdFrom = p;
+            holdClaimed = false;
+        }
+        holdPressed = pressed;
+        if (!pressed || (holdAt != 0 && (abs(p.x - holdFrom.x) > SLOP || abs(p.y - holdFrom.y) > SLOP || !holdable())))
+            holdAt = 0;
+        holdK = 0;
+        if (holdAt != 0) {
+            const unsigned long held = now - holdAt;
+            if (held >= SHOW_MS && !holdClaimed) {
+                holdClaimed = true;
+                lv_indev_wait_release(indev);
+            }
+            holdK = clampf((held - static_cast<float>(SHOW_MS)) / (HOLD_MS - SHOW_MS), 0, 1);
+            if (held >= HOLD_MS) {
+                holdAt = 0;
+                holdK = 0;
+                anita::actions::powerOff();
+            }
+        }
+        holdRing.set(holdK);
+    }
+    if (holdRing.shown() != ringShown) { // the Bloom must not write past the ring on the top layer
+        ringShown = holdRing.shown();
+        updateBloomBuffer();
+    }
 }
 
 // The one flower, stepped at the measured cadence (spec v3.5, v3.6): 20 fps easing to 15 as it covers the disc in a
@@ -899,6 +965,7 @@ void AnitaUI::updateArcs(float dt, unsigned long now) {
         }
     }
     s.opa = sc == ScreenId::Brew && vm.local.resting ? 0.5f : 1;
+    s.opa *= std::max(0.0f, 1 - holdK / 0.15f); // the hold ring takes the rim: the arcs step aside in its first 15 %
     (void)now;
     arcs.update(s);
 }
@@ -1331,6 +1398,7 @@ void AnitaUI::setPreview(ScreenId target, const ViewModel &preview) {
     adjustField_ = preview.local.adjustField;
     readyAt = preview.local.readyAgeMs >= 100000 ? 0 : ::millis() - preview.local.readyAgeMs;
     dipFrom = preview.local.dipFrom;
+    holdK = preview.local.holdK;
     previewActive = true;
     rerender = true;
     lv_anim_del_all();

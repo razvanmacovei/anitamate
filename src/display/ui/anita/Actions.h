@@ -8,8 +8,7 @@ namespace anita::actions {
 
 // Power and navigation
 void powerOn();      // the woken clock's glass power disc: the machine turns on in Brew mode, the menu opens heating
-void powerOff();     // the menu's power button after a long press: standby, straight to the always-on clock
-void powerHoldHint(); // a short tap on the menu's power button: "Hold to turn off"
+void powerOff();     // a 2 s hold anywhere (AnitaUI::trackHold, round 13): standby, straight to the always-on clock
 void wake();         // a touch on the always-on clock
 void menu();         // the handle (or a swipe) on a mode screen: back to the menu, the mode stays
 void modeBrew();     // the menu's circles: switch the machine's mode and open its screen
