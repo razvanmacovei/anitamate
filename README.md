@@ -7,9 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/razvanmacovei/anitamate/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/razvanmacovei/anitamate?color=b5532f"></a>
-  <a href="https://github.com/razvanmacovei/anitamate/actions/workflows/build-nightly.yml"><img alt="Nightly build" src="https://img.shields.io/github/actions/workflow/status/razvanmacovei/anitamate/build-nightly.yml?branch=main&label=nightly"></a>
-  <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"><img alt="License CC BY-NC-SA 4.0" src="https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-lightgrey"></a>
+  <a href="https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de"><img alt="Try the interactive demo" src="https://img.shields.io/badge/%E2%96%B6%20%20Try%20the%20demo-every%20screen%2C%20in%20the%20browser-b5532f?style=for-the-badge" height="44"></a>
 </p>
 
 <p align="center">
@@ -18,7 +16,6 @@
   <img src="docs/assets/screen/done.png" alt="Done: a verdict and what to change" width="30%" />
 </p>
 
-<p align="center"><b><a href="https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de">Try the interactive demo</a></b>: every screen, in the browser.</p>
 
 AnitaMate is a community fork of [GaggiMate](https://github.com/jniebuhr/gaggimate) by [@jniebuhr](https://github.com/jniebuhr) and contributors. It runs on the standard GaggiMate hardware (LilyGo T-RGB round display and GaggiMate Pro controller board) and keeps the firmware close to upstream, so fixes from new GaggiMate releases can be brought in. What it adds is a calmer, single-purpose interface designed around one machine.
 
