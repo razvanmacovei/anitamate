@@ -212,6 +212,11 @@ void finishShot() {
     controller.clear();
 }
 
+void grindSet() {
+    ui()->applyGrindAdvice();
+    ui()->showMessage("Grind saved", 1800);
+}
+
 void doneSteam() {
     finishShot();
     modeSteam();

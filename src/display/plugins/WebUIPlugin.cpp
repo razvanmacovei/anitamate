@@ -1,6 +1,7 @@
 #include "WebUIPlugin.h"
 #include <DNSServer.h>
 #include <LittleFS.h>
+#include <display/core/GrindAdvisor.h>
 #include <SD_MMC.h>
 #include <algorithm>
 #include <display/core/Controller.h>
@@ -634,6 +635,17 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
                 settings->setClockFormat(parseBoolArg(request->arg("clock24hFormat")));
             if (request->hasArg("displayRotated"))
                 settings->setDisplayRotated(parseBoolArg(request->arg("displayRotated")));
+            // the grinder (round 13): its name, the dial now, the learned seconds per unit; grindReset = new beans
+            if (request->hasArg("grinderModel"))
+                settings->setGrinderModel(request->arg("grinderModel").substring(0, 40));
+            if (request->hasArg("grindSetting"))
+                settings->setGrindSetting(request->arg("grindSetting").toFloat());
+            if (request->hasArg("grindSecondsPerUnit"))
+                settings->setGrindSecondsPerUnit(request->arg("grindSecondsPerUnit").toFloat());
+            if (request->hasArg("grindReset") && parseBoolArg(request->arg("grindReset"))) {
+                settings->setGrindHistory("");
+                settings->setGrindSecondsPerUnit(GrindAdvisor::DEFAULT_SPU);
+            }
             if (request->hasArg("standbyTimeout"))
                 settings->setStandbyTimeout(request->arg("standbyTimeout").toInt() * 1000);
             if (request->hasArg("mainBrightness"))
@@ -850,6 +862,14 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     doc["timezone"] = settings.getTimezone();
     doc["clock24hFormat"] = settings.isClock24hFormat();
     doc["displayRotated"] = settings.isDisplayRotated();
+    doc["grinderModel"] = settings.getGrinderModel();
+    doc["grindSetting"] = settings.getGrindSetting();
+    doc["grindSecondsPerUnit"] = settings.getGrindSecondsPerUnit();
+    {
+        GrindAdvisor advisor;
+        advisor.load(settings.getGrindHistory().c_str());
+        doc["grindShots"] = advisor.count();
+    }
     doc["standbyTimeout"] = settings.getStandbyTimeout() / 1000;
     doc["mainBrightness"] = settings.getMainBrightness();
     doc["standbyBrightness"] = settings.getStandbyBrightness();

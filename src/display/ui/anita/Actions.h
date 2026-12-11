@@ -38,7 +38,8 @@ void nextWarning();  // the top line's warning: shows the next one
 void brewStart();    // solid play: only shown within the ready band
 void hint();         // the glass disc while not ready: "Ready at 93°"
 void brewStop();     // the glass Stop disc
-void finishShot();   // Done: a tap elsewhere, or 30 s
+void finishShot();   // Done: a swipe, Again or Steam
+void grindSet();     // Done: the dial was turned as advised (round 13)
 void doneSteam();    // Done: the Steam disc beside Again, the machine goes to Steam
 void doneMenu();     // Done: the handle, back to the menu (the mode stays Brew)
 void flushFromMenu(); // the menu's shower head

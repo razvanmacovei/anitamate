@@ -35,6 +35,7 @@ class StatusScreen : public Screen {
         graph_.create(root, 116, 134, 364, 230, PressureGraph::Mode::Shot);
         shotTemp_.create(root, TempTop::Kind::Shot);
         advice_ = label(root, FONT_N16, LATTE);
+        adviceHit_ = hit(root, 0, TOP_Y - 8, 10, 36, actions::grindSet, 18, 10);
         phase_ = label(root, FONT_N18, LATTE);
         bt_ = iconObj(root, Icon::Bluetooth, 14, LATTE, 1.6f, opa(0.45f));
         btSlash_ = iconObj(root, Icon::Slash, 14, LATTE, 1.6f, opa(0.8f));
@@ -102,6 +103,7 @@ class StatusScreen : public Screen {
             setVisible(verdict_, false);
             setVisible(verdictDot_, false);
             setVisible(advice_, false);
+            setVisible(adviceHit_, false);
             setText(phase_, b.phaseName[0] ? b.phaseName : "Brewing");
             // without a scale a struck glyph sits beside the phase word
             const bool noScale = !b.volumetric;
@@ -132,10 +134,25 @@ class StatusScreen : public Screen {
             setPos(verdictDot_, x0, TOP_Y - 14 - 3);
             placeBaselineLeft(verdict_, x0 + 14, TOP_Y - 8);
             // round 13: under the verdict, what to change next (none for a short shot)
+            // with the dial position known (the web app's Grinder), the advice says where to turn it, and Set
+            // (tap the line) saves the new position once it is turned
+            const bool dial = !shortShot && vm.local.grindTo > 0 && vm.local.grindFrom > 0;
+            char tipBuf[48];
             const char *tip = shortShot ? "" : zone == 0 ? "Grind finer next time" : zone == 1 ? "Keep the grind" : "Grind coarser next time";
+            if (dial) {
+                snprintf(tipBuf, sizeof tipBuf, "%s %g to %g  \xC2\xB7  Set", vm.local.grindTo < vm.local.grindFrom ? "Finer:" : "Coarser:",
+                         static_cast<double>(vm.local.grindFrom), static_cast<double>(vm.local.grindTo));
+                tip = tipBuf;
+            }
             setText(advice_, tip);
+            setTextColor(advice_, dial ? HONEY : LATTE);
             placeBaseline(advice_, CENTER, TOP_Y + 18);
-            setVisible(advice_, tip[0] != '\0' && !vm.local.message[0]);
+            const bool showTip = tip[0] != '\0' && !vm.local.message[0];
+            setVisible(advice_, showTip);
+            const lv_coord_t aw = textWidth(FONT_N16, tip);
+            setVisible(adviceHit_, showTip && dial);
+            setPos(adviceHit_, CENTER - aw / 2 - 12, TOP_Y + 18 - 26);
+            setWidth(adviceHit_, aw + 24);
         }
         // the pair "27 s │ 31.0 g"
         snprintf(buf, sizeof buf, "%d", static_cast<int>(t + 1e-4f));
@@ -197,7 +214,7 @@ class StatusScreen : public Screen {
 
   private:
     void hideShot() {
-        for (lv_obj_t *o : {phase_, bt_, btSlash_, verdict_, verdictDot_, advice_, secs_, secsUnit_, divider_, tilde_, grams_, gramsUnit_})
+        for (lv_obj_t *o : {phase_, bt_, btSlash_, verdict_, verdictDot_, advice_, adviceHit_, secs_, secsUnit_, divider_, tilde_, grams_, gramsUnit_})
             setVisible(o, false);
         graph_.setVisible(false);
         shotTemp_.setVisible(false);
@@ -211,7 +228,7 @@ class StatusScreen : public Screen {
     PressureGraph graph_;
     TempTop shotTemp_;
     lv_obj_t *bt_ = nullptr, *btSlash_ = nullptr;
-    lv_obj_t *phase_ = nullptr, *verdict_ = nullptr, *verdictDot_ = nullptr, *advice_ = nullptr;
+    lv_obj_t *phase_ = nullptr, *verdict_ = nullptr, *verdictDot_ = nullptr, *advice_ = nullptr, *adviceHit_ = nullptr;
     lv_obj_t *secs_ = nullptr, *secsUnit_ = nullptr, *divider_ = nullptr, *tilde_ = nullptr, *grams_ = nullptr,
              *gramsUnit_ = nullptr;
     lv_coord_t sW_ = 0, gW_ = 0;

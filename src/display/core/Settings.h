@@ -311,6 +311,12 @@ class Settings {
     String getTimezone() const { return timezone.get(); }
     bool isClock24hFormat() const { return clock24hFormat.get(); }
     bool isDisplayRotated() const { return displayRotated.get(); } // the screen mounted upside down (180 deg)
+    // The grinder (round 13, core/GrindAdvisor.h): its name, the dial position now (0 = not set), the learned seconds
+    // of shot time per dial unit and the recent shots it learned from ("g,t,p;...").
+    String getGrinderModel() const { return grinderModel.get(); }
+    float getGrindSetting() const { return grindSetting.get(); }
+    float getGrindSecondsPerUnit() const { return grindSpu.get(); }
+    String getGrindHistory() const { return grindHistory.get(); }
     String getSelectedProfile() const { return selectedProfile.get(); }
     String getStartupProfile() const { return startupProfile.get(); }
     const std::vector<String> &getFavoritedProfiles() const { return favoritedProfiles.get(); }
@@ -445,6 +451,10 @@ class Settings {
     void setTimezone(String timezone);
     void setClockFormat(bool format_24h);
     void setDisplayRotated(bool rotated) { displayRotated.set(rotated); }
+    void setGrinderModel(const String &model) { grinderModel.set(model); }
+    void setGrindSetting(float setting) { grindSetting.set(setting < 0 ? 0 : setting); }
+    void setGrindSecondsPerUnit(float spu) { grindSpu.set(spu); }
+    void setGrindHistory(const String &history) { grindHistory.set(history); }
     void setSelectedProfile(String selected_profile);
     void setStartupProfile(String startup_profile);
     void setFavoritedProfiles(const std::vector<String> &favorited_profiles);
@@ -578,6 +588,10 @@ class Settings {
     Property<String> timezone{registry, "tz", DEFAULT_TIMEZONE};
     Property<bool> clock24hFormat{registry, "clk_24h", true};
     Property<bool> displayRotated{registry, "rot180", false};
+    Property<String> grinderModel{registry, "grmodel", "Mahlk\xC3\xB6nig X64 SD"};
+    Property<float> grindSetting{registry, "grset", 0.0f};
+    Property<float> grindSpu{registry, "grspu", 3.5f};
+    Property<String> grindHistory{registry, "grhist", ""};
     Property<String> otaChannel{registry, "oc", DEFAULT_OTA_CHANNEL};
     Property<std::vector<String>> favoritedProfiles{registry, "fp", {}};
     Property<std::vector<String>> profileOrder{registry, "po", {}}; // persisted profile ordering
