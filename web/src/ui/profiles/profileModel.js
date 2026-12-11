@@ -232,6 +232,60 @@ export function finalWeightTarget(phases) {
   return null;
 }
 
+// The profile as the machine's screen draws it (firmware ui/anita/ViewModel.cpp fillProfile, round 13): pressure over
+// a typical shot. Phases end on targets, so their durations are maximums: preinfusion phases count at most 6 s, brew
+// phases 10 s, and the last phase fills up to 30 s (at least 8). A flow phase sits at its pressure limit, else at the
+// pressure it exits on, else 2 bar; a simple phase's pump power maps onto 0..9.5 bar; -1 keeps the previous pressure.
+const TYPICAL = { preinfusion: 6, brew: 10, shot: 30, lastMin: 8, fullPump: 9.5, flowBar: 2 };
+
+function typicalPressure(phase, previous) {
+  const pump = phase?.pump;
+  if (!isObjectPump(pump)) return (TYPICAL.fullPump * num(pump, 100)) / 100;
+  const p = num(pump.pressure, 0);
+  if (p < 0) return previous;
+  if (pump.target === 'pressure' || p > 0) return p;
+  if (num(pump.flow, 0) <= 0) return 0;
+  const exit = (phase.targets || []).find(
+    t => t.type === 'pressure' && (t.operator || 'gte') === 'gte',
+  );
+  return exit ? num(exit.value, TYPICAL.flowBar) : TYPICAL.flowBar;
+}
+
+/** {points: [[t, bar]], duration, peak}: the typical shot's pressure, the same curve as on the machine. */
+export function typicalCurve(phases) {
+  const list = Array.isArray(phases) ? phases : [];
+  const points = [[0, 0]];
+  let t = 0;
+  let p = 0;
+  let peak = 0;
+  list.forEach((phase, i) => {
+    const target = typicalPressure(phase, p);
+    const max = Math.max(0, num(phase?.duration, 0));
+    const d =
+      i === list.length - 1
+        ? Math.min(max > 0 ? max : TYPICAL.shot, Math.max(TYPICAL.lastMin, TYPICAL.shot - t))
+        : Math.min(max, phase?.phase === 'preinfusion' ? TYPICAL.preinfusion : TYPICAL.brew);
+    const type = phase?.transition?.type || 'instant';
+    const ramp =
+      type === 'instant'
+        ? 0
+        : Math.min(
+            d,
+            num(phase?.transition?.duration, 0) > 0 ? num(phase.transition.duration, 0) : d,
+          );
+    if (ramp <= 0) {
+      if (target !== p) points.push([t, target]);
+    } else if (ramp < d) {
+      points.push([t + ramp, target]);
+    }
+    peak = Math.max(peak, target);
+    t += d;
+    points.push([t, target]);
+    p = target;
+  });
+  return { points, duration: t, peak };
+}
+
 /** Figures of a list row: temperature, final weight, total time. */
 export function profileSummary(profile) {
   const phases = Array.isArray(profile?.phases) ? profile.phases : [];
@@ -239,7 +293,7 @@ export function profileSummary(profile) {
   return {
     temperature: num(profile?.temperature, 0),
     weight: weight && weight.value > 0 ? weight.value : null,
-    duration: totalDuration(phases),
+    duration: typicalCurve(phases).duration, // a typical shot, as on the machine (not the phases' maximums)
     phases: phases.length,
   };
 }

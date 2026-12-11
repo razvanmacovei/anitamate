@@ -1,38 +1,32 @@
 import { useId, useMemo } from 'preact/hooks';
 import { COLORS } from '../tokens.js';
-import { AXIS_MAX, profileTimeline } from './profileModel.js';
+import { typicalCurve } from './profileModel.js';
 
 const SAMPLES = 64;
 
 /**
- * The profile's pressure (or flow, or power) over time as the panel draws it (prototype
- * `profileArt`): each phase on its own scale (0..1), a short tail after the last phase, and a
+ * The profile's pressure over a typical shot, as the machine's screen draws it (typicalCurve: the same phases, the
+ * same durations, one pressure scale up to 10 bar or the peak), with a short tail after the last phase and a light
  * first-order lag so the steps read as the soft curve the puck sees. Returns [t, v] in 0..1 x 0..1.
  */
 export function artCurve(phases) {
-  const timeline = profileTimeline(phases);
-  const duration = Math.max(1, timeline.duration);
+  const { points, duration: d, peak } = typicalCurve(phases);
+  const duration = Math.max(1, d);
   const end = duration * 1.15;
+  const top = Math.max(10, peak * 1.15);
   const at = t => {
-    for (const p of timeline.phases) {
-      if (t > p.end) continue;
-      const max = AXIS_MAX[p.kind] ?? 12;
-      const pts = p.points;
-      for (let k = 1; k < pts.length; k++) {
-        const [t0, v0] = pts[k - 1];
-        const [t1, v1] = pts[k];
-        if (t <= t1) {
-          const v = t1 > t0 ? v0 + ((v1 - v0) * (t - t0)) / (t1 - t0) : v1;
-          return Math.max(0, Math.min(1, v / max));
-        }
-      }
+    for (let k = 1; k < points.length; k++) {
+      const [t0, v0] = points[k - 1];
+      const [t1, v1] = points[k];
+      if (t <= t1)
+        return Math.max(
+          0,
+          Math.min(1, (t1 > t0 ? v0 + ((v1 - v0) * (t - t0)) / (t1 - t0) : v1) / top),
+        );
     }
-    const last = timeline.phases[timeline.phases.length - 1];
-    if (!last) return 0;
-    const v = last.points[last.points.length - 1][1];
-    return Math.max(0, Math.min(1, v / (AXIS_MAX[last.kind] ?? 12)));
+    return Math.max(0, Math.min(1, points[points.length - 1][1] / top));
   };
-  const tau = Math.max(0.6, duration * 0.03);
+  const tau = Math.max(0.4, duration * 0.015);
   const dt = end / SAMPLES;
   const out = [];
   let smooth = 0;
