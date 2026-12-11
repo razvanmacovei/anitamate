@@ -7,63 +7,15 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: de\n"
 
-#: src/components/MachineProfileControl.jsx
-msgid "-- Incompatible --"
-msgstr "-- Inkompatibel --"
-
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "(exact)"
-msgstr "(exakt)"
-
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "(same field = OR)"
-msgstr "(gleiches Feld = ODER)"
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "(target {durationTarget}s, {durationDelta}s)"
-msgstr "(Ziel {durationTarget}s, {durationDelta}s)"
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "(target {waterTarget}ml, {waterDelta}ml)"
-msgstr "(Ziel {waterTarget}ml, {waterDelta}ml)"
-
-#. placeholder {0}: phase.shotCount
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "{0, plural, one {(# entry)} other {(# entries)}}"
-msgstr "{0, plural, one {(# Eintrag)} other {(# Einträge)}}"
-
-#. placeholder {0}: data.stats.currentStreak
-#. placeholder {0}: data.stats.longestStreak
-#: src/pages/Statistics/components/ActivityHeatmap.jsx
-msgid "{0, plural, one {# day} other {# days}}"
-msgstr "{0, plural, one {# Tag} other {# Tage}}"
-
 #. placeholder {0}: summary.phases
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "{0, plural, one {# phase} other {# phases}}"
 msgstr "{0, plural, one {# Phase} other {# Phasen}}"
 
-#. placeholder {0}: toCount(value)
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "{0, plural, one {# profile} other {# profiles}}"
-msgstr "{0, plural, one {# Profil} other {# Profile}}"
-
-#. placeholder {0}: toCount(value)
-#. placeholder {0}: tooltip.cell.count
-#: src/pages/Statistics/components/ActivityHeatmap.jsx
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "{0, plural, one {# shot} other {# shots}}"
-msgstr "{0, plural, one {# Shot} other {# Shots}}"
-
 #. placeholder {0}: importNote.count
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "{0, plural, one {Imported # profile} other {Imported # profiles}}"
 msgstr ""
-
-#. placeholder {0}: formatStopReason(target.type)
-#: src/pages/ShotAnalyzer/services/analyzer/skippedPhases.js
-msgid "{0} (skipped)"
-msgstr "{0} (übersprungen)"
 
 #. placeholder {0}: figure(low)
 #: src/ui/settings/PumpFlowCalibration.jsx
@@ -75,27 +27,6 @@ msgstr ""
 msgid "{0} at 9 bar"
 msgstr ""
 
-#. placeholder {0}: notes.notes.length
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "{0} of {NOTES_MAX}"
-msgstr ""
-
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "{candidateCount, plural, one {# candidate} other {# candidates}}"
-msgstr "{candidateCount, plural, one {# Kandidat} other {# Kandidaten}}"
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
-msgid "{diffMonths, plural, one {# month ago} other {# months ago}}"
-msgstr "{diffMonths, plural, one {vor # Monat} other {vor # Monaten}}"
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
-msgid "{diffWeeks, plural, one {# week ago} other {# weeks ago}}"
-msgstr "{diffWeeks, plural, one {vor # Woche} other {vor # Wochen}}"
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
-msgid "{diffYears, plural, one {# year ago} other {# years ago}}"
-msgstr "{diffYears, plural, one {vor # Jahr} other {vor # Jahren}}"
-
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "{elapsed} of at most {duration} seconds"
 msgstr ""
@@ -103,14 +34,6 @@ msgstr ""
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "{grams} g on the {scaleName}"
 msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "{historyCount, plural, one {# shot} other {# shots}}"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "{historyCount, plural, one {This will permanently delete the only shot on the device. This cannot be undone.} other {This will permanently delete all # shots from the device. This cannot be undone.}}"
-msgstr "{historyCount, plural, one {Der einzige Shot auf dem Gerät wird dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden.} other {Alle # Shots werden dauerhaft vom Gerät gelöscht. Dies kann nicht rückgängig gemacht werden.}}"
 
 #: src/app/ConnectionGate.jsx
 msgid "{host} isn't answering. Make sure the machine is on and your phone is on the same Wi-Fi network."
@@ -123,10 +46,6 @@ msgstr "{machineCount, plural, one {Überwacht # gespeicherte Maschine.} other {
 #: src/app/AppSettings.jsx
 msgid "{machineCount} saved"
 msgstr "{machineCount} gespeichert"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "{n} of 5"
-msgstr ""
 
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "{name} scale"
@@ -176,14 +95,6 @@ msgstr ""
 msgid "{shotsSince, plural, one {# shot since} other {# shots since}}"
 msgstr ""
 
-#: src/pages/Home/StageViews.jsx
-msgid "{text} on the scale, adjust the targets"
-msgstr ""
-
-#: src/pages/Home/StageViews.jsx
-msgid "{text} on the scale, tare"
-msgstr ""
-
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "{time} at {temp}"
 msgstr ""
@@ -199,22 +110,6 @@ msgstr ""
 #: src/pages/Settings/PatchNotes.jsx
 msgid "{total, plural, one {# commit from {fromVersion} to {toVersion}} other {# commits from {fromVersion} to {toVersion}}}"
 msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "{totalFilteredItems, plural, one {Delete # shot} other {Delete # shots}}"
-msgstr "{totalFilteredItems, plural, one {# Shot löschen} other {# Shots löschen}}"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "{totalFilteredItems, plural, one {Export # shot} other {Export # shots}}"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "{totalFilteredItems, plural, one {This will permanently delete the # shot matching your current search and filters. This cannot be undone.} other {This will permanently delete the # shots matching your current search and filters. This cannot be undone.}}"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "{totalFilteredItems} of {historyCount} shots"
-msgstr "{totalFilteredItems} von {historyCount} Shots"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "{u} of {tot} {unit} used"
@@ -232,14 +127,6 @@ msgstr ""
 msgid "{weight} in {time} at {temp}"
 msgstr ""
 
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "+{moreErrorCount} more"
-msgstr "+{moreErrorCount} weitere"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "+{moreWarningCount} more"
-msgstr "+{moreWarningCount} weitere"
-
 #: src/ui/profiles/PhaseFields.jsx
 msgid "0 means no limit"
 msgstr ""
@@ -255,10 +142,6 @@ msgstr ""
 #: src/ui/profiles/PhaseFields.jsx
 msgid "0 uses the profile temperature"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
-msgid "1 year ago"
-msgstr "vor 1 Jahr"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "24-hour clock"
@@ -296,15 +179,6 @@ msgstr ""
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Actions for {label} profile"
 msgstr "Aktionen für Profil {label}"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgctxt "selected menu item"
-msgid "Active"
-msgstr "Aktiv"
-
-#: src/pages/Statistics/components/ActivityHeatmap.jsx
-msgid "Activity Heatmap"
-msgstr "Aktivitäts-Heatmap"
 
 #: src/app/MachineSetup.jsx
 msgid "Add {name}"
@@ -350,25 +224,9 @@ msgstr ""
 msgid "Address"
 msgstr "Adresse"
 
-#: src/pages/Home/StageViews.jsx
-msgid "Adjust"
-msgstr ""
-
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Adjust automatically"
 msgstr ""
-
-#: src/pages/Home/StageViews.jsx
-msgid "Adjust the targets"
-msgstr ""
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Advanced"
-msgstr "Erweitert"
-
-#: src/components/MachineProfileFields.jsx
-msgid "Advanced hardware settings"
-msgstr "Erweiterte Hardware-Einstellungen"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "After steam"
@@ -386,42 +244,12 @@ msgstr ""
 msgid "Alba add-on"
 msgstr "Alba-Add-on"
 
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
-msgctxt "all metrics page"
-msgid "All"
-msgstr "Alle"
-
-#: src/pages/Statistics/components/toolbar/constants.js
-msgctxt "statistics mode"
-msgid "All"
-msgstr "Alle"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgctxt "library source filter"
-msgid "ALL"
-msgstr "ALLE"
-
-#: src/pages/Statistics/components/toolbar/constants.js
-msgctxt "shot source: all sources"
-msgid "ALL"
-msgstr "ALLE"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "All Metrics"
-msgstr "Alle Metriken"
-
 #: src/pages/Settings/PatchNotes.jsx
 msgid "All nightly changes"
 msgstr "Alle Nightly-Änderungen"
 
-#: src/pages/Home/ProfilePicker.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "All profiles"
-msgstr ""
-
-#: src/pages/Home/ShotColumn.jsx
-#: src/pages/ShotHistory/index.jsx
-msgid "All shots"
 msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
@@ -439,22 +267,6 @@ msgstr ""
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Analysis complete."
 msgstr "Analyse abgeschlossen."
-
-#: src/pages/ShotAnalyzer/shotAnalyzer/ActiveAnalysisView.jsx
-msgid "Analysis Table"
-msgstr "Analysetabelle"
-
-#: src/ui/shell/AppShell.jsx
-msgid "Analyzer"
-msgstr ""
-
-#: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
-msgid "Analyzing shot {progressCurrent} of {progressTotal}..."
-msgstr "Analysiere Shot {progressCurrent} von {progressTotal}..."
-
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "Animation frames are not supported in this environment."
-msgstr "Animationsframes werden in dieser Umgebung nicht unterstützt."
 
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "AnitaMate can connect to your smart home, grinder and more. Turn on what you need now; you can change it any time in the settings."
@@ -504,14 +316,6 @@ msgstr ""
 msgid "AnitaMate restarts when you finish so it can connect to {joinSsid}. Plugins you enabled start with it."
 msgstr "AnitaMate startet nach dem Abschluss neu, um sich mit {joinSsid} zu verbinden. Die aktivierten Plugins starten mit."
 
-#: src/ui/shell/AppShell.jsx
-msgid "AnitaMate, machine"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
-msgid "Annotations"
-msgstr "Anmerkungen"
-
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Another network"
 msgstr ""
@@ -537,42 +341,16 @@ msgstr ""
 msgid "Applying"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/library/LibraryPanel.jsx
-msgid "Are you sure you want to delete \"{itemName}\"?"
-msgstr "Möchtest du „{itemName}“ wirklich löschen?"
-
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "At least one favourite stays"
 msgstr ""
 
-#: src/services/VisualizerService.js
-msgid "Authentication failed - please check your username and password"
-msgstr "Authentifizierung fehlgeschlagen – bitte prüfe Benutzername und Passwort"
-
-#: src/pages/Statistics/components/toolbar/constants.js
-msgctxt "date basis"
-msgid "Auto"
-msgstr "Auto"
-
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "Auto Range"
-msgstr "Automatischer Bereich"
-
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Automagic"
 msgstr ""
 
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Automagic is on"
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Automagic is running"
-msgstr ""
-
 #: src/components/LanguageSelect.jsx
-#: src/pages/Home/SmartDosePanel.jsx
 #: src/pages/Settings/SmartDoseSettings.jsx
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Automatic"
@@ -598,122 +376,11 @@ msgstr ""
 msgid "Available"
 msgstr "Verfügbar"
 
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Average target value and deviation"
-msgstr "Durchschnittlicher Zielwert und Abweichung"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgctxt "column type"
-msgid "Avg (tw)"
-msgstr "Ø (zg)"
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Avg (TW)"
-msgstr "Ø (ZG)"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgctxt "column type"
-msgid "Avg ∅"
-msgstr "Ø ∅"
-
-#: src/pages/Statistics/components/ProfileGroupTable.jsx
-msgid "Avg Duration"
-msgstr "Ø Dauer"
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Avg Duration:"
-msgstr "Ø Dauer:"
-
-#: src/pages/Statistics/components/ProfileGroupTable.jsx
-msgid "Avg Pressure"
-msgstr "Ø Druck"
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Avg Pressure (bar)"
-msgstr "Ø Druck (bar)"
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Avg Puck Flow (ml/s)"
-msgstr "Ø Puck-Durchfluss (ml/s)"
-
-#: src/pages/Statistics/components/ProfileGroupTable.jsx
-msgid "Avg Pump Flow"
-msgstr "Ø Pumpendurchfluss"
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Avg Pump Flow (ml/s)"
-msgstr "Ø Pumpendurchfluss (ml/s)"
-
-#: src/pages/Statistics/components/ProfileGroupTable.jsx
-msgid "Avg Pumped Water"
-msgstr "Ø gepumptes Wasser"
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Avg Pumped Water:"
-msgstr "Ø gepumptes Wasser:"
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Avg Temp (℃)"
-msgstr "Ø Temp. (℃)"
-
-#: src/pages/Statistics/components/ProfileGroupTable.jsx
-msgid "Avg Weight"
-msgstr "Ø Gewicht"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-msgid "Avg. Liquid Resistance"
-msgstr "Ø Flüssigkeitswiderstand"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/Statistics/components/MetricsTable.jsx
-msgid "Avg. Peak Pressure"
-msgstr "Ø Spitzendruck"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-msgid "Avg. Pressure"
-msgstr "Ø Druck"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-msgid "Avg. Puck Flow"
-msgstr "Ø Puck-Durchfluss"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-msgid "Avg. Puck Resistance"
-msgstr "Ø Puck-Widerstand"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
-msgid "Avg. Pump Flow"
-msgstr "Ø Pumpendurchfluss"
-
-#: src/pages/Statistics/components/MetricsTable.jsx
-msgid "Avg. Target Temperature"
-msgstr "Ø Zieltemperatur"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
-msgid "Avg. Temperature"
-msgstr "Ø Temperatur"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-msgid "Avg. Weight Flow"
-msgstr "Ø Gewichtsfluss"
-
 #: src/app/MachineSetup.jsx
-#: src/pages/Home/BrewConfirmModal.jsx
 #: src/pages/SetupWizard/index.jsx
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Back"
 msgstr "Zurück"
-
-#: src/pages/ShotAnalyzer/shotAnalyzer/ActiveAnalysisView.jsx
-msgid "Back to analyzer"
-msgstr "Zurück zum Analyzer"
-
-#: src/pages/_404.jsx
-#: src/pages/Settings/tabs/SystemTab.jsx
-msgid "Back to the machine"
-msgstr ""
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Back up these settings, or load them from a file. Loaded settings apply when you save."
@@ -727,36 +394,9 @@ msgstr "Rückspülen"
 msgid "Backflush due"
 msgstr "Rückspülen fällig"
 
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-msgid "Balance / Taste"
-msgstr "Balance / Geschmack"
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Balanced"
-msgstr "Ausgewogen"
-
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Basic Metrics"
-msgstr "Grundlegende Metriken"
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
-msgid "Basics"
-msgstr "Grundlagen"
-
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Battery"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Beans"
-msgstr "Bohnen"
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Bitter"
-msgstr "Bitter"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Blocks steam boiler refills when Alba reports a low reservoir or no reading. Leave off without a reservoir distance sensor."
@@ -767,7 +407,6 @@ msgstr ""
 msgid "Bluetooth"
 msgstr ""
 
-#: src/pages/Home/SmartDosePanel.jsx
 #: src/pages/Settings/SmartDoseSettings.jsx
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Bluetooth scale"
@@ -779,14 +418,6 @@ msgstr ""
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Bluetooth when connected"
-msgstr ""
-
-#: src/pages/Home/StageParts.jsx
-msgid "Boiler {c} degrees, cooling to {tg}"
-msgstr ""
-
-#: src/pages/Home/StageParts.jsx
-msgid "Boiler {c} degrees, heating to {tg}"
 msgstr ""
 
 #: src/ui/SideArc.jsx
@@ -820,7 +451,6 @@ msgid "Boiler temperature since the start, {lo} to {hi} °C"
 msgstr ""
 
 #: src/app/machineStatus.js
-#: src/pages/Home/utils.js
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgctxt "machine mode"
 msgid "Brew"
@@ -835,14 +465,6 @@ msgstr "Bezug"
 msgctxt "predictive scale delay"
 msgid "Brew"
 msgstr "Bezug"
-
-#: src/pages/Home/BrewConfirmModal.jsx
-msgid "Brew anyway"
-msgstr ""
-
-#: src/pages/Home/BrewConfirmModal.jsx
-msgid "Brew anyway?"
-msgstr ""
 
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Brew at {tempFigure}, {doseFigure} in, {outFigure} out, in about {timeFigure}."
@@ -864,29 +486,9 @@ msgstr ""
 msgid "Brew button"
 msgstr "Bezugstaste"
 
-#: src/pages/ShotAnalyzer/utils/columns.js
-msgid "Brew Mode"
-msgstr "Bezugsmodus"
-
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Brew PID gains"
 msgstr ""
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "brewed by time"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Brewed by Time"
-msgstr "Bezug nach Zeit"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "brewed by weight"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Brewed by Weight"
-msgstr "Bezug nach Gewicht"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Brewing colour"
@@ -916,19 +518,6 @@ msgstr ""
 msgid "Broker port"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/utils/columns.js
-msgid "BT Scale Connected"
-msgstr "BT-Waage verbunden"
-
-#: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
-msgctxt "keyboard shortcut action"
-msgid "Build"
-msgstr "Erstellen"
-
-#: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
-msgid "Build and show Shot Charts"
-msgstr "Shot-Diagramme erstellen und anzeigen"
-
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Building pressure"
 msgstr ""
@@ -945,24 +534,8 @@ msgstr ""
 msgid "Built-in scale"
 msgstr ""
 
-#: src/pages/Statistics/components/toolbar/constants.js
-msgid "By Profile"
-msgstr "Nach Profil"
-
-#: src/pages/Statistics/components/toolbar/constants.js
-msgid "By Shots"
-msgstr "Nach Shots"
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "calculated dose"
-msgstr ""
-
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Calibrate"
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Calibrate an accessory to use Automagic."
 msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
@@ -1000,33 +573,13 @@ msgstr "{name} nicht erreichbar"
 #: src/app/ConnectionGate.jsx
 #: src/app/MachineSetup.jsx
 #: src/pages/SetupWizard/MachineStep.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-#: src/pages/ShotHistory/ConfirmDeleteModal.jsx
-#: src/pages/ShotHistory/index.jsx
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
 #: src/ui/profiles/ConfirmDialog.jsx
 msgid "Cancel"
 msgstr "Abbrechen"
 
-#: src/pages/ShotHistory/ConfirmDeleteModal.jsx
-msgid "Cancel deletion"
-msgstr "Löschen abbrechen"
-
 #: src/app/MachineSetup.jsx
 msgid "Cancel renaming"
 msgstr "Umbenennen abbrechen"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Cancel replay export"
-msgstr "Replay-Export abbrechen"
-
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "Canvas capture is not supported in this browser."
-msgstr "Canvas-Aufnahme wird in diesem Browser nicht unterstützt."
-
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "Canvas export is not supported in this environment."
-msgstr "Canvas-Export wird in dieser Umgebung nicht unterstützt."
 
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Care"
@@ -1040,33 +593,16 @@ msgstr ""
 msgid "Chart"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
-msgid "Chart & Metrics"
-msgstr "Diagramm & Metriken"
-
-#: src/pages/Home/ShotColumn.jsx
-msgid "Chart of the last shot"
-msgstr ""
-
-#: src/ui/RecorderChart.jsx
-msgid "Chart series"
-msgstr ""
-
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Check for updates"
 msgstr ""
 
-#: src/pages/ShotHistory/index.jsx
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Check that the machine is on and connected, then try again."
 msgstr ""
 
 #: src/pages/Settings/index.jsx
 msgid "Check that the machine is on and on the same network."
-msgstr ""
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Check that the machine is on, then try again."
 msgstr ""
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
@@ -1077,24 +613,8 @@ msgstr ""
 msgid "Check the connection to your machine and try again."
 msgstr "Prüfe die Verbindung zu deiner Maschine und versuche es erneut."
 
-#: src/pages/Home/StandbyView.jsx
-msgid "Check the temperature sensor"
-msgstr ""
-
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Checking for updates"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
-msgid "Choose a profile"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
-msgid "Choose a shot"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/EmptyState.jsx
-msgid "Choose a shot above, or drop a shot file on it."
 msgstr ""
 
 #: src/app/ConnectionGate.jsx
@@ -1105,45 +625,11 @@ msgstr "Andere Maschine wählen"
 msgid "Cleaning and maintenance"
 msgstr ""
 
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Clear date filter"
-msgstr "Datumsfilter löschen"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Clear Date Filter"
-msgstr "Datumsfilter löschen"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Clear filters and selections ({resetAriaCount})"
-msgstr "Filter und Auswahl zurücksetzen ({resetAriaCount})"
-
-#: src/pages/ShotAnalyzer/components/library/StatusBar.jsx
-msgid "Click to open the library. Use Import below or drop files here to import."
-msgstr "Klicken, um die Bibliothek zu öffnen. Nutze unten Importieren oder lege Dateien hier ab, um sie zu importieren."
-
 #: src/app/MachineSetup.jsx
 #: src/pages/Settings/PatchNotes.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Close"
 msgstr "Schließen"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareChartLayout.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotChart.jsx
-msgid "Close full display"
-msgstr "Vollanzeige schließen"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
-msgid "Close library"
-msgstr "Bibliothek schließen"
-
-#: src/pages/ShotAnalyzer/components/library/StatusBar.jsx
-msgid "Close the profile"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/library/StatusBar.jsx
-msgid "Close the shot"
-msgstr ""
 
 #: src/ui/profiles/PhaseFields.jsx
 msgctxt "valve state"
@@ -1158,59 +644,13 @@ msgstr ""
 msgid "closed, code {code}"
 msgstr "geschlossen, Code {code}"
 
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Cmd/Ctrl = Add"
-msgstr "Cmd/Strg = Hinzufügen"
-
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Coefficients saved to machine: {newCoeffs}"
 msgstr "Koeffizienten auf der Maschine gespeichert: {newCoeffs}"
 
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Collapse column settings"
-msgstr "Spalteneinstellungen einklappen"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Collapse statistics toolbar"
-msgstr "Statistik-Werkzeugleiste einklappen"
-
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Commutation gain"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgctxt "compare mode"
-msgid "Compare"
-msgstr "Vergleichen"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
-msgid "Compare alignment"
-msgstr "Vergleichsausrichtung"
-
-#: src/pages/ShotAnalyzer/shotAnalyzer/ActiveAnalysisView.jsx
-msgid "Compare analysis table"
-msgstr "Vergleichs-Analysetabelle"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-msgid "Compare Overlay"
-msgstr "Vergleichs-Overlay"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Compare shot"
-msgstr "Shot vergleichen"
-
-#: src/pages/ShotAnalyzer/shotAnalyzer/ActiveAnalysisView.jsx
-msgid "Compare shot details"
-msgstr "Details des Vergleichs-Shots"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-msgid "Compare shot metrics"
-msgstr "Metriken des Vergleichs-Shots"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-msgid "Compare shots"
-msgstr "Shots vergleichen"
 
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Configuration"
@@ -1220,17 +660,9 @@ msgstr ""
 msgid "Configuration preset"
 msgstr ""
 
-#: src/components/MachineProfileControl.jsx
-msgid "Configuration Preset"
-msgstr "Konfigurations-Voreinstellung"
-
 #: src/pages/SetupWizard/index.jsx
 msgid "Configure your machine before you use it"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-msgid "Configured Scale Delay (ms)"
-msgstr "Konfigurierte Waagenverzögerung (ms)"
 
 #: src/app/MachineSetup.jsx
 #: src/pages/Settings/tabs/BluetoothTab.jsx
@@ -1256,7 +688,6 @@ msgid "Connected to <0>{name}</0>"
 msgstr "Verbunden mit <0>{name}</0>"
 
 #: src/app/MachineSwitcher.jsx
-#: src/pages/Home/StandbyView.jsx
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Connecting"
 msgstr "Verbinde"
@@ -1268,10 +699,6 @@ msgstr "Verbinde mit {host}…"
 #: src/app/ConnectionGate.jsx
 msgid "Connecting to {name}…"
 msgstr "Verbinde mit {name}…"
-
-#: src/pages/Home/useDashboardState.js
-msgid "Connecting to the machine..."
-msgstr "Verbinde mit der Maschine..."
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Connecting to the scale failed."
@@ -1304,14 +731,6 @@ msgstr ""
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Convert to Pro"
 msgstr "In Pro umwandeln"
-
-#: src/pages/Home/StandbyView.jsx
-msgid "Cool enough"
-msgstr ""
-
-#: src/pages/Home/StageParts.jsx
-msgid "Cooling to {tg} degrees"
-msgstr ""
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Could not connect to {errorAddress}."
@@ -1369,18 +788,6 @@ msgstr ""
 msgid "Cup"
 msgstr ""
 
-#: src/pages/Home/MachineStage.jsx
-msgid "Cup {grams} g, target {yieldG} g"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Cup about {grams} g, target {yieldG} g"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Cup weight, target {yieldG} g"
-msgstr ""
-
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Current coefficients"
 msgstr ""
@@ -1389,26 +796,15 @@ msgstr ""
 msgid "Current coefficients are not numeric: \"{raw}\""
 msgstr "Aktuelle Koeffizienten sind nicht numerisch: „{raw}“"
 
-#: src/pages/Statistics/components/ActivityHeatmap.jsx
-msgid "Current streak:"
-msgstr "Aktuelle Serie:"
-
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Current value"
 msgstr "Aktueller Wert"
 
-#: src/pages/ShotAnalyzer/utils/columns.js
-msgid "Currently Volumetric"
-msgstr "Derzeit volumetrisch"
-
-#: src/components/MachineProfileControl.jsx
-#: src/components/MachineProfileFields.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileFields.jsx
 msgid "Custom"
 msgstr "Benutzerdefiniert"
 
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Custom machine"
 msgstr "Benutzerdefinierte Maschine"
@@ -1417,85 +813,18 @@ msgstr "Benutzerdefinierte Maschine"
 msgid "Custom resistance"
 msgstr ""
 
-#: src/components/MachineProfileFields.jsx
-msgid "Custom resistance (kΩ)"
-msgstr "Benutzerdefinierter Widerstand (kΩ)"
-
-#: src/components/MachineProfileFields.jsx
-msgid "Cycle time (seconds)"
-msgstr "Zykluszeit (Sekunden)"
-
-#: src/pages/Statistics/components/ActivityHeatmap.jsx
-msgid "Daily average: <0>{dailyAvg} shots</0>"
-msgstr "Tagesdurchschnitt: <0>{dailyAvg} Shots</0>"
-
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgctxt "theme"
 msgid "Dark"
 msgstr "Dunkel"
 
-#: src/services/VisualizerService.js
-msgid "Data validation failed - the shot data format may be incorrect"
-msgstr "Datenvalidierung fehlgeschlagen – das Format der Shot-Daten ist möglicherweise fehlerhaft"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "Date"
-msgstr "Datum"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Date (New)"
-msgstr "Datum (neu)"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Date (Old)"
-msgstr "Datum (alt)"
-
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "Date basis (<0>Shot / Auto / Upload</0>) appears only when missing shot timestamps are detected."
-msgstr "Die Datumsbasis (<0>Shot / Auto / Upload</0>) erscheint nur, wenn fehlende Shot-Zeitstempel erkannt werden."
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Date Basis:"
-msgstr "Datumsbasis:"
-
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "Date Range"
-msgstr "Zeitraum"
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Date range invalid: From is after To."
-msgstr "Ungültiger Zeitraum: Von liegt nach Bis."
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "date: expression is empty."
-msgstr "date: Ausdruck ist leer."
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "date: requires an operator (>, >=, <, <=, =). Example: date:>h-7d"
-msgstr "date: erfordert einen Operator (>, >=, <, <=, =). Beispiel: date:>h-7d"
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgctxt "time bucket"
-msgid "Day"
-msgstr "Tag"
-
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "days"
 msgstr "Tage"
 
-#: src/pages/Statistics/components/ActivityHeatmap.jsx
-msgid "Days active: <0>{daysWithShots}</0>"
-msgstr "Aktive Tage: <0>{daysWithShots}</0>"
-
 #: src/pages/Settings/PluginCard.jsx
 msgid "Days of the week"
 msgstr ""
-
-#: src/pages/Home/ProfilePicker.jsx
-msgctxt "profile"
-msgid "Default"
-msgstr "Standard"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Default for hot water"
@@ -1505,8 +834,6 @@ msgstr ""
 msgid "Default when steam starts"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Delete"
@@ -1524,89 +851,29 @@ msgstr "Profil {label} löschen"
 msgid "Delete {label}?"
 msgstr ""
 
-#: src/pages/ShotHistory/index.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Delete all"
-msgstr "Alle löschen"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Delete All"
 msgstr "Alle löschen"
 
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Delete all profiles?"
 msgstr ""
 
-#: src/pages/ShotHistory/index.jsx
-msgid "Delete all shots"
-msgstr "Alle Shots löschen"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Delete all shots?"
-msgstr "Alle Shots löschen?"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryPanel.jsx
-msgid "Delete failed: {message}"
-msgstr "Löschen fehlgeschlagen: {message}"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Delete filtered shots?"
-msgstr "Gefilterte Shots löschen?"
-
-#: src/components/MachineProfileControl.jsx
-msgid "Delete imported profile"
-msgstr "Importiertes Profil löschen"
-
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Delete phase {number}"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Delete preset"
-msgstr "Voreinstellung löschen"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Delete shot"
-msgstr "Shot löschen"
 
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Delete this imported configuration"
 msgstr ""
 
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Delete this imported profile?"
 msgstr "Dieses importierte Profil löschen?"
 
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Delete this preset?"
-msgstr "Diese Voreinstellung löschen?"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Delete this shot?"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Deleted {done} of {total} shots. These could not be deleted: {ids}"
-msgstr ""
-
 #: src/pages/Settings/PluginCard.jsx
 msgid "Deleted profile"
 msgstr "Profil gelöscht"
-
-#: src/pages/ShotHistory/ConfirmDeleteModal.jsx
-msgid "Deleting"
-msgstr ""
-
-#. placeholder {0}: progress.current
-#. placeholder {1}: progress.total
-#: src/pages/ShotHistory/ConfirmDeleteModal.jsx
-msgid "Deleting shot {0} of {1}"
-msgstr ""
-
-#: src/pages/ShotHistory/ConfirmDeleteModal.jsx
-msgid "Deletion progress"
-msgstr ""
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Descaling"
@@ -1620,10 +887,6 @@ msgstr "Entkalken fällig"
 msgid "Description"
 msgstr "Beschreibung"
 
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Deselect {itemName}"
-msgstr "{itemName} abwählen"
-
 #: src/pages/Settings/PatchNotes.jsx
 msgid "Details"
 msgstr "Details"
@@ -1636,20 +899,10 @@ msgstr "Erkannte Platine"
 msgid "Device settings"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
-msgid "Difference"
-msgstr "Differenz"
-
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Dim after"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Disable compare mode"
-msgstr "Vergleichsmodus deaktivieren"
-
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Disabled"
 msgstr "Deaktiviert"
@@ -1688,72 +941,27 @@ msgstr ""
 msgid "Display firmware"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
-msgid "Do you really want to export all {count} filtered profiles? (Profiles are downloaded individually, one after the other.)"
-msgstr "Möchtest du wirklich alle {count} gefilterten Profile exportieren? (Profile werden einzeln nacheinander heruntergeladen.)"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
-msgid "Do you really want to export all {count} filtered shots? (Shots are downloaded individually, one after the other.)"
-msgstr "Möchtest du wirklich alle {count} gefilterten Shots exportieren? (Shots werden einzeln nacheinander heruntergeladen.)"
-
-#: src/pages/Home/MachineStage.jsx
-#: src/pages/Home/StageViews.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/index.jsx
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Done"
 msgstr "Fertig"
 
-#: src/pages/Home/MachineStage.jsx
-#: src/pages/Home/SmartDosePanel.jsx
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Dose"
 msgstr "Dosis"
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Dose for this profile"
-msgstr ""
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Dose in"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-msgid "Dose In"
-msgstr "Dosis"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Dose out"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-msgid "Dose Out"
-msgstr "Ausbeute"
 
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Dose with"
 msgstr ""
 
-#: src/pages/Home/SmartDosePanel.jsx
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Dosing cup"
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Dosing mode"
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Dosing scale"
 msgstr ""
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Download"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/constants.js
-msgid "Downloading export..."
-msgstr "Export wird heruntergeladen..."
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Downloading shot #{shotId}"
@@ -1763,10 +971,6 @@ msgstr "Shot #{shotId} wird heruntergeladen"
 msgid "Draw one from the profile"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/library/AnalyzerPanelSlot.jsx
-msgid "Drop shot or profile JSON here"
-msgstr "Shot- oder Profil-JSON hier ablegen"
-
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Dual boiler"
 msgstr "Dualboiler"
@@ -1775,27 +979,14 @@ msgstr "Dualboiler"
 msgid "Dual boiler hardware"
 msgstr ""
 
-#: src/components/MachineProfileFields.jsx
-msgid "Dual Boiler Hardware"
-msgstr "Dualboiler-Hardware"
-
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-#: src/pages/Statistics/components/MetricsTable.jsx
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Duration"
 msgstr "Dauer"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Duration (s)"
-msgstr "Dauer (s)"
 
 #: src/app/appSettings.js
 msgid "E.g. water tank low, scale battery low."
@@ -1813,39 +1004,13 @@ msgstr ""
 msgid "Ease out"
 msgstr ""
 
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Edit date range filter"
-msgstr "Zeitraumfilter bearbeiten"
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Empty date expression."
-msgstr "Leerer Datumsausdruck."
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Empty value."
-msgstr "Leerer Wert."
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Enable compare mode"
-msgstr "Vergleichsmodus aktivieren"
-
 #: src/app/AppSettings.jsx
 msgid "Enable notifications"
 msgstr "Benachrichtigungen aktivieren"
 
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Enabled"
 msgstr "Aktiviert"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "End date"
-msgstr "Enddatum"
-
-#: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
-msgctxt "keyboard key"
-msgid "Enter"
-msgstr "Enter"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Enter a whole number of millimetres, 0 or more."
@@ -1885,38 +1050,7 @@ msgstr "Fehler"
 msgid "Every profile is removed from the machine, except the one in use and the built-in ones."
 msgstr ""
 
-#: src/pages/ShotHistory/index.jsx
-msgid "Every shot appears here as soon as it finishes."
-msgstr ""
-
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "Examples"
-msgstr "Beispiele"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "Excessive delay while writing samples. Possible causes include a slow SD card or high OS/system load."
-msgstr "Zu hohe Verzögerung beim Schreiben der Messwerte. Mögliche Ursachen sind eine langsame SD-Karte oder hohe System-/OS-Last."
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Exit Reasons"
-msgstr "Abbruchgründe"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Expand column settings"
-msgstr "Spalteneinstellungen ausklappen"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Expand statistics toolbar"
-msgstr "Statistik-Werkzeugleiste ausklappen"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Explain WebM export"
-msgstr "WebM-Export erklären"
-
 #: src/pages/Settings/tabs/SystemTab.jsx
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Export"
@@ -1926,46 +1060,6 @@ msgstr "Exportieren"
 msgid "Export all"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Export All"
-msgstr "Alle exportieren"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Export all shots"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Export as WebM"
-msgstr "Als WebM exportieren"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Export Chart"
-msgstr "Diagramm exportieren"
-
-#: src/pages/ShotAnalyzer/components/library/StatusBar.jsx
-msgid "Export current profile"
-msgstr "Aktuelles Profil exportieren"
-
-#: src/pages/ShotAnalyzer/components/library/StatusBar.jsx
-msgid "Export current shot"
-msgstr "Aktuellen Shot exportieren"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryPanel.jsx
-msgid "Export failed: {message}"
-msgstr "Export fehlgeschlagen: {message}"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Export File"
-msgstr "Datei exportieren"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Export progress"
-msgstr ""
-
-#: src/components/MachineProfileControl.jsx
-msgid "Export saved configuration"
-msgstr "Gespeicherte Konfiguration exportieren"
-
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Export the saved configuration"
 msgstr ""
@@ -1973,25 +1067,6 @@ msgstr ""
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Export your profiles from the profiles page before updating the display."
 msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Exported {done} of {total} shots, {failed} could not be read."
-msgstr ""
-
-#. placeholder {0}: exportProgress.current
-#. placeholder {1}: exportProgress.total
-#: src/pages/ShotHistory/index.jsx
-msgid "Exporting shot {0} of {1}"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTablePhases.js
-#: src/pages/ShotAnalyzer/utils/columns.js
-msgid "Extended Record"
-msgstr "Erweiterte Aufzeichnung"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
-msgid "Extended:"
-msgstr "Erweitert:"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "External LED brightness"
@@ -2002,77 +1077,30 @@ msgctxt "Friday, one letter"
 msgid "F"
 msgstr "F"
 
-#: src/pages/Statistics/components/ActivityHeatmap.jsx
-msgctxt "weekday initial: Friday"
-msgid "F"
-msgstr "F"
-
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "factor"
 msgstr "Faktor"
-
-#: src/pages/ShotAnalyzer/services/LibraryService.js
-msgid "Failed to load shot {idStr}: HTTP {status}"
-msgstr "Shot {idStr} konnte nicht geladen werden: HTTP {status}"
-
-#: src/pages/Statistics/components/statisticsView/hooks.js
-msgid "Failed to load shots/profiles for filtering."
-msgstr "Shots/Profile zum Filtern konnten nicht geladen werden."
-
-#: src/pages/Statistics/components/statisticsView/hooks.js
-msgid "Failed to load statistics. Please try again."
-msgstr "Statistiken konnten nicht geladen werden. Bitte versuche es erneut."
-
-#: src/pages/Home/StageViews.jsx
-msgid "Fast"
-msgstr ""
 
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Favourite"
 msgstr ""
 
-#: src/pages/Home/ProfilePicker.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Favourites"
 msgstr ""
-
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "Fields"
-msgstr "Felder"
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/useShotChartReplayExport.js
-msgid "File export failed."
-msgstr "Dateiexport fehlgeschlagen."
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Fill the water tank and close the steam knob."
 msgstr "Fülle den Wassertank und schließe den Dampfdrehknopf."
 
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Filling the dosing cup"
-msgstr ""
-
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Filter alpha, 0.05 to 1"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Filter library source"
-msgstr "Bibliotheksquelle filtern"
-
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Find a profile"
 msgstr ""
-
-#: src/pages/Home/StageViews.jsx
-msgid "Finish"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgctxt "process action"
-msgid "Finish"
-msgstr "Beenden"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Finish and restart"
@@ -2086,23 +1114,10 @@ msgstr ""
 msgid "Firmware {version} – not all features may be available."
 msgstr "Firmware {version} – möglicherweise sind nicht alle Funktionen verfügbar."
 
-#: src/components/ExtendedProfileChart.jsx
-#: src/ui/RecorderChart.jsx
-msgid "Flow"
-msgstr "Durchfluss"
-
 #: src/ui/profiles/PhaseFields.jsx
 msgctxt "pump mode"
 msgid "Flow"
 msgstr "Durchfluss"
-
-#: src/components/ExtendedProfileChart.jsx
-msgid "Flow (ml/s)"
-msgstr "Durchfluss (ml/s)"
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
-msgid "Flow & Volume"
-msgstr "Durchfluss & Volumen"
 
 #: src/ui/profiles/profileModel.js
 msgid "Flow above"
@@ -2116,14 +1131,6 @@ msgstr ""
 msgid "Flow below"
 msgstr "Durchfluss unter"
 
-#: src/ui/RecorderChart.jsx
-msgid "Flow in millilitres per second, left axis"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Flow target"
-msgstr "Durchflussziel"
-
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Flow to hold"
 msgstr ""
@@ -2133,11 +1140,6 @@ msgctxt "button behavior"
 msgid "Flush"
 msgstr "Spülen"
 
-#: src/pages/Home/StageViews.jsx
-msgctxt "machine mode"
-msgid "Flush"
-msgstr ""
-
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Flush for"
 msgstr ""
@@ -2146,24 +1148,12 @@ msgstr ""
 msgid "Flush recommended"
 msgstr "Spülen empfohlen"
 
-#: src/pages/Home/MachineStage.jsx
-msgid "Flush to cool down"
-msgstr ""
-
-#: src/pages/Home/ModeMenu.jsx
-msgid "Flush water"
-msgstr "Wasser spülen"
-
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "For a screen mounted upside down. Applies right away."
 msgstr ""
 
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "For cleaning and maintenance. Listed under Care, apart from brew profiles."
-msgstr ""
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "For example 2.5"
 msgstr ""
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
@@ -2195,15 +1185,8 @@ msgid "fragmentation {frag} %"
 msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Friday"
 msgstr "Freitag"
-
-#: src/pages/Statistics/components/toolbar/helpers.js
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgctxt "date range start"
-msgid "From"
-msgstr "Von"
 
 #: src/app/MachineSetup.jsx
 msgid "gaggimate.local or 192.168.1.20"
@@ -2225,22 +1208,12 @@ msgstr "Allgemein"
 msgid "GIF images are not supported. Please use PNG, JPEG, WebP or BMP."
 msgstr "GIF-Bilder werden nicht unterstützt. Bitte verwende PNG, JPEG, WebP oder BMP."
 
-#: src/pages/Statistics/components/statisticsView/StatisticsDetailSection.jsx
-msgid "Global metric averages"
-msgstr "Globale Durchschnittswerte der Metriken"
-
-#: src/pages/Home/StageViews.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Good"
 msgstr "Gut"
 
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-msgid "Grind"
-msgstr "Mahlen"
-
 #: src/app/machineStatus.js
-#: src/pages/Home/utils.js
 msgctxt "machine mode"
 msgid "Grind"
 msgstr "Mahlen"
@@ -2255,27 +1228,14 @@ msgctxt "relay function"
 msgid "Grind"
 msgstr "Mahlen"
 
-#: src/pages/Home/StageViews.jsx
-msgid "Grind by"
-msgstr ""
-
 #: src/pages/Settings/PluginCard.jsx
 msgid "Grind once with GbS to see which recipe number your grinder reports."
 msgstr "Mahle einmal mit GbS, um zu sehen, welche Rezeptnummer deine Mühle meldet."
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Grind setting"
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "gross weight"
-msgstr ""
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Hardware"
 msgstr "Hardware"
 
-#: src/pages/Home/SmartDosePanel.jsx
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Hardware scale"
 msgstr ""
@@ -2312,23 +1272,10 @@ msgstr "Heiztest"
 msgid "Heating test running"
 msgstr ""
 
-#: src/pages/Home/StageParts.jsx
-msgid "Heating to {tg} degrees"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Heating, ready at {target}°"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Heaviest yield"
-msgstr ""
-
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/Settings/SmartDoseSettings.jsx
 #: src/pages/Settings/tabs/GeneralTab.jsx
 #: src/pages/SetupWizard/WifiStep.jsx
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
 msgid "Hide"
 msgstr "Ausblenden"
 
@@ -2336,54 +1283,12 @@ msgstr "Ausblenden"
 msgid "Hide advanced hardware settings"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
-msgid "Hide compare annotations"
-msgstr "Vergleichsanmerkungen ausblenden"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareChartLayout.jsx
-msgid "Hide detail charts"
-msgstr "Detaildiagramme ausblenden"
-
 #: src/pages/Settings/PatchNotes.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
 msgid "Hide details"
 msgstr "Details ausblenden"
 
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Hide its values"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotChart.jsx
-msgid "Hide legend"
-msgstr "Legende ausblenden"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Hide search"
-msgstr ""
-
-#: src/pages/Home/StageViews.jsx
-msgid "Hide the chart"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
-msgid "High Scale Delay"
-msgstr "Hohe Waagenverzögerung"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "HIGH SCALE DELAY"
-msgstr "HOHE WAAGENVERZÖGERUNG"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Highest number first"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Highest rated"
-msgstr ""
-
-#: src/ui/shell/AppShell.jsx
-msgid "History"
 msgstr ""
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
@@ -2393,10 +1298,6 @@ msgstr "Halten"
 
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Hold a power, a pressure or a flow"
-msgstr ""
-
-#: src/pages/Home/ModeMenu.jsx
-msgid "Hold to turn off"
 msgstr ""
 
 #: src/ui/profiles/PhaseFields.jsx
@@ -2447,10 +1348,6 @@ msgstr ""
 msgid "I have read this and the machine is ready"
 msgstr "Ich habe das gelesen und die Maschine ist bereit"
 
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "ID: {shotId}"
-msgstr "ID: {shotId}"
-
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Idle colour"
 msgstr ""
@@ -2472,13 +1369,7 @@ msgstr "Ignorieren"
 msgid "Ignored unknown entries: {ignoredEntries}"
 msgstr "Unbekannte Einträge ignoriert: {ignoredEntries}"
 
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Image"
-msgstr "Bild"
-
 #: src/pages/Settings/tabs/SystemTab.jsx
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/MobileStatusActionsMenu.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Import"
 msgstr "Importieren"
@@ -2487,31 +1378,10 @@ msgstr "Importieren"
 msgid "Import a configuration"
 msgstr ""
 
-#: src/components/MachineProfileControl.jsx
-msgid "Import configuration"
-msgstr "Konfiguration importieren"
-
-#: src/pages/ShotAnalyzer/components/library/libraryImport.js
-msgid "Import failed. Please check the file format."
-msgstr "Import fehlgeschlagen. Bitte prüfe das Dateiformat."
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Import shot or profile"
-msgstr "Shot oder Profil importieren"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/MobileStatusActionsMenu.jsx
-msgid "Importing"
-msgstr "Importiere"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Importing shot or profile"
-msgstr "Shot oder Profil wird importiert"
-
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Imports AnitaMate, Gaggiuino and Meticulous JSON, and Decent .tcl files."
 msgstr ""
 
-#: src/pages/Home/SmartDosePanel.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "in use"
 msgstr ""
@@ -2520,18 +1390,6 @@ msgstr ""
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "In use"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Include legend"
-msgstr "Legende einschließen"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "incomplete"
-msgstr ""
-
-#: src/pages/Home/StageViews.jsx
-msgid "Infusion"
-msgstr "Infusion"
 
 #: src/ui/profiles/profileModel.js
 msgctxt "ramp style"
@@ -2550,49 +1408,9 @@ msgstr "Interner Fehler: ApiService nicht verfügbar."
 msgid "Internal storage"
 msgstr ""
 
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Invalid calendar date."
-msgstr "Ungültiges Kalenderdatum."
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Invalid date expression in \"{clauseRaw}\": {parseError}"
-msgstr "Ungültiger Datumsausdruck in „{clauseRaw}“: {parseError}"
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Invalid date or time value."
-msgstr "Ungültiger Datums- oder Zeitwert."
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Invalid date: {value}"
-msgstr "Ungültiges Datum: {value}"
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Invalid date/time: {value}"
-msgstr "Ungültiges Datum/Uhrzeit: {value}"
-
 #: src/utils/pumpFlowCalibration.js
 msgid "Invalid flow data for tp={targetPressure} bar (estimatedFlow={estimatedFlow}, actualFlow={actualFlow}). Did the scale see any weight increase during the shot?"
 msgstr "Ungültige Durchflussdaten für tp={targetPressure} bar (estimatedFlow={estimatedFlow}, actualFlow={actualFlow}). Hat die Waage während des Shots eine Gewichtszunahme gemessen?"
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Invalid pinned expression in \"{clauseRaw}\": {pinnedError}"
-msgstr "Ungültiger Pinned-Ausdruck in „{clauseRaw}“: {pinnedError}"
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Invalid relative day value."
-msgstr "Ungültiger relativer Tageswert."
-
-#: src/services/VisualizerService.js
-msgid "Invalid shot data: missing required samples array"
-msgstr "Ungültige Shot-Daten: erforderliches samples-Array fehlt"
-
-#: src/services/VisualizerService.js
-msgid "Invalid shot data: samples array is empty"
-msgstr "Ungültige Shot-Daten: samples-Array ist leer"
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Invalid value for {field}: {valueError}"
-msgstr "Ungültiger Wert für {field}: {valueError}"
 
 #: src/app/AppSettings.jsx
 msgid "iOS only lets AnitaMate stay connected to your machines while the app is open. Notifications stop a few seconds after you switch to another app or lock your phone."
@@ -2608,10 +1426,6 @@ msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Its actual weight"
-msgstr ""
-
-#: src/pages/Home/ShotColumn.jsx
-msgid "Just now"
 msgstr ""
 
 #: src/ui/profiles/ProfilesPage.jsx
@@ -2634,16 +1448,8 @@ msgstr ""
 msgid "Keep the pressure"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/controls/ShotChartControls.jsx
-msgid "Keep this window focused while the replay is being recorded."
-msgstr "Lass dieses Fenster im Fokus, während das Replay aufgezeichnet wird."
-
 #: src/ui/profiles/ProfileCurve.jsx
 msgid "kept from the previous phase"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/EmptyState.jsx
-msgid "Keys: X opens the library, C compares, the arrows switch shots."
 msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
@@ -2676,17 +1482,9 @@ msgstr "Sprache"
 msgid "Last done {lastTime}, {since}"
 msgstr ""
 
-#: src/pages/Home/ShotColumn.jsx
-msgid "Last shot"
-msgstr ""
-
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Last used profile"
 msgstr "Zuletzt verwendetes Profil"
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
-msgid "Last week"
-msgstr "Letzte Woche"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Learn more"
@@ -2694,18 +1492,6 @@ msgstr ""
 
 #: src/ui/profiles/ProfilesPage.jsx
 msgid "Leave without saving?"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Length (Long)"
-msgstr "Länge (lang)"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Length (Short)"
-msgstr "Länge (kurz)"
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Lengthen the shot"
 msgstr ""
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
@@ -2725,29 +1511,10 @@ msgctxt "theme"
 msgid "Light"
 msgstr "Hell"
 
-#: src/pages/ShotHistory/index.jsx
-msgid "Lightest yield"
-msgstr ""
-
 #: src/ui/profiles/profileModel.js
 msgctxt "ramp style"
 msgid "Linear"
 msgstr "Linear"
-
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-#: src/pages/Statistics/components/MetricsTable.jsx
-msgid "Liquid Resistance"
-msgstr "Flüssigkeitswiderstand"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Liquid Resistance (bar·s/mL)"
-msgstr "Flüssigkeitswiderstand (bar·s/mL)"
-
-#: src/pages/Home/ShotColumn.jsx
-#: src/pages/Home/StageViews.jsx
-msgid "Live chart of this shot"
-msgstr ""
 
 #: src/app/machines.js
 msgid "live connection failed ({reason})"
@@ -2756,14 +1523,6 @@ msgstr "Live-Verbindung fehlgeschlagen ({reason})"
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Live readings"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Load a profile to open statistics"
-msgstr "Lade ein Profil, um die Statistiken zu öffnen"
-
-#: src/pages/ShotAnalyzer/components/library/libraryImport.js
-msgid "Load a secondary shot before importing a secondary profile."
-msgstr "Lade einen zweiten Shot, bevor du ein zweites Profil importierst."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Load cell 1 factor"
@@ -2785,10 +1544,6 @@ msgstr "{importCount, plural, one {# Einstellung} other {# Einstellungen}} aus {
 msgid "Loading"
 msgstr "Lädt"
 
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "loading candidates"
-msgstr "Kandidaten werden geladen"
-
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Loading profiles"
 msgstr "Profile werden geladen"
@@ -2796,22 +1551,6 @@ msgstr "Profile werden geladen"
 #: src/pages/SetupWizard/PluginsStep.jsx
 msgid "Loading the plugin settings"
 msgstr ""
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Loading the shot"
-msgstr ""
-
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "Local browser time is used."
-msgstr "Es wird die lokale Browserzeit verwendet."
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Longest"
-msgstr ""
-
-#: src/pages/Statistics/components/ActivityHeatmap.jsx
-msgid "Longest streak:"
-msgstr "Längste Serie:"
 
 #: src/app/MachineSetup.jsx
 msgid "Looking for machines… If yours doesn't show up, add it by its address."
@@ -2833,45 +1572,12 @@ msgstr ""
 msgid "Lower {label}"
 msgstr ""
 
-#: src/pages/Home/MachineStage.jsx
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Lower the dose by half a gram"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Lower the grind target"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Lower the target weight"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Lower the temperature"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Lowest number first"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Lowest rated"
-msgstr ""
-
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "Monday, one letter"
 msgid "M"
 msgstr "M"
 
-#: src/pages/Statistics/components/ActivityHeatmap.jsx
-msgctxt "weekday initial: Monday"
-msgid "M"
-msgstr "M"
-
-#: src/pages/Home/index.jsx
-#: src/pages/Home/MachineStage.jsx
 #: src/pages/SetupWizard/index.jsx
-#: src/ui/shell/AppShell.jsx
 msgid "Machine"
 msgstr "Maschine"
 
@@ -2884,7 +1590,6 @@ msgstr "Maschine"
 msgid "Machine address for the grinder"
 msgstr "Maschinenadresse für die Mühle"
 
-#: src/components/MachineProfileControl.jsx
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Machine configuration"
 msgstr "Maschinenkonfiguration"
@@ -2930,10 +1635,6 @@ msgstr ""
 msgid "Main brightness"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
-msgid "Main Shot"
-msgstr "Haupt-Shot"
-
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Maintenance and support"
 msgstr ""
@@ -2950,61 +1651,13 @@ msgstr ""
 msgid "Manage machines"
 msgstr "Maschinen verwalten"
 
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Manual date filter is active."
-msgstr "Manueller Datumsfilter ist aktiv."
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Manual dosing"
-msgstr ""
-
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Manual dosing scale"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Manually stopped"
-msgstr "Manuell gestoppt"
-
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Manually Stopped"
-msgstr "Manuell gestoppt"
-
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Mark as done"
 msgstr ""
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Max"
-msgstr "Max."
-
-#: src/components/MachineProfileFields.jsx
-msgid "Max brightness"
-msgstr "Maximale Helligkeit"
-
-#: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
-msgid "Maximum {MAX_PINNED_PROFILES} pinned profiles"
-msgstr "Maximal {MAX_PINNED_PROFILES} angeheftete Profile"
-
-#: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
-msgid "Maximum {MAX_PINNED_SHOTS_PER_PROFILE} pinned shots per profile"
-msgstr "Maximal {MAX_PINNED_SHOTS_PER_PROFILE} angeheftete Shots pro Profil"
-
-#: src/pages/ShotAnalyzer/components/library/libraryDisplay.js
-msgid "Maximum {MAX_PINNED_SHOTS_PER_PROFILE} pinned shots without a profile"
-msgstr "Maximal {MAX_PINNED_SHOTS_PER_PROFILE} angeheftete Shots ohne Profil"
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Maximum {maxPinned} pinned profiles"
-msgstr "Maximal {maxPinned} angeheftete Profile"
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Maximum {maxPinned} pinned shots per profile"
-msgstr "Maximal {maxPinned} angeheftete Shots pro Profil"
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Maximum {maxPinned} pinned shots without a profile"
-msgstr "Maximal {maxPinned} angeheftete Shots ohne Profil"
 
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Maximum flow"
@@ -3030,50 +1683,12 @@ msgstr ""
 msgid "Measures and records the coffee dose with a calibrated dosing cup or portafilter. Changes here save on their own."
 msgstr ""
 
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Measuring the portafilter"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "MediaRecorder is not supported in this browser."
-msgstr "MediaRecorder wird in diesem Browser nicht unterstützt."
-
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Memory"
 msgstr ""
 
-#: src/pages/Home/StageParts.jsx
-msgid "Menu"
-msgstr ""
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Metric"
-msgstr "Metrik"
-
-#: src/pages/ShotAnalyzer/components/shotChart/MobileMetricPager.jsx
-msgid "Metric pages"
-msgstr "Metrikseiten"
-
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Millilitres per second pumped into the boiler while steaming"
-msgstr ""
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Min"
-msgstr "Min."
-
-#: src/components/MachineProfileFields.jsx
-msgid "Min brightness"
-msgstr "Minimale Helligkeit"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgctxt "column type"
-msgid "Min/Max"
-msgstr "Min./Max."
-
-#: src/pages/Home/ModeMenu.jsx
-msgid "Mode"
 msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
@@ -3086,17 +1701,9 @@ msgid "Momentary buttons"
 msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Monday"
 msgstr "Montag"
 
-#: src/pages/Statistics/components/TrendChart.jsx
-msgctxt "time bucket"
-msgid "Month"
-msgstr "Monat"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/MobileStatusActionsMenu.jsx
-#: src/pages/ShotAnalyzer/components/library/LibraryActionsMenu.jsx
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "More actions"
 msgstr "Weitere Aktionen"
@@ -3117,10 +1724,6 @@ msgstr "Nach unten verschieben"
 msgid "Move to top"
 msgstr "Nach oben verschieben"
 
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Multi-Compare"
-msgstr "Mehrfachvergleich"
-
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Must be larger than the distance to the fill line."
 msgstr "Muss größer sein als der Abstand zur Füllmarkierung."
@@ -3129,18 +1732,9 @@ msgstr "Muss größer sein als der Abstand zur Füllmarkierung."
 msgid "Must match the RATE jumper on the HX711 board. This does not switch the jumper."
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Name"
 msgstr "Name"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Name (A-Z)"
-msgstr "Name (A–Z)"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Name (Z-A)"
-msgstr "Name (Z–A)"
 
 #: src/app/MachineSetup.jsx
 msgid "Name <0>(optional)</0>"
@@ -3150,11 +1744,6 @@ msgstr "Name <0>(optional)</0>"
 msgid "Name for {host}"
 msgstr "Name für {host}"
 
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Name for new Preset:"
-msgstr "Name für neue Voreinstellung:"
-
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Name for the exported configuration"
 msgstr "Name für die exportierte Konfiguration"
@@ -3171,17 +1760,9 @@ msgstr "Name..."
 msgid "Needs a password"
 msgstr ""
 
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "net weight"
-msgstr ""
-
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Network and time"
 msgstr ""
-
-#: src/services/VisualizerService.js
-msgid "Network error: Unable to connect to visualizer.coffee"
-msgstr "Netzwerkfehler: Verbindung zu visualizer.coffee nicht möglich"
 
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Network name"
@@ -3208,18 +1789,6 @@ msgstr ""
 msgid "New profile"
 msgstr ""
 
-#: src/pages/ShotHistory/index.jsx
-msgid "Newest first"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Next favourite"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Next shot"
-msgstr "Nächster Shot"
-
 #: src/app/AppSettings.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgctxt "update channel"
@@ -3241,24 +1810,6 @@ msgstr ""
 #: src/app/machines.js
 msgid "no answer (timed out)"
 msgstr "keine Antwort (Zeitüberschreitung)"
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "No date"
-msgstr "Kein Datum"
-
-#: src/pages/Statistics/components/toolbar/helpers.js
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "No dates"
-msgstr "Keine Daten"
-
-#: src/pages/Home/ProfilePicker.jsx
-msgid "No favourites yet. Mark a profile as a favourite in the list to pick it here."
-msgstr ""
-
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "No items found."
-msgstr "Keine Einträge gefunden."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "No link"
@@ -3284,10 +1835,6 @@ msgstr "Kein anderes Profil zum Zurückwechseln gefunden."
 msgid "No phases yet. Add a phase to configure brewing."
 msgstr "Noch keine Phasen. Füge eine Phase hinzu, um den Bezug zu konfigurieren."
 
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "No pinned items found."
-msgstr "Keine angehefteten Einträge gefunden."
-
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "No pressure sensor was detected."
 msgstr "Es wurde kein Drucksensor erkannt."
@@ -3308,10 +1855,6 @@ msgstr ""
 msgid "No reading"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/services/analyzer/shotAnalysis.js
-msgid "No sample data available for analysis."
-msgstr "Keine Messdaten für die Analyse verfügbar."
-
 #: src/ui/shell/HeaderStatus.jsx
 msgid "No scale"
 msgstr ""
@@ -3319,42 +1862,6 @@ msgstr ""
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "No scales found"
 msgstr "Keine Waagen gefunden"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "No shot could be exported. Try again."
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/EmptyState.jsx
-msgid "No shot loaded"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/useShotNotesState.js
-msgid "No Shot Loaded"
-msgstr "Kein Shot geladen"
-
-#: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
-msgid "No shots found for the selected filters."
-msgstr "Keine Shots für die gewählten Filter gefunden."
-
-#: src/pages/ShotHistory/index.jsx
-msgid "No shots match"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "No shots yet"
-msgstr ""
-
-#: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
-msgid "No statistics yet"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "No supported video recorder was found for replay export."
-msgstr "Kein unterstützter Videorecorder für den Replay-Export gefunden."
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
-msgid "No Targets"
-msgstr "Keine Ziele"
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgctxt "button behavior"
@@ -3403,38 +1910,8 @@ msgstr "Nicht in Reichweite. Schalte sie ein, um die Verbindung wiederherzustell
 msgid "Not on Wi-Fi"
 msgstr ""
 
-#: src/pages/ShotHistory/index.jsx
-msgid "Not rated"
-msgstr "Nicht bewertet"
-
-#: src/pages/ShotAnalyzer/services/analyzer/shotAnalysis.js
-msgid "Not recorded"
-msgstr "Nicht aufgezeichnet"
-
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Not saved yet"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-#: src/pages/ShotAnalyzer/shotAnalyzer/ActiveAnalysisView.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Notes"
-msgstr "Notizen"
-
-#: src/pages/ShotAnalyzer/components/useShotNotesState.js
-msgid "Notes for shot #{shotId} changed elsewhere. Autosave was stopped to protect those changes. Reopen that shot before editing again."
-msgstr "Die Notizen für Shot #{shotId} wurden woanders geändert. Automatisches Speichern wurde gestoppt, um diese Änderungen zu schützen. Öffne diesen Shot erneut, bevor du weiterbearbeitest."
-
-#: src/pages/ShotAnalyzer/components/useShotNotesState.js
-msgid "Notes for shot #{shotId} could not be loaded. Nothing was overwritten. Check the connection and reopen that shot."
-msgstr "Die Notizen für Shot #{shotId} konnten nicht geladen werden. Es wurde nichts überschrieben. Prüfe die Verbindung und öffne diesen Shot erneut."
-
-#: src/pages/ShotAnalyzer/components/useShotNotesState.js
-msgid "Notes for shot #{shotId} could not be saved. Check the connection and reopen that shot before editing again."
-msgstr "Die Notizen für Shot #{shotId} konnten nicht gespeichert werden. Prüfe die Verbindung und öffne diesen Shot erneut, bevor du weiterbearbeitest."
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Notes on this shot"
 msgstr ""
 
 #: src/app/AppSettings.jsx
@@ -3463,10 +1940,6 @@ msgstr "Aus"
 msgid "Old firmware"
 msgstr "Alte Firmware"
 
-#: src/pages/ShotHistory/index.jsx
-msgid "Oldest first"
-msgstr ""
-
 #: src/pages/Settings/tabs/HeaterCoordinationSection.jsx
 msgid "On 120 V machines keep heater coordination on. Running both heaters together can overload the circuit, blow a fuse or trip a breaker, and create a fire hazard. Turn it off only if the machine and its circuit are rated to power both heaters at once."
 msgstr ""
@@ -3479,14 +1952,6 @@ msgstr ""
 msgid "On this network"
 msgstr "In diesem Netzwerk"
 
-#: src/pages/ShotAnalyzer/components/library/libraryImport.js
-msgid "Only profile files can be imported in the profile field."
-msgstr "Im Profilfeld können nur Profildateien importiert werden."
-
-#: src/pages/ShotAnalyzer/components/library/libraryImport.js
-msgid "Only shot files can be imported in the shot field."
-msgstr "Im Shot-Feld können nur Shot-Dateien importiert werden."
-
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Only when the duration runs out"
 msgstr ""
@@ -3496,60 +1961,12 @@ msgctxt "valve state"
 msgid "Open"
 msgstr "Offen"
 
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Open full display"
-msgstr "Vollanzeige öffnen"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Open in analyzer"
-msgstr ""
-
-#: src/pages/Home/ShotColumn.jsx
-msgid "Open in History"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/library/StatusBar.jsx
-msgid "Open library"
-msgstr "Bibliothek öffnen"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Open profile actions menu"
-msgstr "Profil-Aktionsmenü öffnen"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Open profiles actions menu"
-msgstr "Profile-Aktionsmenü öffnen"
-
-#: src/pages/Home/index.jsx
-msgid "Open Settings"
-msgstr ""
-
 #: src/pages/SetupWizard/index.jsx
 msgid "Open Settings, Machine to configure your machine."
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Open shot actions menu"
-msgstr "Shot-Aktionsmenü öffnen"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Open shots actions menu"
-msgstr "Shots-Aktionsmenü öffnen"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Open statistics"
-msgstr "Statistiken öffnen"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/MobileStatusActionsMenu.jsx
-msgid "Open status actions menu"
-msgstr "Status-Aktionsmenü öffnen"
-
 #: src/pages/Settings/PluginCard.jsx
 msgid "Open the Home app on your iPhone or iPad, choose Add Accessory and enter the setup code above."
-msgstr ""
-
-#: src/pages/Home/ShotColumn.jsx
-msgid "Open the last shot in History"
 msgstr ""
 
 #: src/ui/profiles/PhaseFields.jsx
@@ -3563,10 +1980,6 @@ msgstr ""
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Or when the duration runs out"
 msgstr ""
-
-#: src/pages/_404.jsx
-msgid "Page not found"
-msgstr "Seite nicht gefunden"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Pairing: AnitaMate shows up to the grinder as a Xenia machine. On the grinder, open Settings, Connectivity, Machine To Machine, turn on Enable Xenia and type the address above into Configuration. Automatic discovery does not find AnitaMate."
@@ -3582,49 +1995,12 @@ msgstr "Passwort"
 
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/SetupWizard/WifiStep.jsx
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
 msgid "Password"
 msgstr "Passwort"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Pause replay"
-msgstr "Replay pausieren"
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "peak"
 msgstr ""
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Peak"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
-msgid "Peak Pressure"
-msgstr "Spitzendruck"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
-msgid "Per Shot"
-msgstr "Pro Shot"
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-#: src/pages/Statistics/components/statisticsView/StatisticsDetailSection.jsx
-msgid "Per-phase statistics"
-msgstr "Statistiken pro Phase"
-
-#: src/pages/Statistics/components/ProfileGroupTable.jsx
-#: src/pages/Statistics/components/statisticsView/StatisticsDetailSection.jsx
-msgid "Per-profile statistics"
-msgstr "Statistiken pro Profil"
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/createShotChartConfigs.js
-msgid "Phase"
-msgstr "Phase"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableChrome.jsx
-msgctxt "table column"
-msgid "Phase"
-msgstr "Phase"
 
 #. placeholder {0}: i + 1
 #. placeholder {0}: item.index + 1
@@ -3637,40 +2013,10 @@ msgstr ""
 msgid "Phase {number} configuration"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/services/analyzer/phaseAnalysis.js
-msgid "Phase {phaseNum}"
-msgstr "Phase {phaseNum}"
-
-#: src/components/ExtendedProfileChart.jsx
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTable.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/compare/compareModel.js
-#: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
-#: src/pages/Statistics/services/StatisticsService.js
-msgid "Phase {phaseNumber}"
-msgstr "Phase {phaseNumber}"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/compareModel.js
-#: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
-msgid "Phase {phaseNumber}: {phaseName}"
-msgstr "Phase {phaseNumber}: {phaseName}"
-
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Phase not reached"
-msgstr "Phase nicht erreicht"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "PHASE REVIEW ADVISED"
-msgstr "PHASENPRÜFUNG EMPFOHLEN"
-
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Phase skipped"
-msgstr "Phase übersprungen"
-
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Phase temperature"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Phases"
 msgstr "Phasen"
@@ -3695,59 +2041,17 @@ msgstr ""
 msgid "PID gains"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Pin {displayName}"
-msgstr "{displayName} anheften"
-
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Pin {itemName}"
-msgstr "{itemName} anheften"
-
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Pin {singularLabel}"
-msgstr "{singularLabel} anheften"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Pin profile"
-msgstr "Profil anheften"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Pin shot"
-msgstr "Shot anheften"
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "pinned: use true or false."
-msgstr "pinned: verwende true oder false."
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Play statistics"
-msgstr "Statistiken abspielen"
-
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Please confirm the safety notice first."
 msgstr "Bitte bestätige zuerst den Sicherheitshinweis."
-
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
-msgid "Please enter both username and password"
-msgstr "Bitte gib Benutzername und Passwort ein"
 
 #: src/pages/Settings/index.jsx
 #: src/pages/SetupWizard/index.jsx
 msgid "Plugins"
 msgstr "Plugins"
 
-#: src/pages/Home/SmartDosePanel.jsx
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Portafilter"
-msgstr ""
-
-#. placeholder {0}: measurement.calibration.toFixed(1)
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "portafilter {0} g"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Pour"
 msgstr ""
 
 #: src/ui/profiles/PhaseFields.jsx
@@ -3775,52 +2079,7 @@ msgstr ""
 msgid "Preferred scale"
 msgstr ""
 
-#: src/pages/Home/StageViews.jsx
-msgid "Preinfusion"
-msgstr "Präinfusion"
-
-#: src/pages/ShotHistory/ConfirmDeleteModal.jsx
-msgid "Preparing deletion"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/constants.js
-msgid "Preparing MP4 export..."
-msgstr "MP4-Export wird vorbereitet..."
-
-#: src/pages/ShotAnalyzer/components/shotChart/constants.js
-msgid "Preparing shot JSON..."
-msgstr "Shot-JSON wird vorbereitet..."
-
-#: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
-msgid "Preparing statistics..."
-msgstr "Statistiken werden vorbereitet..."
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Preparing the export"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/constants.js
-msgid "Preparing WebM export..."
-msgstr "WebM-Export wird vorbereitet..."
-
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Presets..."
-msgstr "Voreinstellungen..."
-
-#: src/pages/Statistics/components/statisticsView/StatisticsView.jsx
-msgid "Press <0/> to build a statistic."
-msgstr ""
-
-#: src/pages/Home/ModeMenu.jsx
-msgid "Press again to turn off"
-msgstr ""
-
-#: src/components/ExtendedProfileChart.jsx
 #: src/pages/SetupWizard/TestStep.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-#: src/pages/Statistics/components/MetricsTable.jsx
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-#: src/ui/RecorderChart.jsx
 msgid "Pressure"
 msgstr "Druck"
 
@@ -3828,17 +2087,6 @@ msgstr "Druck"
 msgctxt "pump mode"
 msgid "Pressure"
 msgstr "Druck"
-
-#: src/components/ExtendedProfileChart.jsx
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Pressure (bar)"
-msgstr "Druck (bar)"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
-msgid "Pressure & Pump Flow"
-msgstr "Druck & Pumpendurchfluss"
 
 #: src/ui/profiles/profileModel.js
 msgid "Pressure above"
@@ -3859,10 +2107,6 @@ msgstr "Druckregelung"
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Pressure did not drop after opening the 3-way valve. Check the valve and its wiring."
 msgstr "Der Druck ist nach dem Öffnen des 3-Wege-Ventils nicht gefallen. Prüfe das Ventil und seine Verkabelung."
-
-#: src/ui/RecorderChart.jsx
-msgid "Pressure in bar, left axis"
-msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pressure offset"
@@ -3888,14 +2132,6 @@ msgstr ""
 msgid "Pressure stayed below 10 bar. Prime the pump and check for leaks and the OPV setting."
 msgstr "Der Druck blieb unter 10 bar. Entlüfte die Pumpe und prüfe auf Undichtigkeiten sowie die Einstellung des OPV."
 
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Pressure Stop"
-msgstr "Druckstopp"
-
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Pressure target"
-msgstr "Druckziel"
-
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Pressure test"
 msgstr "Drucktest"
@@ -3907,18 +2143,6 @@ msgstr ""
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Pressure to hold"
 msgstr ""
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Pressure trace"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Previous favourite"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Previous shot"
-msgstr "Vorheriger Shot"
 
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Previous target"
@@ -3933,36 +2157,9 @@ msgstr "Pro"
 msgid "Processing shot file {current} of {total}"
 msgstr ""
 
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "profile"
-msgstr "Profil"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-#: src/pages/Statistics/components/ProfileGroupTable.jsx
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Profile"
 msgstr "Profil"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgctxt "export file type"
-msgid "Profile"
-msgstr "Profil"
-
-#: src/pages/Home/ProfilePicker.jsx
-msgid "Profile {label}, choose another"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/services/LibraryService.js
-msgid "Profile {nameOrId} not found"
-msgstr "Profil {nameOrId} nicht gefunden"
-
-#: src/pages/ShotAnalyzer/services/LibraryService.js
-msgid "Profile {nameOrId} not found in browser storage"
-msgstr "Profil {nameOrId} nicht im Browserspeicher gefunden"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Profile A to Z"
-msgstr ""
 
 #. placeholder {0}: timeline.phases.length
 #. placeholder {1}: Math.round(xMax)
@@ -3970,70 +2167,27 @@ msgstr ""
 msgid "Profile curve, {0} phases, {1} seconds"
 msgstr ""
 
-#: src/components/MachineProfileControl.jsx
-msgid "Profile has been updated - please reload."
-msgstr "Das Profil wurde aktualisiert – bitte neu laden."
-
-#: src/pages/ShotAnalyzer/services/LibraryService.js
-msgid "Profile ID missing for export"
-msgstr "Profil-ID für den Export fehlt"
-
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/profiles/ProfilePicture.jsx
 msgid "Profile image"
 msgstr "Profilbild"
 
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Profile is too large."
 msgstr "Das Profil ist zu groß."
 
-#: src/pages/ShotAnalyzer/services/IndexedDBService.js
-msgid "Profile label is required for browser storage"
-msgstr "Für den Browserspeicher ist eine Profilbezeichnung erforderlich"
-
-#: src/pages/ShotAnalyzer/components/library/StatusBar.jsx
-msgid "Profile mismatch detected. Use Import below or drop files here to import."
-msgstr "Profilabweichung erkannt. Nutze unten Importieren oder lege Dateien hier ab, um sie zu importieren."
-
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Profile name"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Profile Statistics"
-msgstr "Profilstatistiken"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Profile Stats"
-msgstr "Profilstatistik"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "Profile updated"
-msgstr "Profil aktualisiert"
-
-#: src/components/MachineProfileControl.jsx
-msgid "Profile values"
-msgstr "Profilwerte"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Profile Z to A"
 msgstr ""
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
 msgid "Profile: {profileLabel}"
 msgstr "Profil: {profileLabel}"
 
-#: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 #: src/ui/shell/AppShell.jsx
 msgid "Profiles"
 msgstr "Profile"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Profiles ({profilePreviewCount})"
-msgstr "Profile ({profilePreviewCount})"
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Progress"
@@ -4041,33 +2195,6 @@ msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "Publishes the machine's state to an MQTT broker, with Home Assistant discovery. For Home Assistant, the <0>Home Assistant integration</0> is the more complete option."
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-#: src/pages/Statistics/components/MetricsTable.jsx
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Puck Flow"
-msgstr "Puck-Durchfluss"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Puck Flow (ml/s)"
-msgstr "Puck-Durchfluss (ml/s)"
-
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
-#: src/pages/Statistics/components/MetricsTable.jsx
-msgid "Puck Resistance"
-msgstr "Puck-Widerstand"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Puck Resistance (s·√bar/mL)"
-msgstr "Puck-Widerstand (s·√bar/mL)"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Pull a shot"
 msgstr ""
 
 #: src/ui/profiles/PhaseFields.jsx
@@ -4082,19 +2209,6 @@ msgstr ""
 msgid "Pump assist cutoff"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-#: src/pages/Statistics/components/MetricsTable.jsx
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Pump Flow"
-msgstr "Pumpendurchfluss"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Pump Flow (ml/s)"
-msgstr "Pumpendurchfluss (ml/s)"
-
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Pump flow at 1 bar and at 9 bar"
 msgstr ""
@@ -4106,10 +2220,6 @@ msgstr ""
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Pump flow coefficients"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Pump Flow Stop"
-msgstr "Pumpendurchfluss-Stopp"
 
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Pump mode selection"
@@ -4131,65 +2241,12 @@ msgstr ""
 msgid "Pump slip coefficients"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
-#: src/pages/Statistics/components/MetricsTable.jsx
-msgid "Pumped Water"
-msgstr "Gepumptes Wasser"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Pumped Water (ml)"
-msgstr "Gepumptes Wasser (ml)"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "Pumped Water (phase)"
-msgstr "Gepumptes Wasser (Phase)"
-
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-msgid "Pumped Water (Phase)"
-msgstr "Gepumptes Wasser (Phase)"
-
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-msgid "Pumped Water (Total)"
-msgstr "Gepumptes Wasser (gesamt)"
-
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Pumped Water Stop"
-msgstr "Stopp nach gepumptem Wasser"
-
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Pumped-water target"
-msgstr "Ziel für gepumptes Wasser"
-
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Put a cup on a scale under the steam wand. Close the steam valve just enough for the machine to reach the target pressure in each Build phase. During the shot, adjust the valve so the pressure reaches 1 bar, then 9 bar, and hold it steady in the Measure phases (10 s each)."
 msgstr ""
 
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Query clause {clauseNumber}: {valueError}"
-msgstr "Abfrageklausel {clauseNumber}: {valueError}"
-
 #: src/ui/profiles/FigureEdit.jsx
 msgid "Raise {label}"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Raise the dose by half a gram"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Raise the grind target"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Raise the target weight"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Raise the temperature"
 msgstr ""
 
 #: src/ui/profiles/PhaseFields.jsx
@@ -4213,73 +2270,13 @@ msgstr ""
 msgid "Ramp target selection"
 msgstr "Auswahl des Rampenziels"
 
-#: src/pages/Statistics/components/MetricsTable.jsx
-msgid "Range"
-msgstr "Bereich"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Rated"
-msgstr ""
-
-#. placeholder {0}: shot.rating
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "rated {0} of 5"
-msgstr ""
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Rating"
-msgstr "Bewertung"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Rating (High)"
-msgstr "Bewertung (hoch)"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Rating (Low)"
-msgstr "Bewertung (niedrig)"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Rating and details"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Ratio"
-msgstr "Verhältnis"
-
-#. placeholder {0}: ratio.toFixed(2)
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Ratio 1 : {0}"
-msgstr ""
-
 #: src/ui/profiles/profileModel.js
 msgid "Ratio reached"
 msgstr "Verhältnis erreicht"
 
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Ratio Stop"
-msgstr "Verhältnisstopp"
-
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Ratio target"
-msgstr "Verhältnisziel"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-msgid "Raw Data Points"
-msgstr "Rohdatenpunkte"
-
 #. placeholder {0}: weight.toFixed(1)
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Reads {0} g now"
-msgstr ""
-
-#: src/pages/Home/ModeMenu.jsx
-#: src/pages/Home/StageViews.jsx
-msgid "Ready"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Ready at {target}°"
 msgstr ""
 
 #: src/pages/SetupWizard/index.jsx
@@ -4289,10 +2286,6 @@ msgstr ""
 #: src/app/notifications.js
 msgid "Ready to brew"
 msgstr "Bereit zum Bezug"
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Ready to measure"
-msgstr ""
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Rebuild"
@@ -4318,37 +2311,9 @@ msgstr "Rezept {recipe}"
 msgid "Reconnecting"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/utils/columns.js
-msgid "Recorded Stop Reason"
-msgstr "Aufgezeichneter Stoppgrund"
-
-#: src/pages/ShotAnalyzer/components/shotChart/constants.js
-msgid "Recording replay..."
-msgstr "Replay wird aufgezeichnet..."
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Recording the dose"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Reference shot"
-msgstr "Referenz-Shot"
-
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "Relative time: <0>h</0> (now), <1>h-7d</1> (7 days ago)"
-msgstr "Relative Zeit: <0>h</0> (jetzt), <1>h-7d</1> (vor 7 Tagen)"
-
 #: src/pages/Settings/PatchNotes.jsx
 msgid "Release notes"
 msgstr "Release Notes"
-
-#: src/components/MachineProfileControl.jsx
-msgid "Reload updated profile"
-msgstr "Aktualisiertes Profil neu laden"
-
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
-msgid "Remember credentials"
-msgstr "Zugangsdaten merken"
 
 #: src/app/MachineSetup.jsx
 #: src/pages/Settings/PluginCard.jsx
@@ -4391,10 +2356,6 @@ msgstr "Umbenennen"
 msgid "Rename {name}"
 msgstr "{name} umbenennen"
 
-#: src/pages/ShotAnalyzer/components/shotChart/constants.js
-msgid "Rendering PNG export..."
-msgstr "PNG-Export wird gerendert..."
-
 #: src/ui/profiles/ProfilePicture.jsx
 msgid "Replace the picture"
 msgstr ""
@@ -4407,109 +2368,21 @@ msgstr ""
 msgid "Replace these machine settings?"
 msgstr "Diese Maschineneinstellungen ersetzen?"
 
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Replace this imported profile?"
 msgstr "Dieses importierte Profil ersetzen?"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Replay chart"
-msgstr "Replay-Diagramm"
-
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "Replay export canvas could not be created."
-msgstr "Canvas für den Replay-Export konnte nicht erstellt werden."
-
-#: src/pages/ShotAnalyzer/components/shotChart/constants.js
-#: src/pages/ShotAnalyzer/components/shotChart/single/useShotChartReplayExport.js
-msgid "Replay export failed."
-msgstr "Replay-Export fehlgeschlagen."
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/useShotChartReplayExport.js
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "Replay export is not ready yet."
-msgstr "Replay-Export ist noch nicht bereit."
-
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "Replay export timers are not supported in this environment."
-msgstr "Timer für den Replay-Export werden in dieser Umgebung nicht unterstützt."
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/useShotChartReplayExport.js
-msgid "Replay export was cancelled."
-msgstr "Replay-Export wurde abgebrochen."
-
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "Replay image export could not be created."
-msgstr "Replay-Bildexport konnte nicht erstellt werden."
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/useShotChartReplayExport.js
-msgid "Replay image export failed."
-msgstr "Replay-Bildexport fehlgeschlagen."
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/useShotChartReplayExport.js
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "Replay image export is not ready yet."
-msgstr "Replay-Bildexport ist noch nicht bereit."
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/useShotChartReplayExport.js
-msgid "Replay image export was cancelled."
-msgstr "Replay-Bildexport wurde abgebrochen."
-
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "Replay recording failed."
-msgstr "Replay-Aufzeichnung fehlgeschlagen."
-
-#: src/components/MachineProfileFields.jsx
-msgid "Requires controller restart."
-msgstr "Erfordert einen Neustart des Controllers."
-
-#: src/components/MachineProfileFields.jsx
-msgid "Requires hardware configuration support."
-msgstr "Erfordert Unterstützung der Hardware-Konfiguration."
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Reservoir refill interlock"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Reset columns to system defaults?"
-msgstr "Spalten auf Systemstandard zurücksetzen?"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Reset Defaults"
-msgstr "Standard wiederherstellen"
-
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Restore its defaults"
 msgstr ""
 
-#: src/components/MachineProfileControl.jsx
-msgid "Restore profile defaults"
-msgstr "Profilstandards wiederherstellen"
-
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Restoring previous profile..."
 msgstr "Vorheriges Profil wird wiederhergestellt..."
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Resume replay"
-msgstr "Replay fortsetzen"
-
-#: src/components/MachineProfileControl.jsx
-msgid "Retry"
-msgstr "Erneut versuchen"
-
-#: src/pages/ShotAnalyzer/components/library/StatusBar.jsx
-msgid "Retry automatic profile search"
-msgstr "Automatische Profilsuche wiederholen"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "REVIEW PHASE {phaseNumber}"
-msgstr "PHASE {phaseNumber} PRÜFEN"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "Review the stop reason for this phase. The algorithm was only able to identify it after several intermediate calculations."
-msgstr "Prüfe den Stoppgrund dieser Phase. Der Algorithmus konnte ihn erst nach mehreren Zwischenberechnungen bestimmen."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Rotate screen 180°"
@@ -4518,10 +2391,6 @@ msgstr ""
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "roundtrip {lat} ms"
 msgstr ""
-
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "Rules are separated with <0>;</0>. Visual filters and DSL are combined with AND."
-msgstr "Regeln werden mit <0>;</0> getrennt. Visuelle Filter und DSL werden mit UND verknüpft."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 #: src/pages/SetupWizard/TestStep.jsx
@@ -4546,28 +2415,11 @@ msgctxt "Sunday, one letter"
 msgid "S"
 msgstr "S"
 
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Safety timeout"
-msgstr "Sicherheits-Timeout"
-
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Safety Timeout"
-msgstr "Sicherheits-Timeout"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
-msgid "Sample {sampleNumber}"
-msgstr "Messwert {sampleNumber}"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
-msgid "Sample {sampleNumber}: {sampleValue}"
-msgstr "Messwert {sampleNumber}: {sampleValue}"
-
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Samples used to estimate the slope, 4 to 20. More smooths sensor steps but reacts later. 6 works for most machines."
 msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Saturday"
 msgstr "Samstag"
 
@@ -4575,16 +2427,6 @@ msgstr "Samstag"
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Save"
 msgstr "Speichern"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgctxt "import mode"
-msgid "Save"
-msgstr "Speichern"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarModeHint.jsx
-msgctxt "import mode badge"
-msgid "SAVE"
-msgstr "SAVE"
 
 #: src/pages/Settings/index.jsx
 msgid "Save and restart"
@@ -4594,21 +2436,9 @@ msgstr ""
 msgid "Save as new"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Save as New Preset"
-msgstr "Als neue Voreinstellung speichern"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Save as Standard"
-msgstr "Als Standard speichern"
-
 #: src/pages/Settings/index.jsx
 msgid "Save changes"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgid "Save current selection as your new 'Standard'?"
-msgstr "Aktuelle Auswahl als neuen „Standard“ speichern?"
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Save failed: {message}"
@@ -4626,18 +2456,6 @@ msgstr ""
 msgid "Save the weight"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/MobileStatusActionsMenu.jsx
-msgid "Save to Browser"
-msgstr "Im Browser speichern"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Save to Browser. Click to switch imports to View temporarily."
-msgstr "Im Browser speichern. Klicken, um Importe vorübergehend auf Ansehen umzuschalten."
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarModeHint.jsx
-msgid "Save to Browser. Imported shots and profiles will now be saved to the browser library."
-msgstr "Im Browser speichern. Importierte Shots und Profile werden jetzt in der Browserbibliothek gespeichert."
-
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Save to the machine"
 msgstr ""
@@ -4646,10 +2464,8 @@ msgstr ""
 msgid "Save without restarting"
 msgstr ""
 
-#: src/pages/Home/MachineStage.jsx
 #: src/pages/Settings/index.jsx
 #: src/pages/Settings/SmartDoseSettings.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Saved"
@@ -4673,11 +2489,9 @@ msgstr "Gespeicherte Waage"
 msgid "Saved. Restart to apply."
 msgstr ""
 
-#: src/pages/Home/SmartDosePanel.jsx
 #: src/pages/Settings/index.jsx
 #: src/pages/Settings/SmartDoseSettings.jsx
 #: src/pages/SetupWizard/index.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Saving"
@@ -4700,14 +2514,6 @@ msgstr "Waage"
 #: src/utils/warnings.js
 msgid "Scale battery low"
 msgstr "Waagenakku schwach"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableCells.jsx
-msgid "Scale Lost"
-msgstr "Waage verloren"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "SCALE LOST"
-msgstr "WAAGE VERLOREN"
 
 #: src/utils/warnings.js
 msgid "Scale not connected"
@@ -4745,49 +2551,13 @@ msgstr "Die Suche funktioniert nur, solange AnitaMate sein eigenes Wi-Fi-Netzwer
 msgid "Screen theme"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareChartCanvas.jsx
-msgid "Scrub compare time"
-msgstr "Vergleichszeit verschieben"
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotChart.jsx
-msgid "Scrub shot time"
-msgstr "Shot-Zeit verschieben"
-
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "SD card"
 msgstr ""
 
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Search {labelLower}..."
-msgstr "{labelLower} durchsuchen..."
-
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Search again"
 msgstr "Erneut suchen"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Search and sort"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Search by profile or number"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Search by profile or shot number"
-msgstr ""
-
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "Search help"
-msgstr "Suchhilfe"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Search profiles..."
-msgstr "Profile durchsuchen..."
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Search shots..."
-msgstr "Shots durchsuchen..."
 
 #: src/app/MachineSetup.jsx
 #: src/pages/SetupWizard/WifiStep.jsx
@@ -4802,15 +2572,10 @@ msgstr ""
 msgid "Sections"
 msgstr ""
 
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Select {itemName}"
-msgstr "{itemName} auswählen"
-
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Select {label} profile"
 msgstr "Profil {label} auswählen"
 
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Select a configuration preset"
 msgstr "Wähle eine Konfigurations-Voreinstellung"
@@ -4819,49 +2584,17 @@ msgstr "Wähle eine Konfigurations-Voreinstellung"
 msgid "Select a JSON file containing profile data to import"
 msgstr "Wähle eine JSON-Datei mit Profildaten zum Importieren"
 
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Select one or more profiles."
-msgstr "Wähle ein oder mehrere Profile."
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Select one or more shots."
-msgstr "Wähle einen oder mehrere Shots."
-
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Select Pro profile type"
 msgstr "Profiltyp Pro wählen"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Select Profiles..."
-msgstr "Profile auswählen..."
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Select shot and profile sources"
-msgstr "Shot- und Profilquellen auswählen"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Select Shots..."
-msgstr "Shots auswählen..."
 
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Select simple profile type"
 msgstr "Profiltyp Einfach wählen"
 
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Select statistics mode"
-msgstr "Statistikmodus wählen"
-
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Select..."
-msgstr "Auswählen..."
-
 #: src/pages/SetupWizard/index.jsx
 msgid "Selected profile"
 msgstr "Ausgewähltes Profil"
-
-#: src/components/MachineProfileControl.jsx
-msgid "Selecting a profile prefills the values. Save to apply. Choose Custom to edit machine values."
-msgstr "Die Auswahl eines Profils füllt die Werte vor. Speichere, um sie zu übernehmen. Wähle Benutzerdefiniert, um Maschinenwerte zu bearbeiten."
 
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Selecting calibration profile..."
@@ -4883,24 +2616,12 @@ msgstr ""
 msgid "Sensors"
 msgstr ""
 
-#: src/services/VisualizerService.js
-msgid "Server error - the API may not support this data format or account type"
-msgstr "Serverfehler – die API unterstützt dieses Datenformat oder diesen Kontotyp möglicherweise nicht"
-
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set by the machine configuration. Choose Custom above to edit them."
 msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Set how the built-in scale samples and smooths, then tare and calibrate each load cell."
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
-msgid "Set rating to {value} of 5"
-msgstr "Bewertung auf {value} von 5 setzen"
-
-#: src/pages/Home/index.jsx
-msgid "Set the tank distances in Settings to see the water level."
 msgstr ""
 
 #: src/pages/Settings/index.jsx
@@ -4911,10 +2632,6 @@ msgstr "Einstellungen"
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Settings differ from this configuration."
 msgstr ""
-
-#: src/components/MachineProfileControl.jsx
-msgid "Settings differ from this profile. Reload to restore profile defaults."
-msgstr "Die Einstellungen weichen von diesem Profil ab. Neu laden, um die Profilstandards wiederherzustellen."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Settings file"
@@ -4948,100 +2665,9 @@ msgstr ""
 msgid "Setup wizard"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Share"
-msgstr "Teilen"
-
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Share of the pump's full power"
 msgstr ""
-
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Shift = Range"
-msgstr "Umschalt = Bereich"
-
-#: src/pages/Home/StageViews.jsx
-msgid "Short"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Shorten the shot"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Shortest"
-msgstr ""
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "shot"
-msgstr "Shot"
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Shot"
-msgstr ""
-
-#: src/pages/Statistics/components/toolbar/constants.js
-msgctxt "date basis"
-msgid "Shot"
-msgstr "Shot"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgctxt "export file type"
-msgid "Shot"
-msgstr "Shot"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableChrome.jsx
-msgctxt "table column"
-msgid "Shot"
-msgstr "Shot"
-
-#. placeholder {0}: shot.id
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Shot {0}"
-msgstr ""
-
-#. placeholder {0}: shot.id
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Shot {0} and its notes will be removed from the machine. This cannot be undone."
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Shot {id} could not be deleted. Try again."
-msgstr ""
-
-#: src/pages/ShotAnalyzer/services/LibraryService.js
-msgid "Shot {idStr} not found in browser storage"
-msgstr "Shot {idStr} nicht im Browserspeicher gefunden"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTable.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/compare/compareChartConfig.js
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/tooltip/tooltipModel.js
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsPanel.jsx
-msgid "Shot {shotNumber}"
-msgstr "Shot {shotNumber}"
-
-#: src/pages/ShotAnalyzer/shotAnalyzer/ActiveAnalysisView.jsx
-msgid "Shot analysis table"
-msgstr "Shot-Analysetabelle"
-
-#: src/pages/ShotAnalyzer/components/library/AnalyzerPanelSlot.jsx
-msgid "Shot and profile import dropzone"
-msgstr "Ablagebereich für Shot- und Profilimport"
-
-#: src/ui/RecorderChart.jsx
-msgid "Shot chart"
-msgstr ""
-
-#: src/pages/Statistics/components/StatisticsShotCompareSection.jsx
-#: src/pages/Statistics/components/statisticsView/StatisticsDetailSection.jsx
-msgid "Shot Charts"
-msgstr "Shot-Diagramme"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Shot data is invalid or incomplete"
-msgstr "Shot-Daten sind ungültig oder unvollständig"
 
 #: src/components/PumpFlowCalibration/api.js
 msgid "Shot file remained empty after {seconds}s"
@@ -5060,26 +2686,6 @@ msgstr "Shot beendet. Warte darauf, dass er im Verlauf gespeichert wird..."
 msgid "Shot history"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/services/LibraryService.js
-msgid "Shot ID missing for export"
-msgstr "Shot-ID für den Export fehlt"
-
-#: src/pages/ShotAnalyzer/components/shotChart/MobileMetricPager.jsx
-msgid "Shot metrics"
-msgstr "Shot-Metriken"
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-msgid "Shot Metrics"
-msgstr "Shot-Metriken"
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-msgid "Shot Notes"
-msgstr "Shot-Notizen"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/compareModel.js
-msgid "Shot start"
-msgstr "Shot-Start"
-
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Shot start was cancelled on the machine."
 msgstr "Der Shot-Start wurde an der Maschine abgebrochen."
@@ -5093,92 +2699,23 @@ msgstr "Shot gestartet"
 msgid "shots"
 msgstr "Shots"
 
-#: src/pages/Home/ShotColumn.jsx
-#: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
-#: src/pages/Statistics/components/ProfileGroupTable.jsx
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-#: src/pages/Statistics/components/TrendChart.jsx
-#: src/ui/shell/AppShell.jsx
-msgid "Shots"
-msgstr "Shots"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Shots ({shotPreviewCount})"
-msgstr "Shots ({shotPreviewCount})"
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Shots / {granularityLabel}"
-msgstr "Shots / {granularityLabel}"
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Shots: {shotCount}"
-msgstr "Shots: {shotCount}"
-
 #: src/pages/Settings/PluginCard.jsx
 #: src/pages/Settings/tabs/GeneralTab.jsx
 #: src/pages/SetupWizard/WifiStep.jsx
-#: src/pages/ShotHistory/index.jsx
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
 msgid "Show"
 msgstr "Anzeigen"
-
-#. placeholder {0}: Math.min(PAGE_SIZE, remaining)
-#: src/pages/ShotHistory/index.jsx
-msgid "Show {0} more"
-msgstr ""
 
 #: src/ui/settings/MachineProfileFields.jsx
 msgid "Show advanced hardware settings"
 msgstr ""
 
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Show all {labelLower}"
-msgstr "Alle {labelLower} anzeigen"
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Show all shots"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
-msgid "Show compare annotations"
-msgstr "Vergleichsanmerkungen anzeigen"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareChartLayout.jsx
-msgid "Show detail charts"
-msgstr "Detaildiagramme anzeigen"
-
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Show its values"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotChart.jsx
-msgid "Show legend"
-msgstr "Legende anzeigen"
-
-#: src/pages/ShotAnalyzer/components/shotChart/MobileMetricPager.jsx
-msgid "Show metric page {pageNumber}"
-msgstr "Metrikseite {pageNumber} anzeigen"
-
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Show pinned only {labelLower}"
-msgstr "Nur angeheftete {labelLower} anzeigen"
-
-#: src/pages/Home/StageViews.jsx
-msgid "Show the chart"
 msgstr ""
 
 #: src/pages/Settings/PatchNotes.jsx
 msgid "showing the newest {shown}"
 msgstr ""
-
-#: src/pages/Statistics/components/StatisticsShotCompareSection.jsx
-msgid "Showing up to 100 latest shots. Refine with filters."
-msgstr "Es werden bis zu 100 der neuesten Shots angezeigt. Mit Filtern eingrenzen."
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "Shown when the scale briefly loses connection during the brew. In this case, weight is ignored for stop detection for that brew, even if the scale reconnects later."
-msgstr "Wird angezeigt, wenn die Waage während des Bezugs kurz die Verbindung verliert. In diesem Fall wird das Gewicht für die Stopperkennung dieses Bezugs ignoriert, auch wenn sich die Waage später wieder verbindet."
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Shows a dim clock while the machine is off. Off keeps the screen dark until you touch it."
@@ -5196,14 +2733,6 @@ msgstr "Seit dem letzten Update"
 #: src/pages/SetupWizard/MachineStep.jsx
 msgid "Single boiler"
 msgstr "Einkreiser"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Single origin or blend"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-msgid "Single Origin, Blend..."
-msgstr "Single Origin, Blend..."
 
 #: src/pages/SetupWizard/index.jsx
 msgid "Skip"
@@ -5229,18 +2758,6 @@ msgstr "slog nicht bereit, warte auf Flush... ({attempt})"
 msgid "Slope window"
 msgstr ""
 
-#: src/pages/Home/StageViews.jsx
-msgid "Slow"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "SLOW SAMPLING"
-msgstr "LANGSAME ABTASTUNG"
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Smart Dose"
-msgstr ""
-
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Smart dosing"
 msgstr ""
@@ -5253,31 +2770,6 @@ msgstr ""
 msgid "Snapshotting shot history..."
 msgstr "Snapshot des Shot-Verlaufs wird erstellt..."
 
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Some shots have no shot timestamp. Choose how date handling should treat them (Shot = exclude missing, Auto = fallback to upload time, Upload = upload time only)."
-msgstr "Einige Shots haben keinen Shot-Zeitstempel. Wähle, wie die Datumsverarbeitung sie behandeln soll (Shot = fehlende ausschließen, Auto = auf Upload-Zeit zurückgreifen, Upload = nur Upload-Zeit)."
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Some shots have no shot timestamp. Choose how date handling should treat them (Shot = exclude missing, Auto = fallback to upload time, Upload = upload time only). Some shots have no usable date at all and may still be excluded from date filtering."
-msgstr "Einige Shots haben keinen Shot-Zeitstempel. Wähle, wie die Datumsverarbeitung sie behandeln soll (Shot = fehlende ausschließen, Auto = auf Upload-Zeit zurückgreifen, Upload = nur Upload-Zeit). Einige Shots haben überhaupt kein verwendbares Datum und werden möglicherweise trotzdem von der Datumsfilterung ausgeschlossen."
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Some shots have no shot timestamp. Choose how date handling should treat them."
-msgstr "Einige Shots haben keinen Shot-Zeitstempel. Wähle, wie die Datumsverarbeitung sie behandeln soll."
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Some shots have no usable shot timestamp. Date filtering may exclude them unless upload time is available."
-msgstr "Einige Shots haben keinen verwendbaren Shot-Zeitstempel. Die Datumsfilterung schließt sie möglicherweise aus, sofern keine Upload-Zeit verfügbar ist."
-
-#: src/pages/ShotHistory/index.jsx
-msgid "Sort"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Sour"
-msgstr "Sauer"
-
 #: src/app/AppSettings.jsx
 #: src/pages/Settings/PatchNotes.jsx
 #: src/pages/Settings/tabs/SystemTab.jsx
@@ -5285,13 +2777,7 @@ msgctxt "update channel"
 msgid "Stable"
 msgstr "Stabil"
 
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgctxt "column preset"
-msgid "Standard"
-msgstr "Standard"
-
 #: src/app/machineStatus.js
-#: src/pages/Home/utils.js
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgctxt "machine mode"
 msgid "Standby"
@@ -5304,16 +2790,6 @@ msgstr ""
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Standby brightness"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/helpers/chartData.js
-msgctxt "first phase"
-msgid "Start"
-msgstr "Start"
-
-#: src/pages/Home/MachineStage.jsx
-msgctxt "process action"
-msgid "Start"
-msgstr "Starten"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Start a backflush"
@@ -5331,16 +2807,8 @@ msgstr "Bezug starten"
 msgid "Start calibration"
 msgstr "Kalibrierung starten"
 
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Start date"
-msgstr "Startdatum"
-
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "Start descaling"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Start grinding"
 msgstr ""
 
 #: src/pages/Settings/tabs/GeneralTab.jsx
@@ -5359,16 +2827,6 @@ msgstr ""
 msgid "Start the ramp from"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/utils/columns.js
-msgid "Start Volumetric"
-msgstr "Volumetrisch starten"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-msgctxt "column type"
-msgid "Start/End"
-msgstr "Start/Ende"
-
 #: src/components/PumpFlowCalibration/usePumpFlowCalibration.js
 msgid "Starting despite warnings: {warnings}"
 msgstr "Start trotz Warnungen: {warnings}"
@@ -5381,41 +2839,17 @@ msgstr ""
 msgid "Startup profile"
 msgstr ""
 
-#: src/pages/Statistics/components/statisticsView/StatisticsDetailSection.jsx
-#: src/ui/profiles/ProfileEditor.jsx
-#: src/ui/profiles/ProfileListPane.jsx
-#: src/ui/shell/AppShell.jsx
-msgid "Statistics"
-msgstr "Statistiken"
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-msgid "Statistics chart averages"
-msgstr "Durchschnittswerte der Statistikdiagramme"
-
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "Statistics Search DSL"
-msgstr "Statistik-Such-DSL"
-
 #: src/ui/shell/HeaderStatus.jsx
 msgid "Status"
 msgstr ""
 
-#: src/pages/Statistics/components/MetricsTable.jsx
-msgid "Std Dev"
-msgstr "Std.-Abw."
-
 #: src/app/machineStatus.js
-#: src/pages/Home/utils.js
 msgctxt "machine mode"
 msgid "Steam"
 msgstr "Dampf"
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Steam boiler (coming later)"
-msgstr ""
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Steam boiler low"
 msgstr ""
 
 #: src/pages/Settings/tabs/PhysicalButtonsSection.jsx
@@ -5438,10 +2872,6 @@ msgstr ""
 msgid "Steam pump assist"
 msgstr ""
 
-#: src/pages/Home/ModeMenu.jsx
-msgid "Steam ready"
-msgstr ""
-
 #: src/utils/warnings.js
 msgid "Steam switch left on"
 msgstr "Dampfschalter eingeschaltet gelassen"
@@ -5458,13 +2888,7 @@ msgstr ""
 msgid "Still in steam mode"
 msgstr "Noch im Dampfmodus"
 
-#: src/pages/Home/MachineStage.jsx
 #: src/pages/SetupWizard/TestStep.jsx
-msgid "Stop"
-msgstr "Stopp"
-
-#: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
-msgctxt "shot stop"
 msgid "Stop"
 msgstr "Stopp"
 
@@ -5472,29 +2896,9 @@ msgstr "Stopp"
 msgid "Stop at weight"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTableChrome.jsx
-msgid "Stop reason"
-msgstr "Stoppgrund"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Stop replay and restore chart"
-msgstr "Replay stoppen und Diagramm wiederherstellen"
-
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Stop when"
 msgstr "Stoppen, wenn"
-
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Stopped: Manually"
-msgstr "Gestoppt: manuell"
-
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Stopped: Safety timeout"
-msgstr "Gestoppt: Sicherheits-Timeout"
-
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-msgid "Stops"
-msgstr "Stopps"
 
 #. placeholder {0}: weight.value
 #: src/ui/profiles/ProfileCurve.jsx
@@ -5509,43 +2913,17 @@ msgstr ""
 msgid "Storage and memory"
 msgstr ""
 
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
-msgid "Stored in this browser only, and only when this is on."
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Stores imported external shots and profiles locally in this browser on this device. They are not automatically available in other browsers or on other devices."
-msgstr "Speichert importierte externe Shots und Profile lokal in diesem Browser auf diesem Gerät. Sie sind nicht automatisch in anderen Browsern oder auf anderen Geräten verfügbar."
-
 #: src/pages/SetupWizard/WifiStep.jsx
 msgid "Strong"
 msgstr "Stark"
 
 #: src/pages/Settings/PluginCard.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Sunday"
 msgstr "Sonntag"
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Support data"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
-msgid "Swap shot 1 and shot 2"
-msgstr "Shot 1 und Shot 2 tauschen"
-
-#: src/pages/ShotAnalyzer/components/shotChart/MobileChartScrubber.jsx
-msgid "Swipe"
-msgstr "Wischen"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Switch import mode to Save to Browser"
-msgstr "Importmodus auf Im Browser speichern umschalten"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "Switch import mode to View temporarily"
-msgstr "Importmodus vorübergehend auf Ansehen umschalten"
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Switch the scale on, keep it near the machine and scan."
@@ -5565,15 +2943,6 @@ msgstr "Wechsle in den BEZUGS-Modus..."
 
 #: src/pages/Settings/index.jsx
 msgid "System"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analysisTable/ColumnControls.jsx
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "System Info"
-msgstr "Systeminfo"
-
-#: src/pages/Home/StandbyView.jsx
-msgid "System settings"
 msgstr ""
 
 #: src/pages/Settings/PluginCard.jsx
@@ -5615,85 +2984,13 @@ msgstr "Tariere die Waage, lege dann ein bekanntes Gewicht auf und kalibriere je
 msgid "Target"
 msgstr ""
 
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Target (Delta)"
-msgstr "Ziel (Delta)"
-
-#: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
-msgid "Target {targetText}"
-msgstr "Ziel {targetText}"
-
-#: src/pages/ShotAnalyzer/components/shotChart/tooltip/StaticTooltipContent.jsx
-msgid "Target {targetValue}"
-msgstr "Ziel {targetValue}"
-
-#: src/pages/Home/StageViews.jsx
-msgid "Target {text}, adjust the targets"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/compareControls.jsx
-msgid "Target display mode"
-msgstr "Anzeigemodus für Ziele"
-
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-msgctxt "short for target pump flow"
-msgid "Target F"
-msgstr "Ziel F"
-
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Target flow"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-msgctxt "short for target pressure"
-msgid "Target P"
-msgstr "Ziel D"
-
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Target pressure"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-msgid "Target Pressure"
-msgstr "Zieldruck"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Target Pressure (bar)"
-msgstr "Zieldruck (bar)"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-msgid "Target Pump Flow"
-msgstr "Ziel-Pumpendurchfluss"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Target Pump Flow (ml/s)"
-msgstr "Ziel-Pumpendurchfluss (ml/s)"
-
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-msgctxt "short for target temperature"
-msgid "Target T"
-msgstr "Ziel T"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "Target Temp"
-msgstr "Zieltemp."
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Target Temp (℃)"
-msgstr "Zieltemp. (℃)"
-
-#: src/pages/Statistics/components/MetricsTable.jsx
-msgid "Target Temp Δ"
-msgstr "Zieltemp. Δ"
-
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
-msgid "Target Temperature"
-msgstr "Zieltemperatur"
 
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Target weight"
@@ -5703,60 +3000,14 @@ msgstr ""
 msgid "Target weight in grams"
 msgstr "Zielgewicht in Gramm"
 
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "taring"
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Taring the dosing cup"
-msgstr ""
-
 #: src/pages/Settings/PluginCard.jsx
 msgid "Tasmota address"
 msgstr ""
 
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Taste"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotDetailsCard.jsx
-msgid "Tasting notes, brewing observations..."
-msgstr "Geschmacksnotizen, Beobachtungen zum Bezug..."
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Temp"
-msgstr "Temp."
-
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-msgctxt "short for temperature"
-msgid "Temp"
-msgstr "Temp."
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgctxt "temperature"
-msgid "Temp"
-msgstr "Temp."
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-#: src/pages/ShotAnalyzer/components/shotChart/single/SingleShotMetricPreview.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
-#: src/pages/Statistics/components/MetricsTable.jsx
 #: src/ui/profiles/PhaseFields.jsx
 #: src/ui/profiles/ProfileEditor.jsx
-#: src/ui/RecorderChart.jsx
 msgid "Temperature"
 msgstr "Temperatur"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Temperature (℃)"
-msgstr "Temperatur (℃)"
-
-#: src/components/ExtendedProfileChart.jsx
-msgid "Temperature History"
-msgstr "Temperaturverlauf"
 
 #: src/utils/warnings.js
 msgid "Temperature not stable"
@@ -5768,10 +3019,6 @@ msgstr ""
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "Temperature rise: {riseText} of {targetText} °C"
-msgstr ""
-
-#: src/ui/RecorderChart.jsx
-msgid "Temperature, {lo} to {hi} °C"
 msgstr ""
 
 #: src/ui/profiles/ProfileEditor.jsx
@@ -5803,7 +3050,6 @@ msgstr "Das Profil {profileName} wird von deiner aktuellen Platine oder Firmware
 msgid "The app forgets {host}. Nothing changes on the machine, and you can add it again any time."
 msgstr "Die App vergisst {host}. An der Maschine ändert sich nichts, und du kannst sie jederzeit wieder hinzufügen."
 
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "The applied profile is unavailable. Your saved machine settings are unchanged."
 msgstr "Das angewendete Profil ist nicht verfügbar. Deine gespeicherten Maschineneinstellungen bleiben unverändert."
@@ -5818,10 +3064,6 @@ msgstr ""
 
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "The BLDC pump add-on is installed. These values change how the pump is driven."
-msgstr ""
-
-#: src/pages/Home/StandbyView.jsx
-msgid "The boiler got too hot"
 msgstr ""
 
 #: src/pages/SetupWizard/TestStep.jsx
@@ -5840,10 +3082,6 @@ msgstr ""
 msgid "The chart is not shown for utility profiles"
 msgstr "Das Diagramm wird für Hilfsprofile nicht angezeigt"
 
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "The configured or inferred scale delay is unusually high. Review the scale-delay setting before relying on predictive weight stops."
-msgstr "Die konfigurierte oder ermittelte Waagenverzögerung ist ungewöhnlich hoch. Prüfe die Einstellung der Waagenverzögerung, bevor du dich auf vorausschauende Gewichtsstopps verlässt."
-
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The controller is not connected yet."
 msgstr "Der Controller ist noch nicht verbunden."
@@ -5851,26 +3089,6 @@ msgstr "Der Controller ist noch nicht verbunden."
 #: src/app/notifications.js
 msgid "The controller reported an error."
 msgstr "Der Controller hat einen Fehler gemeldet."
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "The dose can change from 5 to 40 g while the machine is idle in Brew."
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "The dose could not be changed. Check the connection."
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "The dose could not be set. Check the connection."
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "The dose is taken when you lift it off"
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "The dosing mode could not be changed."
-msgstr ""
 
 #: src/pages/Settings/index.jsx
 msgid "The file contains no known settings."
@@ -5900,24 +3118,8 @@ msgstr ""
 msgid "The heater runs at full power for up to 10 seconds. The test passes once the boiler has warmed by a few degrees, which can take up to 30 more seconds on a larger boiler."
 msgstr ""
 
-#: src/pages/ShotHistory/index.jsx
-msgid "The history could not be deleted: {reason}"
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "The history could not be deleted. Try again."
-msgstr ""
-
-#: src/pages/ShotHistory/index.jsx
-msgid "The history could not be loaded"
-msgstr ""
-
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "The machine answers at this name with .local"
-msgstr ""
-
-#: src/pages/Home/ShotColumn.jsx
-msgid "The machine did not answer. Check that it is on and on the same network."
 msgstr ""
 
 #: src/ui/profiles/ProfileEditor.jsx
@@ -5944,10 +3146,6 @@ msgstr "Die Maschine startet neu und verbindet sich mit deinem Netzwerk. Verbind
 msgid "The new shot did not appear in history. Was it cancelled?"
 msgstr ""
 
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "The notes could not be saved"
-msgstr ""
-
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "The physical reservoir sensor takes priority."
 msgstr "Der physische Reservoirsensor hat Vorrang."
@@ -5955,10 +3153,6 @@ msgstr "Der physische Reservoirsensor hat Vorrang."
 #: src/pages/SetupWizard/index.jsx
 msgid "The plugins you enabled start the next time the machine is switched on."
 msgstr "Die aktivierten Plugins starten, wenn die Maschine das nächste Mal eingeschaltet wird."
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "The portafilter dose is ready"
-msgstr ""
 
 #: src/pages/SetupWizard/TestStep.jsx
 msgid "The pressure peaked at {peak} bar and dropped to {residual} bar after the release."
@@ -5973,10 +3167,6 @@ msgstr ""
 msgid "The profile is removed from the machine."
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "The profile was probably updated since this shot was recorded. You can select the matching profile manually in the profile picker. Tip: For larger profile changes, duplicate the profile and add a version number to its name."
-msgstr "Das Profil wurde wahrscheinlich seit der Aufzeichnung dieses Shots aktualisiert. Du kannst das passende Profil manuell in der Profilauswahl wählen. Tipp: Dupliziere das Profil bei größeren Änderungen und ergänze eine Versionsnummer im Namen."
-
 #: src/pages/Settings/PluginCard.jsx
 msgid "The profile's dose is saved to the shot history."
 msgstr "Die Dosis des Profils wird im Shot-Verlauf gespeichert."
@@ -5985,24 +3175,12 @@ msgstr "Die Dosis des Profils wird im Shot-Verlauf gespeichert."
 msgid "The pump runs with the 3-way valve closed until the pressure stops rising. Then the pump stops and the valve opens, which should bring the pressure back to about 0 bar."
 msgstr ""
 
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "The ratio follows from both doses."
-msgstr ""
-
-#: src/pages/Home/ShotColumn.jsx
-msgid "The recent shots could not be loaded"
-msgstr ""
-
 #: src/pages/Settings/PatchNotes.jsx
 msgid "The release notes could not be loaded: {loadError}"
 msgstr ""
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "The scale"
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "The scale is not available"
 msgstr ""
 
 #: src/pages/Settings/tabs/BluetoothTab.jsx
@@ -6036,10 +3214,6 @@ msgstr ""
 
 #: src/pages/Settings/index.jsx
 msgid "The settings could not be saved: {error}"
-msgstr ""
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "The shot could not be loaded"
 msgstr ""
 
 #: src/pages/Settings/tabs/SystemTab.jsx
@@ -6078,14 +3252,6 @@ msgstr "Das Update konnte nicht abgeschlossen werden; das Gerät behält seine a
 msgid "The update failed"
 msgstr ""
 
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
-msgid "The upload failed: {message}"
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "The weight changed. Wait for a steady dose and try again."
-msgstr ""
-
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Thermal feedforward"
 msgstr ""
@@ -6101,14 +3267,6 @@ msgstr ""
 #: src/app/machines.js
 msgid "this address is not an AnitaMate"
 msgstr "diese Adresse ist kein AnitaMate"
-
-#: src/pages/ShotAnalyzer/services/ReplayVideoExportService.js
-msgid "This browser cannot record MP4 video. Please use WebM export instead."
-msgstr "Dieser Browser kann kein MP4-Video aufnehmen. Bitte verwende stattdessen den WebM-Export."
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "This browser records replay video as WebM natively."
-msgstr "Dieser Browser nimmt Replay-Videos nativ als WebM auf."
 
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "This configuration has a newer version."
@@ -6126,19 +3284,11 @@ msgstr "Dieses Profil enthält Einstellungen außerhalb der Maschinenkonfigurati
 msgid "This scale model couldn't be set up."
 msgstr "Dieses Waagenmodell konnte nicht eingerichtet werden."
 
-#: src/pages/Home/ShotColumn.jsx
-msgid "This shot"
-msgstr ""
-
 #: src/pages/Settings/PluginCard.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Thursday"
 msgstr "Donnerstag"
 
-#: src/pages/Home/MachineStage.jsx
-#: src/pages/Home/StageViews.jsx
 #: src/pages/Settings/PluginCard.jsx
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
 msgid "Time"
 msgstr "Zeit"
 
@@ -6156,21 +3306,9 @@ msgstr ""
 msgid "Time in standby before the screen dims"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Time Limit"
-msgstr "Zeitlimit"
-
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Time Stop"
-msgstr "Zeitstopp"
-
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Time zone"
 msgstr ""
-
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Time-Weighted Average"
-msgstr "Zeitgewichteter Durchschnitt"
 
 #: src/app/machines.js
 msgctxt "connection failure"
@@ -6181,106 +3319,30 @@ msgstr "Zeitüberschreitung"
 msgid "Timeout waiting for shot to finish (5min)."
 msgstr "Zeitüberschreitung beim Warten auf das Ende des Shots (5 min)."
 
-#: src/pages/Statistics/components/toolbar/helpers.js
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgctxt "date range end"
-msgid "To"
-msgstr "Bis"
-
-#: src/pages/Home/format.js
-#: src/pages/ShotHistory/index.jsx
-msgid "Today"
-msgstr "Heute"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Toggle advanced search"
-msgstr "Erweiterte Suche umschalten"
-
 #: src/pages/Settings/PluginCard.jsx
 msgid "Toggle off and on at target"
 msgstr "Aus- und beim Ziel wieder einschalten"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Toggle pinned profiles first"
-msgstr "Angeheftete Profile zuerst umschalten"
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Toggle pinned shots first"
-msgstr "Angeheftete Shots zuerst umschalten"
-
-#: src/pages/Home/StandbyView.jsx
-msgid "Too hot"
-msgstr ""
-
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTable.jsx
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Total"
-msgstr "Gesamt"
-
-#: src/pages/Statistics/components/SummaryCards.jsx
-msgid "Total Duration"
-msgstr "Gesamtdauer"
-
-#: src/pages/Statistics/components/SummaryCards.jsx
-msgid "Total Pumped Water"
-msgstr "Gepumptes Wasser gesamt"
-
-#: src/pages/Statistics/components/SummaryCards.jsx
-msgid "Total Shots"
-msgstr "Shots gesamt"
 
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Total time"
 msgstr ""
 
-#: src/pages/Statistics/components/SummaryCards.jsx
-msgid "Total Weight"
-msgstr "Gesamtgewicht"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/AnalysisTable.jsx
-msgid "Totals"
-msgstr "Summen"
-
 #: src/pages/SetupWizard/index.jsx
 msgid "Touch screen guide"
 msgstr ""
 
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Trend bucket size"
-msgstr "Intervallgröße des Trends"
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Trend Chart"
-msgstr "Trenddiagramm"
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Trend metric"
-msgstr "Trendmetrik"
-
-#: src/pages/Statistics/components/statisticsView/StatisticsDetailSection.jsx
-msgid "Trends"
-msgstr "Trends"
-
 #: src/app/ConnectionGate.jsx
-#: src/pages/Home/ShotColumn.jsx
 #: src/pages/Settings/index.jsx
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 #: src/pages/SetupWizard/PluginsStep.jsx
-#: src/pages/ShotHistory/index.jsx
-#: src/pages/ShotHistory/ShotRow.jsx
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 #: src/ui/settings/PumpFlowCalibration.jsx
 msgid "Try again"
 msgstr "Erneut versuchen"
 
-#: src/pages/ShotHistory/index.jsx
-msgid "Try another search or show all shots."
-msgstr ""
-
 #: src/pages/Settings/PluginCard.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Tuesday"
 msgstr "Dienstag"
 
@@ -6292,17 +3354,9 @@ msgstr ""
 msgid "Turn Automagic off before calibrating, so placing an accessory on the scale does not start a dosing cycle."
 msgstr ""
 
-#: src/pages/Home/ModeMenu.jsx
-msgid "Turn off"
-msgstr ""
-
 #: src/pages/Settings/PluginCard.jsx
 msgid "Turn off at target"
 msgstr "Beim Ziel ausschalten"
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Turn on"
-msgstr ""
 
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Turn on and calibrate both accessories to use Automatic."
@@ -6312,21 +3366,9 @@ msgstr ""
 msgid "Turn on at start, off at target"
 msgstr "Beim Start ein-, beim Ziel ausschalten"
 
-#: src/pages/Home/StandbyView.jsx
-msgid "Turn the machine off and on again"
-msgstr ""
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "unavailable"
-msgstr ""
-
 #: src/pages/Settings/tabs/MachineTab.jsx
 msgid "Unavailable or not calibrated"
 msgstr ""
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Unclosed quoted value."
-msgstr "Nicht geschlossener Wert in Anführungszeichen."
 
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/profiles/ProfileListPane.jsx
@@ -6337,82 +3379,22 @@ msgstr ""
 msgid "unknown"
 msgstr "unbekannt"
 
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-#: src/pages/ShotAnalyzer/utils/formatting.js
-#: src/pages/ShotAnalyzer/utils/profiles.js
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-msgid "Unknown"
-msgstr "Unbekannt"
-
 #: src/app/machineStatus.js
 msgctxt "machine mode"
 msgid "Unknown"
 msgstr "Unbekannt"
 
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "unknown candidates"
-msgstr "unbekannte Kandidaten"
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Unknown error."
-msgstr "Unbekannter Fehler."
-
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Unknown field \"{fieldRaw}\". Supported: {supportedFields}."
-msgstr "Unbekanntes Feld „{fieldRaw}“. Unterstützt: {supportedFields}."
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Unknown profile"
-msgstr ""
-
 #: src/pages/Settings/tabs/BluetoothTab.jsx
 msgid "Unknown scale"
 msgstr ""
-
-#: src/pages/Statistics/components/statisticsView/helpers.js
-msgid "Unknown Shot"
-msgstr "Unbekannter Shot"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Unpin {displayName}"
-msgstr "{displayName} lösen"
-
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Unpin {itemName}"
-msgstr "{itemName} lösen"
-
-#: src/pages/Statistics/components/StatisticsMultiSelectDropdown.jsx
-msgid "Unpin {singularLabel}"
-msgstr "{singularLabel} lösen"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Unpin profile"
-msgstr "Profil lösen"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryRow.jsx
-msgid "Unpin shot"
-msgstr "Shot lösen"
 
 #: src/ui/profiles/ProfileEditor.jsx
 msgid "Unsaved changes"
 msgstr ""
 
-#: src/pages/Statistics/utils/statisticsSearchDsl.js
-msgid "Unsupported date expression. Use DD.MM.YYYY, optional HH:MM, or h-7d."
-msgstr "Nicht unterstützter Datumsausdruck. Verwende TT.MM.JJJJ, optional HH:MM, oder h-7d."
-
 #: src/ui/profiles/ProfilePicture.jsx
 msgid "Unsupported file type. Please use PNG, JPEG, WebP or BMP."
 msgstr "Nicht unterstützter Dateityp. Bitte verwende PNG, JPEG, WebP oder BMP."
-
-#: src/pages/ShotAnalyzer/services/analyzer/delayTracking.js
-msgid "Unusually high inferred delay in Phase {phaseNumber} ({delayMs} ms)."
-msgstr "Ungewöhnlich hohe ermittelte Verzögerung in Phase {phaseNumber} ({delayMs} ms)."
-
-#: src/pages/ShotAnalyzer/services/analyzer/delayTracking.js
-msgid "Unusually high inferred delay in Phase {phaseNumber}."
-msgstr "Ungewöhnlich hohe ermittelte Verzögerung in Phase {phaseNumber}."
 
 #: src/pages/Settings/tabs/SystemTab.jsx
 msgid "Up to date"
@@ -6464,34 +3446,9 @@ msgstr ""
 msgid "Updating the headless firmware"
 msgstr ""
 
-#: src/pages/Statistics/components/toolbar/constants.js
-msgctxt "date basis"
-msgid "Upload"
-msgstr "Upload"
-
 #: src/utils/profileImage.js
 msgid "Upload failed"
 msgstr "Upload fehlgeschlagen"
-
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
-msgid "Upload shot"
-msgstr ""
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "Upload to Visualizer"
-msgstr ""
-
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
-msgid "Upload to Visualizer.coffee"
-msgstr "Zu Visualizer.coffee hochladen"
-
-#: src/pages/ShotHistory/ShotRow.jsx
-msgid "uploaded to Visualizer"
-msgstr ""
-
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
-msgid "Uploading"
-msgstr ""
 
 #: src/pages/Settings/tabs/CalibrationTab.jsx
 msgid "Upper limit for the test, 30 to 300 s. Most boilers settle within 60 to 120 s. Make it longer if autotune fails before it finds the peak slope."
@@ -6501,11 +3458,6 @@ msgstr ""
 msgid "Use {distance} mm"
 msgstr ""
 
-#: src/pages/Statistics/components/StatisticsSearchHelp.jsx
-msgid "Use <0>></0>, <1>>=</1>, <2><</2>, <3><=</3>, <4>=</4>"
-msgstr "Verwende <0>></0>, <1>>=</1>, <2><</2>, <3><=</3>, <4>=</4>"
-
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Use a different ID for a customized built-in profile."
 msgstr "Verwende eine andere ID für ein angepasstes integriertes Profil."
@@ -6514,26 +3466,10 @@ msgstr "Verwende eine andere ID für ein angepasstes integriertes Profil."
 msgid "Use brew mode while idle, with Automagic off, and wait for a steady weight above zero on the selected scale."
 msgstr ""
 
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "Use shot timestamp only"
-msgstr "Nur Shot-Zeitstempel verwenden"
-
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "Use shot timestamp, fallback to upload time"
-msgstr "Shot-Zeitstempel verwenden, sonst Upload-Zeit"
-
-#: src/pages/Home/SmartDosePanel.jsx
-msgid "Use the scale weight as the dose"
-msgstr ""
-
 #: src/ui/profiles/ProfileEditor.jsx
 #: src/ui/profiles/ProfileListPane.jsx
 msgid "Use this profile"
 msgstr ""
-
-#: src/pages/Statistics/components/toolbar/helpers.js
-msgid "Use upload time only"
-msgstr "Nur Upload-Zeit verwenden"
 
 #: src/pages/Settings/PluginCard.jsx
 msgid "user"
@@ -6542,18 +3478,6 @@ msgstr "Benutzer"
 #: src/pages/Settings/PluginCard.jsx
 msgid "User name"
 msgstr ""
-
-#: src/pages/ShotHistory/VisualizerUploadDialog.jsx
-msgid "Username"
-msgstr ""
-
-#: src/services/VisualizerService.js
-msgid "Username and password are required"
-msgstr "Benutzername und Passwort sind erforderlich"
-
-#: src/pages/Statistics/components/toolbar/subcomponents.jsx
-msgid "Using auto range from current shot selection."
-msgstr "Automatischer Bereich aus der aktuellen Shot-Auswahl wird verwendet."
 
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Valve"
@@ -6575,63 +3499,15 @@ msgstr "Version {bundleVersion}"
 msgid "Version and updates"
 msgstr ""
 
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Video"
-msgstr "Video"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "Video (unsupported)"
-msgstr "Video (nicht unterstützt)"
-
-#: src/pages/ShotAnalyzer/components/shotChart/single/useShotChartReplayExport.js
-msgid "Video export is not supported in this browser."
-msgstr "Videoexport wird in diesem Browser nicht unterstützt."
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgctxt "import mode"
-msgid "View"
-msgstr "Ansehen"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarModeHint.jsx
-msgctxt "import mode badge"
-msgid "VIEW"
-msgstr "VIEW"
-
 #: src/pages/Settings/PatchNotes.jsx
 msgid "View on GitHub"
 msgstr "Auf GitHub ansehen"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/MobileStatusActionsMenu.jsx
-msgid "View temporarily"
-msgstr "Vorübergehend ansehen"
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarButtons.jsx
-msgid "View temporarily. Click to switch imports to Save to Browser."
-msgstr "Vorübergehend ansehen. Klicken, um Importe auf Im Browser speichern umzuschalten."
-
-#: src/pages/ShotAnalyzer/components/analyzerActionBar/ActionBarModeHint.jsx
-msgid "View temporarily. Imported shots and profiles will now open temporarily in the analyzer."
-msgstr "Vorübergehend ansehen. Importierte Shots und Profile werden jetzt vorübergehend im Analyzer geöffnet."
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-msgid "Volumetric Avail."
-msgstr "Volumetrisch verfügbar"
-
-#: src/pages/ShotAnalyzer/services/analyzer/exitReasons.js
-msgid "Volumetric target"
-msgstr "Volumetrisches Ziel"
 
 #: src/pages/Settings/PluginCard.jsx
 msgctxt "Wednesday, one letter"
 msgid "W"
 msgstr "M"
 
-#: src/pages/Statistics/components/ActivityHeatmap.jsx
-msgctxt "weekday initial: Wednesday"
-msgid "W"
-msgstr "M"
-
-#: src/components/MachineProfileControl.jsx
 #: src/ui/settings/MachineProfileControl.jsx
 msgid "Wait for the controller to confirm the applied configuration before exporting."
 msgstr "Warte, bis der Controller die angewendete Konfiguration bestätigt, bevor du exportierst."
@@ -6669,14 +3545,6 @@ msgstr "Warnen"
 msgid "Warning"
 msgstr "Warnung"
 
-#: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
-msgid "WARNING: Do you really want to IRREVOCABLY delete all {count} filtered profiles?"
-msgstr "WARNUNG: Möchtest du wirklich alle {count} gefilterten Profile UNWIDERRUFLICH löschen?"
-
-#: src/pages/ShotAnalyzer/components/library/LibraryDropdown.jsx
-msgid "WARNING: Do you really want to IRREVOCABLY delete all {count} filtered shots?"
-msgstr "WARNUNG: Möchtest du wirklich alle {count} gefilterten Shots UNWIDERRUFLICH löschen?"
-
 #: src/app/appSettings.js
 #: src/pages/Settings/tabs/GeneralTab.jsx
 msgid "Warnings"
@@ -6687,7 +3555,6 @@ msgid "Warnings show on the display. An error also asks for confirmation before 
 msgstr ""
 
 #: src/app/machineStatus.js
-#: src/pages/Home/utils.js
 msgctxt "machine mode"
 msgid "Water"
 msgstr "Heißwasser"
@@ -6703,10 +3570,6 @@ msgstr "Wasser entnommen"
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Water pumped"
 msgstr "Wasser gepumpt"
-
-#: src/pages/Home/ModeMenu.jsx
-msgid "Water ready"
-msgstr ""
 
 #: src/utils/warnings.js
 msgid "Water tank low"
@@ -6725,73 +3588,13 @@ msgstr "Schwach"
 msgid "Web"
 msgstr ""
 
-#: src/pages/Statistics/components/toolbar/constants.js
-msgctxt "shot source: browser storage"
-msgid "WEB"
-msgstr "WEB"
-
-#: src/pages/ShotAnalyzer/components/shotChart/controls/chartReplayControls.jsx
-msgid "WebM is the recommended replay video format in browsers with native WebM recording support."
-msgstr "WebM ist das empfohlene Replay-Videoformat in Browsern mit nativer WebM-Aufnahme."
-
-#: src/pages/ShotAnalyzer/services/LibraryService.js
-msgid "WebSocket not connected"
-msgstr "WebSocket nicht verbunden"
-
 #: src/pages/Settings/PluginCard.jsx
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
 msgid "Wednesday"
 msgstr "Mittwoch"
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgctxt "time bucket"
-msgid "Week"
-msgstr "Woche"
-
-#: src/pages/Statistics/utils/trendBuckets.js
-msgid "Week: {startText}"
-msgstr "Woche: {startText}"
-
-#: src/pages/Statistics/utils/trendBuckets.js
-msgid "Week: {startText} - {endText}"
-msgstr "Woche: {startText} - {endText}"
 
 #: src/pages/Settings/tabs/CleaningSection.jsx
 msgid "weeks"
 msgstr "Wochen"
-
-#: src/pages/Home/StageViews.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/compare/CompareMetricContent.jsx
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMetricCards.jsx
-#: src/pages/Statistics/components/MetricsTable.jsx
-#: src/pages/Statistics/components/PhaseStatistics.jsx
-#: src/ui/RecorderChart.jsx
-msgid "Weight"
-msgstr "Gewicht"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-#: src/pages/Statistics/components/TrendChart.jsx
-msgid "Weight (g)"
-msgstr "Gewicht (g)"
-
-#: src/pages/ShotAnalyzer/components/analysisTable/analysisTableModel.js
-msgid "Weight (total)"
-msgstr "Gewicht (gesamt)"
-
-#: src/pages/ShotAnalyzer/components/shotChart/labelVisuals.js
-msgid "Weight Flow"
-msgstr "Gewichtsfluss"
-
-#: src/pages/ShotAnalyzer/utils/columns.js
-#: src/pages/ShotAnalyzer/utils/constants.js
-msgid "Weight Flow (g/s)"
-msgstr "Gewichtsfluss (g/s)"
-
-#: src/ui/RecorderChart.jsx
-msgid "Weight in grams, right axis"
-msgstr ""
 
 #: src/ui/profiles/PhaseFields.jsx
 msgid "Weight in phase"
@@ -6808,10 +3611,6 @@ msgstr "Gewicht erreicht"
 #: src/pages/Settings/SmartDoseSettings.jsx
 msgid "Weight saved, {grams} g"
 msgstr ""
-
-#: src/pages/ShotAnalyzer/utils/formatting.js
-msgid "Weight Stop"
-msgstr "Gewichtsstopp"
 
 #: src/pages/SetupWizard/index.jsx
 msgid "What should AnitaMate connect to?"
@@ -6881,27 +3680,8 @@ msgstr ""
 msgid "With shot time and weight."
 msgstr "Mit Shot-Zeit und Gewicht."
 
-#: src/pages/ShotHistory/index.jsx
-msgid "Without a date"
-msgstr ""
-
 #: src/ui/profiles/ProfilePicture.jsx
 msgid "Working"
-msgstr ""
-
-#: src/pages/Statistics/components/TrendChart.jsx
-msgctxt "time bucket"
-msgid "Year"
-msgstr "Jahr"
-
-#: src/pages/Home/format.js
-#: src/pages/ShotAnalyzer/components/shotDetails/ShotMainInfoCard.jsx
-#: src/pages/ShotHistory/index.jsx
-msgid "Yesterday"
-msgstr "Gestern"
-
-#: src/pages/Home/MachineStage.jsx
-msgid "Yield"
 msgstr ""
 
 #: src/pages/SetupWizard/index.jsx
@@ -6927,7 +3707,3 @@ msgstr "Deine Maschinen"
 #: src/app/MachineSetup.jsx
 msgid "Your phone needs to be on the same Wi-Fi network as the machine."
 msgstr "Dein Smartphone muss im selben Wi-Fi-Netzwerk wie die Maschine sein."
-
-#: src/pages/ShotAnalyzer/components/library/LibrarySection.jsx
-msgid "Your saved shots and profiles directly from the AnitaMate internal storage."
-msgstr "Deine gespeicherten Shots und Profile direkt aus dem internen Speicher von AnitaMate."

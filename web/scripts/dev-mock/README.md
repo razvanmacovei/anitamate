@@ -14,6 +14,9 @@ node scripts/dev-mock/shot.mjs /tmp/jobs.json   # CDP_PORT=93xx for a second Chr
   `/ws` (every `req:*` gets its `res:*`, profiles from `src/mocks/profiles.json`, `evt:status` at
   4 Hz). Writes are acknowledged and ignored, except `displayRotated`, which
   `POST /api/settings` stores so it round-trips.
+- `/api/history/*` stays because the calibration flow reads shot logs; the web app itself has no
+  shot pages and no live machine view, so the scenarios below only show in the header status and
+  in settings that depend on machine state.
 - Scenario per browser through cookies: `am_scenario` (ready, heating, cooling, brewing, done,
   done-recovering, standby, shutdown, steam, steam-ready, water, water-run, grind, flush, weighing,
   warning, fault, offline-scale) and `am_t0` (shot start, epoch ms). In a browser console:

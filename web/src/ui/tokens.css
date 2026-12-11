@@ -112,10 +112,8 @@
   --am-header: 72px;
   --am-bottom-nav: 64px;
   /* Page columns, all centred (pageWidthOf in shell/AppShell.jsx picks one per route). */
-  --am-page-stage: 520px;
   --am-page-text: 640px;
   --am-page-form: 520px;
-  --am-page-wide: 1120px;
   --am-control-min: 44px; /* smallest hit area */
 
   /* Motion (2.8) */

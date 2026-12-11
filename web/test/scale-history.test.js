@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseBinaryShot } from '../src/pages/ShotHistory/parseBinaryShot.js';
-import { getBluetoothScaleConnectionState } from '../src/pages/ShotAnalyzer/services/analyzer/scaleConnection.js';
+import { parseBinaryShot } from '../src/utils/shotLog/parseBinaryShot.js';
 
 function fixture(version, size, flags, elapsed = true) {
   const buffer = new ArrayBuffer(512 + size * 2);
@@ -59,30 +58,4 @@ test('reject malformed timestamp layout', () => {
   const buffer = fixture(8, 30, 0x100);
   new DataView(buffer).setUint8(5, 26);
   assert.throws(() => parseBinaryShot(buffer, 'bad'), /device reports/);
-});
-
-test('active hardware scale does not count as Bluetooth loss', () => {
-  const samples = [{ systemInfo: { activeScaleConnected: true, bluetoothScaleConnected: false } }];
-  const state = getBluetoothScaleConnectionState(samples);
-  assert.equal(state.scaleLost, false);
-  const lost = getBluetoothScaleConnectionState(
-    [{ systemInfo: { activeScaleConnected: false, bluetoothScaleConnected: true } }],
-    state.bluetoothScaleWasConnected,
-  );
-  assert.equal(lost.scaleLost, true);
-});
-
-test('legacy JSON uses Bluetooth connection and does not invent a loss', () => {
-  assert.equal(
-    getBluetoothScaleConnectionState([{ systemInfo: { bluetoothScaleConnected: false } }])
-      .scaleLost,
-    false,
-  );
-  assert.equal(
-    getBluetoothScaleConnectionState([
-      { systemInfo: { bluetoothScaleConnected: true } },
-      { systemInfo: { bluetoothScaleConnected: false } },
-    ]).scaleLost,
-    true,
-  );
 });

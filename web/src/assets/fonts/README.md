@@ -1,7 +1,8 @@
 # Web fonts
 
-Latin subsets of the v3 fonts, self-hosted so the firmware serves them from `/assets/<hash>.woff2`.
-Declared in `src/ui/tokens.css`; Fraunces and Nunito Regular are preloaded from `index.html`.
+Latin subsets of the v3 fonts, self-hosted. Declared in `src/ui/tokens.css`; the build inlines
+both into the one CSS file as data URLs (`assetsInlineLimit` in `vite.config.js`), so the machine
+serves no separate font files.
 
 | File                       | Source                                                                     | Size    | Weights it answers            |
 | -------------------------- | -------------------------------------------------------------------------- | ------- | ----------------------------- |

@@ -4,7 +4,6 @@ import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } 
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { ApiServiceContext } from '../../services/ApiService.js';
 import { isSystemProfile } from '../../utils/systemProfiles.js';
-import { buildStatisticsProfileHref } from '../../pages/Statistics/utils/statisticsRoute.js';
 import { ListRow } from '../ListRow.jsx';
 import { formatFigure } from '../Numeral.jsx';
 import { GlyphButton, TextLink } from '../Controls.jsx';
@@ -312,11 +311,6 @@ function useRowMenu({ profile, edge, actions, onDuplicate, onDelete, onMove }) {
       onClick: () => onDuplicate(profile.id),
     },
     { key: 'export', label: t`Export`, disabled: busy, onClick: () => actions.exportOne(profile) },
-    {
-      key: 'stats',
-      label: t`Statistics`,
-      href: buildStatisticsProfileHref({ source: 'gaggimate', profileName: profile.label }),
-    },
     {
       key: 'top',
       label: t`Move to top`,

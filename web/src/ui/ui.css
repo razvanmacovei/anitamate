@@ -1128,66 +1128,6 @@
   .am-page-title__below {
     margin-top: 6px;
   }
-
-  /* ── Chart ─────────────────────────────────────────────────────────────────────────────── */
-  .am-chart {
-    position: relative;
-    width: 100%;
-  }
-  .am-chart canvas {
-    display: block;
-  }
-  .am-legend {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 4px 24px;
-    margin: 0;
-    font: 400 16px/1.5 var(--am-font-sans);
-    color: var(--am-latte);
-    text-align: center;
-  }
-  .am-legend__word {
-    white-space: nowrap;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-  }
-  button.am-legend__word {
-    /* 48 px tall hit area without changing the line box, like .am-link */
-    padding: 12px 0;
-    margin: -12px 0;
-    cursor: pointer;
-    transition: opacity var(--am-dur-hover) var(--am-ease-out);
-  }
-  button.am-legend__word:active {
-    opacity: 0.7;
-  }
-  .am-legend__word--pressure {
-    color: var(--am-cream);
-  }
-  .am-legend__word--weight {
-    color: var(--am-honey);
-  }
-  .am-legend__word--temperature,
-  .am-legend__word--flow {
-    color: var(--am-latte);
-    text-decoration-line: underline;
-    text-decoration-style: dashed;
-    text-decoration-color: var(--am-line);
-    text-underline-offset: 4px;
-  }
-  /* A hidden series reads as a plain latte word with a hairline underline. */
-  .am-legend__word[aria-pressed='false'],
-  .am-legend__word[data-off='true'] {
-    color: var(--am-latte);
-    text-decoration-line: underline;
-    text-decoration-style: solid;
-    text-decoration-color: var(--am-line);
-    text-decoration-thickness: var(--am-stroke-link);
-    text-underline-offset: 4px;
-  }
 }
 
 /* ── App shell ───────────────────────────────────────────────────────────────────────────── */
@@ -1341,27 +1281,17 @@
     max-width: var(--am-page-max, var(--am-page-text));
     margin-inline: auto;
   }
-  .am-page--stage {
-    --am-page-max: var(--am-page-stage);
-  }
   .am-page--text {
     --am-page-max: var(--am-page-text);
   }
   .am-page--form {
     --am-page-max: var(--am-page-form);
   }
-  .am-page--wide {
-    --am-page-max: var(--am-page-wide);
-  }
   .am-shell--bare .am-main {
     padding-bottom: calc(48px + env(safe-area-inset-bottom));
   }
 
-  .am-shots-nav {
-    margin: -8px 0 28px;
-  }
-
-  /* Phones: the four words in an opaque band at the bottom, a hairline on top. */
+  /* Phones: the section words in an opaque band at the bottom, a hairline on top. */
   .am-bottom-nav {
     position: fixed;
     left: 0;
@@ -1386,7 +1316,7 @@
      the dot sits under the word because the word is centred in its cell. */
   .am-bottom-nav__tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     max-width: 520px;
     margin-inline: auto;

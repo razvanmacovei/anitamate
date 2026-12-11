@@ -2,7 +2,7 @@
 
 The web in the display's language (plan: `docs/design/impl/web-v3/plan.md`; source of truth: the
 display spec `docs/design/v2/spec.md` "v3 Minimal" and the built prototype
-`docs/design/v2/prototype/index.html`). Every piece is on the dev gallery at `/_ui` (dev builds).
+`docs/design/v2/prototype/index.html`).
 
 Five rules for every page:
 
@@ -70,7 +70,7 @@ below), `desk:` 900. Gutters 24 phone, 48 desktop. Hit areas at least 44 px.
 Focus: `:focus-visible` is a 2 px honey outline, 3 px out, everywhere. Never remove it without a
 replacement.
 
-## Primitives (`import { ... } from '../ui/index.js'`)
+## Primitives (import each from its own file, e.g. `../ui/Controls.jsx`)
 
 ### Numerals
 
@@ -153,7 +153,7 @@ around a Fraunces figure).
 - `PageTitle` (`title`, `visible`, `actions`, `below`): centred; the h1 is visually hidden unless
   `visible` (content titles).
 
-## The Stage and the Bloom (Home)
+## The Stage (setup test step)
 
 ```jsx
 <Stage
@@ -161,7 +161,6 @@ around a Fraunces figure).
     left: { value: boiler, setpoint: 93, min: 20, max: 140, moving },
     right: { value: grams, setpoint: 36, min: 0, max: 45, moving: grams < 36, dashed: !scale },
   }}
-  bloom={<Bloom state='shot' p={grams / target} swellKey={readyAt} holes={[pairRef]} />}
   role='progressbar' aria-valuenow={...}
 >
   <StageText y={STAGE.top} className='text-latte'>Extraction</StageText>
@@ -175,44 +174,28 @@ around a Fraunces figure).
 ```
 
 - `Stage`: `size` (px, else responsive: 520 from 600 px wide and 760 tall, 480, phones
-  min(100vw - 16, 480)), `arcs`, `bloom`, any `role` / `aria-*`. `--u` = one design unit in px.
+  min(100vw - 16, 480)), `arcs`, `bloom` (optional centre artwork), any `role` / `aria-*`. `--u` = one design unit in px.
 - `StageText`: `y` (baseline in the 480 space), `x` (optional centre), `font` (`sans` |
   `display`), `size` (design units), `min` (px), `as`, `className`. The line box is placed with the
   measured baselines, so text sits exactly on the display's lines.
 - `StageAt` (`x`, `y`): anything centred on a point. `StageDisc`: the disc at (240, 394).
   `StageSides` (`left`, `right`, `opacity`): the side glyphs at x 54 / 426 (70 / 410 under 360 px).
   `StageSwap` (`swapKey`): old words fade out 120 ms, then new ones fade in 200 ms. Never wrap the
-  disc, the arcs or the Bloom in it.
+  disc, the arcs or the centre artwork in it.
 - `STAGE`: the layout lines: status 42, top 80, name 152, hero 272, line 316, pair 328, disc 394,
   handle 454, sideX [54, 426], sideY 228, arcR 228.
-- `Bloom`: `state` (`rest` | `heat` | `cool` | `shot` | `done` | `off`), `p` (openness target),
-  `swellKey` (a change plays the ready swell), `holes` (refs the petals keep clear), `hollow`,
-  `scrims` (explicit, 480 space). Animates only while something moves (zero frames at rest),
-  pauses when hidden or off screen; under reduced motion it never turns, breathes or swells.
-- `BloomMark` (`size`, `fill`, `title`): the static flower (header mark, empty states, 404).
+- `BloomMark` (`size`, `fill`, `title`): the static flower (header mark, empty states).
 - `SideArc` (`side`, `value`, `min`, `max`, `setpoint`, `state` ok | idle | error, `moving`,
   `dashed`, `radius`, `label`): a v3 arc as its own SVG; `SideArcShape` is the drawing, for custom
   SVGs; the geometry lives in `arcGeometry.js`. `setpoint` (round 7): the target as an 18 px
   hairline tick across the arc, no label; it is drawn over the fill, which climbs to it, meets it
-  at the target and runs past it above. Home passes a scale fixed per mode on the left, the same
-  as the panel (`pages/Home/boilerArc.js`: steam and the hot-boiler fault 20 to 170 °C, everything
-  else 20 to 140 °C). Right (round 9): on Home, during a shot and on Done, the cup weight on 0 to
-  1.25 x the target yield with a tick at the target, honey below it, cream from it, `dashed` (5 5)
-  when estimated without a scale (`pages/Home/weightArc.js`); pressure is not on the rim. Without
-  `max` the right arc is the pump (0 to 12 bar, fading in from 0.3 bar), as on the setup test.
+  at the target and runs past it above. Without `max` the right arc is the pump (0 to 12 bar,
+  fading in from 0.3 bar), as on the setup test.
 - `Instrument`: a small Stage with arcs around free content (setup test step); `leftValue` /
   `rightValue` are ignored in v3.
 
-## Charts
-
-`RecorderChart` and `RecorderLegend` (import from `./RecorderChart.jsx` inside lazy pages, never
-through the barrel). New props: `window` ([t0, t1] s, the sage bar), `targetWeight` (g, dashed
-honey). Series: pressure cream, weight honey, flow cream 45 %, temperature latte dashed, previous
-shot dashed. `applyChartTheme(Chart)` sets the Chart.js defaults (latte 13 px axes, deep tooltips).
-
 ## Shell
 
-`shell/AppShell.jsx`: header with the BloomMark and "AnitaMate", the four section words centred
-(from 600 px), the status row of glyphs (`HeaderStatus`: link, scale, tank, update); under 600 px
-the words sit in a bottom band. `pageWidthOf(path)` picks the column. `ShotsNav` centres History /
-Analyzer / Statistics under the header.
+`shell/AppShell.jsx`: header with the BloomMark and "AnitaMate", the two section words (Profiles,
+Settings) centred (from 600 px), the status row of glyphs (`HeaderStatus`: link, scale, tank,
+update); under 600 px the words sit in a bottom band. `pageWidthOf(path)` picks the column.

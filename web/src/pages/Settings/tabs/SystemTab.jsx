@@ -116,7 +116,6 @@ function OtaProgressDialog({ phase, progress, headless, onClose }) {
       </div>
       {done && (
         <div className='am-dialog__actions'>
-          <Capsule href='/'>{t`Back to the machine`}</Capsule>
           <TextLink onClick={onClose}>{t`Close`}</TextLink>
         </div>
       )}

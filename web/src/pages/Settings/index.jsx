@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useLocation, useRoute } from 'preact-iso';
-import lazy from 'preact-iso/lazy';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { t } from '@lingui/core/macro';
 import { confirmProfileApply, waitForMachineHardware } from '../../utils/machineProfiles.js';
@@ -11,11 +10,7 @@ import {
   updateSettingsCache,
   getCachedSettings,
 } from '../../services/ApiService.js';
-import {
-  getDashboardLayout,
-  setDashboardLayout,
-  setClock24h,
-} from '../../utils/dashboardManager.js';
+import { getDashboardLayout, setDashboardLayout } from '../../utils/dashboardManager.js';
 import { downloadJson } from '../../utils/download.js';
 import { validateTankCalibration } from '../../utils/waterLevel.js';
 import { useProfileList } from '../../services/hooks.js';
@@ -33,17 +28,11 @@ import {
   splitPidString,
 } from './settingsForm.js';
 import { GeneralTab } from './tabs/GeneralTab.jsx';
-
-const LazyMachineTab = lazy(() => import('./tabs/MachineTab.jsx').then(m => m.MachineTab));
-const LazyCalibrationTab = lazy(() =>
-  import('./tabs/CalibrationTab.jsx').then(m => m.CalibrationTab),
-);
-const LazyPluginsTab = lazy(() => import('./tabs/PluginsTab.jsx').then(m => m.PluginsTab));
-const LazyBluetoothTab = lazy(() => import('./tabs/BluetoothTab.jsx').then(m => m.BluetoothTab));
-const LazyScaleSourceSection = lazy(() =>
-  import('./tabs/BluetoothTab.jsx').then(m => m.ScaleSourceSection),
-);
-const LazySystemTab = lazy(() => import('./tabs/SystemTab.jsx').then(m => m.SystemTab));
+import { MachineTab } from './tabs/MachineTab.jsx';
+import { CalibrationTab } from './tabs/CalibrationTab.jsx';
+import { PluginsTab } from './tabs/PluginsTab.jsx';
+import { BluetoothTab, ScaleSourceSection } from './tabs/BluetoothTab.jsx';
+import { SystemTab } from './tabs/SystemTab.jsx';
 
 // Device facts GET /api/settings reports for display only; never saved, exported or imported.
 const READ_ONLY_KEYS = [
@@ -348,7 +337,6 @@ export function Settings() {
       const settingsWithToggle = transformFetchedSettings(fetchedSettings);
       const parsedSchedules = parseAutoWakeupSchedules(fetchedSettings.autowakeupSchedules);
       setAutoWakeupSchedules(parsedSchedules);
-      setClock24h(!!fetchedSettings.clock24hFormat);
       setFormData(settingsWithToggle);
       setBase({
         data: settingsWithToggle,
@@ -366,9 +354,8 @@ export function Settings() {
     return () => clearTimeout(timer);
   }, [justSaved]);
 
-  // One field, with the side effects the old form had (local clock and layout, standby display).
+  // One field, with the side effects the old form had (local layout, standby display).
   const set = useCallback((key, value) => {
-    if (key === 'clock24hFormat') setClock24h(value);
     if (key === 'dashboardLayout') {
       // Stored in this browser right away; nothing to save on the machine.
       setDashboardLayout(value);
@@ -520,7 +507,6 @@ export function Settings() {
       setFormData(prev => ({ ...prev, ...fields }));
       setImportedKeys(prev => new Set([...prev, ...Object.keys(fields)]));
       if (schedules) setAutoWakeupSchedules(schedules);
-      if (fields.clock24hFormat !== undefined) setClock24h(fields.clock24hFormat);
       if (fields.dashboardLayout !== undefined) setDashboardLayout(fields.dashboardLayout);
       setImportNotice({ error: false, name: file.name, count, ignored });
     } catch (error) {
@@ -538,7 +524,6 @@ export function Settings() {
     setFormData(data);
     setAutoWakeupSchedules(schedules);
     setBase({ data, schedules: serializeAutoWakeupSchedules(schedules) });
-    setClock24h(!!current?.clock24hFormat);
     setDashboardLayout(data.dashboardLayout);
     setImportNotice(null);
     setImportedKeys(new Set());
@@ -628,9 +613,9 @@ export function Settings() {
             >
               {isFormTab && isLoading && <Loading />}
               {tab === 'general' && !isLoading && <GeneralTab {...formProps} />}
-              {tab === 'machine' && !isLoading && <LazyMachineTab {...formProps} />}
+              {tab === 'machine' && !isLoading && <MachineTab {...formProps} />}
               {tab === 'plugins' && !isLoading && (
-                <LazyPluginsTab
+                <PluginsTab
                   {...formProps}
                   schedules={autowakeupSchedules}
                   setSchedules={setAutoWakeupSchedules}
@@ -641,17 +626,17 @@ export function Settings() {
               )}
               {tab === 'bluetooth' && (
                 <SectionStack>
-                  <LazyBluetoothTab />
+                  <BluetoothTab />
                   {!isLoading && machine.value.capabilities.hardwareScale && (
-                    <LazyScaleSourceSection {...formProps} />
+                    <ScaleSourceSection {...formProps} />
                   )}
                 </SectionStack>
               )}
             </form>
 
-            {tab === 'calibration' && <LazyCalibrationTab {...formProps} />}
+            {tab === 'calibration' && <CalibrationTab {...formProps} />}
             {tab === 'system' && (
-              <LazySystemTab onExport={onExport} onImport={() => importInput.current?.click()} />
+              <SystemTab onExport={onExport} onImport={() => importInput.current?.click()} />
             )}
           </>
         )}

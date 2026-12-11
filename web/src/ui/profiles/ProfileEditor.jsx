@@ -4,7 +4,6 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ApiServiceContext, machine } from '../../services/ApiService.js';
 import { isSystemProfile } from '../../utils/systemProfiles.js';
-import { buildStatisticsProfileHref } from '../../pages/Statistics/utils/statisticsRoute.js';
 import { GlyphButton, Pill, TextLink } from '../Controls.jsx';
 import { Glyph } from '../Glyph.jsx';
 import { Field, Toggle } from '../Field.jsx';
@@ -102,7 +101,7 @@ function TypeChoice({ onSelect }) {
 /**
  * The profile editor (plan 7.2), one centred column: the art (tap it to change the picture), the
  * name in place, the description, the favourite star, "Use this profile" and the "more" glyph
- * (duplicate, export, statistics, convert, delete); the recipe sentence with editable figures, the
+ * (duplicate, export, convert, delete); the recipe sentence with editable figures, the
  * honey curve with draggable points, the phase words and the selected phase's fields. A band at
  * the bottom of the window holds Save and Save as new while there are unsaved changes; the editor
  * stays open after saving and says "Saved".
@@ -369,17 +368,12 @@ export function ProfileEditor({ id, onDirtyChange }) {
   const showFooter = dirty || saved || saveError;
   const canSave = !saving && phases.length > 0 && label.trim() !== '';
 
-  const statsHref = buildStatisticsProfileHref({
-    source: 'gaggimate',
-    profileName: listEntry?.label ?? label,
-  });
   const canConvert = data.type === 'standard' && pressureAvailable.value;
   const moreItems = [];
   if (!isNew) {
     moreItems.push(
       { key: 'dup', label: t`Duplicate`, disabled: !!pending, onClick: onDuplicate },
       { key: 'export', label: t`Export`, onClick: () => actions.exportOne(data) },
-      { key: 'stats', label: t`Statistics`, href: statsHref },
     );
   }
   if (canConvert) {

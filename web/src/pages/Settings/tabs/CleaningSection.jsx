@@ -1,5 +1,4 @@
 import { useContext } from 'preact/hooks';
-import { useLocation } from 'preact-iso';
 import { msg, plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
 import { ApiServiceContext } from '../../../services/ApiService.js';
@@ -84,12 +83,10 @@ function CleaningTask({ task, form, set, onStart, onComplete }) {
 // `commit` records values the machine already saved, so they do not count as unsaved edits.
 export function CleaningSection({ form, set, commit }) {
   const apiService = useContext(ApiServiceContext);
-  const { route } = useLocation();
   const { t } = useLingui();
 
   const start = task => {
     apiService.send({ tp: `req:cleaning:${task.key}:start` });
-    route('/');
   };
 
   const complete = task => {
