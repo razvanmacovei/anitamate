@@ -338,11 +338,12 @@ void AnitaUI::applyRotation() {
     updateBloomBuffer();
 }
 
-// The Bloom writes straight into the panel's frame buffer only when nothing is drawn over it that LVGL does not know
-// of: upright, and no popup on the top layer. Otherwise it invalidates through LVGL like every other widget.
+// The Bloom writes straight into the panel's frame buffer (mirrored when the screen is turned) only when nothing is
+// drawn over it that LVGL does not know of: no popup on the top layer. Otherwise it invalidates through LVGL like
+// every other widget, which redraws and copies most of the screen each frame.
 void AnitaUI::updateBloomBuffer() {
     popupShown = errors.visible();
-    bloom.setFrameBuffer(rotated || popupShown ? nullptr : directFb);
+    bloom.setFrameBuffer(popupShown ? nullptr : directFb, rotated);
 }
 
 void AnitaUI::showError(const char *title, const char *message) {

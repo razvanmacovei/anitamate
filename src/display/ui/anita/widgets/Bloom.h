@@ -46,8 +46,10 @@ class Bloom {
     lv_obj_t *obj() const { return obj_; }
 
     // The panel frame buffer (480 x 480 RGB565) that LVGL renders into in direct mode, or nullptr (LVGL path only).
-    void setFrameBuffer(uint16_t *fb) {
+    // rotated: the panel shows the picture turned 180 degrees, so a delta row lands reversed at the mirrored row.
+    void setFrameBuffer(uint16_t *fb, bool rotated = false) {
         fb_ = fb;
+        fbRotated_ = rotated;
         primed_ = false;
     }
 
@@ -92,6 +94,7 @@ class Bloom {
 
     lv_obj_t *obj_ = nullptr;
     uint16_t *fb_ = nullptr;
+    bool fbRotated_ = false;
     Params params_;
     Stats stats_;
     bool primed_ = false;

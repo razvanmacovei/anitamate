@@ -650,20 +650,29 @@ void Bloom::deltaPass(bool heartAll) {
         if (nWr == 0)
             continue;
         const int n = sortSlots(Xn);
-        uint16_t *dst = fb_ + (coords.y1 + y) * W + coords.x1;
+        static uint16_t rowBuf[W]; // rotated: the row is composed here, then laid reversed into the mirrored row
+        uint16_t *dst = fbRotated_ ? rowBuf : fb_ + (coords.y1 + y) * W + coords.x1;
         sweep(g_key, n, LEV_OFF, wr, nWr, dst, map + y * W);
         for (int i = 0; i < nWr; i++) {
             if (sprCount_)
                 composite(coords.y1 + y, wr[i].a, wr[i].b, dst);
             px += wr[i].b - wr[i].a + 1;
         }
+        if (fbRotated_) {
+            uint16_t *row = fb_ + (H - 1 - (coords.y1 + y)) * W + (W - 1 - coords.x1);
+            for (int i = 0; i < nWr; i++)
+                for (int x = wr[i].a; x <= wr[i].b; x++)
+                    row[-x] = rowBuf[x];
+        }
         touched0 = LV_MIN(touched0, y);
         touched1 = y;
     }
 #if defined(ESP_PLATFORM)
-    if (touched1 >= touched0) // the panel DMA reads PSRAM, not the cache
-        Cache_WriteBack_Addr(reinterpret_cast<uint32_t>(fb_ + (coords.y1 + touched0) * W),
+    if (touched1 >= touched0) { // the panel DMA reads PSRAM, not the cache
+        const int r0 = fbRotated_ ? H - 1 - (coords.y1 + touched1) : coords.y1 + touched0;
+        Cache_WriteBack_Addr(reinterpret_cast<uint32_t>(fb_ + r0 * W),
                              static_cast<uint32_t>((touched1 - touched0 + 1) * W * 2));
+    }
 #endif
     for (int i = 0; i < np; i++) {
         if (protDirty_[i].x2 < protDirty_[i].x1)
