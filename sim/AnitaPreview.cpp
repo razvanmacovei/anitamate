@@ -172,7 +172,8 @@ const State STATES[] = {
     {"steam-ready", "Steam ready"},
     {"water-heating", "Hot water heating, 64 of 90"},
     {"water", "Hot water ready"},
-    {"water-pouring", "Hot water pouring"},
+    {"water-pouring", "Hot water: the pump runs, the knob still closed"},
+    {"water-flowing", "Hot water flowing, the boiler sags"},
     {"grind", "Grind by weight"},
     {"grinding", "Grinding, 11.4 g"},
     {"info", "Info"},
@@ -320,12 +321,16 @@ bool apply(AnitaUI *ui, const char *state) {
         vm.system.mode = MODE_STEAM;
         vm.boiler.targetTemp = n == "steam-123" ? 123 : 135;
         vm.boiler.currentTemp = n == "steam" ? 108 : n == "steam-123" ? 101 : 135;
-    } else if (n == "water-heating" || n == "water" || n == "water-pouring") {
+    } else if (n == "water-heating" || n == "water" || n == "water-pouring" || n == "water-flowing") {
         screen = ScreenId::Water;
         vm.system.mode = MODE_WATER;
         vm.boiler.targetTemp = 90;
         vm.boiler.currentTemp = n == "water-heating" ? 64 : 90;
-        vm.ui.active = n == "water-pouring";
+        vm.ui.active = n == "water-pouring" || n == "water-flowing";
+        if (n == "water-flowing") {
+            vm.boiler.currentFlow = 6; // the screen counts the millilitres from this as frames pass
+            vm.boiler.currentTemp = 87;
+        }
     } else if (n == "grind" || n == "grinding") {
         screen = ScreenId::Grind;
         vm.system.mode = MODE_GRIND;

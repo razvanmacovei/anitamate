@@ -1,6 +1,10 @@
 // Hot water (spec v3.9, round 9): a mode, the same grammar as Steam. The disc is glass with a dimmed play until the
-// boiler is at least at the water temperature, then solid play; while pouring the hero is the time ("0:12") with the
-// target under it and the disc is the glass Stop. − + change the target when idle.
+// boiler is at least at the water temperature, then solid play; the disc is the glass Stop while the pump runs.
+// − + change the target when idle.
+// Round 13: on the Anita the water leaves through the steam wand, so after ▶ the owner opens the knob by hand. While
+// the pump runs the hero is the millilitres poured, from the pump's estimated flow, counted only while water really
+// flows (over 0.5 ml/s: against the closed knob the pressure climbs and the model's flow falls to about 0). Until then
+// the line says "Open the knob" in honey; after it, "88° ↑ 90°" (live, arrow, target) or "• 90°" at the target.
 #include "Parts.h"
 
 namespace anita {
@@ -19,7 +23,9 @@ class WaterScreen : public Screen {
         placeBaseline(word_, CENTER, NAME_Y);
         boiler_.create(root);
         timer_.create(root);
-        setLine_ = label(root, FONT_N20, LATTE);
+        setLine_ = label(root, FONT_N20, HONEY, "Open the knob");
+        rise_.create(root, FONT_N20, LINE_Y);
+        ready_.create(root, FONT_N20, LINE_Y);
         sides_.create(root, Icon::Minus, Icon::Plus, actions::steamTempLower, actions::steamTempRaise, 0.8f);
         handle(root);
     }
@@ -28,21 +34,28 @@ class WaterScreen : public Screen {
         status_.update(vm);
         top_.update(vm, false);
         const bool pouring = vm.ui.active;
-        if (pouring && pourAt_ == 0)
-            pourAt_ = lv_tick_get();
         if (!pouring)
-            pourAt_ = 0;
+            ml_ = 0;
         boiler_.setVisible(!pouring);
         timer_.setVisible(pouring);
-        setVisible(setLine_, pouring);
         sides_.setVisible(!pouring);
+        const bool flowing = pouring && ml_ >= 0.5f;
+        setVisible(setLine_, pouring && !flowing);
+        const bool atTarget = fabsf(vm.boiler.currentTemp - setTarget(vm)) < READY_BAND;
+        rise_.setVisible(flowing && !atTarget);
+        ready_.setVisible(flowing && atTarget);
         char buf[16];
         if (pouring) {
-            const uint32_t s = (lv_tick_get() - pourAt_) / 1000;
-            snprintf(buf, sizeof buf, "%u:%02u", static_cast<unsigned>(s / 60), static_cast<unsigned>(s % 60));
-            timer_.set(buf, Hero::Suffix::None);
-            setTextFmt(setLine_, "%s\xC2\xB0", deg(buf, sizeof buf, setTarget(vm)));
+            snprintf(buf, sizeof buf, "%d", static_cast<int>(ml_));
+            timer_.set(buf, Hero::Suffix::Unit, "ml");
             placeBaseline(setLine_, CENTER, LINE_Y);
+            if (flowing && !atTarget)
+                rise_.update(vm.boiler.currentTemp, setTarget(vm), vm.boiler.currentTemp < setTarget(vm));
+            if (flowing && atTarget) {
+                char t[16];
+                snprintf(t, sizeof t, "%s\xC2\xB0", deg(buf, sizeof buf, vm.boiler.currentTemp));
+                ready_.update(t);
+            }
             ctx_->disc->set(Disc::Kind::Glass, Icon::StopLine, actions::simpleProcessToggle);
             return;
         }
@@ -54,8 +67,10 @@ class WaterScreen : public Screen {
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::simpleProcessToggle);
     }
 
-    void tick(const ViewModel &vm, uint32_t) override {
+    void tick(const ViewModel &vm, uint32_t dtMs) override {
         status_.tick(vm, lv_tick_get());
+        if (vm.ui.active && vm.boiler.currentFlow > 0.5f) // the estimate, only while water really flows
+            ml_ += vm.boiler.currentFlow * dtMs / 1000.0f;
         if (vm.ui.active || (readyNow(vm) && vm.local.readyAgeMs < 700))
             update(vm);
     }
@@ -72,8 +87,10 @@ class WaterScreen : public Screen {
     lv_obj_t *word_ = nullptr, *setLine_ = nullptr;
     BoilerHero boiler_;
     Hero timer_;
+    RiseLine rise_;
+    ReadyWord ready_;
     Sides sides_;
-    uint32_t pourAt_ = 0;
+    float ml_ = 0;
 };
 
 } // namespace

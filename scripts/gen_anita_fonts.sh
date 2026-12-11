@@ -49,7 +49,7 @@ gen am_nunito_18 "$NUNITO" 18 -r "$TEXT"
 gen am_nunito_20 "$NUNITO" 20 -r "$TEXT"
 gen am_nunito_30 "$NUNITO" 30 -r "$TEXT"                        # profile picker name
 gen am_nunito_22 "$NUNITO" 22 -r "$TEXT"
-gen am_nunito_28u "$NUNITO" 28 --symbols "gs~ "                 # units after the hero
+gen am_nunito_28u "$NUNITO" 28 --symbols "gsml~ "               # units after the hero (ml: Water, round 13)
 
 echo "Fixing digit cells"
 python3 "$ROOT/scripts/anita_font_cells.py" "$OUT/am_fraunces_120.c" 120 --punct

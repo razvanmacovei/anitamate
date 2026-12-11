@@ -1,7 +1,7 @@
 /*******************************************************************************
  * Size: 28 px
  * Bpp: 4
- * Opts: --bpp 4 --size 28 --no-compress --format lvgl --lv-include lvgl.h --font Nunito-Regular-full.ttf --symbols gs~  --lv-font-name am_nunito_28u -o am_nunito_28u.c
+ * Opts: --bpp 4 --size 28 --no-compress --format lvgl --lv-include lvgl.h --font Nunito-Regular-full.ttf --symbols gsml~  --lv-font-name am_nunito_28u -o am_nunito_28u.c
  ******************************************************************************/
 
 #ifdef LV_LVGL_H_INCLUDE_SIMPLE
@@ -43,6 +43,37 @@ static LV_ATTRIBUTE_LARGE_CONST const uint8_t glyph_bitmap[] = {
     0xef, 0xff, 0xdd, 0xff, 0xf9, 0x0, 0x0, 0x6,
     0xbe, 0xff, 0xeb, 0x40, 0x0,
 
+    /* U+006C "l" */
+    0xaf, 0x30, 0x0, 0xe, 0xf6, 0x0, 0x0, 0xef,
+    0x60, 0x0, 0xe, 0xf6, 0x0, 0x0, 0xef, 0x60,
+    0x0, 0xe, 0xf6, 0x0, 0x0, 0xef, 0x60, 0x0,
+    0xe, 0xf6, 0x0, 0x0, 0xef, 0x60, 0x0, 0xe,
+    0xf6, 0x0, 0x0, 0xef, 0x60, 0x0, 0xe, 0xf6,
+    0x0, 0x0, 0xef, 0x60, 0x0, 0xe, 0xf6, 0x0,
+    0x0, 0xef, 0x60, 0x0, 0xd, 0xf6, 0x0, 0x0,
+    0xcf, 0x90, 0x0, 0x8, 0xff, 0x40, 0x0, 0x1e,
+    0xff, 0xff, 0x10, 0x2a, 0xff, 0xd0,
+
+    /* U+006D "m" */
+    0x9f, 0x30, 0x8d, 0xfe, 0xa2, 0x0, 0x3b, 0xef,
+    0xe9, 0x10, 0xdf, 0x7d, 0xfd, 0xdf, 0xff, 0x26,
+    0xff, 0xde, 0xff, 0xd0, 0xdf, 0xec, 0x20, 0x2,
+    0xdf, 0xcf, 0x90, 0x0, 0x4f, 0xf6, 0xdf, 0xf1,
+    0x0, 0x0, 0x6f, 0xfc, 0x0, 0x0, 0xa, 0xfb,
+    0xdf, 0xa0, 0x0, 0x0, 0x2f, 0xf5, 0x0, 0x0,
+    0x7, 0xfd, 0xdf, 0x70, 0x0, 0x0, 0x1f, 0xf3,
+    0x0, 0x0, 0x6, 0xfd, 0xdf, 0x70, 0x0, 0x0,
+    0x1f, 0xf2, 0x0, 0x0, 0x6, 0xfe, 0xdf, 0x70,
+    0x0, 0x0, 0x1f, 0xf2, 0x0, 0x0, 0x6, 0xfe,
+    0xdf, 0x70, 0x0, 0x0, 0x1f, 0xf2, 0x0, 0x0,
+    0x6, 0xfe, 0xdf, 0x70, 0x0, 0x0, 0x1f, 0xf2,
+    0x0, 0x0, 0x6, 0xfe, 0xdf, 0x70, 0x0, 0x0,
+    0x1f, 0xf2, 0x0, 0x0, 0x6, 0xfe, 0xdf, 0x70,
+    0x0, 0x0, 0x1f, 0xf2, 0x0, 0x0, 0x6, 0xfe,
+    0xdf, 0x70, 0x0, 0x0, 0x1f, 0xf2, 0x0, 0x0,
+    0x6, 0xfe, 0x9f, 0x40, 0x0, 0x0, 0xd, 0xd0,
+    0x0, 0x0, 0x3, 0xfa,
+
     /* U+0073 "s" */
     0x0, 0x19, 0xdf, 0xfe, 0xa3, 0x0, 0x4, 0xff,
     0xfc, 0xcf, 0xff, 0x80, 0xe, 0xf9, 0x0, 0x0,
@@ -72,8 +103,10 @@ static const lv_font_fmt_txt_glyph_dsc_t glyph_dsc[] = {
     {.bitmap_index = 0, .adv_w = 0, .box_w = 0, .box_h = 0, .ofs_x = 0, .ofs_y = 0} /* id = 0 reserved */,
     {.bitmap_index = 0, .adv_w = 116, .box_w = 0, .box_h = 0, .ofs_x = 0, .ofs_y = 0},
     {.bitmap_index = 0, .adv_w = 263, .box_w = 14, .box_h = 19, .ofs_x = 1, .ofs_y = -5},
-    {.bitmap_index = 133, .adv_w = 215, .box_w = 12, .box_h = 14, .ofs_x = 1, .ofs_y = 0},
-    {.bitmap_index = 217, .adv_w = 269, .box_w = 15, .box_h = 4, .ofs_x = 1, .ofs_y = 6}
+    {.bitmap_index = 133, .adv_w = 133, .box_w = 7, .box_h = 20, .ofs_x = 2, .ofs_y = 0},
+    {.bitmap_index = 203, .adv_w = 383, .box_w = 20, .box_h = 14, .ofs_x = 2, .ofs_y = 0},
+    {.bitmap_index = 343, .adv_w = 215, .box_w = 12, .box_h = 14, .ofs_x = 1, .ofs_y = 0},
+    {.bitmap_index = 427, .adv_w = 269, .box_w = 15, .box_h = 4, .ofs_x = 1, .ofs_y = 6}
 };
 
 /*---------------------
@@ -81,7 +114,7 @@ static const lv_font_fmt_txt_glyph_dsc_t glyph_dsc[] = {
  *--------------------*/
 
 static const uint16_t unicode_list_0[] = {
-    0x0, 0x47, 0x53, 0x5e
+    0x0, 0x47, 0x4c, 0x4d, 0x53, 0x5e
 };
 
 /*Collect the unicode lists and glyph_id offsets*/
@@ -89,11 +122,37 @@ static const lv_font_fmt_txt_cmap_t cmaps[] =
 {
     {
         .range_start = 32, .range_length = 95, .glyph_id_start = 1,
-        .unicode_list = unicode_list_0, .glyph_id_ofs_list = NULL, .list_length = 4, .type = LV_FONT_FMT_TXT_CMAP_SPARSE_TINY
+        .unicode_list = unicode_list_0, .glyph_id_ofs_list = NULL, .list_length = 6, .type = LV_FONT_FMT_TXT_CMAP_SPARSE_TINY
     }
 };
 
+/*-----------------
+ *    KERNING
+ *----------------*/
 
+
+/*Pair left and right glyphs for kerning*/
+static const uint8_t kern_pair_glyph_ids[] =
+{
+    3, 2,
+    3, 5
+};
+
+/* Kerning between the respective left and right glyphs
+ * 4.4 format which needs to scaled with `kern_scale`*/
+static const int8_t kern_pair_values[] =
+{
+    -2, -2
+};
+
+/*Collect the kern pair's data in one place*/
+static const lv_font_fmt_txt_kern_pair_t kern_pairs =
+{
+    .glyph_ids = kern_pair_glyph_ids,
+    .values = kern_pair_values,
+    .pair_cnt = 2,
+    .glyph_ids_size = 0
+};
 
 /*--------------------
  *  ALL CUSTOM DATA
@@ -112,8 +171,8 @@ static lv_font_fmt_txt_dsc_t font_dsc = {
     .glyph_bitmap = glyph_bitmap,
     .glyph_dsc = glyph_dsc,
     .cmaps = cmaps,
-    .kern_dsc = NULL,
-    .kern_scale = 0,
+    .kern_dsc = &kern_pairs,
+    .kern_scale = 16,
     .cmap_num = 1,
     .bpp = 4,
     .kern_classes = 0,
@@ -137,7 +196,7 @@ lv_font_t am_nunito_28u = {
 #endif
     .get_glyph_dsc = lv_font_get_glyph_dsc_fmt_txt,    /*Function pointer to get glyph's data*/
     .get_glyph_bitmap = lv_font_get_bitmap_fmt_txt,    /*Function pointer to get glyph's bitmap*/
-    .line_height = 19,          /*The maximum line height required by the font*/
+    .line_height = 25,          /*The maximum line height required by the font*/
     .base_line = 5,             /*Baseline measured from the bottom of the line*/
 #if !(LVGL_VERSION_MAJOR == 6 && LVGL_VERSION_MINOR == 0)
     .subpx = LV_FONT_SUBPX_NONE,
