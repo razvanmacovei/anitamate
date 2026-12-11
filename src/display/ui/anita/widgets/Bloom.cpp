@@ -54,7 +54,7 @@ struct Frame {
 };
 
 uint8_t *g_map[2] = {nullptr, nullptr}; // W*H each, PSRAM: ground level (3 bits) | scrim level (2) | dither phase (3)
-uint16_t *g_lut = nullptr;              // LEVELS * 256 RGB565 for the current dim, internal RAM
+uint16_t *g_lut = nullptr;              // LEVELS * 256 RGB565 for the current dim, PSRAM
 uint8_t *g_lev = nullptr;               // coverage sum -> level
 int16_t g_w[NSLOT];                     // signed coverage weight per slot (this frame)
 int16_t *g_xc = nullptr;                // H x NSLOT: last frame's crossings per row (delta path), PSRAM
@@ -160,7 +160,9 @@ bool buildTables() {
     static const uint8_t bayer[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
     g_map[0] = static_cast<uint8_t *>(bigAlloc(W * H));
     g_map[1] = static_cast<uint8_t *>(bigAlloc(W * H));
-    g_lut = static_cast<uint16_t *>(fastAlloc(LEVELS * 256 * sizeof(uint16_t)));
+    // PSRAM: the 16 KB table stays in the data cache while it is used, and internal RAM is what Wi-Fi, the web
+    // server and MQTT live on (with it internal, a page load in a browser ran the network out of memory)
+    g_lut = static_cast<uint16_t *>(bigAlloc(LEVELS * 256 * sizeof(uint16_t)));
     g_lev = static_cast<uint8_t *>(fastAlloc(LEV_SIZE));
     g_xc = static_cast<int16_t *>(bigAlloc(H * NSLOT * sizeof(int16_t)));
     if (!g_map[0] || !g_map[1] || !g_lut || !g_lev || !g_xc)
