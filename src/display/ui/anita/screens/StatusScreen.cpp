@@ -24,6 +24,7 @@ class StatusScreen : public Screen {
     void create(lv_obj_t *root, const ViewModel &) override {
         // flush
         status_.create(root, false);
+        flushTemp_.create(root, TempTop::Kind::Full);
         flushWord_ = label(root, FONT_N22, CREAM, "Flush");
         placeBaseline(flushWord_, CENTER, NAME_Y);
         flushHero_.create(root);
@@ -60,7 +61,8 @@ class StatusScreen : public Screen {
         const bool flush = b.valid && b.isUtility;
         // ---- flush ----
         status_.setOpa(flush ? 1 : 0);
-        status_.update(vm);
+        flushTemp_.setVisible(flush);
+        status_.update(vm, flush ? flushTemp_.update(vm) : 0);
         setVisible(flushWord_, flush);
         flushHero_.setVisible(flush);
         if (flush) {
@@ -207,6 +209,7 @@ class StatusScreen : public Screen {
 
     const ViewModel *vm_ = nullptr;
     StatusRow status_;
+    TempTop flushTemp_;
     lv_obj_t *flushWord_ = nullptr;
     Hero flushHero_;
     ShotChart chart_;

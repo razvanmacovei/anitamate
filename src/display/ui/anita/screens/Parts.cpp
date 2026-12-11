@@ -181,7 +181,7 @@ void StatusRow::style(Item &it, Icon icon, int state, float pulse) {
     theme::setVisible(it.hit, k > 0.5f);
 }
 
-void StatusRow::update(const ViewModel &vm) {
+void StatusRow::update(const ViewModel &vm, float around) {
     const SystemVM &s = vm.system;
     const int wifi = s.apActive ? 3 : s.wifi ? 0 : vm.local.wifiSearching ? 1 : 2;
     const int scale = s.volumetricAvailable ? 0 : vm.local.scaleSearching ? 1 : 2;
@@ -203,7 +203,10 @@ void StatusRow::update(const ViewModel &vm) {
             it.state = -1;
             continue;
         }
-        const lv_coord_t x = x0 + slot++ * STATUS_PITCH;
+        // in a row, or beside the temperature: first left, then right, outwards
+        const int k = slot++;
+        const lv_coord_t x = around > 0 ? static_cast<lv_coord_t>(lroundf(CENTER + (k % 2 ? 1 : -1) * (around / 2 + 22 + (k / 2) * STATUS_PITCH)))
+                                        : x0 + k * STATUS_PITCH;
         setPos(it.hit, x - 15, STATUS_Y - 15);
         placeIcon(it.glyph, x, STATUS_Y);
         placeIcon(it.slash, x, STATUS_Y);
@@ -338,6 +341,67 @@ void RiseLine::update(float now, float target, bool up) {
     setText(b_, buf);
     setIcon(arrow_, up ? Icon::Up : Icon::Down, HONEY);
     row_.layout(CENTER, y_);
+}
+
+// ---------------------------------------------------------------- TempTop
+namespace {
+constexpr lv_coord_t TEMP_TOP_Y = STATUS_Y + 6;
+} // namespace
+
+void TempTop::create(lv_obj_t *parent, Kind kind) {
+    kind_ = kind;
+    rise_.create(parent, FONT_N18, TEMP_TOP_Y);
+    ready_.create(parent, FONT_N18, TEMP_TOP_Y);
+    liveL_ = live_.text(parent, FONT_N18, LATTE);
+    liveArrow_ = live_.icon(parent, Icon::Up, 18, HONEY, 18, 6, 6, 1.7f);
+    rise_.setVisible(false);
+    ready_.setVisible(false);
+    live_.setVisible(false);
+}
+
+float TempTop::update(const ViewModel &vm) {
+    char buf[16];
+    snprintf(buf, sizeof buf, "%d\xC2\xB0", static_cast<int>(lroundf(vm.boiler.currentTemp)));
+    const bool on = heaterOn(vm), ready = readyNow(vm);
+    // which form: 0 the bare value, 1 the value with an arrow, 2 the ready word, 3 the rise line
+    int form;
+    lv_color_t col = LATTE;
+    if (kind_ == Kind::Shot) {
+        form = !vm.brew.active && warming(vm) ? 3 : 0;
+        col = CREAM;
+    } else if (!on) {
+        form = 0;
+    } else if (ready) {
+        form = 2;
+    } else {
+        form = kind_ == Kind::Live ? 1 : 3;
+    }
+    live_.setVisible(form <= 1);
+    ready_.setVisible(form == 2);
+    rise_.setVisible(form == 3);
+    if (form <= 1) {
+        theme::setVisible(liveArrow_, form == 1);
+        setText(liveL_, buf);
+        setTextColor(liveL_, col);
+        if (form == 1)
+            setIcon(liveArrow_, warming(vm) ? Icon::Up : Icon::Down, HONEY);
+        live_.layout(CENTER, TEMP_TOP_Y);
+        return live_.width();
+    }
+    if (form == 2) {
+        ready_.update(buf);
+        return ready_.width();
+    }
+    rise_.update(vm.boiler.currentTemp, setTarget(vm), warming(vm));
+    return rise_.width();
+}
+
+void TempTop::setVisible(bool v) {
+    if (!v) {
+        rise_.setVisible(false);
+        ready_.setVisible(false);
+        live_.setVisible(false);
+    }
 }
 
 // ---------------------------------------------------------------- Hero

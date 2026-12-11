@@ -49,11 +49,12 @@ class Row {
 
 // The status row at y 42: only what needs attention. Wi-Fi or the scale when down (struck, honey), searching (pulse) or
 // in setup, and update when one waits; nothing when all is well. On the machine-off screens (inPlace) the icons only
-// reconnect or search.
+// reconnect or search. Round 13: with the live temperature on top (TempTop), around is the width of its centred text
+// and the icons take its sides, first left, then right, outwards (prototype statusRow around).
 class StatusRow {
   public:
     void create(lv_obj_t *parent, bool inPlace);
-    void update(const ViewModel &vm);
+    void update(const ViewModel &vm, float around = 0);
     void tick(const ViewModel &vm, uint32_t nowMs);
     void setOpa(float k);
 
@@ -104,6 +105,7 @@ class ReadyWord {
     void update(const char *text);
     void setVisible(bool v) { row_.setVisible(v); }
     void setOpa(lv_opa_t o);
+    float width() const { return row_.width(); }
 
   private:
     Row row_;
@@ -117,12 +119,34 @@ class RiseLine {
     void create(lv_obj_t *parent, const lv_font_t *font, lv_coord_t baseline);
     void update(float now, float target, bool up);
     void setVisible(bool v) { row_.setVisible(v); }
+    float width() const { return row_.width(); }
 
   private:
     Row row_;
     lv_obj_t *a_ = nullptr, *arrow_ = nullptr, *b_ = nullptr;
     lv_coord_t y_ = 0;
     int size_ = 18;
+};
+
+// Round 13: the live boiler at the very top (baseline 48, the status row's height + 6, Nunito 18), on the menu, Brew,
+// flush and the shot (prototype tempTop). Full (menu, flush): "58° ↑ 93°" while it travels, "• 92°" (sage dot, the live
+// value) in the ready band. Live (Brew, the target is under the graph): "65° ↑" (honey arrow), "• 92°" when ready.
+// Shot: "87°" in cream while it runs; after it "87° ↑ 93°" while the boiler climbs back, else "93°". Heater off: "31°"
+// in latte. update() also places the status row's icons at the sides of the text.
+class TempTop {
+  public:
+    enum class Kind : uint8_t { Full, Live, Shot };
+    void create(lv_obj_t *parent, Kind kind);
+    // Returns the width of the centred text (for StatusRow::update).
+    float update(const ViewModel &vm);
+    void setVisible(bool v);
+
+  private:
+    Kind kind_ = Kind::Full;
+    RiseLine rise_;
+    ReadyWord ready_;
+    Row live_;
+    lv_obj_t *liveL_ = nullptr, *liveArrow_ = nullptr;
 };
 
 // The big Fraunces numeral at y 272, digits centred with a hanging degree ring, or the group centred with a small
