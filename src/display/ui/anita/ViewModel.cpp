@@ -38,13 +38,13 @@ float drawnDuration(const Phase &phase, bool last, float before) {
     return std::min(d, phase.phase == PhaseType::PHASE_TYPE_PREINFUSION ? PREINFUSION_MAX_S : BREW_MAX_S);
 }
 
-// How long a phase ramps to its pressure: instant transitions step; the others ramp over the transition, or the
-// whole phase when the transition has no duration of its own.
-float rampDuration(const Phase &phase, float duration) {
+// How long a phase ramps to its pressure: 0 for an instant step; else the transition's own length, or the whole phase
+// (its full, undrawn duration) when the transition has none. It can be longer than the drawn duration: a 50 s decline
+// cut to 9 s is drawn only as far as it gets in 9 s.
+float rampDuration(const Phase &phase) {
     if (phase.transition.type == TransitionType::INSTANT)
         return 0.0f;
-    const float ramp = phase.transition.duration > 0.0f ? phase.transition.duration : duration;
-    return std::max(0.0f, std::min(duration, ramp));
+    return std::max(0.0f, phase.transition.duration > 0.0f ? phase.transition.duration : phase.duration);
 }
 
 void addPoint(ProfileVM &out, float t, float p) {
@@ -95,20 +95,23 @@ void fillProfile(ProfileVM &out, const Profile &profile) {
         if (phase.phase == PhaseType::PHASE_TYPE_BREW)
             out.mainPressure = std::max(out.mainPressure, target);
         const float duration = drawnDuration(phase, i + 1 == n, t);
-        const float ramp = rampDuration(phase, duration);
+        const float ramp = rampDuration(phase);
+        // where the phase is when the drawing leaves it: at its target, or part way along a ramp longer than that
+        const float end = ramp > duration && duration > 0.0f ? p + (target - p) * duration / ramp : target;
         if (ramp <= 0.0f) {
             if (target != p)
                 addPoint(out, t, target); // step
         } else if (ramp < duration) {
             addPoint(out, t + ramp, target); // ramp, then hold
         }
-        if (target > out.peakP + 0.05f) {
-            out.peakP = target;
-            out.peakT = t + ramp;
+        const float top = std::max(p, end);
+        if (top > out.peakP + 0.05f) {
+            out.peakP = top;
+            out.peakT = top == p ? t : t + std::min(ramp, duration);
         }
         t += duration;
-        addPoint(out, t, target);
-        p = target;
+        addPoint(out, t, end);
+        p = end;
     }
     out.expectedS = t;
     if (out.mainPressure <= 0.0f)

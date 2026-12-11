@@ -266,22 +266,23 @@ export function typicalCurve(phases) {
         ? Math.min(max > 0 ? max : TYPICAL.shot, Math.max(TYPICAL.lastMin, TYPICAL.shot - t))
         : Math.min(max, phase?.phase === 'preinfusion' ? TYPICAL.preinfusion : TYPICAL.brew);
     const type = phase?.transition?.type || 'instant';
+    // the ramp's own length (or the whole undrawn phase); longer than the drawn time, it is drawn only part way
     const ramp =
       type === 'instant'
         ? 0
-        : Math.min(
-            d,
-            num(phase?.transition?.duration, 0) > 0 ? num(phase.transition.duration, 0) : d,
-          );
+        : num(phase?.transition?.duration, 0) > 0
+          ? num(phase.transition.duration, 0)
+          : max;
+    const end = ramp > d && d > 0 ? p + ((target - p) * d) / ramp : target;
     if (ramp <= 0) {
       if (target !== p) points.push([t, target]);
     } else if (ramp < d) {
       points.push([t + ramp, target]);
     }
-    peak = Math.max(peak, target);
+    peak = Math.max(peak, p, end);
     t += d;
-    points.push([t, target]);
-    p = target;
+    points.push([t, end]);
+    p = end;
   });
   return { points, duration: t, peak };
 }
