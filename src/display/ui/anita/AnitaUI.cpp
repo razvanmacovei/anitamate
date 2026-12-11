@@ -363,7 +363,7 @@ void AnitaUI::collectErrors() {
         {anita::Warning::Water, "Water tank empty", "Fill the tank before you brew."},
         {anita::Warning::Flush, "Flush first", "Run some water through the group before the shot."},
         {anita::Warning::Switch, "Check the switch", "The brew switch is on. Turn it off, then start from the screen."},
-        {anita::Warning::ScaleConnected, "Scale not connected", "Wake the scale and tap its icon at the top, or brew by time."},
+        {anita::Warning::ScaleConnected, "Scale not connected", "Wake the scale and tap its icon at the top. Without it the weight is estimated from the pump."},
         {anita::Warning::ScaleBattery, "Scale battery low", "Charge the scale soon."},
         {anita::Warning::Temperature, "Temperature not steady", "Wait a moment for the boiler to settle."},
         {anita::Warning::Clean, "Time to clean", "Backflush or descale the machine."},

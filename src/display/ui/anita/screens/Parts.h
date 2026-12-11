@@ -47,8 +47,9 @@ class Row {
     int n_ = 0;
 };
 
-// The status row at y 42: Wi-Fi and the scale always with their state, update only when one waits. On the machine-off
-// screens (inPlace) the icons only reconnect or search.
+// The status row at y 42: only what needs attention. Wi-Fi or the scale when down (struck, honey), searching (pulse) or
+// in setup, and update when one waits; nothing when all is well. On the machine-off screens (inPlace) the icons only
+// reconnect or search.
 class StatusRow {
   public:
     void create(lv_obj_t *parent, bool inPlace);
@@ -64,7 +65,6 @@ class StatusRow {
     void style(Item &it, Icon icon, int state, float pulse);
     Item items_[3] = {};
     bool inPlace_ = false;
-    bool upd_ = false;
     float k_ = 1;
 };
 

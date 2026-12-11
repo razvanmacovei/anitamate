@@ -171,11 +171,11 @@ void StatusRow::style(Item &it, Icon icon, int state, float pulse) {
     case 3:
         setIcon(it.glyph, icon, HONEY, opa(0.78f * k));
         break;
-    default:
-        setIcon(it.glyph, icon, LATTE, opa(0.3f * k));
+    default: // off: an alert, struck through in honey
+        setIcon(it.glyph, icon, HONEY, opa(0.78f * k));
         break;
     }
-    setIcon(it.slash, Icon::Slash, LATTE, opa(0.55f * k));
+    setIcon(it.slash, Icon::Slash, HONEY, opa(0.78f * k));
     theme::setVisible(it.slash, state == 2 && k > 0.01f);
     theme::setVisible(it.glyph, k > 0.01f);
     theme::setVisible(it.hit, k > 0.5f);
@@ -185,23 +185,29 @@ void StatusRow::update(const ViewModel &vm) {
     const SystemVM &s = vm.system;
     const int wifi = s.apActive ? 3 : s.wifi ? 0 : vm.local.wifiSearching ? 1 : 2;
     const int scale = s.volumetricAvailable ? 0 : vm.local.scaleSearching ? 1 : 2;
-    upd_ = s.updateAvailable;
-    const int n = upd_ ? 3 : 2;
+    // Only what needs attention: a link that is down, searching or in setup, and an update that waits.
+    const int states[3] = {wifi, scale, s.updateAvailable ? 3 : 0};
+    int n = 0;
+    for (int i = 0; i < 3; i++)
+        if (states[i] != 0)
+            n++;
     const lv_coord_t x0 = CENTER - (n - 1) * STATUS_PITCH / 2;
+    int slot = 0;
     for (int i = 0; i < 3; i++) {
         Item &it = items_[i];
-        const bool shown = i < n;
+        const bool shown = states[i] != 0;
         theme::setVisible(it.hit, shown);
         theme::setVisible(it.glyph, shown);
         if (!shown) {
             theme::setVisible(it.slash, false);
+            it.state = -1;
             continue;
         }
-        const lv_coord_t x = x0 + i * STATUS_PITCH;
+        const lv_coord_t x = x0 + slot++ * STATUS_PITCH;
         setPos(it.hit, x - 15, STATUS_Y - 15);
         placeIcon(it.glyph, x, STATUS_Y);
         placeIcon(it.slash, x, STATUS_Y);
-        it.state = i == 0 ? wifi : i == 1 ? scale : 3;
+        it.state = states[i];
     }
     tick(vm, lv_tick_get());
 }
@@ -209,8 +215,7 @@ void StatusRow::update(const ViewModel &vm) {
 void StatusRow::tick(const ViewModel &, uint32_t nowMs) {
     const float pulse = 0.3f + 0.5f * (0.5f + 0.5f * cosf(nowMs / 1000.0f * 2 * 3.14159265f / 1.6f));
     const Icon icons[3] = {Icon::Wifi, Icon::Bluetooth, Icon::Update};
-    const int n = upd_ ? 3 : 2;
-    for (int i = 0; i < n; i++)
+    for (int i = 0; i < 3; i++)
         if (items_[i].state >= 0)
             style(items_[i], icons[i], items_[i].state, pulse);
 }

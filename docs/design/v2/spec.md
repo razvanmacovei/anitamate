@@ -33,7 +33,7 @@ Prototype source: `docs/design/v2/prototype/simulator.html`, edited directly (th
 | Hero, travelling | the same at 55% cream | the boiler is heating or cooling (also steam heating). It turns 100% on arrival over 600 ms: the ready moment |
 | Name | Nunito Regular 22, baseline 152 | profile name (ellipsis past 290 px) or the screen word |
 | Line | Nunito Regular 20 latte, baseline 316 | "↑ 93°" / "↓ 93°" (arrow 20 px box, honey); ready: "36 g" (target); with something on the scale: the live weight in cream, one decimal, tap to tare |
-| Status row | hairline glyphs 17 px, 1.5 px, centre y 42, 35 px apart, centred on x 240 | Wi-Fi and scale (Bluetooth) always, update only when one is waiting (v3.9) |
+| Status row | hairline glyphs 17 px, 1.5 px, centre y 42, 35 px apart, centred on x 240 | only what needs attention: Wi-Fi or the scale when down (struck, honey), searching or in setup; update when one is waiting; empty when all is well (v3.12) |
 | Top | Nunito Regular 18, baseline 80 | only when worth a glance: message ("Ready at 93°", "Saved"), first warning, else the last shot "• 27 s 36.2 g" on the ready screen; on the menu the boiler line "58° ↑ 93°" or "• Ready" |
 | Pair | Fraunces 64, baseline 328 | brewing and done: "27 s │ 31.0 g", units Nunito 20 latte, divider 1.5 px cream 35% |
 | Disc | centre (240, 394), drawn d 72, touch d 88 | the one action, on every screen, never moves (v3.3) |
