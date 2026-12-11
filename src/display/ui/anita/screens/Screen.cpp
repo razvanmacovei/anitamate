@@ -21,6 +21,8 @@ const char *screenName(ScreenId id) {
         return "grind";
     case ScreenId::Info:
         return "info";
+    case ScreenId::Settings:
+        return "settings";
     case ScreenId::Profiles:
         return "profiles";
     case ScreenId::Welcome:
@@ -50,6 +52,8 @@ std::unique_ptr<Screen> makeScreen(ScreenId id) {
         return makeGrindScreen();
     case ScreenId::Info:
         return makeInfoScreen();
+    case ScreenId::Settings:
+        return makeSettingsScreen();
     case ScreenId::Profiles:
         return makeProfilesScreen();
     case ScreenId::Welcome:

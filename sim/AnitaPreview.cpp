@@ -166,6 +166,9 @@ const State STATES[] = {
     {"grinding", "Grinding, 11.4 g"},
     {"info", "Info"},
     {"info-ap", "Info in setup mode"},
+    {"settings", "Settings: screen rotation"},
+    {"settings-brightness", "Settings: brightness"},
+    {"settings-autooff", "Settings: turn off after"},
     {"welcome", "First run"},
     {"error-hot", "Too hot, 152"},
     {"error-hot-ok", "Cool enough, 96"},
@@ -317,6 +320,11 @@ bool apply(AnitaUI *ui, const char *state) {
         vm.scale.weight = 11.4f;
     } else if (n == "info") {
         screen = ScreenId::Info;
+    } else if (n == "settings" || n == "settings-brightness" || n == "settings-autooff") {
+        screen = ScreenId::Settings;
+        setSettingsFirstPage(n == "settings-brightness" ? 1 : n == "settings-autooff" ? 4 : 0);
+        vm.system.brightness = 12;
+        vm.system.standbyTimeoutMs = 30 * 60000;
     } else if (n == "info-ap") {
         screen = ScreenId::Info;
         vm.system.wifi = false;

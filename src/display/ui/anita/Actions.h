@@ -2,6 +2,8 @@
 // go through the Controller exactly as the EEZ UI did (ui/default/eez/actions.cpp); the rest only changes the UI.
 #pragma once
 
+#include <cstdint>
+
 namespace anita::actions {
 
 // Power and navigation
@@ -16,6 +18,11 @@ void modeWater();
 void openModeScreen(); // a swipe on the menu: the current mode's screen
 void grindScreen();
 void infoScreen();
+void settingsScreen(); // the menu's gear
+void settingsBack();   // the handle or a swipe up or down: back to the menu
+// Settings pages (SettingsScreen): step a value by dir (-1, +1) or flip a toggle (0).
+enum class Setting : uint8_t { Rotation, Brightness, AlwaysOn, Clock, AutoOff, Count };
+void settingChange(Setting s, int dir);
 void infoBack();     // Info returns to where it was opened (the clock while the machine is off)
 void profilesScreen(); // tap on the profile name
 void profilesBack();

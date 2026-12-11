@@ -33,6 +33,7 @@ enum class Icon : uint8_t {
     Down,
     Close,
     Update,
+    Gear,
     Count
 };
 

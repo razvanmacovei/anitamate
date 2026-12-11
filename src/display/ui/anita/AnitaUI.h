@@ -73,6 +73,10 @@ class AnitaUI {
     void showNextWarning();
     void showMessage(const char *text, uint32_t ms);
     void setFlushReturn(anita::ScreenId screen) { flushReturn = screen; }
+    void settingsEdited() { // a value changed on the Settings screen: show it and apply it now
+        rerender = true;
+        appliedBrightness = -1;
+    }
     void toggleChart() {
         chart = !chart;
         rerender = true;
@@ -137,12 +141,14 @@ class AnitaUI {
     void updateArcs(float dt, unsigned long now);
     void protectOverlays();
     void applyBrightness();
+    void applyRotation();
     bool inShot() const;
     void logStats(unsigned long now);
 #ifdef ANITA_BLOOM_DEMO
     void demo(unsigned long now);
 #endif
     uint16_t *directFb = nullptr;
+    bool rotated = false;
 
     void reloadProfiles() { profileLoaded = 0; }
     int selectedIndexLocked() const;

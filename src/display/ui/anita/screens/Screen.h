@@ -29,6 +29,7 @@ enum class ScreenId : uint8_t {
     Water,
     Grind,
     Info,
+    Settings, // the screen's own settings, one per page (gear on the menu)
     Profiles, // picker
     Welcome,  // first run
     Error,    // problems: too hot, sensor, controller link, version mismatch
@@ -75,6 +76,8 @@ std::unique_ptr<Screen> makeSteamScreen();
 std::unique_ptr<Screen> makeWaterScreen();
 std::unique_ptr<Screen> makeGrindScreen();
 std::unique_ptr<Screen> makeInfoScreen();
+std::unique_ptr<Screen> makeSettingsScreen();
+void setSettingsFirstPage(int page); // the page the next Settings screen opens on (the simulator's previews)
 std::unique_ptr<Screen> makeProfilesScreen();
 std::unique_ptr<Screen> makeWelcomeScreen();
 std::unique_ptr<Screen> makeErrorScreen();

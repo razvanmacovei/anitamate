@@ -1,7 +1,7 @@
 // The menu, the hub once the machine is on (spec v3.4, v3.9, v3.10, round 8): the status row, the boiler line at 80
 // ("58° ↑ 93°", "• Ready", "• Steam ready"), Brew, Steam and Water in hairline circles that switch the machine's
-// mode (the current one marked: ring cream 90 %, fill 8 %, cream word), the clock at 398, then flush, (grind), info
-// and power. Power needs a long press (900 ms) with a thin ring drawing round it; a short tap says "Hold to turn
+// mode (the current one marked: ring cream 90 %, fill 8 %, cream word), the clock at 398, then flush, (grind), info,
+// settings and power. Power needs a long press (900 ms) with a thin ring drawing round it; a short tap says "Hold to turn
 // off". A swipe opens the current mode's screen.
 #include "Parts.h"
 
@@ -82,11 +82,11 @@ class MenuScreen : public Screen {
         water_.create(root, 312, 298, Icon::Water, "Water", actions::modeWater);
         clock_ = label(root, FONT_N18, LATTE);
         setOpa(clock_, opa(0.85f));
-        // bottom row: flush, (grind), info, power
+        // bottom row: flush, (grind), info, settings, power
         const bool grind = vm.system.grindAvailable;
-        const int n = grind ? 4 : 3;
-        // four glyphs sit closer together so the last one stays inside the panel's round edge
-        const lv_coord_t pitch = grind ? 56 : 64;
+        const int n = grind ? 5 : 4;
+        // five glyphs sit closer together so the last one stays inside the panel's round edge
+        const lv_coord_t pitch = grind ? 54 : 64;
         const lv_coord_t x0 = CENTER - (n - 1) * pitch / 2;
         int i = 0;
         auto glyph = [&](Icon ic, Action a) {
@@ -100,6 +100,7 @@ class MenuScreen : public Screen {
         if (grind)
             glyph(Icon::Grind, actions::grindScreen);
         glyph(Icon::Info, actions::infoScreen);
+        glyph(Icon::Gear, actions::settingsScreen);
         powerX_ = x0 + pitch * i;
         lv_obj_t *p = box(root);
         lv_obj_add_flag(p, LV_OBJ_FLAG_CLICKABLE);

@@ -118,7 +118,7 @@ void AnitaUI::init() {
         } else if (previous == MODE_STANDBY || landOnMenu) {
             landOnMenu = false; // power on lands on the menu, heating in Brew mode (round 6)
             changeScreen(ScreenId::Menu);
-        } else if (currentScreen != ScreenId::Menu && currentScreen != ScreenId::Info) {
+        } else if (currentScreen != ScreenId::Menu && currentScreen != ScreenId::Info && currentScreen != ScreenId::Settings) {
             changeScreen(screenForMode(mode)); // the steam switch, a mode set from the web
         }
     });
@@ -244,6 +244,7 @@ void AnitaUI::setupPanel() {
     directFb = anita::panelfb::enableDirectMode();
     lv_disp_get_default()->driver->monitor_cb = monitorCb;
     bloom.setFrameBuffer(directFb);
+    applyRotation();
     lv_task_handler();
     delay(100);
     applyBrightness();
@@ -290,6 +291,7 @@ void AnitaUI::loop() {
         if (screen)
             screen->update(vm);
         applyBrightness();
+        applyRotation();
     }
 
     animate(now);
@@ -311,6 +313,16 @@ void AnitaUI::applyBrightness() {
         appliedBrightness = level;
         setBrightness(level);
     }
+}
+
+// The "Rotate screen 180°" setting (Settings screen, web app): applied when it changes, between refreshes.
+void AnitaUI::applyRotation() {
+    const bool want = controller->getSettings().isDisplayRotated();
+    if (want == rotated)
+        return;
+    rotated = want;
+    uint16_t *fb = anita::panelfb::setRotated(want);
+    bloom.setFrameBuffer(fb);
 }
 
 void AnitaUI::loopProfiles() {
@@ -957,6 +969,10 @@ void AnitaUI::fillSystem(ViewModel &out, const SystemInfo &info) {
                        controller->isScaleSourceHealthy(controller->getEffectiveScaleSource());
     s.setupDone = settings.isSetupDone();
     s.clock24h = settings.isClock24hFormat();
+    s.rotated = settings.isDisplayRotated();
+    s.brightness = settings.getMainBrightness();
+    s.alwaysOn = settings.getStandbyBrightness() > 0;
+    s.standbyTimeoutMs = settings.getStandbyTimeout();
 
     char timeBuf[8] = "";
     char suffix[4] = "";

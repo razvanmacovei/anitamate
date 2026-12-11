@@ -60,6 +60,10 @@ struct SystemVM {
     bool scaleAvailable = false;      // scale line shown (healthy scale, or Smart Dose active on Brew)
     bool setupDone = true;
     bool clock24h = true;
+    bool rotated = false;        // "Rotate screen 180°"
+    int brightness = 16;         // main brightness, 1..16
+    bool alwaysOn = true;        // the always-on clock (standby brightness above 0)
+    int standbyTimeoutMs = 0;    // the machine turns off after this long idle, 0 never
     char time[8] = "";          // "7:42" without leading zero, empty when there is no time
     char timeSuffix[4] = "";    // "AM" / "PM" in 12 h mode
     char date[16] = "";         // "Sun 6 Dec", empty when there is no time

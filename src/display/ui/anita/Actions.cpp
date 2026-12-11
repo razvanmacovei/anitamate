@@ -98,6 +98,46 @@ void infoScreen() { ui()->openInfo(); }
 
 void infoBack() { ui()->closeInfo(); }
 
+void settingsScreen() { ui()->changeScreen(ScreenId::Settings); }
+
+void settingsBack() { ui()->changeScreen(controller.getMode() == MODE_STANDBY ? ScreenId::Standby : ScreenId::Menu); }
+
+// The steps of "Turn off after" (ms, 0 never); a value set elsewhere snaps to the nearest step.
+constexpr int AUTO_OFF_STEPS[] = {0, 15 * 60000, 30 * 60000, 60 * 60000, 120 * 60000};
+constexpr int AUTO_OFF_N = sizeof(AUTO_OFF_STEPS) / sizeof(AUTO_OFF_STEPS[0]);
+
+int autoOffStep(int ms) {
+    int best = 0;
+    for (int i = 1; i < AUTO_OFF_N; i++)
+        if (abs(AUTO_OFF_STEPS[i] - ms) < abs(AUTO_OFF_STEPS[best] - ms))
+            best = i;
+    return best;
+}
+
+void settingChange(Setting s, int dir) {
+    Settings &settings = controller.getSettings();
+    switch (s) {
+    case Setting::Rotation:
+        settings.setDisplayRotated(!settings.isDisplayRotated());
+        break;
+    case Setting::Brightness:
+        settings.setMainBrightness(constrain(settings.getMainBrightness() + dir, 1, 16));
+        break;
+    case Setting::AlwaysOn:
+        settings.setStandbyBrightness(settings.getStandbyBrightness() > 0 ? 0 : 8);
+        break;
+    case Setting::Clock:
+        settings.setClockFormat(!settings.isClock24hFormat());
+        break;
+    case Setting::AutoOff:
+        settings.setStandbyTimeout(AUTO_OFF_STEPS[constrain(autoOffStep(settings.getStandbyTimeout()) + dir, 0, AUTO_OFF_N - 1)]);
+        break;
+    default: // Count: a page turn, nothing to change
+        break;
+    }
+    ui()->settingsEdited();
+}
+
 void profilesScreen() { ui()->onProfileSwitch(); }
 
 void profilesBack() { ui()->changeScreen(ScreenId::Brew); }
