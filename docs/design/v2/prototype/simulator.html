@@ -676,7 +676,7 @@ const SET_KEY='anitamate.panel',SET_DEF={flip:false,bright:16,aod:true,h12:false
 const SET=(()=>{try{return Object.assign({},SET_DEF,JSON.parse(localStorage.getItem(SET_KEY)||'{}'))}catch(_){return Object.assign({},SET_DEF)}})();
 function saveSet(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(_){}}
 /* one page per setting: [name, value text, kind ('tog' cycles on a tap of the value, 'num' has − and +)] */
-const WATER_FLOW=6;   /* ml/s, the pump model's estimate through the wand */
+const WATER_FLOW=6,WATER_OPEN=2.5;   /* ml/s, the pump model's estimate through the wand */
 const SETP=[
   ['Screen',()=>SET.flip?'Upside down':'Normal','tog'],
   ['Brightness',()=>Math.round(SET.bright*100/16)+' %','num'],
@@ -1097,8 +1097,12 @@ SCR.water=st=>{
   let s=statusRow(st)+topLine(st)+T('Water',240,NAME_Y,22);
   /* round 13 (owner: "how much water has run, large, and under it, smaller, the real temperature and the target; the
      amount from the estimate"): millilitres from the pump's flow model (no scale under a cup of tea), then "88° ↓ 90°" */
-  if(on){const ml=Math.round(st.water.t*WATER_FLOW),cur=Math.round(st.temp),ic=cur<set?'up':cur>set?'down':null;
+  /* On the Anita the hot water leaves through the steam wand, so after ▶ the owner opens the knob by hand. The pump
+     runs against the closed knob (pressure up, the model's flow near 0), so the millilitres start only when the knob
+     opens and water really flows; until then the line asks for it. The demo opens it after WATER_OPEN s */
+  if(on){const flowing=st.water.t>=WATER_OPEN,ml=Math.round(Math.max(0,st.water.t-WATER_OPEN)*WATER_FLOW),cur=Math.round(st.temp),ic=cur<set?'up':cur>set?'down':null;
     s+=fnum(String(ml),240,HERO_Y,120,{unit:'ml',us:28}).s;
+    if(!flowing){s+=T('Open the knob',240,LINE_Y,20,{fill:C.honey});return s+handle()}
     const a=cur+'°',b=set+'°',wa=tw(a,20),wb=tw(b,20),W=ic?wa+8+20+6+wb:wa+14+wb,x0=240-W/2;
     if(!ic)s+=readyWord(LINE_Y,20,1,b);   /* at the target: "• 90°", as on the menu */
     else s+=T(a,x0,LINE_Y,20,{anchor:'start',fill:C.cream})+icon(ic,x0+wa+8+10,LINE_Y-7,20,C.honey,{vw:1.7})+T(b,x0+wa+8+20+6,LINE_Y,20,{anchor:'start',fill:C.latte});}
@@ -1239,7 +1243,8 @@ const PRESETS={
   'water-heating':st=>{st.scr='water';st.mode='water';st.temp=64},
   'water':st=>{st.scr='water';st.mode='water';st.temp=90},
   'water-pouring':st=>{st.scr='water';st.mode='water';st.temp=90;st.water.on=true;st.water.t=st.thumb?12:0},
-  'water-pouring-late':st=>{st.scr='water';st.mode='water';st.temp=87;st.water.on=true;st.water.t=24},
+  'water-knob':st=>{st.scr='water';st.mode='water';st.temp=90;st.water.on=true;st.water.t=1},
+  'water-pouring-late':st=>{st.scr='water';st.mode='water';st.temp=87;st.water.on=true;st.water.t=26.5},
   'grind':st=>{st.scr='grind';st.grinder=true},
   'grinding':st=>{st.scr='grind';st.grinder=true;st.grind.on=true;st.grind.cur=st.thumb?11.4:0},
   'info':st=>{st.scr='info'},
@@ -1613,7 +1618,7 @@ function sim(dt){
   /* turning off: the heater is off, the boiler cools; below OFF_T the screen falls asleep on the clock */
   if(S.scr==='shutdown'){S.temp=Math.max(22,S.temp-dt*sp*S.rateK);S.press=0;if(S.temp<=OFF_T){S.dim=true;go('standby')}return}
   if(S.scr==='standby'&&!S.dim&&!S.errs.length&&t-S.standbyAt>DIM_MS/sp){S.dim=true}
-  if(S.scr==='water'&&S.water.on){S.water.t+=dt*sp;S.press=2;S.temp=Math.max(S.water.set-6,S.temp-dt*sp*.12)}   /* the boiler sags as fresh water comes in */
+  if(S.scr==='water'&&S.water.on){S.water.t+=dt*sp;S.press=2;if(S.water.t>=WATER_OPEN)S.temp=Math.max(S.water.set-6,S.temp-dt*sp*.12)}   /* the boiler sags as fresh water comes in */
   else if(S.scr!=='done')S.press=Math.max(0,S.press-dt*6);
   if(S.scr==='grind'&&S.grind.on){const g=S.grind,tgt=g.mode==='weight'?g.w:g.s;g.cur=Math.min(tgt,g.cur+dt*sp*(g.mode==='weight'?1.5:1));if(g.cur>=tgt)g.on=false}
   /* heating slows near the target (the PID easing in): full speed from cold, a slow climb back after a shot */
