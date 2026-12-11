@@ -915,8 +915,10 @@ void WebUIPlugin::handleSettings(AsyncWebServerRequest *request) const {
     serializeJson(doc, *response);
     request->send(response);
 
-    if (request->method() == HTTP_POST && request->hasArg("restart"))
+    if (request->method() == HTTP_POST && request->hasArg("restart")) {
+        pluginManager->trigger("system:restart"); // the event log marks it, so the next boot is not taken for a crash
         ESP.restart();
+    }
 }
 
 void WebUIPlugin::handleBLEScaleList(AsyncWebServerRequest *request) {

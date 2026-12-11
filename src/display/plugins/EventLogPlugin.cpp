@@ -83,6 +83,24 @@ const char *resetName(esp_reset_reason_t r) {
     }
 }
 #endif
+
+// A restart the firmware asked for (an installed update, Save and restart): set just before it, read on the next boot.
+// The ESP32-S3 with the RGB panel often finishes such a restart through the watchdog, which the reset reason alone would
+// call a crash. RTC memory survives the reset, not a power cut. Cleared if no restart follows within a few seconds.
+constexpr uint32_t RESTART_MAGIC = 0xA17A0001u;
+#ifndef GAGGIMATE_SIM
+RTC_NOINIT_ATTR uint32_t s_restartMarker;
+#else
+uint32_t s_restartMarker;
+#endif
+unsigned long s_restartMarkedAt = 0;
+
+void markRestart(const char *why) {
+    eventLog.info("restart: %s", why);
+    eventLog.loop(true); // on flash before the reset
+    s_restartMarker = RESTART_MAGIC;
+    s_restartMarkedAt = millis() ? millis() : 1;
+}
 } // namespace
 
 void EventLogPlugin::setup(Controller *controller, PluginManager *pluginManager) {
@@ -90,10 +108,15 @@ void EventLogPlugin::setup(Controller *controller, PluginManager *pluginManager)
     eventLog.begin(&LittleFS);
 #ifndef GAGGIMATE_SIM
     const esp_reset_reason_t rr = esp_reset_reason();
-    const bool crash = rr == ESP_RST_PANIC || rr == ESP_RST_INT_WDT || rr == ESP_RST_TASK_WDT || rr == ESP_RST_WDT ||
-                       rr == ESP_RST_BROWNOUT;
-    eventLog.add(crash ? EventLog::Level::Error : EventLog::Level::Info, "boot: %s, firmware %s", resetName(rr),
-                 BUILD_GIT_VERSION);
+    const bool asked = s_restartMarker == RESTART_MAGIC && rr != ESP_RST_POWERON && rr != ESP_RST_BROWNOUT;
+    s_restartMarker = 0;
+    const bool crash = !asked && (rr == ESP_RST_PANIC || rr == ESP_RST_INT_WDT || rr == ESP_RST_TASK_WDT ||
+                                  rr == ESP_RST_WDT || rr == ESP_RST_BROWNOUT);
+    if (asked)
+        eventLog.info("boot: after the requested restart (reset %s), firmware %s", resetName(rr), BUILD_GIT_VERSION);
+    else
+        eventLog.add(crash ? EventLog::Level::Error : EventLog::Level::Info, "boot: %s, firmware %s", resetName(rr),
+                     BUILD_GIT_VERSION);
 #else
     eventLog.info("boot: simulator, firmware %s", BUILD_GIT_VERSION);
 #endif
@@ -117,6 +140,12 @@ void EventLogPlugin::setup(Controller *controller, PluginManager *pluginManager)
     pluginManager->on("ota:update:start",
                       [](Event const &e) { eventLog.info("update: started (%s)", e.getString("component").c_str()); });
     pluginManager->on("ota:update:end", [](Event const &) { eventLog.info("update: finished"); });
+    // the update has written the new firmware and restarts within a second
+    pluginManager->on("ota:update:phase", [](Event const &e) {
+        if (e.getInt("phase") == 4) // PHASE_FINISHED (lib/OTA GitHubOTA.h)
+            markRestart("update installed");
+    });
+    pluginManager->on("system:restart", [](Event const &) { markRestart("asked from the web app"); });
     pluginManager->on("settings:changed", [](Event const &) { eventLog.info("settings: saved"); });
     pluginManager->on("profiles:profile:select",
                       [](Event const &e) { eventLog.info("profile: selected %s", e.getString("id").c_str()); });
@@ -177,6 +206,10 @@ void EventLogPlugin::pollHeap() {
 
 void EventLogPlugin::loop() {
     const unsigned long now = millis();
+    if (s_restartMarkedAt != 0 && now - s_restartMarkedAt > 10000) { // no restart came (an update with nothing new)
+        s_restartMarker = 0;
+        s_restartMarkedAt = 0;
+    }
     if (now - lastPoll >= 250) {
         lastPoll = now;
         pollProcess();
