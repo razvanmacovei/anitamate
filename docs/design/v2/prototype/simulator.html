@@ -615,11 +615,17 @@ function sides(st,actL,actR,icL,icR,op){
 }
 
 /* ---------- data ---------- */
+/* round 13 (owner: "put the real profiles on"): the profiles on the machine (AnitaMate, 12 Dec), utilities left out.
+   Their phases end on targets (pressure, flow, weight), so the durations here are what a typical 18 g shot takes;
+   Adaptive v3 follows the owner's real shot of 11 Dec. Pressure is what the pump aims at, or settles to where a phase
+   aims at flow */
 const PROFS=[
-  {name:'Classic espresso',temp:93,dose:18,yield:36,time:30,win:[25,32],drip:6.5,phases:[{n:'Preinfusion',d:8,p:3},{n:'Ramp',d:4,p:9},{n:'Extraction',d:1e9,p:9}]},
-  {name:'Turbo shot',temp:94,dose:18,yield:45,time:15,win:[12,18],drip:3,phases:[{n:'Fill',d:3,p:2},{n:'Extraction',d:1e9,p:6}]},
-  {name:'Blooming espresso',temp:92,dose:18,yield:40,time:38,win:[33,42],drip:5.5,img:true,phases:[{n:'Fill',d:5,p:3},{n:'Bloom',d:12,p:.6},{n:'Extraction',d:1e9,p:9}]},
-  {name:'Lever decline',temp:93,dose:18,yield:36,time:32,win:[27,35],drip:6,phases:[{n:'Preinfusion',d:7,p:3},{n:'Peak',d:6,p:9},{n:'Decline',d:1e9,p:9,p2:5.5,dd:18}]},
+  {name:'Default',temp:93,dose:18,yield:36,time:28,win:[24,31],drip:6,phases:[{n:'Brew',d:1e9,p:9.5}]},
+  {name:'9 Bar Espresso',temp:93,dose:18,yield:36,time:28,win:[24,31],drip:6,phases:[{n:'Pump',d:1e9,p:9}]},
+  {name:'Adaptive v3',temp:88,dose:18,yield:36,time:28,win:[24,31],drip:6,phases:[{n:'Prefill',d:5,p:.4,p2:3,dd:5},{n:'Compressing',d:1,p:3},{n:'Dripping',d:6,p:3,p2:1.6,dd:6},{n:'Pressurize',d:6,p:1.6,p2:6.9,dd:6},{n:'Extraction',d:1e9,p:6.7,p2:6.2,dd:10}]},
+  {name:'Direct Lever v3.5',temp:93,dose:18,yield:41,time:40,win:[34,44],drip:5,phases:[{n:'Stabilize',d:2,p:0},{n:'Fill headspace',d:4,p:.3,p2:1,dd:4},{n:'Saturate',d:5,p:1.8},{n:'Auto bloom',d:7,p:1.9,p2:1.2,dd:7},{n:'Extraction start',d:3,p:1.2,p2:9,dd:3},{n:'Extraction',d:1e9,p:9,p2:5,dd:22}]},
+  {name:'Cremina lever machine',temp:86.5,dose:18,yield:36,time:40,win:[34,44],drip:5,phases:[{n:'Preinfusion',d:5,p:1.1},{n:'Soak',d:10,p:1.1},{n:'Ramp',d:10,p:1.1,p2:9,dd:10},{n:'Ramp down',d:1e9,p:9,p2:3,dd:50}]},
+  {name:"Damian's LM Leva",temp:89,dose:18,yield:36,time:36,win:[31,40],drip:5,phases:[{n:'Fill',d:6,p:1.8},{n:'Preinfusion',d:6,p:2.2},{n:'Rise',d:2,p:2.2,p2:8,dd:2},{n:'Hold',d:3,p:8},{n:'Decline',d:1e9,p:8,p2:2.2,dd:58}]},
 ];
 function phaseAt(pr,t){let acc=0;for(let i=0;i<pr.phases.length;i++){const ph=pr.phases[i];if(t<acc+ph.d)return{i,ph,tin:t-acc};acc+=ph.d}const i=pr.phases.length-1;return{i,ph:pr.phases[i],tin:t}}
 function ptarget(pr,t){const {ph,tin}=phaseAt(pr,t);return ph.p2!=null?ph.p+(ph.p2-ph.p)*Math.min(1,tin/ph.dd):ph.p}
@@ -1175,7 +1181,13 @@ const PRESETS={
   'ready-wifi-off':st=>{st.scr='brew';st.wifi='off'},
   'ready-wifi-search':st=>{st.scr='brew';st.wifi='search'},
   'ready-water':st=>{st.scr='brew';st.waterLow=true},
-  'ready-long':st=>{st.scr='brew';st.prof=2},
+  'ready-long':st=>{st.scr='brew';st.prof=4},
+  'prof-0':st=>{st.scr='brew';st.prof=0},
+  'prof-1':st=>{st.scr='brew';st.prof=1},
+  'prof-2':st=>{st.scr='brew';st.prof=2},
+  'prof-3':st=>{st.scr='brew';st.prof=3},
+  'prof-4':st=>{st.scr='brew';st.prof=4},
+  'prof-5':st=>{st.scr='brew';st.prof=5},
   'ready-weighing':st=>{st.scr='brew';st.scaleW=18.4},
   'brew-saved':st=>{st.scr='brew';st.msg={t:'Saved',until:now()+1e7}},
   'welcome':st=>{st.scr='welcome';st.wifi='ap';st.temp=24;st.heater=false},
@@ -1239,6 +1251,7 @@ const GROUPS=[
   ['Pornire și oprire',[['standby','Standby: ceasul mereu aprins'],['standby-awake','O atingere: se trezește, ⏻ discret'],['home-heating','Pornit: meniul, se încălzește'],['standby-hold','Ține apăsat oriunde 3 s: linia înconjoară ecranul'],['brew-hold','La fel, pe ecranul de cafea'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
   ['Meniu și moduri',[['home','Meniu, gata'],['home-steam','Meniu, modul abur'],['home-steam-ready','Meniu, abur gata'],['home-cooling','Meniu, înapoi la Brew după abur'],['home-update','Meniu, update disponibil'],['home-grinder','Meniu cu râșniță'],['steam','Abur, se încălzește'],['steam-123','Abur la 123°'],['steam-ready','Abur gata'],['water-heating','Apă, se încălzește'],['water','Apă'],['water-pouring','Curge apa'],['flush','Flush'],['grind','Grind'],['grinding','Macină'],['info','Info'],['info-ap','Info, mod setup']]],
   ['Setări',[['settings','Ecranul (rotire)'],['settings-brightness','Luminozitate'],['settings-aod','Ceasul mereu aprins'],['settings-clock','Ceas 24 h sau 12 h'],['settings-off','Se oprește după'],['settings-qr','Codul QR (aplicația web)']]],
+  ['Profilele tale',[['prof-0','Default'],['prof-1','9 Bar Espresso'],['prof-2','Adaptive v3'],['prof-3','Direct Lever v3.5'],['prof-4','Cremina lever machine'],['prof-5','Damian\'s LM Leva']]],
   ['Cafeaua',[['heating','Se încălzește'],['heating-late','Aproape gata'],['heating-hint','Atingi cât se încălzește'],['ready-moment','Momentul „gata”'],['ready','Gata'],['between','Între cafele'],['resting','Repaus'],['cooling','Se răcește după abur, peste linie']]],
   ['Shot',[['brewing-pre','Preinfuzie'],['brewing-cold','Pornit la rece'],['brewing','Brewing'],['brewing-window','În fereastră'],['brewing-noscale','Fără cântar'],['brewing-lost','Cântar pierdut'],['chart','Grafic'],['done-recovering','Done, boilerul revine'],['done','Done, gata din nou'],['done-chart','Done, grafic'],['after-shot','După shot, se reîncălzește']]],
   ['Iconițele de sus și ecranul Gata',[['ready-noscale','Cântar neconectat'],['ready-search','Caută cântarul'],['ready-wifi-off','Wi-Fi oprit'],['ready-wifi-search','Wi-Fi se conectează'],['ready-water','Apă puțină'],['ready-long','Nume lung'],['ready-weighing','Cântărești doza'],['brew-saved','Salvat'],['adjust','Adjust'],['adjust-temp','Adjust, temperatura'],['profiles','Profile'],['profiles-image','Profil cu imagine']]],
