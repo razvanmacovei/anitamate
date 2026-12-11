@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <cstring>
 #include <esp_heap_caps.h>
+#include <esp_timer.h>
 #include <esp_log.h>
 #include <soc/soc_memory_layout.h>
 
@@ -43,11 +44,34 @@ uint16_t *findPanelFb(lv_disp_t *disp) {
 bool g_rotated = false;
 
 constexpr int WRITEBACK_ROWS = 8; // rows copied before they are written back, so the scan never overtakes the copy
+// The panel scans a row every ~47 us at 12 MHz (560 clocks a row). A big copy runs at about 38 us a row: still ahead of
+// the scan, but no faster, so the panel's DMA, which reads the same PSRAM, keeps its share. Flat out, a full-screen copy
+// starved it and a frame slid sideways (round 13 slow-motion video, power on and Menu to Brew).
+constexpr int64_t ROW_PACE_US = 38;
+constexpr int PACE_FROM_ROWS = 48; // small areas (a word, a digit) go at full speed
+int64_t g_paceStart = 0;           // when the current refresh's copy began (the frame end it waited for)
+int g_pacedRows = 0;               // rows copied since then
 
 void writeBack(int w, int r1, int r2) {
     const uint32_t from = reinterpret_cast<uint32_t>(g_fb + r1 * w) & ~31u; // whole cache lines
     const uint32_t to = reinterpret_cast<uint32_t>(g_fb + (r2 + 1) * w);
     Cache_WriteBack_Addr(from, to - from);
+}
+
+// One row turned 180 degrees: src read left to right lands right to left from dst down. Two pixels per 32-bit word
+// (the pair swapped by a 16-bit rotate) halve the PSRAM accesses, which the panel's DMA shares: a full-screen copy
+// pixel by pixel starved it long enough to shift a frame sideways (round 13 video, just after power on).
+inline void reverseRow(uint16_t *dst, const uint16_t *src, int n, int x1) {
+    int i = 0;
+    if (x1 & 1) { // align: the next source pixel and its mirrored pair then sit on 32-bit boundaries
+        *dst-- = src[i++];
+    }
+    for (; i + 1 < n; i += 2, dst -= 2) {
+        const uint32_t p = *reinterpret_cast<const uint32_t *>(src + i);
+        *reinterpret_cast<uint32_t *>(dst - 1) = (p >> 16) | (p << 16);
+    }
+    if (i < n)
+        *dst = src[i];
 }
 
 // Copy one area LVGL drew in the shadow onto the panel's buffer: straight, or turned 180 degrees (row y lands on
@@ -67,12 +91,15 @@ void present(const lv_area_t &a, int w, int h) {
         } else {
             const uint16_t *src = g_shadow + (h - 1 - r) * w + x1;
             uint16_t *dst = g_fb + r * w + (w - 1 - x1);
-            for (int i = 0; i < n; i++)
-                *dst-- = src[i];
+            reverseRow(dst, src, n, x1);
         }
         if (r - done + 1 >= WRITEBACK_ROWS || r == r2) {
             writeBack(w, done, r);
+            g_pacedRows += r - done + 1;
             done = r + 1;
+            if (r2 - r1 + 1 >= PACE_FROM_ROWS) // hold back to the pace: the scan stays behind, the DMA gets its turn
+                while (esp_timer_get_time() - g_paceStart < g_pacedRows * ROW_PACE_US) {
+                }
         }
     }
 }
@@ -86,6 +113,8 @@ void shadowFlush(lv_disp_drv_t *drv, const lv_area_t *, lv_color_t *) {
         // which takes about 22 ms top to bottom at 12 MHz, so no frame shows half the old picture and half the new
         if (rgbpanel_wait_frame)
             rgbpanel_wait_frame(40);
+        g_paceStart = esp_timer_get_time();
+        g_pacedRows = 0;
         for (uint16_t i = 0; i < disp->inv_p; i++)
             if (!disp->inv_area_joined[i])
                 present(disp->inv_areas[i], drv->hor_res, drv->ver_res);
