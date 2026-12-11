@@ -1099,6 +1099,8 @@ SCR.brewing=st=>{
   const word0=lost?'Scale lost':cold?`Cold ${sh.cold}°`:sh&&sh.stopped?'Last drops':pr.phases[i].n;
   const bt=sh&&sh.lost?'lost':sh&&sh.byTime?'off':null,w=tw(word0,18),W=w+(bt?22:0),x0=240-W/2;
   s+=T(word0,x0,TOP_Y-8,18,{anchor:'start',fill:lost||cold?C.honey:C.latte});
+  /* round 13 (owner: "during extraction I must see the live temperature, on top, above the text") */
+  s+=T(Math.round(st.temp)+'°',240,STATUS_Y+6,18,{fill:C.cream});
   if(bt)s+=btGlyph(bt,x0+w+13,TOP_Y-14,14,st.live);
   s+=shotGraph(st);   /* round 13 (owner: "why two graphs?"): one graph; the detailed chart is gone from the screen */
   s+=livePair(st);
@@ -1111,7 +1113,7 @@ SCR.done=st=>{
   const m=st.msg;
   let s=m&&m.until>now()?T(m.t,240,TOP_Y-8,18,{fill:C.latte}):`<circle cx="${x0+3}" cy="${TOP_Y-14}" r="3.5" fill="${col}"/>`+T(txt,x0+14,TOP_Y-8,18,{anchor:'start',fill:C.cream});
   /* the shot pulled the boiler down: say where it is and where it is going, above the verdict, until ▶ is back */
-  if(warmingOf(st))s+=riseLine(st,TOP_Y-34,16);
+  s+=warmingOf(st)?riseLine(st,STATUS_Y+6,18):T(Math.round(st.temp)+'°',240,STATUS_Y+6,18,{fill:C.cream});   /* round 13: the live temperature always on top */
   const adv=shotAdvice(st);if(adv&&!(m&&m.until>now()))s+=T(adv,240,TOP_Y+18,16,{fill:C.latte});
   /* round 13: one graph, the whole shot over its target; leaving is a swipe (the handle) */
   s+=shotGraph(st);
