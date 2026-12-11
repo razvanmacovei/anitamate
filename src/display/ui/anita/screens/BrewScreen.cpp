@@ -150,9 +150,15 @@ class BrewScreen : public Screen {
         }
         sides_.setVisible(!vm.ui.brewConfirmVisible && vm.ui.hasNextProfile); // round 10: profiles switch while heating too
 
-        // the disc
+        // the disc. Round 13 (owner: "Flush first is written but I only have Start"): while a flush is due (entering
+        // Brew, after every shot) the disc is Flush; after it, Start once the boiler is in the band (or the dimmed play
+        // while it climbs back)
+        const int flushW = static_cast<int>(Warning::Flush);
+        const bool flushDue = vm.warnings.warn[flushW] || vm.warnings.error[flushW];
         if (vm.ui.brewConfirmVisible)
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::warningIgnore);
+        else if (flushDue && heaterOn(vm))
+            ctx_->disc->set(Disc::Kind::Solid, Icon::Flush, actions::flushToCool);
         else if (ready)
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::brewStart);
         else if (cooling(vm))

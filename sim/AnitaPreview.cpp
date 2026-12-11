@@ -149,6 +149,7 @@ const State STATES[] = {
     {"after-shot", "After a shot, the boiler climbing back from 85.5"},
     {"ready-noscale", "Ready without a scale"},
     {"ready-search", "Ready, looking for the scale"},
+    {"ready-flush", "Ready, a flush is due: the disc is Flush"},
     {"ready-wifi-off", "Ready, Wi-Fi off"},
     {"ready-wifi-search", "Ready, Wi-Fi reconnecting"},
     {"ready-water", "Ready with the water low warning"},
@@ -261,6 +262,8 @@ bool apply(AnitaUI *ui, const char *state) {
     } else if (n == "ready-search") {
         vm.system.volumetricAvailable = false;
         vm.local.scaleSearching = true;
+    } else if (n == "ready-flush") {
+        vm.warnings.warn[static_cast<int>(Warning::Flush)] = true; // round 13: the disc is Flush until one ran
     } else if (n == "ready-wifi-off") {
         vm.system.wifi = false;
     } else if (n == "ready-wifi-search") {
