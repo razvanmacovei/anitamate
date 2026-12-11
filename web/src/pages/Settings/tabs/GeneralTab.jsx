@@ -17,6 +17,86 @@ const headless = computed(() => !!machine.value.capabilities.headless);
 
 const FLUSH_DURATION_STEPS = [0, 5, 10, 15, 20];
 
+// The grinder (round 13): its name and the dial position now, so the screen can say after a shot where to turn it
+// ("Finer: 12 to 10.5"). Seconds per dial unit is learned from shots at different positions; New beans forgets it.
+function GrinderSection({ form, set }) {
+  const { t } = useLingui();
+  const [reset, setReset] = useState('');
+  const shots = Number(form.grindShots || 0);
+  const newBeans = async () => {
+    const body = new FormData();
+    body.append('grindReset', '1');
+    const response = await fetch('/api/settings', { method: 'POST', body });
+    if (!response.ok) return setReset(t`Could not reset, try again`);
+    const data = await response.json();
+    set('grindSecondsPerUnit', data.grindSecondsPerUnit);
+    set('grindShots', 0);
+    setReset(t`Forgotten: the next shots teach it again`);
+  };
+  return (
+    <Section
+      title={t`Grinder`}
+      help={t`Set the dial position you grind at. After a shot that ran fast or slow, the screen says where to turn the dial; tap Set there once you have turned it.`}
+    >
+      <Field label={t`Model`}>
+        {id => (
+          <Input
+            id={id}
+            name='grinderModel'
+            maxLength={40}
+            value={form.grinderModel ?? ''}
+            onInput={e => set('grinderModel', e.currentTarget.value)}
+          />
+        )}
+      </Field>
+      <Field label={t`Dial now`} help={t`0 = not set (no numbers in the advice). Lower is finer.`}>
+        {id => (
+          <Input
+            id={id}
+            name='grindSetting'
+            type='number'
+            step='0.5'
+            min='0'
+            inputMode='decimal'
+            value={form.grindSetting ?? ''}
+            onInput={e => set('grindSetting', e.currentTarget.value)}
+          />
+        )}
+      </Field>
+      <Field
+        label={t`Seconds per dial step`}
+        help={
+          shots > 1
+            ? t`Learned from your shots (${shots} so far)`
+            : t`A starting guess; it learns from shots at different positions`
+        }
+      >
+        {id => (
+          <Input
+            id={id}
+            name='grindSecondsPerUnit'
+            type='number'
+            step='0.1'
+            min='0.5'
+            max='15'
+            inputMode='decimal'
+            unit='s'
+            value={form.grindSecondsPerUnit ?? ''}
+            onInput={e => set('grindSecondsPerUnit', e.currentTarget.value)}
+          />
+        )}
+      </Field>
+      <Field label={t`New beans`} help={reset || t`Forget what it learned, for a new coffee`}>
+        {() => (
+          <TextLink onClick={newBeans}>
+            {t`Start again`}
+          </TextLink>
+        )}
+      </Field>
+    </Section>
+  );
+}
+
 // UI language, stored per browser or phone; "Automatic" follows the system language.
 function LanguageField() {
   const { t } = useLingui();
@@ -241,6 +321,8 @@ export function GeneralTab({ form, set, profiles }) {
         </Field>
         {headless.value && <StandbyAfterField form={form} set={set} />}
       </Section>
+
+      <GrinderSection form={form} set={set} />
 
       <Section
         title={t`Predictive scale delay`}

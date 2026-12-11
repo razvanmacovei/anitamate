@@ -189,6 +189,7 @@ export function parseBinaryShot(arrayBuffer, id) {
   let phaseTransitions = [];
   let finalExitReason = 0;
   let brewDelay = 0;
+  let grindSetting = 0;
   if (version >= 5) {
     const transitionCount = view.getUint8(110 + 12 * 29); // After 12 PhaseTransitions
     phaseTransitions = parsePhaseTransitions(view, transitionCount);
@@ -196,6 +197,8 @@ export function parseBinaryShot(arrayBuffer, id) {
     finalExitReason = view.getUint8(110 + 12 * 29 + 1);
     // brewDelayMs (ms) follows finalExitReason; legacy files read 0 (was reserved padding).
     brewDelay = view.getUint16(110 + 12 * 29 + 2, true);
+    // grindSetting10 (dial x 10) follows brewDelayMs; 0 = not set or a legacy file.
+    grindSetting = view.getUint16(110 + 12 * 29 + 4, true) / 10;
   }
 
   // The original hardware-scale v6 used 26-byte records with 16-bit ticks.
@@ -338,5 +341,6 @@ export function parseBinaryShot(arrayBuffer, id) {
     finalExitReason, // v5+ reason the shot ended (last phase exit or manual abort)
     finalExitReasonLabel: PHASE_EXIT_REASON_LABELS[finalExitReason] ?? 'Unknown',
     brewDelay, // v5+ predictive brew delay (ms) the shot ran with
+    grindSetting, // the grinder's dial position, 0 = not set
   };
 }

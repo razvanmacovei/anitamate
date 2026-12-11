@@ -48,6 +48,7 @@ const READ_ONLY_KEYS = [
   'machineProfileCapabilities',
   'machineHardwareConfiguration',
   'machineProfileSupportedFields',
+  'grindShots',
 ];
 
 // Form-only fields that never come back from GET /api/settings.
