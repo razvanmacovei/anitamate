@@ -258,6 +258,8 @@ A Settings screen on the panel, opened from a new gear in the menu. The firmware
    - The seven warnings (water to clean) pop up when a warning set to "error" level appears; No scale found after a scale search that found nothing; Heater tuning failed after a failed autotune.
    - Prototype: a "Controller" toggle (Conectat / Neconectat) under the machine toggles; with it off, power on the woken clock opens Machine not connected. Presets in the new "Erori" group: error-popup (Machine not connected over the woken clock), error-not-ready, error-water (over the ready brew screen), error-flush, error-switch, error-scale, error-batt, error-temp, error-clean, error-noscale, error-tune, and error-queue (Water tank empty then Flush first; X shows the second).
 
+7. **Panel look (owner, on the panel).** The ground is one solid copper, #8A3212, deeper and more saturated than the web's gradient: the T-RGB's IPS shows mid copper paler than a computer screen, and a slow gradient in RGB565 showed rings. The Bloom appears only during a shot (Extraction, Done); the heating bud on Brew and Steam is gone. The always-on clock sits on black (only the time and the date). The ground keeps an 8-phase ordered dither on the RGB565 rounding. The panel runs at a 12 MHz pixel clock (40 Hz; 7 MHz gave a flickering 23.5 Hz) and LVGL draws into a shadow buffer that is copied onto the panel when a refresh is done, so no half-drawn picture is ever scanned out.
+
 ## 0. Owner requests and how they are answered
 
 | Owner (Romanian, from his message) | v2 rev 2 |

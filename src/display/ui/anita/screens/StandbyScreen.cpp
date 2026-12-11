@@ -1,5 +1,5 @@
 // Standby (spec v3.3, v3.10, round 8/9): the machine is off. Asleep, the always-on clock: Fraunces 92 cream at 42 %
-// on a ground under 82 % black, the date under it, redrawn when the minute changes, shifted by at most 4 px every
+// on a black ground, the date under it, redrawn when the minute changes, shifted by at most 4 px every
 // 3 minutes, nothing else (with "Standby display" off the backlight is off). A touch wakes it: the clock at 120 and
 // full cream, the date at 75 %, the status row (acting in place only) and the glass power disc; 8 s untouched it
 // falls asleep again. Also shows the software update and heater tuning progress.

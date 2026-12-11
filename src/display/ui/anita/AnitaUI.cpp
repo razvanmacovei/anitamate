@@ -717,7 +717,7 @@ void AnitaUI::animate(unsigned long now) {
 }
 
 // The one flower, stepped at the measured cadence (spec v3.5, v3.6): 20 fps easing to 15 as it covers the disc in a
-// shot, 12 after Stop, 20 for the heating bud; nothing at all while it is still.
+// shot, 12 after Stop; only during a shot (round 12), nothing at all while it is still.
 void AnitaUI::stepBloom(float dt, unsigned long now) {
     anita::Bloom::Params prm;
     const bool shot = inShot();
@@ -742,22 +742,7 @@ void AnitaUI::stepBloom(float dt, unsigned long now) {
         breathT = running ? 1 - smooth01(0, 0.05f, pt) : 0;
         spinT = running ? TURN : 0;
         moving = true;
-    } else {
-        const bool heats = currentScreen == ScreenId::Brew || currentScreen == ScreenId::Steam;
-        if (heats && anita::heaterOn(vm) && !(currentScreen == ScreenId::Brew && vm.ui.brewAdjust)) {
-            alpha = 1;
-            if (anita::warming(vm)) {
-                const float lo = !std::isnan(dipFrom) && vm.system.mode == MODE_BREW ? dipFrom : 20.0f;
-                const float k = clampf((T - lo) / (tg - (lo == 20.0f ? 0 : anita::READY_BAND) - lo), 0, 1);
-                pt = P_REST * powf(k, 1 / GROW);
-                breathT = 1;
-                spinT = TURN;
-            } else if (anita::cooling(vm)) {
-                pt = P_REST + 0.06f * clampf((T - tg) / 40, 0, 1);
-                breathT = 1;
-            }
-        }
-    }
+    } // outside a shot the Bloom stays away: a calm, solid ground (round 12)
     bl.shot = shot;
     // p: tween (Start, Done to Ready), the shot's value, or a soft follow (tau 0.7 s)
     if (bl.tweenMs != 0) {
@@ -803,7 +788,7 @@ void AnitaUI::stepBloom(float dt, unsigned long now) {
     prm.alpha = alpha;
     prm.fill = shot ? 0.10f : 0.06f;
     prm.shotScrims = shot;
-    prm.dim = currentScreen == ScreenId::Standby && !awake ? 0.82f
+    prm.dim = currentScreen == ScreenId::Standby && !awake ? 1.0f // the always-on clock: black, only time and date
               : currentScreen == ScreenId::Brew && vm.local.resting ? 0.35f
                                                                     : 0;
     if (bloom.visible() || alpha > 0)
