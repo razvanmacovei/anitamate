@@ -670,6 +670,7 @@ const SET_KEY='anitamate.panel',SET_DEF={flip:false,bright:16,aod:true,h12:false
 const SET=(()=>{try{return Object.assign({},SET_DEF,JSON.parse(localStorage.getItem(SET_KEY)||'{}'))}catch(_){return Object.assign({},SET_DEF)}})();
 function saveSet(){try{localStorage.setItem(SET_KEY,JSON.stringify(SET))}catch(_){}}
 /* one page per setting: [name, value text, kind ('tog' cycles on a tap of the value, 'num' has − and +)] */
+const WATER_FLOW=6;   /* ml/s, the pump model's estimate through the wand */
 const SETP=[
   ['Screen',()=>SET.flip?'Upside down':'Normal','tog'],
   ['Brightness',()=>Math.round(SET.bright*100/16)+' %','num'],
@@ -1075,8 +1076,13 @@ SCR.steam=st=>statusRow(st)+topLine(st)+T('Steam',240,NAME_Y,22)+boilerHero(st)+
 SCR.water=st=>{
   const set=st.water.set,on=st.water.on;
   let s=statusRow(st)+topLine(st)+T('Water',240,NAME_Y,22);
-  /* round 13 (owner: "on water it should show only the real temperature and the target"): no timer while it pours */
-  if(on)s+=fnum(String(Math.round(st.temp)),240,HERO_Y,120,{deg:true}).s+T(`Target ${set}°`,240,LINE_Y,20,{fill:C.latte});
+  /* round 13 (owner: "how much water has run, large, and under it, smaller, the real temperature and the target; the
+     amount from the estimate"): millilitres from the pump's flow model (no scale under a cup of tea), then "88° ↓ 90°" */
+  if(on){const ml=Math.round(st.water.t*WATER_FLOW),cur=Math.round(st.temp),ic=cur<set?'up':cur>set?'down':null;
+    s+=fnum(String(ml),240,HERO_Y,120,{unit:'ml',us:28}).s;
+    const a=cur+'°',b=set+'°',wa=tw(a,20),wb=tw(b,20),W=ic?wa+8+20+6+wb:wa+14+wb,x0=240-W/2;
+    if(!ic)s+=readyWord(LINE_Y,20,1,b);   /* at the target: "• 90°", as on the menu */
+    else s+=T(a,x0,LINE_Y,20,{anchor:'start',fill:C.cream})+icon(ic,x0+wa+8+10,LINE_Y-7,20,C.honey,{vw:1.7})+T(b,x0+wa+8+20+6,LINE_Y,20,{anchor:'start',fill:C.latte});}
   else s+=boilerHero(st)+sides(st,'wdec','winc','minus','plus',.8);
   return s+handle();
 };
@@ -1214,6 +1220,7 @@ const PRESETS={
   'water-heating':st=>{st.scr='water';st.mode='water';st.temp=64},
   'water':st=>{st.scr='water';st.mode='water';st.temp=90},
   'water-pouring':st=>{st.scr='water';st.mode='water';st.temp=90;st.water.on=true;st.water.t=st.thumb?12:0},
+  'water-pouring-late':st=>{st.scr='water';st.mode='water';st.temp=87;st.water.on=true;st.water.t=24},
   'grind':st=>{st.scr='grind';st.grinder=true},
   'grinding':st=>{st.scr='grind';st.grinder=true;st.grind.on=true;st.grind.cur=st.thumb?11.4:0},
   'info':st=>{st.scr='info'},
@@ -1249,7 +1256,7 @@ const PRESETS={
 };
 const GROUPS=[
   ['Pornire și oprire',[['standby','Standby: ceasul mereu aprins'],['standby-awake','O atingere: se trezește, ⏻ discret'],['home-heating','Pornit: meniul, se încălzește'],['standby-hold','Ține apăsat oriunde 3 s: linia înconjoară ecranul'],['brew-hold','La fel, pe ecranul de cafea'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
-  ['Meniu și moduri',[['home','Meniu, gata'],['home-steam','Meniu, modul abur'],['home-steam-ready','Meniu, abur gata'],['home-cooling','Meniu, înapoi la Brew după abur'],['home-update','Meniu, update disponibil'],['home-grinder','Meniu cu râșniță'],['steam','Abur, se încălzește'],['steam-123','Abur la 123°'],['steam-ready','Abur gata'],['water-heating','Apă, se încălzește'],['water','Apă'],['water-pouring','Curge apa'],['flush','Flush'],['grind','Grind'],['grinding','Macină'],['info','Info'],['info-ap','Info, mod setup']]],
+  ['Meniu și moduri',[['home','Meniu, gata'],['home-steam','Meniu, modul abur'],['home-steam-ready','Meniu, abur gata'],['home-cooling','Meniu, înapoi la Brew după abur'],['home-update','Meniu, update disponibil'],['home-grinder','Meniu cu râșniță'],['steam','Abur, se încălzește'],['steam-123','Abur la 123°'],['steam-ready','Abur gata'],['water-heating','Apă, se încălzește'],['water','Apă'],['water-pouring','Curge apa'],['water-pouring-late','Curge apa, 144 ml, boilerul scade'],['flush','Flush'],['grind','Grind'],['grinding','Macină'],['info','Info'],['info-ap','Info, mod setup']]],
   ['Setări',[['settings','Ecranul (rotire)'],['settings-brightness','Luminozitate'],['settings-aod','Ceasul mereu aprins'],['settings-clock','Ceas 24 h sau 12 h'],['settings-off','Se oprește după'],['settings-qr','Codul QR (aplicația web)']]],
   ['Profilele tale',[['prof-0','Default'],['prof-1','9 Bar Espresso'],['prof-2','Adaptive v3'],['prof-3','Direct Lever v3.5'],['prof-4','Cremina lever machine'],['prof-5','Damian\'s LM Leva']]],
   ['Cafeaua',[['heating','Se încălzește'],['heating-late','Aproape gata'],['heating-hint','Atingi cât se încălzește'],['ready-moment','Momentul „gata”'],['ready','Gata'],['between','Între cafele'],['resting','Repaus'],['cooling','Se răcește după abur, peste linie']]],
@@ -1587,7 +1594,7 @@ function sim(dt){
   /* turning off: the heater is off, the boiler cools; below OFF_T the screen falls asleep on the clock */
   if(S.scr==='shutdown'){S.temp=Math.max(22,S.temp-dt*sp*S.rateK);S.press=0;if(S.temp<=OFF_T){S.dim=true;go('standby')}return}
   if(S.scr==='standby'&&!S.dim&&!S.errs.length&&t-S.standbyAt>DIM_MS/sp){S.dim=true}
-  if(S.scr==='water'&&S.water.on){S.water.t+=dt*sp;S.press=2}
+  if(S.scr==='water'&&S.water.on){S.water.t+=dt*sp;S.press=2;S.temp=Math.max(S.water.set-6,S.temp-dt*sp*.12)}   /* the boiler sags as fresh water comes in */
   else if(S.scr!=='done')S.press=Math.max(0,S.press-dt*6);
   if(S.scr==='grind'&&S.grind.on){const g=S.grind,tgt=g.mode==='weight'?g.w:g.s;g.cur=Math.min(tgt,g.cur+dt*sp*(g.mode==='weight'?1.5:1));if(g.cur>=tgt)g.on=false}
   /* heating slows near the target (the PID easing in): full speed from cold, a slow climb back after a shot */
