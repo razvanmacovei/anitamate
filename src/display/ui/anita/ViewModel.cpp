@@ -7,27 +7,44 @@ namespace anita {
 
 namespace {
 
-constexpr float SIMPLE_PUMP_FULL_BAR = 9.0f; // a simple phase at 100 % pump is drawn as 9 bar
+constexpr float SIMPLE_PUMP_FULL_BAR = 9.5f; // a simple phase at 100 % pump: about what the Anita's pump makes
+constexpr float FLOW_PHASE_BAR = 2.0f;       // a flow phase with no pressure limit or exit pressure
+constexpr float PREINFUSION_MAX_S = 6.0f, BREW_MAX_S = 10.0f, SHOT_S = 30.0f, LAST_MIN_S = 8.0f;
 
-// The pressure a phase aims for: its pressure target, its pressure limit for flow phases, or the pump power
-// mapped onto 0..9 bar for simple phases. A negative pro value (-1) keeps the previous phase's pressure, as the
-// controller does.
+// The pressure a phase settles at: its pressure target; for a flow phase its pressure limit, else the pressure it
+// exits on, else FLOW_PHASE_BAR; a simple phase's pump power mapped onto 0..9.5 bar. A negative pro value (-1) keeps
+// the previous phase's pressure, as the controller does.
 float phasePressure(const Phase &phase, float previous) {
     if (phase.pumpIsSimple)
         return SIMPLE_PUMP_FULL_BAR * static_cast<float>(phase.pumpSimple) / 100.0f;
-    return phase.pumpAdvanced.pressure < 0.0f ? previous : phase.pumpAdvanced.pressure;
+    const float p = phase.pumpAdvanced.pressure;
+    if (p < 0.0f)
+        return previous;
+    if (phase.pumpAdvanced.target == PumpTarget::PUMP_TARGET_PRESSURE || p > 0.0f)
+        return p;
+    if (phase.pumpAdvanced.flow <= 0.0f)
+        return 0.0f;
+    for (const Target &t : phase.targets)
+        if (t.type == TargetType::TARGET_TYPE_PRESSURE && t.operator_ == TargetOperator::GTE)
+            return t.value;
+    return FLOW_PHASE_BAR;
 }
 
-// How long a phase ramps to its pressure (as the legacy profile chart drew it): instant transitions and flow
-// phases (whose pressure is only a limit) step; the others ramp over the transition, or the whole phase when the
-// transition has no duration of its own.
-float rampDuration(const Phase &phase) {
+// A phase's share of the drawn time: phases end on targets, so their durations are only maximums.
+float drawnDuration(const Phase &phase, bool last, float before) {
+    const float d = std::max(0.0f, phase.duration);
+    if (last)
+        return std::min(d > 0.0f ? d : SHOT_S, std::max(LAST_MIN_S, SHOT_S - before));
+    return std::min(d, phase.phase == PhaseType::PHASE_TYPE_PREINFUSION ? PREINFUSION_MAX_S : BREW_MAX_S);
+}
+
+// How long a phase ramps to its pressure: instant transitions step; the others ramp over the transition, or the
+// whole phase when the transition has no duration of its own.
+float rampDuration(const Phase &phase, float duration) {
     if (phase.transition.type == TransitionType::INSTANT)
         return 0.0f;
-    if (!phase.pumpIsSimple && phase.pumpAdvanced.target != PumpTarget::PUMP_TARGET_PRESSURE)
-        return 0.0f;
-    const float ramp = phase.transition.duration > 0.0f ? phase.transition.duration : phase.duration;
-    return std::max(0.0f, std::min(phase.duration, ramp));
+    const float ramp = phase.transition.duration > 0.0f ? phase.transition.duration : duration;
+    return std::max(0.0f, std::min(duration, ramp));
 }
 
 void addPoint(ProfileVM &out, float t, float p) {
@@ -66,25 +83,34 @@ void fillProfile(ProfileVM &out, const Profile &profile) {
 
     out.mainPressure = 0.0f;
     out.curvePoints = 0;
+    out.peakP = 0.0f;
+    out.peakT = 0.0f;
     float t = 0.0f;
     float p = 0.0f;
     addPoint(out, 0.0f, 0.0f);
-    for (const Phase &phase : profile.phases) {
+    const size_t n = profile.phases.size();
+    for (size_t i = 0; i < n; i++) {
+        const Phase &phase = profile.phases[i];
         const float target = phasePressure(phase, p);
         if (phase.phase == PhaseType::PHASE_TYPE_BREW)
             out.mainPressure = std::max(out.mainPressure, target);
-        const float duration = std::max(0.0f, phase.duration);
-        const float ramp = rampDuration(phase);
+        const float duration = drawnDuration(phase, i + 1 == n, t);
+        const float ramp = rampDuration(phase, duration);
         if (ramp <= 0.0f) {
             if (target != p)
                 addPoint(out, t, target); // step
         } else if (ramp < duration) {
             addPoint(out, t + ramp, target); // ramp, then hold
         }
+        if (target > out.peakP + 0.05f) {
+            out.peakP = target;
+            out.peakT = t + ramp;
+        }
         t += duration;
         addPoint(out, t, target);
         p = target;
     }
+    out.expectedS = t;
     if (out.mainPressure <= 0.0f)
         out.mainPressure = p;
 }

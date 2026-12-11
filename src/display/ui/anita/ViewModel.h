@@ -12,7 +12,7 @@ struct Profile;
 
 namespace anita {
 
-constexpr int VM_PROFILE_CURVE_POINTS = 16;
+constexpr int VM_PROFILE_CURVE_POINTS = 24;
 
 // Copies a C string into a fixed buffer (always terminated).
 template <size_t N> inline void copyText(char (&dst)[N], const char *src) {
@@ -103,8 +103,12 @@ struct ProfileVM {
     bool hasImage = false;  // an SD card image exists
     bool dirty = false;     // selected profile only: adjusted and not saved
     int phaseCount = 0;     // number of phases (steps)
-    // Pressure curve for the picker: phase targets over time (seconds, bar), at most 16 points.
+    // Round 13: the profile's pressure over a typical shot (seconds, bar), drawn on Brew and under the shot. Phases end
+    // on targets, so their durations are maximums: preinfusion phases count at most 6 s, brew phases 10 s, and the last
+    // phase fills up to 30 s (at least 8). expectedS is that span: the time the shot is judged by (Fast, Good, Slow).
     int curvePoints = 0;
+    float expectedS = 0;
+    float peakP = 0, peakT = 0;
     float curveT[VM_PROFILE_CURVE_POINTS] = {};
     float curveP[VM_PROFILE_CURVE_POINTS] = {};
 };

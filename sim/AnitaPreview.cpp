@@ -29,6 +29,16 @@ void setProfile(ProfileVM &p, const char *name, float temp, float weight, float 
     p.dose = 18.0f;
     p.mainPressure = 9.0f;
     p.phaseCount = 3;
+    // round 13: the graph's curve, a preinfusion at 3 bar for 8 s, a 4 s ramp, then 9 bar to the end
+    const float ct[] = {0, 0, 8, 12, time}, cp[] = {0, 3, 3, 9, 9};
+    p.curvePoints = 5;
+    for (int i = 0; i < 5; i++) {
+        p.curveT[i] = ct[i];
+        p.curveP[i] = cp[i];
+    }
+    p.expectedS = time;
+    p.peakP = 9;
+    p.peakT = 12;
 }
 
 // A ready machine on the brew screen with a scale: the base of every state (prototype base()).
