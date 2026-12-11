@@ -1096,7 +1096,7 @@ SCR.brewing=st=>{
   const bt=sh&&sh.lost?'lost':sh&&sh.byTime?'off':null,w=tw(word0,18),W=w+(bt?22:0),x0=240-W/2;
   s+=T(word0,x0,TOP_Y-8,18,{anchor:'start',fill:lost||cold?C.honey:C.latte});
   if(bt)s+=btGlyph(bt,x0+w+13,TOP_Y-14,14,st.live);
-  if(st.chart)s+=chart(st);else s+=shotGraph(st)+btn('togChart','',{x:240,y:200,r:130});
+  s+=shotGraph(st);   /* round 13 (owner: "why two graphs?"): one graph; the detailed chart is gone from the screen */
   s+=livePair(st);
   return s;
 };
@@ -1109,8 +1109,8 @@ SCR.done=st=>{
   /* the shot pulled the boiler down: say where it is and where it is going, above the verdict, until ▶ is back */
   if(warmingOf(st))s+=riseLine(st,TOP_Y-34,16);
   const adv=shotAdvice(st);if(adv&&!(m&&m.until>now()))s+=T(adv,240,TOP_Y+18,16,{fill:C.latte});
-  /* round 13: a tap opens the detailed chart and closes it; leaving is a swipe (the handle) */
-  if(st.chart)s+=chart(st);else s+=shotGraph(st)+btn('togChart','',{x:240,y:240,r:240});
+  /* round 13: one graph, the whole shot over its target; leaving is a swipe (the handle) */
+  s+=shotGraph(st);
   s+=livePair(st);
   return s+handle();   /* round 11: the handle, like every other screen: to the menu, the mode stays Brew */
 };
@@ -1580,7 +1580,7 @@ function swipe(dir){
   if(s==='profiles'&&(dir==='left'||dir==='right')){act(dir==='left'?'pnext':'pprev');return}
   if(s==='settings'&&(dir==='left'||dir==='right')){act(dir==='left'?'setNext':'setPrev');return}
   if(s==='adjust'&&(dir==='left'||dir==='right')){const i=ADJ.findIndex(x=>x[0]===S.adj.field);S.adj.field=ADJ[(i+(dir==='left'?1:3))%4][0];paint();return}
-  if((s==='brewing'||s==='done')&&(dir==='left'||dir==='right')){const want=dir==='left';if(S.chart!==want){S.chart=want;enterAnim();paint();howto()}return}
+  if((s==='brewing'||s==='done')&&(dir==='left'||dir==='right'))return;
   if(dir==='up'||dir==='down')back();
 }
 
