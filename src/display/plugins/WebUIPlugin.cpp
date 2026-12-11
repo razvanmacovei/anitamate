@@ -197,6 +197,8 @@ void WebUIPlugin::setupServer() {
             [](AsyncWebServerRequest *request) { request->send(503, "text/plain", "Update in progress"); })
         .setFilter([this](AsyncWebServerRequest *) { return controller->isUpdating(); });
     server.serveStatic("/api/history/", *fs, "/h/").setCacheControl("no-store");
+    // The event log (core/EventLog.h): /api/log/ev1.txt (older), /api/log/ev0.txt (current). Always on LittleFS.
+    server.serveStatic("/api/log/", LittleFS, "/log/").setCacheControl("no-store");
     server.on("/api/history/index.bin", HTTP_GET, [this, fs](AsyncWebServerRequest *request) {
         // Serve the binary index file directly
         if (fs->exists("/h/index.bin")) {

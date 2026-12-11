@@ -16,7 +16,7 @@ using namespace parts;
 
 namespace {
 
-constexpr uint32_t DONE_DISC_MS = 1500, DONE_BACK_MS = 30000;
+constexpr uint32_t DONE_DISC_MS = 1500;
 constexpr lv_coord_t X = 226, GAP = 18;
 
 class StatusScreen : public Screen {
@@ -172,11 +172,7 @@ class StatusScreen : public Screen {
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::brewStart);
         else
             ctx_->disc->set(Disc::Kind::Glass, Icon::Play, actions::hint, true);
-        // back by itself after 30 s, unless the graph is open (someone is reading it)
-        if (done && !chart && vm.local.doneAgeMs >= DONE_BACK_MS && !finished_ && vm.local.doneAgeMs < 100000) {
-            finished_ = true;
-            actions::finishShot();
-        }
+        // Done stays until a swipe or Again/Steam (owner: "I was still looking at the shot"); no timeout
     }
 
     void tick(const ViewModel &vm, uint32_t) override {

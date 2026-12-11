@@ -1,0 +1,45 @@
+// The event log: what happened on the machine, kept across restarts so a problem can be looked at later (errors and
+// warnings as shown, the controller and scale coming and going, every shot with why it ended, restarts with their
+// reason, Wi-Fi losses, low memory).
+//
+// One line per event, "2026-12-12 08:01:22 ERR popup: Machine not ready" (or "+123s" before the clock is set).
+// Lines collect in a small RAM buffer and go to flash every few seconds, at once for errors. Two files rotate:
+// /log/ev0.txt takes new lines; past ROTATE_BYTES it becomes /log/ev1.txt (the older one is dropped), so the log
+// never holds more than about 2 x ROTATE_BYTES. Served at /api/log/ev1.txt and /api/log/ev0.txt, oldest first.
+#pragma once
+
+#include <FS.h>
+#include <mutex>
+#include <stddef.h>
+
+class EventLog {
+  public:
+    enum class Level : char { Info = 'I', Warn = 'W', Error = 'E' };
+    static constexpr size_t ROTATE_BYTES = 32 * 1024;
+    static constexpr size_t BUFFER_BYTES = 2048;
+    static constexpr unsigned long FLUSH_MS = 5000;
+
+    void begin(fs::FS *fs);
+    // From any task. Errors flush on the next loop() rather than here, so a caller never waits on flash.
+    void add(Level level, const char *fmt, ...) __attribute__((format(printf, 3, 4)));
+    void info(const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+    void warn(const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+    void error(const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+    // Writes the buffer out when it is due (or forced). Call from one task only.
+    void loop(bool force = false);
+
+  private:
+    void addv(Level level, const char *fmt, va_list ap);
+    void stamp(char *out, size_t n) const;
+    void rotateIfFull();
+
+    fs::FS *fs_ = nullptr;
+    std::mutex mutex_;
+    char buf_[BUFFER_BYTES];
+    size_t len_ = 0;
+    size_t dropped_ = 0;
+    bool urgent_ = false;
+    unsigned long lastFlush_ = 0;
+};
+
+extern EventLog eventLog;

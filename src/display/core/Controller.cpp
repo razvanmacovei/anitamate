@@ -18,6 +18,7 @@
 #include <display/plugins/AutoWakeupPlugin.h>
 #include <display/plugins/BoilerFillPlugin.h>
 #include <display/plugins/CleaningSchedulePlugin.h>
+#include <display/plugins/EventLogPlugin.h>
 #include <display/plugins/LedControlPlugin.h>
 #include <display/plugins/SetupWizardPlugin.h>
 #include <display/plugins/ShotHistoryPlugin.h>
@@ -113,6 +114,7 @@ void Controller::setup() {
     pluginManager->registerPlugin(new WifiStaWatchdogPlugin());
     pluginManager->registerPlugin(new ImprovPlugin());
 #endif
+    pluginManager->registerPlugin(new EventLogPlugin()); // first of the loggers: the boot line goes in before the rest
     pluginManager->registerPlugin(&ShotHistory);
 #ifndef GAGGIMATE_SIM
     pluginManager->registerPlugin(&BLEScales);
