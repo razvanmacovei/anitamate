@@ -1,4 +1,4 @@
-// Standby (spec v3.3, v3.10, round 8/9): the machine is off. Asleep, the always-on clock: Fraunces 92 cream at 42 %
+// Standby (spec v3.3, v3.10, round 8/9): the machine is off. Asleep, the always-on clock: Fraunces 120 cream at 42 % (the awake size)
 // on a black ground, the date under it, redrawn when the minute changes, shifted by at most 4 px every
 // 3 minutes, nothing else (with "Standby display" off the backlight is off). A touch wakes it: the clock at 120 and
 // full cream, the date at 75 %, the status row (acting in place only) and the glass power disc; 8 s untouched it
@@ -91,11 +91,11 @@ class StandbyScreen : public Screen {
         status_.setOpa(awake ? 1 : 0);
         status_.update(vm);
         const bool hasTime = vm.system.time[0] != '\0';
-        clockBig_.setVisible(awake && hasTime);
-        clockSmall_.setVisible(!awake && hasTime);
+        clockBig_.setVisible(hasTime); // asleep the same size as awake (round 12), only dimmer
+        clockSmall_.setVisible(false);
         setVisible(brand_, !hasTime);
         if (hasTime) {
-            Hero &c = awake ? clockBig_ : clockSmall_;
+            Hero &c = clockBig_;
             c.set(vm.system.time, Hero::Suffix::None);
             c.place(CENTER + dx, HERO_Y + dy);
             c.setOpa(awake ? 1.0f : 0.42f);
