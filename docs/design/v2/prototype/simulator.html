@@ -722,7 +722,7 @@ function stGlyph(name,state,x,y,live){
   /* round 13: off is an alert, struck through in honey */
   return icon(name,x,y,S0,C.honey,{vw:w,op:.78})+icon('slash',x,y,S0,C.honey,{vw:w,op:.78});
 }
-function statusRow(st,k=1){
+function statusRow(st,k=1,around=0){
   if(k<=.01)return '';
   const sc=st.scale==='nf'?'off':st.scale;
   /* round 13 (owner): only what needs attention; nothing when Wi-Fi and the scale are connected */
@@ -730,8 +730,10 @@ function statusRow(st,k=1){
   if(st.upd)items.push(['update','new','updTap']);
   if(!items.length)return '';
   const n=items.length,x0=240-(n-1)*(STATUS_S+STATUS_GAP)/2;
+  /* round 13: beside the temperature on top, the icons take its sides (first left, then right, outwards) */
+  const xs=around?items.map((_,i)=>240+(i%2?1:-1)*(around/2+22+Math.floor(i/2)*(STATUS_S+STATUS_GAP))):items.map((_,i)=>x0+i*(STATUS_S+STATUS_GAP));
   let s=`<g opacity="${k.toFixed(3)}">`;
-  items.forEach((it,i)=>{const x=x0+i*(STATUS_S+STATUS_GAP);
+  items.forEach((it,i)=>{const x=xs[i];
     const hl=`<circle class="hl" cx="${x}" cy="${STATUS_Y}" r="15" fill="${C.cream}" fill-opacity=".14"/>`;
     s+=btn(it[2],hl+stGlyph(it[0],it[1],x,STATUS_Y,st.live),{x,y:STATUS_Y,r:17})});
   return s+'</g>';
@@ -949,7 +951,7 @@ SCR.brew=st=>{
     /* resting: only the ground and the bloom dim; the words stay cream, Start stays live */
     return fnum(String(setTarget(st)),240,HERO_Y,120,{deg:true,op:.6}).s+T(st.clock,240,LINE_Y,20,{fill:C.latte,op:.6});
   }
-  let s=statusRow(st)+topLine(st,{last:ready});
+  let s=tempTop(st)+topLine(st,{last:ready});
   const sl=st.slide&&st.slide.until>now()?` class="${st.slide.cls}"`:'';
   s+=`<g${sl}>`;
   const nm=fitName(pr.name,290),nw=tw(nm,22);
@@ -957,9 +959,8 @@ SCR.brew=st=>{
   const op=ready?.55+.45*appear(st,st.readyAt,600):.55;
   s+=profileGraph(pr,op);
   s+='</g>';
-  /* the temperature moved under the graph: "87° ↑ 93°" while it travels, "• 93°" once ready; the target under it */
-  if(ready){const k=appear(st,st.readyAt,500);s+=readyWord(LINE_Y-6,18,k,setTarget(st)+'°')+yieldLine(st,LINE_Y+28,k)}
-  else s+=riseLine(st,LINE_Y-6);
+  /* the temperature is on top (tempTop); under the graph only the target, once ready */
+  if(ready)s+=yieldLine(st,LINE_Y,appear(st,st.readyAt,500));
   s+=sides(st,'prev','next','chevL','chevR',.35);   /* round 10: the profile can change while it heats too */
   return s+handle();
 };
@@ -978,14 +979,24 @@ function modeLine(st,y=TOP_Y){
   if(readyOf(st))return readyWord(y,18,1,setTarget(st)+'°');   /* round 13 (owner): the temperature, not "Ready" */
   return riseLine(st,y);
 }
+/* round 13 (owner: "the current temperature always written at the very top, on home, brew and flush"): the live
+   boiler at the status row's height, "65° ↑ 93°" while it travels, "• 92°" (live, sage dot) once in the ready band;
+   the status icons at its sides */
+function tempTop(st){
+  const y=STATUS_Y+6,size=18,cur=Math.round(st.temp)+'°',set=setTarget(st)+'°';
+  let svg,W;
+  if(!st.heater){svg=T(cur,240,y,size,{fill:C.latte});W=tw(cur,size)}
+  else if(readyOf(st)){svg=readyWord(y,size,1,cur);W=tw(cur,size)+14}   /* the live value, with the ready dot */
+  else{svg=riseLine(st,y,size);W=tw(cur,size)+8+size+6+tw(set,size)}
+  return statusRow(st,1,W)+svg;
+}
 SCR.home=st=>{
-  let s=statusRow(st);
+  let s=tempTop(st);
   /* round 13 (owner: "move the clock up on the menu, and once it is ready I should see the temperature"): the clock
      sits at the top line, the boiler line ("62° ↑ 93°", then "• 93°") where the clock was */
   const m=st.msg;s+=m&&m.until>now()?topLine(st,{noWarn:true}):T(st.clock,240,TOP_Y,18,{fill:C.latte,op:.85});
   [['brew',240,172,'cupTop','Brew'],['steam',168,298,'jug','Steam'],['water',312,298,'water','Water']].forEach(([m0,x,y,ic,l])=>{
     s+=ringBtn({act:'mode:'+m0,x,y,d:124,icon:ic,label:l,active:st.mode===m0})});
-  s+=modeLine(st,398);
   /* round 13 (owner: "at the bottom only flush and settings"): two glyphs, 64 apart. Turning off is a 3 s hold
      anywhere (holdRing); the QR lives in Settings */
   const row=[['flush','flush'],['go:settings','gear']],g=64,x0=240-(row.length-1)*g/2;
@@ -1063,7 +1074,7 @@ SCR.done=st=>{
 };
 SCR.flush=st=>{
   const rem=Math.max(0,5-st.flush);
-  return statusRow(st)+T('Flush',240,NAME_Y,22)+fnum(String(Math.ceil(rem)),240,HERO_Y,120,{unit:'s',us:28}).s;
+  return tempTop(st)+T('Flush',240,NAME_Y,22)+fnum(String(Math.ceil(rem)),240,HERO_Y,120,{unit:'s',us:28}).s;
 };
 /* steam and water are modes (round 6): choosing them in the menu sets the boiler's target. The big number is the
    live boiler, 55% while it travels, full cream from the ready moment. The line is where it is going ("↑ 135°"),
