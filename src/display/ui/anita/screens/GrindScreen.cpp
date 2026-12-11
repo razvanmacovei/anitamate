@@ -1,5 +1,6 @@
 // Grind (spec v3.3; only with a grinder): "Grind", the target (or the weight while grinding) with its unit, Weight
-// and Time as bare words, − + when idle, solid play or the glass Stop, the handle back to the menu.
+// and Time as bare words, − + when idle, solid play or the glass Stop, the handle; a swipe up or down
+// goes back to the menu (round 13: the handle is only a sign).
 #include "Parts.h"
 
 namespace anita {
@@ -25,7 +26,7 @@ class GrindScreen : public Screen {
         hit(root, x0 - gap / 2, LINE_Y - 30, ww + gap, 48, [] { actions::grindMode(true); }, 20);
         hit(root, x0 + ww + gap / 2, LINE_Y - 30, wt + gap, 48, [] { actions::grindMode(false); }, 20);
         sides_.create(root, Icon::Minus, Icon::Plus, actions::grindTargetLower, actions::grindTargetRaise, 1);
-        handle(root, actions::menu);
+        handle(root);
     }
 
     void update(const ViewModel &vm) override {

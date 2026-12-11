@@ -1,7 +1,7 @@
 // Settings (round 12): the screen's own settings, one per page. The name (Nunito 20, latte) at 176, the value
 // (Nunito 30, cream) at 240; number pages get − + at x 150 and 330, toggle pages flip on a tap of the value ("Tap to
-// change" under it). Page dots at 318, ‹ › and a swipe left or right step the pages (wrapping), the handle or a swipe
-// up or down goes back to the menu. Changes apply at once and are saved like the web app's.
+// change" under it). Page dots at 318, ‹ › and a swipe left or right step the pages (wrapping), a swipe up or
+// down (the handle, round 13 only a sign) goes back to the menu. Changes apply at once and are saved like the web app's.
 #include "Parts.h"
 
 namespace anita {
@@ -52,7 +52,7 @@ class SettingsScreen : public Screen {
             lv_obj_set_style_bg_opa(dots_[i], LV_OPA_COVER, LV_PART_MAIN);
         }
         sides_.create(root, Icon::ChevronLeft, Icon::ChevronRight, onPrevious, onNext, 0.8f);
-        handle(root, actions::settingsBack);
+        handle(root);
         shownPage_ = -1;
     }
 

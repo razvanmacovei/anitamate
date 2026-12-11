@@ -453,15 +453,14 @@ void BoilerHero::setVisible(bool v) {
 }
 
 // ---------------------------------------------------------------- handle, sides
-Handle handle(lv_obj_t *parent, Action action) {
-    lv_obj_t *h = hit(parent, 204, HANDLE_Y - 14, 72, 28, action, 14, 6);
+lv_obj_t *handle(lv_obj_t *parent) {
     lv_obj_t *line = box(parent);
     setPos(line, 226, HANDLE_Y - 1);
     setSize(line, 28, 2);
     lv_obj_set_style_radius(line, 1, LV_PART_MAIN);
     lv_obj_set_style_bg_color(line, CREAM, LV_PART_MAIN);
     lv_obj_set_style_bg_opa(line, opa(0.45f), LV_PART_MAIN);
-    return {h, line};
+    return line;
 }
 
 void Sides::create(lv_obj_t *parent, Icon l, Icon r, Action al, Action ar, float o) {

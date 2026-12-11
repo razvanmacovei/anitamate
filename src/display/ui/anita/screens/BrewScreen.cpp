@@ -39,9 +39,7 @@ class BrewScreen : public Screen {
         parts::setAction(fieldHit_[2], [] { actions::adjustField(2); });
         parts::setAction(fieldHit_[3], [] { actions::adjustField(3); });
         fieldDot_ = dot(root, 4, CREAM);
-        const Handle h = handle(root, actions::menu);
-        handleHit_ = h.hit;
-        handleLine_ = h.line;
+        handleLine_ = handle(root);
     }
 
     void update(const ViewModel &vm) override {
@@ -56,7 +54,6 @@ class BrewScreen : public Screen {
             setVisible(fieldHit_[i], false);
         }
         setVisible(fieldDot_, false);
-        parts::setAction(handleHit_, vm.ui.brewConfirmVisible ? actions::warningBack : actions::menu);
 
         const bool ready = readyNow(vm);
         char buf[48];
@@ -77,13 +74,11 @@ class BrewScreen : public Screen {
             setOpa(clock_, opa(0.6f));
             placeBaseline(clock_, CENTER, LINE_Y);
             sides_.setVisible(false);
-            setVisible(handleHit_, false);
             setVisible(handleLine_, false);
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::brewStart);
             return;
         }
         setVisible(clock_, false);
-        setVisible(handleHit_, true);
         setVisible(handleLine_, true);
         status_.setOpa(1);
         status_.update(vm);
@@ -197,9 +192,7 @@ class BrewScreen : public Screen {
         setVisible(clock_, false);
         sides_.setVisible(false);
         adjSides_.setVisible(true);
-        setVisible(handleHit_, true);
         setVisible(handleLine_, true);
-        parts::setAction(handleHit_, actions::adjustBack);
         const bool byWeight = vm.selected.volumetric && vm.system.volumetricAvailable;
         setText(field_[2], byWeight ? "Yield" : "Time");
         const int nf = byWeight ? 4 : 3; // Time stays the fourth word only beside Yield
@@ -262,7 +255,7 @@ class BrewScreen : public Screen {
     Sides sides_, adjSides_;
     lv_obj_t *name_ = nullptr, *nameHit_ = nullptr, *yield_ = nullptr, *yieldHit_ = nullptr, *clock_ = nullptr;
     lv_obj_t *field_[4] = {}, *fieldHit_[4] = {}, *fieldDot_ = nullptr;
-    lv_obj_t *handleHit_ = nullptr, *handleLine_ = nullptr;
+    lv_obj_t *handleLine_ = nullptr;
 };
 
 } // namespace

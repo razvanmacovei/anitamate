@@ -1,6 +1,6 @@
 // Steam (spec v3.9, v3.10): a mode. The hero is the live boiler, 55 % with "↑ 135°" while it heats; at the steam
 // temperature it snaps to the target with "• Ready". No disc (round 11): steaming is the machine's knob. − + change
-// the target; the handle goes back to the menu, still in Steam mode. A dual boiler keeps its steam heater toggle.
+// the target; a swipe up or down (the handle) goes back to the menu, still in Steam mode. A dual boiler keeps its steam heater toggle.
 #include "Parts.h"
 
 namespace anita {
@@ -19,7 +19,7 @@ class SteamScreen : public Screen {
         placeBaseline(word_, CENTER, NAME_Y);
         boiler_.create(root);
         sides_.create(root, Icon::Minus, Icon::Plus, actions::steamTempLower, actions::steamTempRaise, 0.8f);
-        handle(root, actions::menu);
+        handle(root);
     }
 
     void update(const ViewModel &vm) override {

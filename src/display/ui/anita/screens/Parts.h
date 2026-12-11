@@ -159,15 +159,9 @@ class BoilerHero {
     ReadyWord ready_;
 };
 
-// The back handle: a 28 x 2 px cream 45 % hairline at y 454, with its touch area.
-struct Handle {
-    lv_obj_t *hit = nullptr, *line = nullptr;
-    void setVisible(bool on) const {
-        theme::setVisible(hit, on);
-        theme::setVisible(line, on);
-    }
-};
-Handle handle(lv_obj_t *parent, Action action);
+// The back handle: a 28 x 2 px cream 45 % hairline at y 454. Round 13: only a sign, not a button (Start and the
+// handle sat too close); back is a swipe up or down anywhere, which every screen with a handle takes in onSwipe.
+lv_obj_t *handle(lv_obj_t *parent);
 
 // Bare side glyphs at x 54 and 426, y 228 (‹ › on Brew, − + on Adjust, Steam, Water, Grind).
 struct Sides {

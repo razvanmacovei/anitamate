@@ -1,5 +1,5 @@
 // Info (round 9): only the QR code, 236 px, centred at (240, 232), in cream straight on the ground (no plate), and the
-// handle back to where it was opened. The device's address on Wi-Fi, the join code of the setup network in AP mode.
+// handle; a swipe up or down goes back to where it was opened (round 13: the handle is only a sign). The device's address on Wi-Fi, the join code of the setup network in AP mode.
 #include "Parts.h"
 
 #include <cstring>
@@ -28,7 +28,7 @@ class InfoScreen : public Screen {
         qr_ = groundQr(root, QR_SIZE, CREAM);
         setPos(qr_, CENTER - QR_SIZE / 2, 232 - QR_SIZE / 2);
         setVisible(qr_, false);
-        handle(root, actions::infoBack);
+        handle(root);
     }
 
     void update(const ViewModel &vm) override {

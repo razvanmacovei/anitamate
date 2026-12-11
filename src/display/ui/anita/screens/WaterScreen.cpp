@@ -21,7 +21,7 @@ class WaterScreen : public Screen {
         timer_.create(root);
         setLine_ = label(root, FONT_N20, LATTE);
         sides_.create(root, Icon::Minus, Icon::Plus, actions::steamTempLower, actions::steamTempRaise, 0.8f);
-        handle(root, actions::menu);
+        handle(root);
     }
 
     void update(const ViewModel &vm) override {

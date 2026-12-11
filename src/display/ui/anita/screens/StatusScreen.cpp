@@ -50,8 +50,8 @@ class StatusScreen : public Screen {
         gramsUnit_ = label(root, FONT_N20, LATTE, "g");
         sW_ = textWidth(FONT_N20, "s");
         gW_ = textWidth(FONT_N20, "g");
-        handle_ = handle(root, actions::doneMenu);
-        handle_.setVisible(false);
+        handle_ = handle(root);
+        setVisible(handle_, false);
     }
 
     void update(const ViewModel &vm) override {
@@ -65,7 +65,7 @@ class StatusScreen : public Screen {
         flushHero_.setVisible(flush);
         if (flush) {
             hideShot();
-            handle_.setVisible(false);
+            setVisible(handle_, false);
             ctx_->disc2->set(Disc::Kind::None, Icon::None, nullptr);
             const float left = fmaxf(0, b.targetTimeS - b.elapsedMs / 1000.0f);
             char buf[8];
@@ -157,7 +157,7 @@ class StatusScreen : public Screen {
 
         // the discs: Stop while brewing; after Done, Again and Steam side by side, and the handle to the menu
         const bool after = done && vm.local.doneAgeMs >= DONE_DISC_MS;
-        handle_.setVisible(done);
+        setVisible(handle_, done);
         if (after) {
             ctx_->disc->setCenterX(186);
             ctx_->disc2->set(Disc::Kind::Glass, Icon::Jug, actions::doneSteam);
@@ -216,7 +216,7 @@ class StatusScreen : public Screen {
     lv_obj_t *secs_ = nullptr, *secsUnit_ = nullptr, *divider_ = nullptr, *tilde_ = nullptr, *grams_ = nullptr,
              *gramsUnit_ = nullptr;
     lv_coord_t sW_ = 0, gW_ = 0;
-    Handle handle_;
+    lv_obj_t *handle_ = nullptr;
     bool finished_ = false;
 };
 
