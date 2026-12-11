@@ -1758,7 +1758,7 @@ function makeGrain(N){
     document.body.insertAdjacentHTML('beforeend',`<div style="display:grid;grid-template-columns:repeat(${cols},${sz}px);gap:12px;padding:12px;background:#111">`+Object.keys(PRESETS).filter(k=>GAL===true||GAL.includes(k)).map((k,i)=>`<div style="color:#aaa;font:14px sans-serif">${k}<div style="width:${sz}px;height:${sz}px">`+fullSvg(snapshot(k,'g'+i),sz*2)+'</div></div>').join('')+'</div>');return}
   setRate(!QS.has('fluid'));setSolo(!QS.has('full'));   /* round 13 (owner): only the screen, large, in the middle; ?full for the rest */buildMap();applySet();
   const h=location.hash.slice(1);
-  if(PRESETS[h])openPreset(h);else openPreset('ready');
+  if(PRESETS[h])openPreset(h);else openPreset('standby');   /* round 13 (owner): it starts off, on the always-on clock */
   if(QS.has('shot')){openPreset('brewing');S.shot=shotRun(PR(S),+QS.get('shot'));if(S.shot.done)S.scr='done';S.hold=true;primeFx(S);{const v=shotView(S);BL.g=Math.max(0,v.w);BL.p=clamp(BL.g/PR(S).yield);BL.rot=rad(BLOOM.TURN)*S.fxT;BL.w=0}lastC='';paint()}
   if(QS.has('life'))lifePlay();
   last=now();lastF=now();requestAnimationFrame(frame);
