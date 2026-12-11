@@ -130,6 +130,10 @@ void AnitaUI::init() {
             onWelcomeContinue();
     });
     pluginManager->on("controller:brew:start", [this](Event const &) {
+        // A shot stopped before the next render is never seen active: count it as started here, so its end still
+        // sets doneAt (Done's discs at 1.5 s, back by itself at 30 s) instead of leaving the Done screen stuck.
+        wasBrewActive = true;
+        doneAt = 0;
         brewConfirmVisible = false;
         if (flushReturn == ScreenId::Count)
             flushReturn = currentScreen == ScreenId::Menu ? ScreenId::Menu : ScreenId::Brew;
@@ -917,7 +921,7 @@ void AnitaUI::trackMoments(unsigned long now) {
             if (anita::warming(vm))
                 dipFrom = vm.boiler.currentTemp;
             const float t = vm.brew.elapsedMs / 1000.0f, w = vm.brew.currentWeight;
-            if (w >= 3 || !vm.brew.volumetric) {
+            if (w >= 3 || (!vm.brew.volumetric && t >= 3)) {
                 lastValid = true;
                 lastTimeS = t;
                 lastWeight = w;
