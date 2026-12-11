@@ -42,20 +42,13 @@ An interactive simulator of every screen is in [`docs/design/v2/prototype/simula
 
 ## The web app
 
-The display serves a web app at `http://anitamate.local/` with the same design: live shot, profiles, shot history with analysis, and all settings.
-
-<p align="center">
-  <img src="docs/assets/web/desktop-brewing.jpg" alt="Web app on desktop during a shot" width="64%" />
-  <img src="docs/assets/web/phone-heating.jpg" alt="Web app on a phone, heating" width="17%" />
-  <img src="docs/assets/web/phone-done.jpg" alt="Web app on a phone, shot done" width="17%" />
-</p>
+The display serves a small web app at `http://anitamate.local/`, in the same design: coffee profiles (create, edit, import, favourites), all settings, and software updates. It is deliberately minimal, one script and one stylesheet, so the display's memory stays free for Wi-Fi. The live shot is on the machine's own screen; shots are still recorded on the display and readable through the API.
 
 ## Features
 
 - Temperature PID with a ready preset for the Lelit Anita: pick "Lelit Anita PL042TEMD" in the setup wizard or in Settings > Machine.
 - Pressure and flow profiling, pre-infusion, targets by weight or time.
 - Bluetooth scales: Acaia, Bookoo, Decent, DiFluid, Eureka Precisa, Felicita, Timemore, Varia and more.
-- Shot history with charts, statistics and notes.
 - Home Assistant through MQTT discovery, plus HomeKit.
 - Over-the-air updates for the display and the controller, from this repository's Stable and Nightly releases.
 
