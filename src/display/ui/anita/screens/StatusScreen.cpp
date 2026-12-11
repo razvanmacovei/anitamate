@@ -84,7 +84,7 @@ class StatusScreen : public Screen {
         setVisible(chart_.obj(), chart);
         if (chart)
             chart_.refresh();
-        setVisible(chartHit_, !done || chart);
+        setVisible(chartHit_, true); // a tap on the shot opens or closes the graph, also after it ends
         setPos(chartHit_, chart ? 86 : 110, chart ? 100 : 70);
         setSize(chartHit_, chart ? 324 : 260, chart ? 180 : 200);
 
@@ -172,7 +172,8 @@ class StatusScreen : public Screen {
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::brewStart);
         else
             ctx_->disc->set(Disc::Kind::Glass, Icon::Play, actions::hint, true);
-        if (done && vm.local.doneAgeMs >= DONE_BACK_MS && !finished_ && vm.local.doneAgeMs < 100000) {
+        // back by itself after 30 s, unless the graph is open (someone is reading it)
+        if (done && !chart && vm.local.doneAgeMs >= DONE_BACK_MS && !finished_ && vm.local.doneAgeMs < 100000) {
             finished_ = true;
             actions::finishShot();
         }
@@ -183,9 +184,10 @@ class StatusScreen : public Screen {
             status_.tick(vm, lv_tick_get());
     }
 
+    // After a shot a tap anywhere opens or closes the graph; leaving is a swipe up or down (or Again, Steam, 30 s).
     void onBackgroundTap() override {
         if (vm_ && vm_->brew.valid && !vm_->brew.active && !vm_->brew.isUtility)
-            actions::finishShot();
+            actions::toggleChart();
     }
 
     bool onSwipe(lv_dir_t dir) override {
@@ -195,6 +197,8 @@ class StatusScreen : public Screen {
             actions::toggleChart();
         else if (dir == LV_DIR_RIGHT && vm_->local.chart)
             actions::toggleChart();
+        else if ((dir == LV_DIR_TOP || dir == LV_DIR_BOTTOM) && vm_->brew.valid && !vm_->brew.active)
+            actions::doneMenu();
         return true;
     }
 
