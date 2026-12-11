@@ -252,6 +252,22 @@ void build() {
             p.poly({7.6f, 10.2f, 12, 14.6f, 16.4f, 10.2f});
             p.poly({5.5f, 19.5f, 18.5f, 19.5f});
             break;
+        case Icon::Gear: { // 8 teeth (outer 9.5, root 7.2) round a centre ring r 3
+            constexpr int T = 8;
+            for (int k = 0; k <= T * 4; k++) {
+                const int j = k % (T * 4);
+                const float tooth = j % 4 == 1 || j % 4 == 2; // two points out, two points in per tooth
+                const float a = (j / 4 + (j % 4 == 0 ? -0.18f : j % 4 == 1 ? -0.12f : j % 4 == 2 ? 0.12f : 0.18f)) * 2 * PI_F / T;
+                const float r = tooth ? 9.5f : 7.2f;
+                const float x = 12 + r * cosf(a), y = 12 + r * sinf(a);
+                if (k == 0)
+                    p.move(x, y);
+                else
+                    p.line(x, y);
+            }
+            p.circle(12, 12, 3);
+            break;
+        }
         default:
             break;
         }
@@ -512,7 +528,8 @@ void setIcon(lv_obj_t *obj, Icon icon, lv_color_t color, lv_opa_t opa) {
 }
 
 void placeIcon(lv_obj_t *obj, lv_coord_t cx, lv_coord_t cy) {
-    const lv_coord_t x = cx - lv_obj_get_width(obj) / 2, y = cy - lv_obj_get_height(obj) / 2;
+    // the style size: the coords one is 0 until LVGL's next layout pass, which put fresh icons 14 px off centre
+    const lv_coord_t x = cx - lv_obj_get_style_width(obj, LV_PART_MAIN) / 2, y = cy - lv_obj_get_style_height(obj, LV_PART_MAIN) / 2;
     if (lv_obj_get_style_x(obj, LV_PART_MAIN) != x || lv_obj_get_style_y(obj, LV_PART_MAIN) != y)
         lv_obj_set_pos(obj, x, y); // only on change: LVGL redraws on every style write
 }
