@@ -13,11 +13,12 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/screen/standby.png" alt="Always-on clock" width="23%" />
-  <img src="docs/assets/screen/heating.png" alt="Heating, profile chevrons" width="23%" />
-  <img src="docs/assets/screen/brewing.png" alt="Extraction with weight and temperature arcs" width="23%" />
-  <img src="docs/assets/screen/done.png" alt="Shot finished" width="23%" />
+  <img src="docs/assets/screen/ready.png" alt="Ready: the profile's pressure graph" width="30%" />
+  <img src="docs/assets/screen/brewing.png" alt="A shot: the live pressure over the profile" width="30%" />
+  <img src="docs/assets/screen/done.png" alt="Done: a verdict and what to change" width="30%" />
 </p>
+
+<p align="center"><b><a href="https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de">Try the interactive demo</a></b>: every screen, in the browser.</p>
 
 AnitaMate is a community fork of [GaggiMate](https://github.com/jniebuhr/gaggimate) by [@jniebuhr](https://github.com/jniebuhr) and contributors. It runs on the standard GaggiMate hardware (LilyGo T-RGB round display and GaggiMate Pro controller board) and keeps the firmware close to upstream, so fixes from new GaggiMate releases can be brought in. What it adds is a calmer, single-purpose interface designed around one machine.
 
@@ -25,20 +26,22 @@ AnitaMate is a community fork of [GaggiMate](https://github.com/jniebuhr/gaggima
 
 One idea per screen, everything centred, no borders. A copper ground, cream type and a soft "Bloom" that grows with the shot.
 
-| | | | |
-| :---: | :---: | :---: | :---: |
-| <img src="docs/assets/screen/standby.png" width="180" /> | <img src="docs/assets/screen/home.png" width="180" /> | <img src="docs/assets/screen/heating.png" width="180" /> | <img src="docs/assets/screen/ready.png" width="180" /> |
-| Always-on clock while the machine is off | Menu: Brew, Steam, Water, ⚙ settings; hold ⏻ to turn off | Heating: the left arc fills toward the setpoint tick | Ready at 93 °, tap ▶ |
-| <img src="docs/assets/screen/brewing.png" width="180" /> | <img src="docs/assets/screen/done.png" width="180" /> | <img src="docs/assets/screen/profiles.png" width="180" /> | <img src="docs/assets/screen/steam-ready.png" width="180" /> |
-| Extraction: time and weight, the right arc grows to the target | Done: a verdict and the final numbers | Profiles: name, time and yield, swipe ‹ › | Steam with the live temperature |
+| | | |
+| :---: | :---: | :---: |
+| <img src="docs/assets/screen/standby.png" width="220" /> | <img src="docs/assets/screen/home.png" width="220" /> | <img src="docs/assets/screen/ready.png" width="220" /> |
+| Always-on clock while the machine is off | Menu: the live temperature on top, Brew, Steam, Water; flush and ⚙ below | Brew: the profile's pressure graph, its temperature and yield |
+| <img src="docs/assets/screen/brewing.png" width="220" /> | <img src="docs/assets/screen/done.png" width="220" /> | <img src="docs/assets/screen/water.png" width="220" /> |
+| A shot: the live pressure draws over the profile | Done: the verdict and what to change next time | Hot water: the millilitres poured, estimated from the pump |
 
 - **Always-on display**: a dim clock while the machine is off, like a phone's always-on screen. A touch wakes it; after 8 s it dims again. It can be turned off in Settings.
 - **Edge arcs**: temperature on the left (with a tick at the target, 93 ° for brew, 135 ° for steam) and weight on the right (with a tick at the target yield), always in the same place.
 - **Safe second shot**: the start button stays disabled until the boiler is back at temperature.
-- **Settings on the screen**: the ⚙ in the menu opens the screen's own settings, one per page: rotate the screen 180° (for a screen mounted upside down), brightness, the always-on clock, 12 or 24 h, and when the machine turns itself off. The rotation is also in the web app, under Settings > General.
-- **Power**: touch the clock, tap ⏻ to start heating in Brew mode, and hold ⏻ in the menu to turn the machine off.
+- **Settings on the screen**: the ⚙ in the menu opens the screen's own settings, one per page: rotate the screen 180° (for a screen mounted upside down), brightness, the always-on clock, 12 or 24 h, when the machine turns itself off, and the web app's QR code. The rotation is also in the web app, under Settings > General.
+- **Power**: touch the clock, tap ⏻ to start heating in Brew mode. To turn the machine off, hold the screen anywhere for 2 s: a line runs round the rim and closes.
+- **Status icons only when needed**: Wi-Fi and the scale appear on top only when they are not connected.
+- **Event log**: errors, warnings, disconnections, every shot and every restart are kept on the display (at `/api/log/ev0.txt`), so a problem can be looked at later.
 
-An interactive simulator of every screen is in [`docs/design/v2/prototype/simulator.html`](docs/design/v2/prototype/simulator.html) (download and open it in a browser).
+The [interactive demo](https://claude.ai/artifact/RWZX2hruGCocRFT6nzk2de) is built from [`docs/design/v2/prototype/simulator.html`](docs/design/v2/prototype/simulator.html) (open it with `?full` for the list of every screen).
 
 ## The web app
 
