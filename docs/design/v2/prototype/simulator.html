@@ -995,7 +995,10 @@ function modeLine(st,y=TOP_Y){
 function tempTop(st,liveOnly=false){
   const y=STATUS_Y+6,size=18,cur=Math.round(st.temp)+'°',set=setTarget(st)+'°';
   let svg,W;
-  if(!st.heater||liveOnly&&!readyOf(st)){svg=T(cur,240,y,size,{fill:C.latte});W=tw(cur,size)}   /* Brew: only the live value, its target is under the graph */
+  if(!st.heater){svg=T(cur,240,y,size,{fill:C.latte});W=tw(cur,size)}
+  else if(liveOnly&&!readyOf(st)){   /* Brew: the live value and which way it goes ("45° ↑"); the target is under the graph */
+    const wc=tw(cur,size);W=wc+6+size;const x0=240-W/2;
+    svg=T(cur,x0,y,size,{anchor:'start',fill:C.latte})+icon(warmingOf(st)?'up':'down',x0+wc+6+size/2,y-size/3,size,C.honey,{vw:1.7})}
   else if(readyOf(st)){svg=readyWord(y,size,1,cur);W=tw(cur,size)+14}   /* the live value, with the ready dot */
   else{svg=riseLine(st,y,size);W=tw(cur,size)+8+size+6+tw(set,size)}
   return statusRow(st,1,W)+svg;
