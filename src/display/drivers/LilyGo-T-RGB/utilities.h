@@ -8,7 +8,7 @@
  */
 #pragma once
 
-#define RGB_MAX_PIXEL_CLOCK_HZ (7000000UL)
+#define RGB_MAX_PIXEL_CLOCK_HZ (12000000UL) // 40 Hz refresh (7 MHz gave 23.5 Hz, a visible flicker)
 
 #define BOARD_TFT_WIDTH (480)
 #define BOARD_TFT_HEIGHT (480)
