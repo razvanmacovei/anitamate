@@ -804,7 +804,9 @@ function arcsOn(st){const sc=st.scr;
 const arcSet=st=>st.scr==='shutdown'?OFF_T:st.scr==='error'?null:setTarget(st);
 function sideArcs(st){
   if(!arcsOn(st))return '';
-  const dim=st.scr==='brew'&&st.rest?.5:1;let s=`<g opacity="${dim}" fill="none" stroke-linecap="round">`;
+  /* round 13 (owner): while the turn-off line runs, the temperature arc steps aside (gone in the first 15 %) */
+  const hk=holdK(st),dim=(st.scr==='brew'&&st.rest?.5:1)*Math.max(0,1-hk/.15);if(dim<=0)return '';
+  let s=`<g opacity="${dim.toFixed(3)}" fill="none" stroke-linecap="round">`;
   const R=ARC_R,hi=st.thumb?tmaxOf(st):AS.hi,a=arcAng(st.temp,hi),pk=clamp((st.press-.3)/.5),pf=clamp(st.press/PMAX);
   const fault=st.scr==='error'&&st.err==='sensor';
   const moving=st.scr==='shutdown'||st.heater&&!fault&&offTarget(st)&&!['error','brewing'].includes(st.scr);
@@ -1266,7 +1268,7 @@ const PRESETS={
   'error-queue':st=>{st.scr='brew';st.waterLow=true;pushErr(st,'water');pushErr(st,'flush')},
 };
 const GROUPS=[
-  ['Pornire și oprire',[['standby','Standby: ceasul mereu aprins'],['standby-awake','O atingere: se trezește, ⏻ discret'],['home-heating','Pornit: meniul, se încălzește'],['standby-hold','Ține apăsat oriunde 3 s: linia înconjoară ecranul'],['brew-hold','La fel, pe ecranul de cafea'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
+  ['Pornire și oprire',[['standby','Standby: ceasul mereu aprins'],['standby-awake','O atingere: se trezește, ⏻ discret'],['home-heating','Pornit: meniul, se încălzește'],['standby-hold','Ține apăsat oriunde 2 s: linia înconjoară ecranul'],['brew-hold','La fel, pe ecranul de cafea'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
   ['Meniu și moduri',[['home','Meniu, gata'],['home-steam','Meniu, modul abur'],['home-steam-ready','Meniu, abur gata'],['home-cooling','Meniu, înapoi la Brew după abur'],['home-update','Meniu, update disponibil'],['home-grinder','Meniu cu râșniță'],['steam','Abur, se încălzește'],['steam-123','Abur la 123°'],['steam-ready','Abur gata'],['water-heating','Apă, se încălzește'],['water','Apă'],['water-pouring','Curge apa'],['water-pouring-late','Curge apa, 144 ml, boilerul scade'],['flush','Flush'],['grind','Grind'],['grinding','Macină'],['info','Info'],['info-ap','Info, mod setup']]],
   ['Setări',[['settings','Ecranul (rotire)'],['settings-brightness','Luminozitate'],['settings-aod','Ceasul mereu aprins'],['settings-clock','Ceas 24 h sau 12 h'],['settings-off','Se oprește după'],['settings-qr','Codul QR (aplicația web)']]],
   ['Profilele tale',[['prof-0','Default'],['prof-1','9 Bar Espresso'],['prof-2','Adaptive v3'],['prof-3','Direct Lever v3.5'],['prof-4','Cremina lever machine'],['prof-5','Damian\'s LM Leva']]],
@@ -1284,7 +1286,7 @@ const FLOW=[
   ['off','Oprit','off',[['Switch','Întrerupătorul aparatului','boot'],['Tap','Oriunde','boot']]],
   ['boot','Pornire','boot',[['Auto','După 2 s apare ceasul: aparatul pornește oprit, ca în GaggiMate (Startup mode: Standby)','standby']]],
   ['standby','Standby, ceasul mereu aprins','standby',[['Auto','Aparatul e oprit: ceasul stă mereu aprins, stins, pe fundal aproape negru, cu data dedesubt; se redesenează o dată pe minut','standby'],['Tap','O atingere oriunde: ceasul crește și se luminează, apar iconițele de sus și cercul ⏻ de sticlă','standby'],['Tap','Iconițele de sus: Wi-Fi tăiat se reconectează, cântarul tăiat e căutat; nu duc nicăieri','standby'],['Tap','Cercul ⏻, pe ecranul treaz: aparatul pornește în modul Brew și se încălzește','home'],['Tap','Cercul ⏻ cu controllerul deconectat: popup „Machine not connected”, × îl închide','standby'],['Auto','8 s fără atingere: înapoi la ceasul mereu aprins','standby'],['Switch','Întrerupătorul oprit','off']]],
-  ['home','Meniu','home-heating',[['Auto','Arcul din stânga urcă spre linia de la 93°; sus „58° ↑ 93°”, apoi „• Ready”','home'],['Tap','Brew: modul Brew, ecranul de cafea','brew'],['Tap','Steam: aparatul trece în modul abur, boilerul urcă spre 135°','steam'],['Tap','Water: modul apă caldă, boilerul merge spre 90°','water'],['Tap','Duș: Flush','flush'],['Tap','Râșnița, dacă ai una','grind'],['Tap','Rotița: Settings','settings'],['Hold','Ținut apăsat oriunde 3 s (nu în timpul unui shot): o linie albă înconjoară ecranul în sensul acelor de ceas, apoi aparatul se oprește, direct la ceas','standby'],['Tap','Wi-Fi tăiat, sus: se reconectează; cântarul tăiat: îl caută','home'],['Swipe','Sus sau jos: ecranul modului curent','brew']]],
+  ['home','Meniu','home-heating',[['Auto','Arcul din stânga urcă spre linia de la 93°; sus „58° ↑ 93°”, apoi „• Ready”','home'],['Tap','Brew: modul Brew, ecranul de cafea','brew'],['Tap','Steam: aparatul trece în modul abur, boilerul urcă spre 135°','steam'],['Tap','Water: modul apă caldă, boilerul merge spre 90°','water'],['Tap','Duș: Flush','flush'],['Tap','Râșnița, dacă ai una','grind'],['Tap','Rotița: Settings','settings'],['Hold','Ținut apăsat oriunde 2 s (nu în timpul unui shot): o linie albă înconjoară ecranul în sensul acelor de ceas, apoi aparatul se oprește, direct la ceas','standby'],['Tap','Wi-Fi tăiat, sus: se reconectează; cântarul tăiat: îl caută','home'],['Swipe','Sus sau jos: ecranul modului curent','brew']]],
   ['brew','Se încălzește, Gata, Între cafele','ready',[['Auto','Cifra urcă spre 93°, arcul din stânga urcă spre linia lui, mugurul se deschide, cercul de sticlă rămâne gol; la țintă cifra se aprinde, arcul atinge linia și devine crem, floarea se umflă o dată, cercul devine plin','brew'],['Tap','Cercul de sticlă, cât se încălzește: nu pornește nimic, sus apare „Ready at 93°”','brew'],['Tap','Cercul plin, Start (există doar la 93°)','brewing'],['Tap','Cercul de răcire: un flush răcește mai repede','flush'],['Swipe','Stânga sau dreapta, sau ‹ ›: alt profil','brew'],['Tap','Numele profilului','profiles'],['Tap','„36 g”','adjust'],['Tap','Greutatea de pe cântar: face tara','brew'],['Swipe','Sus sau jos, sau linia de jos: meniul','home'],['Auto','5 min fără atingere: repaus, fundalul mai stins, Start rămâne activ','brew'],['Auto','15 min fără atingere: aparatul se oprește singur, direct la ceas','standby'],['Switch','Comutatorul brew, doar la 93°; altfel sus „Ready at 93°”','brewing'],['Switch','Comutatorul steam','steam']]],
   ['adjust','Adjust','adjust',[['Tap','Temp, Dose, Yield sau Time','adjust'],['Tap','− sau +','adjust'],['Tap','Bifa: salvează în profil','brew'],['Swipe','Sus sau jos: renunță','brew']]],
   ['profiles','Profile','profiles-image',[['Swipe','Stânga sau dreapta, sau ‹ ›','profiles'],['Tap','Bifa','brew'],['Swipe','Sus sau jos: înapoi','brew']]],
@@ -1446,10 +1448,10 @@ const OFF_SCR=['standby','shutdown'];   /* the machine is off: nothing here lead
 /* round 8 (owner: "we should not see the temperature when it is off"): turning off goes straight to the always-on
    clock; the bloom closes on the way and the boiler cools out of sight */
 function powerOff(){S.heater=false;S.water.on=false;S.grind.on=false;S.msg=null;S.dim=true;go('standby')}
-/* round 13 (owner: "hold the screen 3 s from anywhere and it turns off; a white line goes round the whole machine,
+/* round 13 (owner: "hold the screen from anywhere and it turns off (3 s asked, 2 s after trying it); a white line goes round the whole machine,
    clockwise, like the temperature arc but a full circle, then it closes"). The line shows from HOLD_SHOW so a tap
    never flashes it; a move of 16 px (a swipe) or letting go cancels. Not during a shot (Stop is there) or a popup */
-const HOLD_MS=3000,HOLD_SHOW=300,HOLD={t0:0,timer:0,raf:0};
+const HOLD_MS=2000,HOLD_SHOW=300,HOLD={t0:0,timer:0,raf:0};
 const holdable=st=>st.heater&&!['standby','shutdown','off','boot','brewing','error','welcome','update','autotune'].includes(st.scr)&&!st.errs.length;
 function holdK(st){if(st.thumb||st.holdK!=null&&!HOLD.t0)return st.holdK||0;if(!HOLD.t0)return 0;return clamp((now()-HOLD.t0-HOLD_SHOW)/(HOLD_MS-HOLD_SHOW))}
 function holdRing(st){const k=holdK(st);if(k<=0)return '';const R=ARC_R+6,a1=-Math.PI/2+k*2*Math.PI,x=240+R*Math.cos(a1),y=240+R*Math.sin(a1);
