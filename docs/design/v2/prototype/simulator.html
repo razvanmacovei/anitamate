@@ -966,12 +966,7 @@ function shotGraph(st){
     s+=`<path d="${live}L${X(sm[sm.length-1][0]).toFixed(1)} ${y1}L${x0} ${y1}Z" fill="url(#gArea)" stroke="none"/><path d="${live}" stroke="${C.honey}" stroke-width="2.5"/>`;
     const q=sm[sm.length-1];if(st.scr==='brewing'&&!sh.stopped)s+=`<circle cx="${X(q[0]).toFixed(1)}" cy="${Y(q[1]).toFixed(1)}" r="4" fill="${C.honey}"/>`}
   s+='</g>';
-  /* round 13 (owner: not in the corner): the pressure sits on the curve, over its head while it runs, over the
-     peak once done, as the profile graph labels its peak */
-  const live=st.scr==='brewing'&&sh&&!sh.stopped;
-  if(sm.length>1){let q=sm[sm.length-1];if(!live)q=sm.reduce((a,b)=>b[1]>a[1]?b:a,sm[0]);
-    const lbl=f1(Math.max(0,live?sh.p:q[1]))+' bar',hw=tw(lbl,16)/2,lx=Math.min(x1-hw,Math.max(x0+hw,X(q[0])));
-    s+=T(lbl,lx,Y(q[1])-12,16,{fill:C.latte})}
+  /* round 13 (owner: "is the value needed? the graph already shows above or below the reference"): no pressure number */
   s+=T(Math.round(Tm)+' s',x1,y1+22,16,{anchor:'end',fill:C.latte});
   return s;
 }
