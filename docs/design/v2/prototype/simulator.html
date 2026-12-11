@@ -668,6 +668,7 @@ const SETP=[
   ['Always-on clock',()=>SET.aod?'On':'Off','tog'],
   ['Clock',()=>SET.h12?'12 h':'24 h','tog'],
   ['Turn off after',()=>OFF_AFTER[SET.off][1],'num'],
+  ['Web app',()=>'','qr'],   /* round 13: the QR moved here from the menu's (i) */
 ];
 const PR=st=>st.ovr?Object.assign({},PROFS[st.prof],st.ovr):PROFS[st.prof];
 function setTarget(st){
@@ -709,13 +710,16 @@ function stGlyph(name,state,x,y,live){
   if(state==='search')return `<g opacity="${live?(.3+.5*(.5+.5*Math.cos(now()/1000*2*Math.PI/1.6))).toFixed(3):.7}">${icon(name,x,y,S0,C.honey,{vw:w})}</g>`;
   if(state==='ap')return icon(name,x,y,S0,C.honey,{vw:w,op:.75});
   if(state==='new')return icon(name,x,y,S0,C.honey,{vw:w,op:.8});
-  return icon(name,x,y,S0,C.latte,{vw:w,op:.3})+icon('slash',x,y,S0,C.latte,{vw:w,op:.55});
+  /* round 13: off is an alert, struck through in honey */
+  return icon(name,x,y,S0,C.honey,{vw:w,op:.78})+icon('slash',x,y,S0,C.honey,{vw:w,op:.78});
 }
 function statusRow(st,k=1){
   if(k<=.01)return '';
   const sc=st.scale==='nf'?'off':st.scale;
-  const items=[['wifi',st.wifi,'wifiTap'],['bt',sc,'scaleTap']];
+  /* round 13 (owner): only what needs attention; nothing when Wi-Fi and the scale are connected */
+  const items=[['wifi',st.wifi,'wifiTap'],['bt',sc,'scaleTap']].filter(it=>it[1]!=='on');
   if(st.upd)items.push(['update','new','updTap']);
+  if(!items.length)return '';
   const n=items.length,x0=240-(n-1)*(STATUS_S+STATUS_GAP)/2;
   let s=`<g opacity="${k.toFixed(3)}">`;
   items.forEach((it,i)=>{const x=x0+i*(STATUS_S+STATUS_GAP);
@@ -907,6 +911,23 @@ function profileArt(pr,cx,cy,r,uid){
   return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.cream}" fill-opacity=".07"/><path d="${d}L${x1} ${y1}L${x0} ${y1}Z" fill="url(#gArea)"/><path d="${d}" fill="none" stroke="${C.honey}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 
+/* round 13 (owner: "on Brew, instead of the big temperature, each profile should show a graph of how it goes"):
+   the profile's pressure over its time, a honey line over a soft fill, the phases as faint hairlines, "9 bar" at the
+   peak and the time at the end. 55% while the boiler travels, full on the ready moment (as the hero was) */
+function profileGraph(pr,k=1){
+  const x0=116,x1=364,y0=182,y1=262,Tm=pr.time,X=t=>x0+(x1-x0)*t/Tm,Y=p=>y1-(y1-y0)*p/10;
+  let d='',pk=0,pkT=0;for(let t=0;t<=Tm+.01;t+=.25){const p=ptarget(pr,t)*(1-Math.exp(-t/.9));if(p>pk+.05){pk=p;pkT=t}d+=(t?'L':'M')+X(t).toFixed(1)+' '+Y(p).toFixed(1)}
+  let s=`<g opacity="${k.toFixed(3)}" fill="none" stroke-linecap="round" stroke-linejoin="round">`;
+  let acc=0;pr.phases.slice(0,-1).forEach(ph=>{acc+=ph.d;if(acc<Tm)s+=`<path d="M${X(acc).toFixed(1)} ${y0-4}V${y1}" stroke="${C.cream}" stroke-opacity=".14" stroke-width="1" stroke-dasharray="2 4"/>`});
+  s+=`<path d="M${x0} ${y1}H${x1}" stroke="${C.cream}" stroke-opacity=".25" stroke-width="1"/>`;
+  s+=`<path d="${d}L${x1} ${y1}L${x0} ${y1}Z" fill="url(#gArea)" stroke="none"/><path d="${d}" stroke="${C.honey}" stroke-width="2.5"/>`;
+  s+='</g>';
+  const lbl=(Math.round(pk*10)/10)+' bar';
+  s+=T(lbl,Math.min(x1-tw(lbl,16)/2,Math.max(x0+tw(lbl,16)/2,X(pkT))),Y(pk)-12,16,{fill:C.latte,op:k});
+  s+=T(Tm+' s',x1,y1+22,16,{anchor:'end',fill:C.latte,op:k});
+  return s;
+}
+
 /* ---------- screens: words only. The disc, the arcs and the bloom live on their own layers ---------- */
 const SCR={};
 SCR.off=()=>'';
@@ -924,11 +945,12 @@ SCR.brew=st=>{
   s+=`<g${sl}>`;
   const nm=fitName(pr.name,290),nw=tw(nm,22);
   s+=btn('profilesBrew',`<rect class="hl" x="${240-nw/2-14}" y="${NAME_Y-26}" width="${nw+28}" height="36" rx="18" fill="${C.cream}" fill-opacity=".14"/>`+T(nm,240,NAME_Y,22),{x:240-nw/2-20,y:NAME_Y-40,w:nw+40,h:60,rx:24});
-  const hero=ready?setTarget(st):Math.round(st.temp),op=ready?.55+.45*appear(st,st.readyAt,600):.55;
-  s+=fnum(String(hero),240,HERO_Y,120,{deg:true,op:op<1?op.toFixed(3):null}).s;
+  const op=ready?.55+.45*appear(st,st.readyAt,600):.55;
+  s+=profileGraph(pr,op);
   s+='</g>';
-  if(ready)s+=yieldLine(st,LINE_Y,appear(st,st.readyAt,500));
-  else s+=targetLine(st);
+  /* the temperature moved under the graph: "87° ↑ 93°" while it travels, "• 93°" once ready; the target under it */
+  if(ready){const k=appear(st,st.readyAt,500);s+=readyWord(LINE_Y-6,18,k,setTarget(st)+'°')+yieldLine(st,LINE_Y+28,k)}
+  else s+=riseLine(st,LINE_Y-6);
   s+=sides(st,'prev','next','chevL','chevR',.35);   /* round 10: the profile can change while it heats too */
   return s+handle();
 };
@@ -944,22 +966,21 @@ function riseLine(st,y,size=18){
 /* away from Brew the word names the mode, so "Ready" is never read as "coffee ready" */
 function modeLine(st,y=TOP_Y){
   if(!st.heater)return T(Math.round(st.temp)+'°',240,y,18,{fill:C.latte});
-  if(readyOf(st))return readyWord(y,18,1,{brew:'Ready',steam:'Steam ready',water:'Water ready'}[st.mode]);
+  if(readyOf(st))return readyWord(y,18,1,setTarget(st)+'°');   /* round 13 (owner): the temperature, not "Ready" */
   return riseLine(st,y);
 }
 SCR.home=st=>{
   let s=statusRow(st);
-  const m=st.msg;s+=m&&m.until>now()?topLine(st,{noWarn:true}):modeLine(st);
+  /* round 13 (owner: "move the clock up on the menu, and once it is ready I should see the temperature"): the clock
+     sits at the top line, the boiler line ("62° ↑ 93°", then "• 93°") where the clock was */
+  const m=st.msg;s+=m&&m.until>now()?topLine(st,{noWarn:true}):T(st.clock,240,TOP_Y,18,{fill:C.latte,op:.85});
   [['brew',240,172,'cupTop','Brew'],['steam',168,298,'jug','Steam'],['water',312,298,'water','Water']].forEach(([m0,x,y,ic,l])=>{
     s+=ringBtn({act:'mode:'+m0,x,y,d:124,icon:ic,label:l,active:st.mode===m0})});
-  s+=T(st.clock,240,398,18,{fill:C.latte,op:.85});
-  /* round 12: the gear (Settings) sits between info and power. Pitch 64 for four glyphs, 54 for five (with grind) */
-  const row=[['flush','flush']];if(st.grinder)row.push(['go:grind','grind']);row.push(['go:info','info'],['go:settings','gear'],['powerHold','power']);
-  const g=row.length>4?54:64,x0=240-(row.length-1)*g/2;
-  row.forEach((r,i)=>{s+=bare({act:r[0],x:x0+i*g,y:436,icon:r[1],size:25,color:C.latte,hit:30});
-    /* round 8: ⏻ needs a long press (HOLD_MS); a thin cream ring draws round it while the finger stays down */
-    if(r[0]==='powerHold'&&HOLD.t0&&!st.thumb){const k=clamp((now()-HOLD.t0)/HOLD_MS),R=22,x=x0+i*g,y=436,a1=-Math.PI/2+k*2*Math.PI;
-      if(k>.02)s+=`<path d="M${x} ${y-R}A${R} ${R} 0 ${k>.5?1:0} 1 ${(x+R*Math.cos(a1)).toFixed(2)} ${(y+R*Math.sin(a1)).toFixed(2)}" fill="none" stroke="${C.cream}" stroke-width="2" stroke-linecap="round"/>`}});
+  s+=modeLine(st,398);
+  /* round 13 (owner: "at the bottom only flush and settings"): two glyphs, 64 apart. Turning off is a 3 s hold
+     anywhere (holdRing); the QR lives in Settings */
+  const row=[['flush','flush'],['go:settings','gear']],g=64,x0=240-(row.length-1)*g/2;
+  row.forEach((r,i)=>{s+=bare({act:r[0],x:x0+i*g,y:436,icon:r[1],size:25,color:C.latte,hit:30})});
   return s;
 };
 /* standby: the machine is off. Round 7 (owner: "like the iPhone's always-on display, it does not need many fps"):
@@ -1072,8 +1093,9 @@ SCR.info=st=>{
 SCR.settings=st=>{
   const n=SETP.length,i=((st.setPage%n)+n)%n,[name,val,kind]=SETP[i];
   const sl=st.slide&&st.slide.until>now()?` class="${st.slide.cls}"`:'';
-  let s=`<g${sl}>`+T(name,240,176,20,{fill:C.latte});
-  if(kind==='tog'){const v=val(),w=tw(v,30);
+  let s=`<g${sl}>`+T(name,240,kind==='qr'?146:176,20,{fill:C.latte});
+  if(kind==='qr')s+=qr(st.wifi!=='on'?QR.ap:QR.web,240,236,136,C.cream,'none');
+  else if(kind==='tog'){const v=val(),w=tw(v,30);
     s+=btn('setTap',`<rect class="hl" x="${(240-w/2-18).toFixed(1)}" y="204" width="${(w+36).toFixed(1)}" height="48" rx="24" fill="${C.cream}" fill-opacity=".14"/>`+T(v,240,240,30),{x:120,y:188,w:240,h:80,rx:40});
     s+=T('Tap to change',240,278,16,{fill:C.latte,op:.7});
   }else{
@@ -1082,7 +1104,8 @@ SCR.settings=st=>{
   }
   s+='</g>';
   const x0=240-(n-1)*16/2;
-  for(let j=0;j<n;j++)s+=`<circle cx="${x0+j*16}" cy="318" r="3" fill="${C.cream}" fill-opacity="${j===i?1:.35}"/>`;
+  const dy=kind==='qr'?324:318;
+  for(let j=0;j<n;j++)s+=`<circle cx="${x0+j*16}" cy="${dy}" r="3" fill="${C.cream}" fill-opacity="${j===i?1:.35}"/>`;
   return s+sides(st,'setPrev','setNext','chevL','chevR',.8)+handle();
 };
 SCR.welcome=st=>{
@@ -1126,7 +1149,8 @@ const PRESETS={
   'standby-awake':st=>{st.scr='standby';st.heater=false;st.temp=31},
   'home-heating':st=>{st.scr='home';st.temp=58},
   'home':st=>{st.scr='home'},
-  'standby-hold':st=>{st.scr='home';st.msg={t:'Hold to turn off',until:Infinity,act:null}},
+  'standby-hold':st=>{st.scr='home';st.holdK=.62},
+  'brew-hold':st=>{st.scr='brew';st.holdK=.3},
   'home-steam':st=>{st.scr='home';st.mode='steam';st.temp=112},
   'home-steam-ready':st=>{st.scr='home';st.mode='steam';st.temp=135},
   /* round 7: back to Brew after steam, the boiler above its tick on the left arc, falling toward 93° */
@@ -1185,6 +1209,7 @@ const PRESETS={
   'settings-aod':st=>{st.scr='settings';st.setPage=2},
   'settings-clock':st=>{st.scr='settings';st.setPage=3},
   'settings-off':st=>{st.scr='settings';st.setPage=4},
+  'settings-qr':st=>{st.scr='settings';st.setPage=5},
   'error-hot':st=>{st.scr='error';st.err='hot';st.temp=152;st.heater=false},
   'error-hot-ok':st=>{st.scr='error';st.err='hot';st.temp=96;st.heater=false},
   'error-link':st=>{st.scr='error';st.err='link'},
@@ -1208,9 +1233,9 @@ const PRESETS={
   'error-queue':st=>{st.scr='brew';st.waterLow=true;pushErr(st,'water');pushErr(st,'flush')},
 };
 const GROUPS=[
-  ['Pornire și oprire',[['standby','Standby: ceasul mereu aprins'],['standby-awake','O atingere: se trezește, ⏻ discret'],['home-heating','Pornit: meniul, se încălzește'],['standby-hold','Meniu: ține apăsat ⏻'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
+  ['Pornire și oprire',[['standby','Standby: ceasul mereu aprins'],['standby-awake','O atingere: se trezește, ⏻ discret'],['home-heating','Pornit: meniul, se încălzește'],['standby-hold','Ține apăsat oriunde 3 s: linia înconjoară ecranul'],['brew-hold','La fel, pe ecranul de cafea'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
   ['Meniu și moduri',[['home','Meniu, gata'],['home-steam','Meniu, modul abur'],['home-steam-ready','Meniu, abur gata'],['home-cooling','Meniu, înapoi la Brew după abur'],['home-update','Meniu, update disponibil'],['home-grinder','Meniu cu râșniță'],['steam','Abur, se încălzește'],['steam-123','Abur la 123°'],['steam-ready','Abur gata'],['water-heating','Apă, se încălzește'],['water','Apă'],['water-pouring','Curge apa'],['flush','Flush'],['grind','Grind'],['grinding','Macină'],['info','Info'],['info-ap','Info, mod setup']]],
-  ['Setări',[['settings','Ecranul (rotire)'],['settings-brightness','Luminozitate'],['settings-aod','Ceasul mereu aprins'],['settings-clock','Ceas 24 h sau 12 h'],['settings-off','Se oprește după']]],
+  ['Setări',[['settings','Ecranul (rotire)'],['settings-brightness','Luminozitate'],['settings-aod','Ceasul mereu aprins'],['settings-clock','Ceas 24 h sau 12 h'],['settings-off','Se oprește după'],['settings-qr','Codul QR (aplicația web)']]],
   ['Cafeaua',[['heating','Se încălzește'],['heating-late','Aproape gata'],['heating-hint','Atingi cât se încălzește'],['ready-moment','Momentul „gata”'],['ready','Gata'],['between','Între cafele'],['resting','Repaus'],['cooling','Se răcește după abur, peste linie']]],
   ['Shot',[['brewing-pre','Preinfuzie'],['brewing-cold','Pornit la rece'],['brewing','Brewing'],['brewing-window','În fereastră'],['brewing-noscale','Fără cântar'],['brewing-lost','Cântar pierdut'],['chart','Grafic'],['done-recovering','Done, boilerul revine'],['done','Done, gata din nou'],['done-chart','Done, grafic'],['after-shot','După shot, se reîncălzește']]],
   ['Iconițele de sus și ecranul Gata',[['ready-noscale','Cântar neconectat'],['ready-search','Caută cântarul'],['ready-wifi-off','Wi-Fi oprit'],['ready-wifi-search','Wi-Fi se conectează'],['ready-water','Apă puțină'],['ready-long','Nume lung'],['ready-weighing','Cântărești doza'],['brew-saved','Salvat'],['adjust','Adjust'],['adjust-temp','Adjust, temperatura'],['profiles','Profile'],['profiles-image','Profil cu imagine']]],
@@ -1225,7 +1250,7 @@ const FLOW=[
   ['off','Oprit','off',[['Switch','Întrerupătorul aparatului','boot'],['Tap','Oriunde','boot']]],
   ['boot','Pornire','boot',[['Auto','După 2 s apare ceasul: aparatul pornește oprit, ca în GaggiMate (Startup mode: Standby)','standby']]],
   ['standby','Standby, ceasul mereu aprins','standby',[['Auto','Aparatul e oprit: ceasul stă mereu aprins, stins, pe fundal aproape negru, cu data dedesubt; se redesenează o dată pe minut','standby'],['Tap','O atingere oriunde: ceasul crește și se luminează, apar iconițele de sus și cercul ⏻ de sticlă','standby'],['Tap','Iconițele de sus: Wi-Fi tăiat se reconectează, cântarul tăiat e căutat; nu duc nicăieri','standby'],['Tap','Cercul ⏻, pe ecranul treaz: aparatul pornește în modul Brew și se încălzește','home'],['Tap','Cercul ⏻ cu controllerul deconectat: popup „Machine not connected”, × îl închide','standby'],['Auto','8 s fără atingere: înapoi la ceasul mereu aprins','standby'],['Switch','Întrerupătorul oprit','off']]],
-  ['home','Meniu','home-heating',[['Auto','Arcul din stânga urcă spre linia de la 93°; sus „58° ↑ 93°”, apoi „• Ready”','home'],['Tap','Brew: modul Brew, ecranul de cafea','brew'],['Tap','Steam: aparatul trece în modul abur, boilerul urcă spre 135°','steam'],['Tap','Water: modul apă caldă, boilerul merge spre 90°','water'],['Tap','Duș: Flush','flush'],['Tap','Râșnița, dacă ai una','grind'],['Tap','(i): Info','info'],['Tap','Rotița: Settings','settings'],['Hold','⏻ ținut apăsat aproape o secundă: aparatul se oprește, direct la ceas; o atingere scurtă doar arată „Hold to turn off”','standby'],['Tap','Wi-Fi tăiat, sus: se reconectează; cântarul tăiat: îl caută','home'],['Swipe','Sus sau jos: ecranul modului curent','brew']]],
+  ['home','Meniu','home-heating',[['Auto','Arcul din stânga urcă spre linia de la 93°; sus „58° ↑ 93°”, apoi „• Ready”','home'],['Tap','Brew: modul Brew, ecranul de cafea','brew'],['Tap','Steam: aparatul trece în modul abur, boilerul urcă spre 135°','steam'],['Tap','Water: modul apă caldă, boilerul merge spre 90°','water'],['Tap','Duș: Flush','flush'],['Tap','Râșnița, dacă ai una','grind'],['Tap','Rotița: Settings','settings'],['Hold','Ținut apăsat oriunde 3 s (nu în timpul unui shot): o linie albă înconjoară ecranul în sensul acelor de ceas, apoi aparatul se oprește, direct la ceas','standby'],['Tap','Wi-Fi tăiat, sus: se reconectează; cântarul tăiat: îl caută','home'],['Swipe','Sus sau jos: ecranul modului curent','brew']]],
   ['brew','Se încălzește, Gata, Între cafele','ready',[['Auto','Cifra urcă spre 93°, arcul din stânga urcă spre linia lui, mugurul se deschide, cercul de sticlă rămâne gol; la țintă cifra se aprinde, arcul atinge linia și devine crem, floarea se umflă o dată, cercul devine plin','brew'],['Tap','Cercul de sticlă, cât se încălzește: nu pornește nimic, sus apare „Ready at 93°”','brew'],['Tap','Cercul plin, Start (există doar la 93°)','brewing'],['Tap','Cercul de răcire: un flush răcește mai repede','flush'],['Swipe','Stânga sau dreapta, sau ‹ ›: alt profil','brew'],['Tap','Numele profilului','profiles'],['Tap','„36 g”','adjust'],['Tap','Greutatea de pe cântar: face tara','brew'],['Swipe','Sus sau jos, sau linia de jos: meniul','home'],['Auto','5 min fără atingere: repaus, fundalul mai stins, Start rămâne activ','brew'],['Auto','15 min fără atingere: aparatul se oprește singur, direct la ceas','standby'],['Switch','Comutatorul brew, doar la 93°; altfel sus „Ready at 93°”','brewing'],['Switch','Comutatorul steam','steam']]],
   ['adjust','Adjust','adjust',[['Tap','Temp, Dose, Yield sau Time','adjust'],['Tap','− sau +','adjust'],['Tap','Bifa: salvează în profil','brew'],['Swipe','Sus sau jos: renunță','brew']]],
   ['profiles','Profile','profiles-image',[['Swipe','Stânga sau dreapta, sau ‹ ›','profiles'],['Tap','Bifa','brew'],['Swipe','Sus sau jos: înapoi','brew']]],
@@ -1251,14 +1276,14 @@ function content(st){return (SCR[st.scr]||SCR.brew)(st)}
 /* dimming darkens only the ground and the bloom (under the words); "off" is a black layer over everything */
 const dimOf=st=>st.scr==='standby'&&st.dim?(SET.aod?.82:1):st.scr==='brew'&&st.rest&&readyOf(st)?.35:0;
 const offOf=st=>st.scr==='off'?1:0;
-function fullSvg(st,px=240){const d=dimOf(st),o=offOf(st);return `<svg viewBox="0 0 480 480" class="scr" aria-hidden="true"><circle cx="240" cy="240" r="240" fill="url(#gGround)"/><use href="#imgGrain" opacity=".07"/>${fxImage(st,px)}${d?`<circle cx="240" cy="240" r="240" fill="#000" fill-opacity="${d}"/>`:''}${sideArcs(st)}${content(st)}${discStatic(st)}${popupSvg(st)}${o?`<circle cx="240" cy="240" r="240" fill="#000" fill-opacity="${o}"/>`:''}</svg>`}
+function fullSvg(st,px=240){const d=dimOf(st),o=offOf(st);return `<svg viewBox="0 0 480 480" class="scr" aria-hidden="true"><circle cx="240" cy="240" r="240" fill="url(#gGround)"/><use href="#imgGrain" opacity=".07"/>${fxImage(st,px)}${d?`<circle cx="240" cy="240" r="240" fill="#000" fill-opacity="${d}"/>`:''}${sideArcs(st)}${holdRing(st)}${content(st)}${discStatic(st)}${popupSvg(st)}${o?`<circle cx="240" cy="240" r="240" fill="#000" fill-opacity="${o}"/>`:''}</svg>`}
 const esvg=$('#esvg'),csvg=$('#csvg'),cold=$('#csvgOld'),asvg=$('#asvg'),psvg=$('#psvg'),cwrap=$('#cwrap'),dimEl=$('#dim'),offEl=$('#offl'),fxc=$('#fx');
 let lastC='',lastA='',lastP='',lastE='';
 function paint(){
   RENDER_PRESSED=S.pressed||null;S.uid='m';
   const c=content(S);
   if(c!==lastC){csvg.innerHTML=c;lastC=c}
-  const a=sideArcs(S);if(a!==lastA){asvg.innerHTML=a;lastA=a}
+  const a=sideArcs(S)+holdRing(S);if(a!==lastA){asvg.innerHTML=a;lastA=a}
   const sw=S.scr==='brew'&&S.readyAt&&!REDUCE?(()=>{const k=(now()-S.readyAt)/600;return k>0&&k<1?1+.08*Math.pow(Math.sin(Math.PI*k),2):1})():1;
   const o2=secOf(S),pd=discSvg(Object.assign({},D,{sc:sw}),D.act,RENDER_PRESSED===D.act)+(o2?discSvg({k:D.k,solid:0,icons:{[o2.icon]:1},dim:1,x:o2.x},o2.act,RENDER_PRESSED===o2.act):'');if(pd!==lastP){psvg.innerHTML=pd;lastP=pd}
   const pe=popupSvg(S);if(pe!==lastE){esvg.innerHTML=pe;lastE=pe;esvg.classList.toggle('on',!!pe)}
@@ -1387,7 +1412,15 @@ const OFF_SCR=['standby','shutdown'];   /* the machine is off: nothing here lead
 /* round 8 (owner: "we should not see the temperature when it is off"): turning off goes straight to the always-on
    clock; the bloom closes on the way and the boiler cools out of sight */
 function powerOff(){S.heater=false;S.water.on=false;S.grind.on=false;S.msg=null;S.dim=true;go('standby')}
-const HOLD_MS=900,HOLD={t0:0,timer:0,raf:0};
+/* round 13 (owner: "hold the screen 3 s from anywhere and it turns off; a white line goes round the whole machine,
+   clockwise, like the temperature arc but a full circle, then it closes"). The line shows from HOLD_SHOW so a tap
+   never flashes it; a move of 16 px (a swipe) or letting go cancels. Not during a shot (Stop is there) or a popup */
+const HOLD_MS=3000,HOLD_SHOW=300,HOLD={t0:0,timer:0,raf:0};
+const holdable=st=>st.heater&&!['standby','shutdown','off','boot','brewing','error','welcome','update','autotune'].includes(st.scr)&&!st.errs.length;
+function holdK(st){if(st.thumb||st.holdK!=null&&!HOLD.t0)return st.holdK||0;if(!HOLD.t0)return 0;return clamp((now()-HOLD.t0-HOLD_SHOW)/(HOLD_MS-HOLD_SHOW))}
+function holdRing(st){const k=holdK(st);if(k<=0)return '';const R=ARC_R+6,a1=-Math.PI/2+k*2*Math.PI,x=240+R*Math.cos(a1),y=240+R*Math.sin(a1);
+  const d=k>=.999?`M240 ${240-R}A${R} ${R} 0 1 1 239.99 ${240-R}Z`:`M240 ${240-R}A${R} ${R} 0 ${k>.5?1:0} 1 ${x.toFixed(2)} ${y.toFixed(2)}`;
+  return `<path d="${d}" fill="none" stroke="${C.cream}" stroke-width="3" stroke-linecap="round"/>`}
 function holdStart(){holdEnd();HOLD.t0=now();HOLD.raf=setInterval(()=>{if(HOLD.t0)paint()},33);
   HOLD.timer=setTimeout(()=>{holdEnd();ptr=null;S.pressed=null;powerOff();paint()},HOLD_MS)}
 function holdEnd(){clearTimeout(HOLD.timer);clearInterval(HOLD.raf);HOLD.t0=0}
@@ -1479,19 +1512,19 @@ function toDisc(e){const r=disc.getBoundingClientRect(),x=(e.clientX-r.left)/r.w
 function applySet(){disc.style.transform=SET.flip?'rotate(180deg)':'';const b=.4+.6*(SET.bright-1)/15;disc.style.filter=b<.999?`brightness(${b.toFixed(3)})`:'';
   if(S&&S.live){S.clock=clockNow();lastC=''}}
 disc.addEventListener('pointerdown',e=>{
-  lifeStop();
+  lifeStop();S.holdK=null;
   const p=toDisc(e),el=e.target.closest('[data-act]');
   ptr={x:p.x,y:p.y,act:el?el.dataset.act:null};
   if(S.errs.length&&ptr.act!=='errClose')ptr.act=null;   /* the popup swallows everything under it */
   try{disc.setPointerCapture(e.pointerId)}catch(_){}
   if(ptr.act&&!(S.scr==='standby'&&S.dim)&&!(S.rest&&ptr.act!=='start')){S.pressed=ptr.act;paint()}
-  if(ptr.act==='powerHold')holdStart();
+  if(holdable(S))holdStart();
 });
-disc.addEventListener('pointermove',e=>{if(!ptr)return;const p=toDisc(e);if(S.pressed&&Math.hypot(p.x-ptr.x,p.y-ptr.y)>16){S.pressed=null;holdEnd();paint()}});
+disc.addEventListener('pointermove',e=>{if(!ptr)return;const p=toDisc(e);if(Math.hypot(p.x-ptr.x,p.y-ptr.y)>16&&(S.pressed||HOLD.t0)){S.pressed=null;holdEnd();paint()}});
 function endPtr(e,cancel){
   const held=HOLD.t0;holdEnd();
   if(!ptr)return;const p=toDisc(e),dx=p.x-ptr.x,dy=p.y-ptr.y,a=ptr.act;ptr=null;S.pressed=null;
-  if(a==='powerHold'&&held&&now()-held>250&&!cancel){paint();return}   /* let go too early: nothing happens */
+  if(held&&now()-held>HOLD_SHOW&&!cancel){paint();return}   /* the line had started: letting go only cancels */
   if(cancel){paint();return}
   if(S.errs.length){if(a==='errClose'&&Math.hypot(dx,dy)<=40)closeErr();paint();return}
   if(Math.hypot(dx,dy)>40){swipe(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'));return}
