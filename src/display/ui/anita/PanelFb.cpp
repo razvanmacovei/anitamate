@@ -4,6 +4,7 @@
 
 #if defined(ESP_PLATFORM) && !defined(GAGGIMATE_SIM)
 #include <algorithm>
+#include <cstring>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
 #include <soc/soc_memory_layout.h>
@@ -15,8 +16,8 @@ namespace anita::panelfb {
 namespace {
 
 uint16_t *g_fb = nullptr;
-uint16_t *g_shadow = nullptr; // rotated: LVGL renders here (its own buffer from the buffered setup, when full size)
-lv_disp_draw_buf_t g_fbBuf, g_shadowBuf;
+uint16_t *g_shadow = nullptr; // LVGL renders here; the flush copies what it drew onto g_fb
+lv_disp_draw_buf_t g_shadowBuf;
 
 // The RGB panel's frame buffer (esp_lcd in IDF 4.4 has no getter): the panel handle is a member of the panel object
 // that LVGL's driver user_data points at; the handle's struct holds {fb, fb_size}. Found by value, so a layout change
@@ -38,49 +39,41 @@ uint16_t *findPanelFb(lv_disp_t *disp) {
     return nullptr;
 }
 
-// The rows LVGL touched in this refresh (the union of the areas it drew), or y2 < y1 when none.
-void dirtyRows(const lv_disp_drv_t *drv, int &y1, int &y2) {
-    lv_disp_t *disp = _lv_refr_get_disp_refreshing();
-    y1 = drv->ver_res;
-    y2 = -1;
-    for (uint16_t i = 0; i < disp->inv_p; i++) {
-        if (disp->inv_area_joined[i])
-            continue;
-        y1 = std::min<int>(y1, disp->inv_areas[i].y1);
-        y2 = std::max<int>(y2, disp->inv_areas[i].y2);
-    }
-}
+bool g_rotated = false;
 
-// Nothing to copy: write back the rows LVGL touched in this refresh, so the panel DMA (which reads PSRAM, not the
-// cache) sees them.
-void directFlush(lv_disp_drv_t *drv, const lv_area_t *, lv_color_t *) {
-    if (lv_disp_flush_is_last(drv)) {
-        int y1, y2;
-        dirtyRows(drv, y1, y2);
-        if (y2 >= y1)
-            Cache_WriteBack_Addr(reinterpret_cast<uint32_t>(g_fb + y1 * drv->hor_res),
-                                 static_cast<uint32_t>((y2 - y1 + 1) * drv->hor_res * 2));
-    }
-    lv_disp_flush_ready(drv);
-}
-
-// Rotated: copy the touched rows of the shadow into the panel's buffer turned 180 degrees (row y lands on row
-// H - 1 - y, read right to left; two pixels per word, halves swapped), then write those rows back.
-void rotatedFlush(lv_disp_drv_t *drv, const lv_area_t *, lv_color_t *) {
-    if (lv_disp_flush_is_last(drv)) {
-        int y1, y2;
-        dirtyRows(drv, y1, y2);
-        const int w = drv->hor_res, h = drv->ver_res, words = w / 2;
-        for (int y = y1; y <= y2; y++) {
-            const auto *src = reinterpret_cast<const uint32_t *>(g_shadow + y * w);
-            auto *dst = reinterpret_cast<uint32_t *>(g_fb + (h - 1 - y) * w) + words - 1;
-            for (int i = 0; i < words; i++) {
-                const uint32_t v = src[i];
-                *dst-- = (v >> 16) | (v << 16);
-            }
+// Copy one area LVGL drew in the shadow onto the panel's buffer: straight, or turned 180 degrees (row y lands on
+// row H - 1 - y, read right to left), and write those panel rows back so the DMA (which reads PSRAM, not the cache)
+// sees them.
+void present(const lv_area_t &a, int w, int h) {
+    const int x1 = std::max<int>(a.x1, 0), x2 = std::min<int>(a.x2, w - 1);
+    const int y1 = std::max<int>(a.y1, 0), y2 = std::min<int>(a.y2, h - 1);
+    if (x2 < x1 || y2 < y1)
+        return;
+    const int n = x2 - x1 + 1;
+    for (int y = y1; y <= y2; y++) {
+        const uint16_t *src = g_shadow + y * w + x1;
+        if (!g_rotated) {
+            memcpy(g_fb + y * w + x1, src, n * 2);
+        } else {
+            uint16_t *dst = g_fb + (h - 1 - y) * w + (w - 1 - x1);
+            for (int i = 0; i < n; i++)
+                *dst-- = src[i];
         }
-        if (y2 >= y1)
-            Cache_WriteBack_Addr(reinterpret_cast<uint32_t>(g_fb + (h - 1 - y2) * w), static_cast<uint32_t>((y2 - y1 + 1) * w * 2));
+    }
+    const int r1 = g_rotated ? h - 1 - y2 : y1, r2 = g_rotated ? h - 1 - y1 : y2;
+    const uint32_t from = reinterpret_cast<uint32_t>(g_fb + r1 * w) & ~31u; // whole cache lines
+    const uint32_t to = reinterpret_cast<uint32_t>(g_fb + (r2 + 1) * w);
+    Cache_WriteBack_Addr(from, to - from);
+}
+
+// LVGL draws a refresh into the shadow, out of the panel's sight; at its end every area it drew is copied onto the
+// panel at once. The panel never scans out a half-drawn picture (a screen change, the popup, the woken clock).
+void shadowFlush(lv_disp_drv_t *drv, const lv_area_t *, lv_color_t *) {
+    if (lv_disp_flush_is_last(drv)) {
+        lv_disp_t *disp = _lv_refr_get_disp_refreshing();
+        for (uint16_t i = 0; i < disp->inv_p; i++)
+            if (!disp->inv_area_joined[i])
+                present(disp->inv_areas[i], drv->hor_res, drv->ver_res);
     }
     lv_disp_flush_ready(drv);
 }
@@ -99,13 +92,20 @@ uint16_t *enableDirectMode() {
     }
     const uint32_t px = static_cast<uint32_t>(d->driver->hor_res) * d->driver->ver_res;
     if (d->driver->draw_buf && d->driver->draw_buf->size >= px)
-        g_shadow = static_cast<uint16_t *>(d->driver->draw_buf->buf1); // free once LVGL draws into the panel's
-    lv_disp_draw_buf_init(&g_fbBuf, g_fb, nullptr, d->driver->hor_res * d->driver->ver_res);
-    d->driver->draw_buf = &g_fbBuf;
+        g_shadow = static_cast<uint16_t *>(d->driver->draw_buf->buf1); // LVGL's own full-size buffer, reused
+    else
+        g_shadow = static_cast<uint16_t *>(heap_caps_malloc(px * 2, MALLOC_CAP_SPIRAM));
+    if (!g_shadow) {
+        ESP_LOGW("AnitaUI", "no memory for the shadow buffer, keeping the LVGL buffers");
+        return nullptr;
+    }
+    memcpy(g_shadow, g_fb, px * 2); // what the panel shows now, so the first areas blend onto the same picture
+    lv_disp_draw_buf_init(&g_shadowBuf, g_shadow, nullptr, px);
+    d->driver->draw_buf = &g_shadowBuf;
     d->driver->direct_mode = 1;
-    d->driver->flush_cb = directFlush;
+    d->driver->flush_cb = shadowFlush;
     lv_obj_invalidate(lv_scr_act());
-    ESP_LOGI("AnitaUI", "direct mode on the panel frame buffer %p", g_fb);
+    ESP_LOGI("AnitaUI", "direct mode on a shadow of the panel frame buffer %p", g_fb);
     return g_fb;
 }
 
@@ -121,24 +121,9 @@ uint16_t *setRotated(bool rotated) {
             lv_disp_set_rotation(d, rot);
         return nullptr;
     }
-    const uint32_t px = static_cast<uint32_t>(drv->hor_res) * drv->ver_res;
-    if (rotated && !g_shadow)
-        g_shadow = static_cast<uint16_t *>(heap_caps_malloc(px * 2, MALLOC_CAP_SPIRAM));
-    if (rotated && !g_shadow) {
-        ESP_LOGW("AnitaUI", "no memory for the rotated screen, staying upright");
-        rotated = false;
-    }
-    if (rotated) {
-        lv_disp_draw_buf_init(&g_shadowBuf, g_shadow, nullptr, px);
-        drv->draw_buf = &g_shadowBuf;
-        drv->flush_cb = rotatedFlush;
-    } else {
-        lv_disp_draw_buf_init(&g_fbBuf, g_fb, nullptr, px);
-        drv->draw_buf = &g_fbBuf;
-        drv->flush_cb = directFlush;
-    }
+    g_rotated = rotated;
     drv->sw_rotate = 0; // the flush turns the picture; LVGL only mirrors touch
-    drv->rotated = rotated ? LV_DISP_ROT_180 : LV_DISP_ROT_NONE;
+    drv->rotated = rot;
     lv_obj_invalidate(lv_scr_act());
     ESP_LOGI("AnitaUI", "screen %s", rotated ? "rotated 180" : "upright");
     return rotated ? nullptr : g_fb;
