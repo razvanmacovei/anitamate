@@ -769,12 +769,14 @@ function targetLine(st,y=LINE_Y,k=1){
 }
 /* "36 g": the target. A live reading replaces it while something sits on the scale (tap to tare).
    Without a scale the target is the time. The scale's state is in the status row */
-function yieldLine(st,y=LINE_Y,k=1){
+function yieldLine(st,y=LINE_Y,k=1,pre=''){
   const pr=PR(st),sc=st.scale==='nf'?'off':st.scale,byW=sc==='on'||sc==='search';
   const live=sc==='on'&&(st.scaleW>.3||(!st.thumb&&st.tareAt&&now()-st.tareAt<1400));
   const txt=live?f1(st.scaleW)+' g':byW?`${pr.yield} g`:`${pr.time} s`,fill=live?C.cream:C.latte,act=live?'tare':'adjust';
-  const w=tw(txt,20),x0=240-w/2;
-  return `<g opacity="${k.toFixed(3)}">`+btn(act,`<rect class="hl" x="${x0-12}" y="${y-24}" width="${w+24}" height="34" rx="17" fill="${C.cream}" fill-opacity=".14"/>`+T(txt,x0,y,20,{anchor:'start',fill}),{x:x0-28,y:y-40,w:w+40,h:64,rx:24})+'</g>';
+  /* round 13 (owner: "don't the profiles have a temperature too?"): the profile's temperature leads the line, "88° · 36 g" */
+  const pw=pre?tw(pre,20)+22:0,w=tw(txt,20),x0=240-(pw+w)/2+pw;
+  const preS=pre?T(pre,x0-pw,y,20,{anchor:'start',fill:C.latte})+`<circle cx="${(x0-11).toFixed(1)}" cy="${y-7}" r="2" fill="${C.latte}" fill-opacity=".7"/>`:'';
+  return `<g opacity="${k.toFixed(3)}">`+preS+btn(act,`<rect class="hl" x="${x0-12}" y="${y-24}" width="${w+24}" height="34" rx="17" fill="${C.cream}" fill-opacity=".14"/>`+T(txt,x0,y,20,{anchor:'start',fill}),{x:x0-28,y:y-40,w:w+40,h:64,rx:24})+'</g>';
 }
 /* "• Ready": the boiler is at the temperature of the mode (Steam, Water, the menu) */
 function readyWord(y=LINE_Y,size=20,k=1,txt='Ready'){
@@ -968,7 +970,7 @@ SCR.brew=st=>{
   s+=profileGraph(pr,op);
   s+='</g>';
   /* the temperature is on top (tempTop); under the graph only the target, once ready */
-  if(ready)s+=yieldLine(st,LINE_Y,appear(st,st.readyAt,500));
+  s+=yieldLine(st,LINE_Y,ready?appear(st,st.readyAt,500):.55,setTarget(st)+'°');
   s+=sides(st,'prev','next','chevL','chevR',.35);   /* round 10: the profile can change while it heats too */
   return s+handle();
 };
