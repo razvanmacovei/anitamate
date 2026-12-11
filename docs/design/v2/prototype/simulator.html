@@ -41,6 +41,8 @@ section:first-of-type{margin-top:0}
 #asvg,#fx,#csvgOld{pointer-events:none}
 #psvg{pointer-events:none}
 #psvg .btn{pointer-events:all}
+#esvg{pointer-events:none}
+#esvg.on{pointer-events:all}
 #fx{position:absolute;inset:0;width:100%;height:100%;display:block}
 #csvgOld{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .dim,.offl{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
@@ -167,6 +169,7 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
       <svg id="csvgOld" class="scr" viewBox="0 0 480 480" aria-hidden="true"></svg>
       <div class="cwrap" id="cwrap"><svg id="csvg" class="scr" viewBox="0 0 480 480" role="img" aria-label="Machine screen" lang="en"></svg></div>
       <svg id="psvg" class="scr" viewBox="0 0 480 480"></svg>
+      <svg id="esvg" class="scr" viewBox="0 0 480 480"></svg>
       <div class="offl" id="offl"></div>
     </div></div>
   </div>
@@ -186,6 +189,7 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
       <span>Update</span><div class="chips" data-tog="upd"><button class="chip" data-v="0">Nu</button><button class="chip" data-v="1">Disponibil</button></div>
       <span>Râșniță</span><div class="chips" data-tog="grinder"><button class="chip" data-v="0">Fără</button><button class="chip" data-v="1">Configurată</button></div>
       <span>Rezervor apă</span><div class="chips" data-tog="waterLow"><button class="chip" data-v="0">Plin</button><button class="chip" data-v="1">Aproape gol</button></div>
+      <span>Controller</span><div class="chips" data-tog="ctl"><button class="chip" data-v="1">Conectat</button><button class="chip" data-v="0">Neconectat</button></div>
     </div>
     <h3>Comutatoarele aparatului</h3>
     <div class="chips">
@@ -204,6 +208,9 @@ body.solo .chip[aria-pressed=true]{background:#F3E8DC;color:#16120F;border-color
     <li>Settings: o setare pe pagină, numele sus, valoarea mare dedesubt, punctele paginilor la y 318. Treci la următoarea cu ‹ › sau glisând stânga-dreapta (după ultima vine iar prima); sus, jos sau liniuța de jos te duc în meniu. Fără niciun cerc.</li>
     <li>Screen: Normal sau Upside down. Pe Upside down tot ecranul se întoarce cu 180°, pe toate ecranele, iar pagina ține minte alegerea.</li>
     <li>Brightness: 16 trepte, arătate în procente, cu − și +. Always-on clock: Off face ceasul din standby negru până la prima atingere. Clock: 24 h sau 12 h, ceasurile urmează alegerea. Turn off after: Never, 15 min, 30 min, 1 h, 2 h.</li>
+    <li>Erorile apar acum într-un popup rotund peste ecranul curent: totul se întunecă (negru 55%), iar în mijloc e un cerc de 380 px, maro închis, cu un contur crem subțire. Sus semnul de atenție în miere, apoi titlul (Nunito 22, crem) și mesajul (Nunito 18, latte, cel mult 3 rânduri). Jos un × într-un cerc de 52 px.</li>
+    <li>Cât e deschis, nimic de sub el nu reacționează, nici atingerile, nici glisările. × îl închide; dacă mai sunt erori la rând (cel mult 4, același titlu o singură dată), apare următoarea.</li>
+    <li>Atingi ⏻ pe ceasul trezit cu controllerul deconectat: „Machine not connected”, iar aparatul nu pornește. Încearcă din grupul „Erori” sau cu „Controller: Neconectat” la Aparat și accesorii.</li>
   </ul>
   <h3>Runda 11</h3>
   <ul>
@@ -539,6 +546,41 @@ function discSvg(v,act,pressed){
   if(act&&v.k>.5)s=s+btn(act,`<circle class="hl" cx="${x}" cy="${y}" r="${r}" fill="${C.deep}" fill-opacity=".14"/>`,{x,y,r:DISC.hit});
   return s+'</g>';
 }
+/* ---------- round 12: the error popup (ErrorPopup.cpp, AnitaUI::collectErrors) ----------
+   Over whatever screen is shown: black 55% over the whole disc, a DEEP circle d 380 with a 1 px cream hairline at 18%,
+   the honey alert 34 px at (240,148), the title Nunito 22 cream (baseline 212), the message Nunito 18 latte wrapped at
+   290 px from top 232 (line 23 px + 4), up to 3 lines, and an × 22 px in a 52 px hairline ring at (240,352).
+   The queue holds 4 at most, each title once; × shows the next one. */
+const ERR={
+  conn:['Machine not connected',"The screen can't reach the controller. Check the cable and that the machine is switched on."],
+  notReady:['Machine not ready','The controller is still starting. Try again in a moment.'],
+  water:['Water tank empty','Fill the tank before you brew.'],
+  flush:['Flush first','Run some water through the group before the shot.'],
+  switch:['Check the switch','The brew switch is on. Turn it off, then start from the screen.'],
+  scale:['Scale not connected','Wake the scale and tap its icon at the top, or brew by time.'],
+  batt:['Scale battery low','Charge the scale soon.'],
+  temp:['Temperature not steady','Wait a moment for the boiler to settle.'],
+  clean:['Time to clean','Backflush or descale the machine.'],
+  noScale:['No scale found','Wake the scale, keep it close, and tap the scale icon again.'],
+  tune:['Heater tuning failed','The old settings are kept. Try again with the machine cold.'],
+};
+const ERR_MAX=4,ERR_D=380,ERR_CLOSE_Y=352;
+/* push: the same title only once; full, the oldest waiting one makes room and the shown one stays */
+function pushErr(st,key){const e=ERR[key];if(!e||st.errs.some(x=>x[0]===e[0]))return false;
+  if(st.errs.length===ERR_MAX)st.errs.splice(1,1);st.errs.push(e);return true}
+function wrapLines(str,size,maxW){const out=[];let line='';
+  for(const w of str.split(' ')){const t=line?line+' '+w:w;if(line&&tw(t,size)>maxW){out.push(line);line=w}else line=t}
+  if(line)out.push(line);return out}
+function popupSvg(st){
+  const e=st.errs&&st.errs[0];if(!e)return '';
+  const ring=`<circle class="hl" cx="240" cy="${ERR_CLOSE_Y}" r="26" fill="${C.cream}" fill-opacity=".14"/><circle cx="240" cy="${ERR_CLOSE_Y}" r="25.5" fill="none" stroke="${C.cream}" stroke-opacity=".4" stroke-width="1"/>`+icon('close',240,ERR_CLOSE_Y,22,C.cream,{vw:1.7});
+  /* Nunito 18 on the panel: line 23 px, baseline 18 px below the line's top; 4 px extra between lines */
+  const msg=wrapLines(e[1],18,290).slice(0,3).map((l,i)=>T(l,240,232+18+i*27,18,{fill:C.latte})).join('');
+  return `<g data-popup="1"><circle cx="240" cy="240" r="240" fill="#000" fill-opacity=".55"/>`+
+    `<circle cx="240" cy="240" r="${ERR_D/2-.5}" fill="${C.deep}" stroke="${C.cream}" stroke-opacity=".18" stroke-width="1"/>`+
+    icon('alert',240,148,34,C.honey,{vw:1.7})+T(e[0],240,212,22)+msg+btn('errClose',ring,{x:240,y:ERR_CLOSE_Y,r:36})+'</g>';
+}
+function closeErr(){S.errs.shift();if(S.scr==='standby')S.standbyAt=now();touch()}
 /* thumbnails: the settled disc */
 function discStatic(st){return [primOf(st),secOf(st)].map(o=>o?discSvg({k:1,solid:o.kind==='solid'?1:0,icons:o.icon?{[o.icon]:1}:{},dim:o.dim?.55:1,x:o.x},null):'').join('')}
 function bare(o){
@@ -611,7 +653,7 @@ function base(){return{scr:'brew',clock:'7:42',date:'Sun 6 Dec',wifi:'on',scale:
   steam:{set:135},water:{on:false,set:90,t:0},grind:{mode:'weight',w:18,s:12.5,on:false,cur:0},
   err:'hot',linkT:0,ota:.4,tune:.62,msg:null,flush:0,fxT:0,fxSpin:0,slide:null,doneAt:0,live:false,thumb:false,
   dim:false,wk:1,rest:false,standbyAt:0,searchAt:0,wasWarm:false,readyAt:0,bootAt:0,last:null,rateK:1,
-  scaleW:0,tareAt:0,flushFrom:'home',infoFrom:'home',dipFrom:null,setPage:0}}
+  scaleW:0,tareAt:0,flushFrom:'home',infoFrom:'home',dipFrom:null,setPage:0,ctl:true,errs:[]}}
 let S=base();S.live=true;
 /* round 12: the panel's own settings (the Settings screen), remembered in localStorage.
    flip: screen upside down; bright: backlight level 1..16; aod: always-on clock; h12: 12 h clock; off: index in OFF_AFTER */
@@ -1151,6 +1193,19 @@ const PRESETS={
   'error-sensor':st=>{st.scr='error';st.err='sensor'},
   'update':st=>{st.scr='update';st.ota=st.thumb?.4:.05},
   'autotune':st=>{st.scr='autotune';st.tune=st.thumb?.62:.1},
+  /* round 12: the error popup over the screen it belongs to */
+  'error-popup':st=>{st.scr='standby';st.heater=false;st.temp=31;st.ctl=false;pushErr(st,'conn')},
+  'error-not-ready':st=>{st.scr='standby';st.heater=false;st.temp=31;pushErr(st,'notReady')},
+  'error-water':st=>{st.scr='brew';st.waterLow=true;pushErr(st,'water')},
+  'error-flush':st=>{st.scr='brew';pushErr(st,'flush')},
+  'error-switch':st=>{st.scr='brew';pushErr(st,'switch')},
+  'error-scale':st=>{st.scr='brew';st.scale='off';pushErr(st,'scale')},
+  'error-batt':st=>{st.scr='brew';st.batt=12;pushErr(st,'batt')},
+  'error-temp':st=>{st.scr='brew';st.temp=90;pushErr(st,'temp')},
+  'error-clean':st=>{st.scr='home';pushErr(st,'clean')},
+  'error-noscale':st=>{st.scr='brew';st.scale='off';pushErr(st,'noScale')},
+  'error-tune':st=>{st.scr='home';pushErr(st,'tune')},
+  'error-queue':st=>{st.scr='brew';st.waterLow=true;pushErr(st,'water');pushErr(st,'flush')},
 };
 const GROUPS=[
   ['Pornire și oprire',[['standby','Standby: ceasul mereu aprins'],['standby-awake','O atingere: se trezește, ⏻ discret'],['home-heating','Pornit: meniul, se încălzește'],['standby-hold','Meniu: ține apăsat ⏻'],['off','Întrerupătorul oprit'],['boot','Pornire de la întrerupător'],['welcome','Prima pornire']]],
@@ -1160,6 +1215,7 @@ const GROUPS=[
   ['Shot',[['brewing-pre','Preinfuzie'],['brewing-cold','Pornit la rece'],['brewing','Brewing'],['brewing-window','În fereastră'],['brewing-noscale','Fără cântar'],['brewing-lost','Cântar pierdut'],['chart','Grafic'],['done-recovering','Done, boilerul revine'],['done','Done, gata din nou'],['done-chart','Done, grafic'],['after-shot','După shot, se reîncălzește']]],
   ['Iconițele de sus și ecranul Gata',[['ready-noscale','Cântar neconectat'],['ready-search','Caută cântarul'],['ready-wifi-off','Wi-Fi oprit'],['ready-wifi-search','Wi-Fi se conectează'],['ready-water','Apă puțină'],['ready-long','Nume lung'],['ready-weighing','Cântărești doza'],['brew-saved','Salvat'],['adjust','Adjust'],['adjust-temp','Adjust, temperatura'],['profiles','Profile'],['profiles-image','Profil cu imagine']]],
   ['Sistem',[['error-hot','Prea fierbinte'],['error-hot-ok','S-a răcit'],['error-link','Fără controller'],['error-link-long','Fără controller, 60 s'],['error-mismatch','Versiuni diferite'],['error-sensor','Senzor'],['update','Update'],['autotune','Calibrare încălzire']]],
+  ['Erori',[['error-popup','Aparatul neconectat, pe ceas'],['error-not-ready','Aparatul nu e gata'],['error-water','Rezervor gol'],['error-flush','Întâi flush'],['error-switch','Comutatorul pornit'],['error-scale','Cântar neconectat'],['error-batt','Bateria cântarului'],['error-temp','Temperatura instabilă'],['error-clean','E timpul de curățat'],['error-noscale','Niciun cântar găsit'],['error-tune','Calibrarea a eșuat'],['error-queue','Două erori la rând']]],
 ];
 function snapshot(name,uid){const st=base();st.thumb=true;st.uid=uid;st.preset=name;PRESETS[name](st);if(st.scr==='brewing'||st.scr==='done'){const v=shotView(st);if(!st.recovered)st.temp=v.sh.temp;st.press=v.sh.p;primeFx(st)}return st}
 
@@ -1168,7 +1224,7 @@ const GL={Hold:'Ții apăsat',Tap:'Atingi',Swipe:'Glisezi',Switch:'Comutator',Au
 const FLOW=[
   ['off','Oprit','off',[['Switch','Întrerupătorul aparatului','boot'],['Tap','Oriunde','boot']]],
   ['boot','Pornire','boot',[['Auto','După 2 s apare ceasul: aparatul pornește oprit, ca în GaggiMate (Startup mode: Standby)','standby']]],
-  ['standby','Standby, ceasul mereu aprins','standby',[['Auto','Aparatul e oprit: ceasul stă mereu aprins, stins, pe fundal aproape negru, cu data dedesubt; se redesenează o dată pe minut','standby'],['Tap','O atingere oriunde: ceasul crește și se luminează, apar iconițele de sus și cercul ⏻ de sticlă','standby'],['Tap','Iconițele de sus: Wi-Fi tăiat se reconectează, cântarul tăiat e căutat; nu duc nicăieri','standby'],['Tap','Cercul ⏻, pe ecranul treaz: aparatul pornește în modul Brew și se încălzește','home'],['Auto','8 s fără atingere: înapoi la ceasul mereu aprins','standby'],['Switch','Întrerupătorul oprit','off']]],
+  ['standby','Standby, ceasul mereu aprins','standby',[['Auto','Aparatul e oprit: ceasul stă mereu aprins, stins, pe fundal aproape negru, cu data dedesubt; se redesenează o dată pe minut','standby'],['Tap','O atingere oriunde: ceasul crește și se luminează, apar iconițele de sus și cercul ⏻ de sticlă','standby'],['Tap','Iconițele de sus: Wi-Fi tăiat se reconectează, cântarul tăiat e căutat; nu duc nicăieri','standby'],['Tap','Cercul ⏻, pe ecranul treaz: aparatul pornește în modul Brew și se încălzește','home'],['Tap','Cercul ⏻ cu controllerul deconectat: popup „Machine not connected”, × îl închide','standby'],['Auto','8 s fără atingere: înapoi la ceasul mereu aprins','standby'],['Switch','Întrerupătorul oprit','off']]],
   ['home','Meniu','home-heating',[['Auto','Arcul din stânga urcă spre linia de la 93°; sus „58° ↑ 93°”, apoi „• Ready”','home'],['Tap','Brew: modul Brew, ecranul de cafea','brew'],['Tap','Steam: aparatul trece în modul abur, boilerul urcă spre 135°','steam'],['Tap','Water: modul apă caldă, boilerul merge spre 90°','water'],['Tap','Duș: Flush','flush'],['Tap','Râșnița, dacă ai una','grind'],['Tap','(i): Info','info'],['Tap','Rotița: Settings','settings'],['Hold','⏻ ținut apăsat aproape o secundă: aparatul se oprește, direct la ceas; o atingere scurtă doar arată „Hold to turn off”','standby'],['Tap','Wi-Fi tăiat, sus: se reconectează; cântarul tăiat: îl caută','home'],['Swipe','Sus sau jos: ecranul modului curent','brew']]],
   ['brew','Se încălzește, Gata, Între cafele','ready',[['Auto','Cifra urcă spre 93°, arcul din stânga urcă spre linia lui, mugurul se deschide, cercul de sticlă rămâne gol; la țintă cifra se aprinde, arcul atinge linia și devine crem, floarea se umflă o dată, cercul devine plin','brew'],['Tap','Cercul de sticlă, cât se încălzește: nu pornește nimic, sus apare „Ready at 93°”','brew'],['Tap','Cercul plin, Start (există doar la 93°)','brewing'],['Tap','Cercul de răcire: un flush răcește mai repede','flush'],['Swipe','Stânga sau dreapta, sau ‹ ›: alt profil','brew'],['Tap','Numele profilului','profiles'],['Tap','„36 g”','adjust'],['Tap','Greutatea de pe cântar: face tara','brew'],['Swipe','Sus sau jos, sau linia de jos: meniul','home'],['Auto','5 min fără atingere: repaus, fundalul mai stins, Start rămâne activ','brew'],['Auto','15 min fără atingere: aparatul se oprește singur, direct la ceas','standby'],['Switch','Comutatorul brew, doar la 93°; altfel sus „Ready at 93°”','brewing'],['Switch','Comutatorul steam','steam']]],
   ['adjust','Adjust','adjust',[['Tap','Temp, Dose, Yield sau Time','adjust'],['Tap','− sau +','adjust'],['Tap','Bifa: salvează în profil','brew'],['Swipe','Sus sau jos: renunță','brew']]],
@@ -1195,9 +1251,9 @@ function content(st){return (SCR[st.scr]||SCR.brew)(st)}
 /* dimming darkens only the ground and the bloom (under the words); "off" is a black layer over everything */
 const dimOf=st=>st.scr==='standby'&&st.dim?(SET.aod?.82:1):st.scr==='brew'&&st.rest&&readyOf(st)?.35:0;
 const offOf=st=>st.scr==='off'?1:0;
-function fullSvg(st,px=240){const d=dimOf(st),o=offOf(st);return `<svg viewBox="0 0 480 480" class="scr" aria-hidden="true"><circle cx="240" cy="240" r="240" fill="url(#gGround)"/><use href="#imgGrain" opacity=".07"/>${fxImage(st,px)}${d?`<circle cx="240" cy="240" r="240" fill="#000" fill-opacity="${d}"/>`:''}${sideArcs(st)}${content(st)}${discStatic(st)}${o?`<circle cx="240" cy="240" r="240" fill="#000" fill-opacity="${o}"/>`:''}</svg>`}
-const csvg=$('#csvg'),cold=$('#csvgOld'),asvg=$('#asvg'),psvg=$('#psvg'),cwrap=$('#cwrap'),dimEl=$('#dim'),offEl=$('#offl'),fxc=$('#fx');
-let lastC='',lastA='',lastP='';
+function fullSvg(st,px=240){const d=dimOf(st),o=offOf(st);return `<svg viewBox="0 0 480 480" class="scr" aria-hidden="true"><circle cx="240" cy="240" r="240" fill="url(#gGround)"/><use href="#imgGrain" opacity=".07"/>${fxImage(st,px)}${d?`<circle cx="240" cy="240" r="240" fill="#000" fill-opacity="${d}"/>`:''}${sideArcs(st)}${content(st)}${discStatic(st)}${popupSvg(st)}${o?`<circle cx="240" cy="240" r="240" fill="#000" fill-opacity="${o}"/>`:''}</svg>`}
+const esvg=$('#esvg'),csvg=$('#csvg'),cold=$('#csvgOld'),asvg=$('#asvg'),psvg=$('#psvg'),cwrap=$('#cwrap'),dimEl=$('#dim'),offEl=$('#offl'),fxc=$('#fx');
+let lastC='',lastA='',lastP='',lastE='';
 function paint(){
   RENDER_PRESSED=S.pressed||null;S.uid='m';
   const c=content(S);
@@ -1205,6 +1261,7 @@ function paint(){
   const a=sideArcs(S);if(a!==lastA){asvg.innerHTML=a;lastA=a}
   const sw=S.scr==='brew'&&S.readyAt&&!REDUCE?(()=>{const k=(now()-S.readyAt)/600;return k>0&&k<1?1+.08*Math.pow(Math.sin(Math.PI*k),2):1})():1;
   const o2=secOf(S),pd=discSvg(Object.assign({},D,{sc:sw}),D.act,RENDER_PRESSED===D.act)+(o2?discSvg({k:D.k,solid:0,icons:{[o2.icon]:1},dim:1,x:o2.x},o2.act,RENDER_PRESSED===o2.act):'');if(pd!==lastP){psvg.innerHTML=pd;lastP=pd}
+  const pe=popupSvg(S);if(pe!==lastE){esvg.innerHTML=pe;lastE=pe;esvg.classList.toggle('on',!!pe)}
   RENDER_PRESSED=null;
 }
 /* the disc layer: one visual state, eased toward what the screen wants */
@@ -1350,7 +1407,8 @@ function act(a){
   if(a.startsWith('gmode:')){if(!S.grind.on)S.grind.mode=a.slice(6);paint();return}
   switch(a){
     case 'back':back();return;
-    case 'powerOn':powerOn();break;
+    /* round 12: the controller must be there (Actions.cpp powerOn) */
+    case 'powerOn':if(!S.ctl){pushErr(S,'conn');break}powerOn();break;
     case 'powerOff':powerOff();break;
     case 'powerHold':msg('Hold to turn off',{ms:2000});break;
     /* not at temperature yet: nothing starts, the top line says when it will be */
@@ -1424,6 +1482,7 @@ disc.addEventListener('pointerdown',e=>{
   lifeStop();
   const p=toDisc(e),el=e.target.closest('[data-act]');
   ptr={x:p.x,y:p.y,act:el?el.dataset.act:null};
+  if(S.errs.length&&ptr.act!=='errClose')ptr.act=null;   /* the popup swallows everything under it */
   try{disc.setPointerCapture(e.pointerId)}catch(_){}
   if(ptr.act&&!(S.scr==='standby'&&S.dim)&&!(S.rest&&ptr.act!=='start')){S.pressed=ptr.act;paint()}
   if(ptr.act==='powerHold')holdStart();
@@ -1434,6 +1493,7 @@ function endPtr(e,cancel){
   if(!ptr)return;const p=toDisc(e),dx=p.x-ptr.x,dy=p.y-ptr.y,a=ptr.act;ptr=null;S.pressed=null;
   if(a==='powerHold'&&held&&now()-held>250&&!cancel){paint();return}   /* let go too early: nothing happens */
   if(cancel){paint();return}
+  if(S.errs.length){if(a==='errClose'&&Math.hypot(dx,dy)<=40)closeErr();paint();return}
   if(Math.hypot(dx,dy)>40){swipe(Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down'));return}
   if(S.scr==='off'){power(true);return}
   if(S.scr==='standby'&&S.dim){wake();return}      /* a dark standby only wakes, it never acts */
@@ -1477,7 +1537,7 @@ function sim(dt){
   if(S.scr==='error'){if(S.err==='hot')S.temp=Math.max(60,S.temp-dt*sp*2.5);if(S.err==='link')S.linkT+=dt*sp;return}
   /* turning off: the heater is off, the boiler cools; below OFF_T the screen falls asleep on the clock */
   if(S.scr==='shutdown'){S.temp=Math.max(22,S.temp-dt*sp*S.rateK);S.press=0;if(S.temp<=OFF_T){S.dim=true;go('standby')}return}
-  if(S.scr==='standby'&&!S.dim&&t-S.standbyAt>DIM_MS/sp){S.dim=true}
+  if(S.scr==='standby'&&!S.dim&&!S.errs.length&&t-S.standbyAt>DIM_MS/sp){S.dim=true}
   if(S.scr==='water'&&S.water.on){S.water.t+=dt*sp;S.press=2}
   else if(S.scr!=='done')S.press=Math.max(0,S.press-dt*6);
   if(S.scr==='grind'&&S.grind.on){const g=S.grind,tgt=g.mode==='weight'?g.w:g.s;g.cur=Math.min(tgt,g.cur+dt*sp*(g.mode==='weight'?1.5:1));if(g.cur>=tgt)g.on=false}
@@ -1567,7 +1627,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-go]');if(b){location.hash='#'+b.dataset.go;if(location.hash==='#'+b.dataset.go)openPreset(b.dataset.go);return}
   const o=e.target.closest('[data-open]');if(o){const n=o.dataset.open;history.replaceState(null,'','#'+n);openPreset(n);if(o.closest('#cards,#spine'))disc.scrollIntoView({behavior:REDUCE?'auto':'smooth',block:'center'});return}
   const t=e.target.closest('[data-tog] .chip');if(t){const k=t.parentElement.dataset.tog,v=t.dataset.v;
-    if(k==='grinder'||k==='waterLow'||k==='upd')S[k]=v==='1';else if(k==='batt'||k==='scaleW')S[k]=+v;
+    if(k==='grinder'||k==='waterLow'||k==='upd'||k==='ctl')S[k]=v==='1';else if(k==='batt'||k==='scaleW')S[k]=+v;
     else if(k==='scale'){const was=S.scale;S.scale=v;if(v==='search')S.searchAt=now();
       if(S.scr==='brewing'&&S.shot&&!S.shot.byTime&&was==='on'&&v!=='on'){S.shot.byTime=true;S.shot.lost=true;S.shot.w=S.shot.w/.96}}
     else{S[k]=v;if(k==='wifi'&&v==='search')S.wifiAt=now()}

@@ -237,6 +237,26 @@ A Settings screen on the panel, opened from a new gear in the menu. The firmware
    5. **Turn off after**: Never, 15 min, 30 min, 1 h, 2 h; − + step through them and clamp at the ends (no wrap); default 15 min. Never disables the untouched auto off.
 4. **Panel.** The panel saves the pages through the same settings as the web app (`displayRotated`, `mainBrightness`, `standbyBrightness` 0 or 8, `clock24hFormat`, `standbyTimeout`) and applies them at once. Rotation costs nothing when upright: LVGL keeps drawing straight into the panel's frame buffer. Upside down, LVGL draws into a full-size shadow buffer and the flush copies the rows it touched, reversed, into the panel's buffer; touch is mirrored by LVGL, and the Bloom leaves its direct delta writes and invalidates through LVGL. The web app has the same switch under Settings > General > Display.
 5. **Prototype.** The settings are kept in localStorage (`anitamate.panel`). Upside down is a CSS rotate(180deg) on the round screen element; the pointer is mapped back into the screen's own coordinates, so taps and swipes keep their meaning. Brightness is a CSS brightness filter from 0.4 at level 1 to 1 at level 16. Presets added: settings, settings-brightness, settings-aod, settings-clock, settings-off.
+6. **Error popup.** Errors open a round popup over whatever screen is shown (firmware: `widgets/ErrorPopup.cpp`, fed by `AnitaUI::collectErrors` and the power action).
+   - Backdrop: black 55% over the whole screen. It swallows every tap and swipe; nothing under it reacts.
+   - Sheet: a circle d 380 centred on (240,240), filled DEEP, fully opaque, with a 1 px cream hairline at 18%.
+   - Alert glyph (the existing alert icon) 34 px honey, centred on (240,148).
+   - Title: Nunito 22 cream, centred, baseline 212. Message: Nunito 18 latte, centred, wrapped at 290 px, top at y 232, 4 px extra line spacing, up to 3 lines.
+   - Close: an X glyph 22 px cream (1.7 px) at (240,352) inside a 52 px circle with a 1 px cream hairline at 40%; pressed fill cream 14%; touch area extended by 10 px. A tap closes the popup; if more errors are queued the next one shows. The queue holds 4 at most, the same title only once; when it is full the oldest waiting one makes room and the shown one stays. A new error wakes the screen.
+   - Errors (title / message):
+     - Machine not connected / The screen can't reach the controller. Check the cable and that the machine is switched on. (power tapped on the woken clock while the controller is not connected; the machine does not turn on)
+     - Machine not ready / The controller is still starting. Try again in a moment. (power tapped while connected but not ready)
+     - Water tank empty / Fill the tank before you brew.
+     - Flush first / Run some water through the group before the shot.
+     - Check the switch / The brew switch is on. Turn it off, then start from the screen.
+     - Scale not connected / Wake the scale and tap its icon at the top, or brew by time.
+     - Scale battery low / Charge the scale soon.
+     - Temperature not steady / Wait a moment for the boiler to settle.
+     - Time to clean / Backflush or descale the machine.
+     - No scale found / Wake the scale, keep it close, and tap the scale icon again.
+     - Heater tuning failed / The old settings are kept. Try again with the machine cold.
+   - The seven warnings (water to clean) pop up when a warning set to "error" level appears; No scale found after a scale search that found nothing; Heater tuning failed after a failed autotune.
+   - Prototype: a "Controller" toggle (Conectat / Neconectat) under the machine toggles; with it off, power on the woken clock opens Machine not connected. Presets in the new "Erori" group: error-popup (Machine not connected over the woken clock), error-not-ready, error-water (over the ready brew screen), error-flush, error-switch, error-scale, error-batt, error-temp, error-clean, error-noscale, error-tune, and error-queue (Water tank empty then Flush first; X shows the second).
 
 ## 0. Owner requests and how they are answered
 
