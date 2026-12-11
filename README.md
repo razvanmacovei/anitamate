@@ -28,13 +28,14 @@ One idea per screen, everything centred, no borders. A copper ground, cream type
 | | | | |
 | :---: | :---: | :---: | :---: |
 | <img src="docs/assets/screen/standby.png" width="180" /> | <img src="docs/assets/screen/home.png" width="180" /> | <img src="docs/assets/screen/heating.png" width="180" /> | <img src="docs/assets/screen/ready.png" width="180" /> |
-| Always-on clock while the machine is off | Menu: Brew, Steam, Water; hold ⏻ to turn off | Heating: the left arc fills toward the setpoint tick | Ready at 93 °, tap ▶ |
+| Always-on clock while the machine is off | Menu: Brew, Steam, Water, ⚙ settings; hold ⏻ to turn off | Heating: the left arc fills toward the setpoint tick | Ready at 93 °, tap ▶ |
 | <img src="docs/assets/screen/brewing.png" width="180" /> | <img src="docs/assets/screen/done.png" width="180" /> | <img src="docs/assets/screen/profiles.png" width="180" /> | <img src="docs/assets/screen/steam-ready.png" width="180" /> |
 | Extraction: time and weight, the right arc grows to the target | Done: a verdict and the final numbers | Profiles: name, time and yield, swipe ‹ › | Steam with the live temperature |
 
 - **Always-on display**: a dim clock while the machine is off, like a phone's always-on screen. A touch wakes it; after 8 s it dims again. It can be turned off in Settings.
 - **Edge arcs**: temperature on the left (with a tick at the target, 93 ° for brew, 135 ° for steam) and weight on the right (with a tick at the target yield), always in the same place.
 - **Safe second shot**: the start button stays disabled until the boiler is back at temperature.
+- **Settings on the screen**: the ⚙ in the menu opens the screen's own settings, one per page: rotate the screen 180° (for a screen mounted upside down), brightness, the always-on clock, 12 or 24 h, and when the machine turns itself off. The rotation is also in the web app, under Settings > General.
 - **Power**: touch the clock, tap ⏻ to start heating in Brew mode, and hold ⏻ in the menu to turn the machine off.
 
 An interactive simulator of every screen is in [`docs/design/v2/prototype/simulator.html`](docs/design/v2/prototype/simulator.html) (download and open it in a browser).

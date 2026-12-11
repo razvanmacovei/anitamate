@@ -17,11 +17,13 @@ Round 7 (third owner message, 2026-12-06) makes the off clock an always-on displ
 
 Round 11 (owner, 2026-12-06) removes the disc from Steam and gives Done two discs (Again, Steam) and the handle. It is summarised in v3.11, which wins over everything older.
 
+Round 12 adds a gear to the menu's bottom row and a Settings screen on the panel (screen rotation, brightness, always-on clock, 12 or 24 h clock, auto off). It is summarised in v3.12, which wins over everything older.
+
 Revision 5 is revision 4 after two critiques (minimalism, lifecycle) and the on-device performance pass. The biggest changes: the Bloom is fill-only, the rim has no gauge marks, one disc in one place carries the whole lifecycle, and the prototype now animates at the cadence the T-RGB measured.
 
 Kept from v2: the copper ground, cream type, the Bloom language, the thin unlabelled side arcs (left boiler, right pressure), Fraunces numerals with small units, the Bluetooth scale glyph (now only when something is wrong). Ripples and Orbit are retired: the owner chose Bloom.
 
-Prototype source: `/private/tmp/claude-501/s/319674302753/scratchpad/v2/src.html` and `anim-bloom.js` (revision 4 backups `src_v3a.html`, `anim-bloom_v3a.js`), built by `build.py` into `docs/design/v2/prototype/index.html`. The page has "Ciclul complet" (the whole day in about 75 s), "Doar ecranul" (the device alone on black, no captions; also `?solo`) and "Ritmul plăcii" (device cadence, on by default; `?fluid` turns it off).
+Prototype source: `docs/design/v2/prototype/simulator.html`, edited directly (the Bloom module is inlined in it). The old scratchpad `src.html`, `anim-bloom.js` and `build.py` are gone; `index.html` is the older published build and is no longer regenerated. The page has "Ciclul complet" (the whole day in about 75 s), "Doar ecranul" (the device alone on black, no captions; also `?solo`) and "Ritmul plăcii" (device cadence, on by default; `?fluid` turns it off).
 
 ### v3.1 Tokens (minimal)
 
@@ -217,6 +219,24 @@ Two changes, the same on the panel, the prototype and the web app; v3.11 wins ov
    - left, **Again**: exactly the old disc. Solid ▶ when the boiler is back in the ready band (starts a shot); glass with a dimmed ▶ while it recovers (a tap only says "Ready at 93°" on the top line).
    - right, **Steam**: a glass disc with the menu's Steam glyph (the jug, 32 px box, 1.8 px cream). A tap does what the menu's Steam circle does: the machine switches to Steam mode and the Steam screen opens. The web sends the existing `req:process:clear` then `req:change-mode` with mode 2 (on a dual boiler that becomes the steam heater toggle, as in the menu); no new messages, the /ws and REST contracts are unchanged.
    - the **handle** (the short hairline at 454), as on every other screen: finishes the shot and opens the menu, the mode stays Brew. A swipe up or down does the same on the panel.
+
+### v3.12 Round 12 (2026-12-11)
+A Settings screen on the panel, opened from a new gear in the menu. The firmware is built to the same numbers; v3.12 wins over everything older.
+
+1. **Menu bottom row.** At y 436, in order: flush, grind (only when a grinder is set up), info, **gear**, power. Glyphs 25 px latte, 1.6 px, touch circles d 60, centred on x 240; pitch 64 px for four glyphs, 54 px for five. The gear is drawn in the same 24-unit line set: an outline with 8 teeth (outer r 9.5, root r 7.2) and a centre circle r 3. A tap opens Settings; power keeps its long press.
+2. **Settings screen.** One setting per page, no disc, no status row, the left edge arc as on any screen while the machine is on.
+   - Name: Nunito 20 latte, centred, baseline 176. Value: Nunito 30 cream, centred, baseline 240.
+   - Number pages: − and + glyphs 28 px latte at x 150 and x 330, centred on y 228, touch d 64. Toggle pages have no − +: a tap on the value (touch 240 x 80 centred on 240, 228) cycles it, with "Tap to change" in Nunito 16 latte at 70%, baseline 278.
+   - Page dots centred on y 318: d 6, 16 px apart, current cream 100%, the others cream 35%.
+   - ‹ › at the sides exactly as on the profile picker (26 px latte at 80%, x 54 and 426, y 228, touch d 88); they and a swipe left or right step the pages, wrapping round. A swipe up or down or the handle (y 454) goes back to the menu.
+3. **Pages, in order.**
+   1. **Screen**: "Normal" / "Upside down" (toggle). Upside down turns the whole picture and the touch 180°, on every screen.
+   2. **Brightness**: backlight level 1 to 16, shown as round(level x 100 / 16) + " %"; − + step 1, clamped; default 16 ("100 %").
+   3. **Always-on clock**: "On" / "Off" (toggle). Off: the asleep standby screen is black (no clock, no date) until a touch wakes it.
+   4. **Clock**: "24 h" / "12 h" (toggle). Every clock follows it (the menu's clock line, standby).
+   5. **Turn off after**: Never, 15 min, 30 min, 1 h, 2 h; − + step through them and clamp at the ends (no wrap); default 15 min. Never disables the untouched auto off.
+4. **Panel.** The panel saves the pages through the same settings as the web app (`displayRotated`, `mainBrightness`, `standbyBrightness` 0 or 8, `clock24hFormat`, `standbyTimeout`) and applies them at once. Rotation costs nothing when upright: LVGL keeps drawing straight into the panel's frame buffer. Upside down, LVGL draws into a full-size shadow buffer and the flush copies the rows it touched, reversed, into the panel's buffer; touch is mirrored by LVGL, and the Bloom leaves its direct delta writes and invalidates through LVGL. The web app has the same switch under Settings > General > Display.
+5. **Prototype.** The settings are kept in localStorage (`anitamate.panel`). Upside down is a CSS rotate(180deg) on the round screen element; the pointer is mapped back into the screen's own coordinates, so taps and swipes keep their meaning. Brightness is a CSS brightness filter from 0.4 at level 1 to 1 at level 16. Presets added: settings, settings-brightness, settings-aod, settings-clock, settings-off.
 
 ## 0. Owner requests and how they are answered
 
