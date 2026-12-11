@@ -128,7 +128,9 @@ void Row::layout(lv_coord_t cx, lv_coord_t baseline) {
             setPos(o, static_cast<lv_coord_t>(lroundf(x)), baseline - ascent(f));
             x += textWidth(f, lv_label_get_text(o));
         } else {
-            const lv_coord_t w = lv_obj_get_width(o), h = lv_obj_get_height(o);
+            // the style size, not the coords: a glyph made this render has no coords yet, so it would land 9 px off
+            // and jump into place a frame later (the arrow in "86° ↓ 80°")
+            const lv_coord_t w = lv_obj_get_style_width(o, LV_PART_MAIN), h = lv_obj_get_style_height(o, LV_PART_MAIN);
             setPos(o, static_cast<lv_coord_t>(lroundf(x + w_[i] / 2 - w / 2.0f)),
                            static_cast<lv_coord_t>(lroundf(baseline - dy_[i] - h / 2.0f)));
             x += w_[i];

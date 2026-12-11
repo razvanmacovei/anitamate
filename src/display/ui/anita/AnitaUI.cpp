@@ -671,10 +671,10 @@ void AnitaUI::loadScreen(ScreenId id) {
     screen->create(content, vm);
     screen->update(vm);
     bloom.invalidateAll();
-    if (previewActive) {
-        disc.snap();
-        disc2.snap();
-    }
+    // A new screen takes its discs as they are: the last screen's ▶ must not linger and fade over the new one. The
+    // discs still ease within a screen (Stop to Again, the dimmed play turning solid).
+    disc.snap();
+    disc2.snap();
 }
 
 void AnitaUI::gestureCb(lv_event_t *e) {
