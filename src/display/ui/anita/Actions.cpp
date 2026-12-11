@@ -222,8 +222,6 @@ void doneMenu() {
     menu();
 }
 
-void toggleChart() { ui()->toggleChart(); }
-
 void flushFromMenu() {
     ui()->setFlushReturn(ScreenId::Menu);
     controller.onFlush();

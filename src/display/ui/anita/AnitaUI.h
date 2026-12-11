@@ -80,10 +80,6 @@ class AnitaUI {
         rerender = true;
         appliedBrightness = -1;
     }
-    void toggleChart() {
-        chart = !chart;
-        rerender = true;
-    }
     void setAdjustField(int field) {
         adjustField_ = field;
         rerender = true;

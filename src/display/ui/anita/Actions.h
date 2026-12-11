@@ -41,7 +41,6 @@ void brewStop();     // the glass Stop disc
 void finishShot();   // Done: a tap elsewhere, or 30 s
 void doneSteam();    // Done: the Steam disc beside Again, the machine goes to Steam
 void doneMenu();     // Done: the handle, back to the menu (the mode stays Brew)
-void toggleChart();  // the shot chart page and back
 void flushFromMenu(); // the menu's shower head
 void flushToCool();  // the cooling disc on the brew screen
 void tare();         // tap on the live weight

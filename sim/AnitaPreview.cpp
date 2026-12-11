@@ -395,6 +395,9 @@ bool apply(AnitaUI *ui, const char *state) {
     }
     if (screen == ScreenId::Profiles)
         vm.preview = vm.selected;
+    // round 13: every shot state draws its live pressure (the graph reads the recorder)
+    if (screen == ScreenId::Status && vm.brew.valid && !vm.brew.isUtility && n != "chart")
+        fillShot(ui->shotRecorder(), vm.brew.elapsedMs / 1000.0f, vm.brew.currentWeight);
     ui->setPreview(screen, vm);
     if (n == "error-popup")
         ui->showError("Machine not connected",

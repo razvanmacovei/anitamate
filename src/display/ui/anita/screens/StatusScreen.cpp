@@ -1,3 +1,6 @@
+// Round 13: the live boiler on top (TempTop Shot), one graph (the live pressure over the profile's, PressureGraph) where
+// the flower's centre was, and after the shot the advice under the verdict. No chart page, no tap; Done stays until a
+// swipe up or down, Again or Steam.
 // Brewing, Done and Flush (spec v3.3, round 9). Brewing: the phase word at 72, the Bloom opening with the grams,
 // "27 s │ 31.0 g" at 328 (the seconds turn sage in the window, coral after), the glass Stop disc; the weight on the
 // right edge arc. Done: a dot and one word (Good, Fast, Slow, Short), "87° ↑ 93°" above it while the boiler recovers,
@@ -6,7 +9,7 @@
 // (or 30 s) goes back to Brew. A swipe left (or a tap on the flower) shows the chart.
 // Flush: "Flush", the seconds left, the glass Stop.
 #include "../ShotRecorder.h"
-#include "../widgets/ShotChart.h"
+#include "../widgets/PressureGraph.h"
 #include "Parts.h"
 
 namespace anita {
@@ -29,15 +32,14 @@ class StatusScreen : public Screen {
         placeBaseline(flushWord_, CENTER, NAME_Y);
         flushHero_.create(root);
         // shot
-        chart_.create(root, 96, 110, 400, 256);
-        chart_.setRecorder(ctx_->shots);
-        chartHit_ = hit(root, 110, 70, 260, 260, [] { actions::toggleChart(); }, -1);
+        graph_.create(root, 116, 134, 364, 230, PressureGraph::Mode::Shot);
+        shotTemp_.create(root, TempTop::Kind::Shot);
+        advice_ = label(root, FONT_N16, LATTE);
         phase_ = label(root, FONT_N18, LATTE);
         bt_ = iconObj(root, Icon::Bluetooth, 14, LATTE, 1.6f, opa(0.45f));
         btSlash_ = iconObj(root, Icon::Slash, 14, LATTE, 1.6f, opa(0.8f));
         verdictDot_ = dot(root, 7, SAGE);
         verdict_ = label(root, FONT_N18, CREAM);
-        rise_.create(root, FONT_N16, TOP_Y - 34);
         secs_ = label(root, FONT_PAIR, CREAM);
         secsUnit_ = label(root, FONT_N20, LATTE, "s");
         divider_ = box(root);
@@ -82,16 +84,16 @@ class StatusScreen : public Screen {
         }
         // ---- shot ----
         const bool done = !b.active && b.valid;
-        const bool chart = vm.local.chart;
-        setVisible(chart_.obj(), chart);
-        if (chart)
-            chart_.refresh();
-        setVisible(chartHit_, true); // a tap on the shot opens or closes the graph, also after it ends
-        setPos(chartHit_, chart ? 86 : 110, chart ? 100 : 70);
-        setSize(chartHit_, chart ? 324 : 260, chart ? 180 : 200);
+        // round 13: one graph, the live pressure over the profile's (no detailed chart, no tap on it)
+        graph_.setVisible(true);
+        graph_.setProfile(vm.selected);
+        graph_.setShot(ctx_->shots, !done);
+        shotTemp_.setVisible(true);
+        shotTemp_.update(vm);
 
         const float t = b.elapsedMs / 1000.0f;
-        const float T = b.targetTimeS > 0 ? b.targetTimeS : 30;
+        // judged by the profile's typical time (its phases end on targets, so their sum is only a maximum)
+        const float T = vm.selected.expectedS > 0 ? vm.selected.expectedS : b.targetTimeS > 0 ? b.targetTimeS : 30;
         const int zone = t < 0.85f * T ? 0 : (t <= 1.1f * T ? 1 : 2);
         const lv_color_t zc[3] = {CREAM, SAGE, CORAL};
         char buf[32];
@@ -99,7 +101,7 @@ class StatusScreen : public Screen {
             setVisible(phase_, true);
             setVisible(verdict_, false);
             setVisible(verdictDot_, false);
-            rise_.setVisible(false);
+            setVisible(advice_, false);
             setText(phase_, b.phaseName[0] ? b.phaseName : "Brewing");
             // without a scale a struck glyph sits beside the phase word
             const bool noScale = !b.volumetric;
@@ -129,9 +131,11 @@ class StatusScreen : public Screen {
             const lv_coord_t w = textWidth(FONT_N18, word), x0 = CENTER - (w + 14) / 2;
             setPos(verdictDot_, x0, TOP_Y - 14 - 3);
             placeBaselineLeft(verdict_, x0 + 14, TOP_Y - 8);
-            rise_.setVisible(warming(vm));
-            if (warming(vm))
-                rise_.update(vm.boiler.currentTemp, setTarget(vm), true);
+            // round 13: under the verdict, what to change next (none for a short shot)
+            const char *tip = shortShot ? "" : zone == 0 ? "Grind finer next time" : zone == 1 ? "Keep the grind" : "Grind coarser next time";
+            setText(advice_, tip);
+            placeBaseline(advice_, CENTER, TOP_Y + 18);
+            setVisible(advice_, tip[0] != '\0' && !vm.local.message[0]);
         }
         // the pair "27 s │ 31.0 g"
         snprintf(buf, sizeof buf, "%d", static_cast<int>(t + 1e-4f));
@@ -182,29 +186,21 @@ class StatusScreen : public Screen {
             status_.tick(vm, lv_tick_get());
     }
 
-    // After a shot a tap anywhere opens or closes the graph; leaving is a swipe up or down (or Again, Steam, 30 s).
-    void onBackgroundTap() override {
-        if (vm_ && vm_->brew.valid && !vm_->brew.active && !vm_->brew.isUtility)
-            actions::toggleChart();
-    }
-
+    // Round 13: the graph is always there, so a tap does nothing; after the shot a swipe up or down leaves.
     bool onSwipe(lv_dir_t dir) override {
         if (!vm_ || vm_->brew.isUtility)
             return true;
-        if (dir == LV_DIR_LEFT && !vm_->local.chart)
-            actions::toggleChart();
-        else if (dir == LV_DIR_RIGHT && vm_->local.chart)
-            actions::toggleChart();
-        else if ((dir == LV_DIR_TOP || dir == LV_DIR_BOTTOM) && vm_->brew.valid && !vm_->brew.active)
+        if ((dir == LV_DIR_TOP || dir == LV_DIR_BOTTOM) && vm_->brew.valid && !vm_->brew.active)
             actions::doneMenu();
         return true;
     }
 
   private:
     void hideShot() {
-        for (lv_obj_t *o : {phase_, bt_, btSlash_, verdict_, verdictDot_, secs_, secsUnit_, divider_, tilde_, grams_, gramsUnit_, chartHit_, chart_.obj()})
+        for (lv_obj_t *o : {phase_, bt_, btSlash_, verdict_, verdictDot_, advice_, secs_, secsUnit_, divider_, tilde_, grams_, gramsUnit_})
             setVisible(o, false);
-        rise_.setVisible(false);
+        graph_.setVisible(false);
+        shotTemp_.setVisible(false);
     }
 
     const ViewModel *vm_ = nullptr;
@@ -212,10 +208,10 @@ class StatusScreen : public Screen {
     TempTop flushTemp_;
     lv_obj_t *flushWord_ = nullptr;
     Hero flushHero_;
-    ShotChart chart_;
+    PressureGraph graph_;
+    TempTop shotTemp_;
     lv_obj_t *bt_ = nullptr, *btSlash_ = nullptr;
-    lv_obj_t *chartHit_ = nullptr, *phase_ = nullptr, *verdict_ = nullptr, *verdictDot_ = nullptr;
-    RiseLine rise_;
+    lv_obj_t *phase_ = nullptr, *verdict_ = nullptr, *verdictDot_ = nullptr, *advice_ = nullptr;
     lv_obj_t *secs_ = nullptr, *secsUnit_ = nullptr, *divider_ = nullptr, *tilde_ = nullptr, *grams_ = nullptr,
              *gramsUnit_ = nullptr;
     lv_coord_t sW_ = 0, gW_ = 0;
