@@ -623,12 +623,12 @@ function sides(st,actL,actR,icL,icR,op){
 /* ---------- data ---------- */
 /* round 13 (owner: "put the real profiles on"): the profiles on the machine (AnitaMate, 12 Dec), utilities left out.
    Their phases end on targets (pressure, flow, weight), so the durations here are what a typical 18 g shot takes;
-   Adaptive v3 follows the owner's real shot of 11 Dec. Pressure is what the pump aims at, or settles to where a phase
+   Adaptive v3 follows the owner's real shot of 11 Dec (93° to start, its later phases ask 88°). Pressure is what the pump aims at, or settles to where a phase
    aims at flow */
 const PROFS=[
   {name:'Default',temp:93,dose:18,yield:36,time:28,win:[24,31],drip:6,phases:[{n:'Brew',d:1e9,p:9.5}]},
   {name:'9 Bar Espresso',temp:93,dose:18,yield:36,time:28,win:[24,31],drip:6,phases:[{n:'Pump',d:1e9,p:9}]},
-  {name:'Adaptive v3',temp:88,dose:18,yield:36,time:28,win:[24,31],drip:6,phases:[{n:'Prefill',d:5,p:.4,p2:3,dd:5},{n:'Compressing',d:1,p:3},{n:'Dripping',d:6,p:3,p2:1.6,dd:6},{n:'Pressurize',d:6,p:1.6,p2:6.9,dd:6},{n:'Extraction',d:1e9,p:6.7,p2:6.2,dd:10}]},
+  {name:'Adaptive v3',temp:93,dose:18,yield:36,time:28,win:[24,31],drip:6,phases:[{n:'Prefill',d:5,p:.4,p2:3,dd:5},{n:'Compressing',d:1,p:3},{n:'Dripping',d:6,p:3,p2:1.6,dd:6},{n:'Pressurize',d:6,p:1.6,p2:6.9,dd:6},{n:'Extraction',d:1e9,p:6.7,p2:6.2,dd:10}]},
   {name:'Direct Lever v3.5',temp:93,dose:18,yield:41,time:40,win:[34,44],drip:5,phases:[{n:'Stabilize',d:2,p:0},{n:'Fill headspace',d:4,p:.3,p2:1,dd:4},{n:'Saturate',d:5,p:1.8},{n:'Auto bloom',d:7,p:1.9,p2:1.2,dd:7},{n:'Extraction start',d:3,p:1.2,p2:9,dd:3},{n:'Extraction',d:1e9,p:9,p2:5,dd:22}]},
   {name:'Cremina lever machine',temp:86.5,dose:18,yield:36,time:40,win:[34,44],drip:5,phases:[{n:'Preinfusion',d:5,p:1.1},{n:'Soak',d:10,p:1.1},{n:'Ramp',d:10,p:1.1,p2:9,dd:10},{n:'Ramp down',d:1e9,p:9,p2:3,dd:50}]},
   {name:"Damian's LM Leva",temp:89,dose:18,yield:36,time:36,win:[31,40],drip:5,phases:[{n:'Fill',d:6,p:1.8},{n:'Preinfusion',d:6,p:2.2},{n:'Rise',d:2,p:2.2,p2:8,dd:2},{n:'Hold',d:3,p:8},{n:'Decline',d:1e9,p:8,p2:2.2,dd:58}]},
