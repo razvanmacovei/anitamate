@@ -53,7 +53,7 @@ struct Frame {
     int16_t lambdaPetal = 0, lambdaHeart = 0;
 };
 
-uint8_t *g_map[2] = {nullptr, nullptr}; // W*H each, PSRAM: ground level (4 bits) | scrim level (3) | checker (1)
+uint8_t *g_map[2] = {nullptr, nullptr}; // W*H each, PSRAM: ground level (4 bits) | scrim level (2) | 2x2 dither phase (2)
 uint16_t *g_lut = nullptr;              // LEVELS * 256 RGB565 for the current dim, internal RAM
 uint8_t *g_lev = nullptr;               // coverage sum -> level
 int16_t g_w[NSLOT];                     // signed coverage weight per slot (this frame)
@@ -144,10 +144,12 @@ void buildLut(float dim) {
         for (int m = 0; m < 256; m++) {
             float rgb[3];
             groundRgb((m >> 4) / 15.0f, rgb);
-            const float a = static_cast<float>(lv) / (LEVELS - 1) * (1 - ((m >> 1) & 7) / 7.0f);
+            const float a = static_cast<float>(lv) / (LEVELS - 1) * (1 - ((m >> 2) & 3) / 3.0f);
             for (int i = 0; i < 3; i++)
                 rgb[i] = (rgb[i] + (cream[i] - rgb[i]) * a) * keep;
-            g_lut[lv * 256 + m] = rgb565(rgb, (m & 1) ? 0.25f : -0.25f);
+            // a 2x2 ordered dither of the RGB565 rounding (-3/8 .. +3/8 of a step): a slow gradient such as the
+            // ground otherwise steps a whole red or blue level at once, which reads as rings
+            g_lut[lv * 256 + m] = rgb565(rgb, ((m & 3) + 0.5f) / 4.0f - 0.5f);
         }
     }
 }
@@ -156,6 +158,7 @@ bool buildTables() {
     if (g_lut)
         return true;
     static const uint8_t bayer[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+    static const uint8_t BAYER2[2][2] = {{0, 2}, {3, 1}};
     g_map[0] = static_cast<uint8_t *>(bigAlloc(W * H));
     g_map[1] = static_cast<uint8_t *>(bigAlloc(W * H));
     g_lut = static_cast<uint16_t *>(fastAlloc(LEVELS * 256 * sizeof(uint16_t)));
@@ -169,10 +172,11 @@ bool buildTables() {
             const float dx = x + 0.5f - 240, dy = y + 0.5f - 220.8f;
             const float f = clampf(sqrtf(dx * dx + dy * dy) / 278.4f, 0, 1);
             const int g = static_cast<int>(clampf(floorf(f * 15 + dither), 0, 15));
-            const int q = static_cast<int>(clampf(floorf(scrimAt(HOLLOW, 1, x + 0.5f, y + 0.5f) * 7 + dither), 0, 7));
-            const int s = static_cast<int>(clampf(floorf(scrimAt(SHOT, 2, x + 0.5f, y + 0.5f) * 7 + dither), 0, 7));
-            g_map[0][y * W + x] = static_cast<uint8_t>(g << 4 | q << 1 | ((x ^ y) & 1));
-            g_map[1][y * W + x] = static_cast<uint8_t>(g << 4 | s << 1 | ((x ^ y) & 1));
+            const int q = static_cast<int>(clampf(floorf(scrimAt(HOLLOW, 1, x + 0.5f, y + 0.5f) * 3 + dither), 0, 3));
+            const int s = static_cast<int>(clampf(floorf(scrimAt(SHOT, 2, x + 0.5f, y + 0.5f) * 3 + dither), 0, 3));
+            const int d = BAYER2[y & 1][x & 1];
+            g_map[0][y * W + x] = static_cast<uint8_t>(g << 4 | q << 2 | d);
+            g_map[1][y * W + x] = static_cast<uint8_t>(g << 4 | s << 2 | d);
         }
     }
     buildLut(0);
