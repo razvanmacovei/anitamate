@@ -961,7 +961,7 @@ SCR.brew=st=>{
     /* resting: only the ground and the bloom dim; the words stay cream, Start stays live */
     return fnum(String(setTarget(st)),240,HERO_Y,120,{deg:true,op:.6}).s+T(st.clock,240,LINE_Y,20,{fill:C.latte,op:.6});
   }
-  let s=tempTop(st)+topLine(st,{last:ready});
+  let s=tempTop(st,true)+topLine(st,{last:ready});
   const sl=st.slide&&st.slide.until>now()?` class="${st.slide.cls}"`:'';
   s+=`<g${sl}>`;
   const nm=fitName(pr.name,290),nw=tw(nm,22);
@@ -992,10 +992,10 @@ function modeLine(st,y=TOP_Y){
 /* round 13 (owner: "the current temperature always written at the very top, on home, brew and flush"): the live
    boiler at the status row's height, "65° ↑ 93°" while it travels, "• 92°" (live, sage dot) once in the ready band;
    the status icons at its sides */
-function tempTop(st){
+function tempTop(st,liveOnly=false){
   const y=STATUS_Y+6,size=18,cur=Math.round(st.temp)+'°',set=setTarget(st)+'°';
   let svg,W;
-  if(!st.heater){svg=T(cur,240,y,size,{fill:C.latte});W=tw(cur,size)}
+  if(!st.heater||liveOnly&&!readyOf(st)){svg=T(cur,240,y,size,{fill:C.latte});W=tw(cur,size)}   /* Brew: only the live value, its target is under the graph */
   else if(readyOf(st)){svg=readyWord(y,size,1,cur);W=tw(cur,size)+14}   /* the live value, with the ready dot */
   else{svg=riseLine(st,y,size);W=tw(cur,size)+8+size+6+tw(set,size)}
   return statusRow(st,1,W)+svg;
