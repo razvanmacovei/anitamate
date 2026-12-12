@@ -1,4 +1,5 @@
 #include "EventLogPlugin.h"
+#include "ShotHistoryPlugin.h"
 
 #include <display/core/Controller.h>
 #include <display/core/EventLog.h>
@@ -141,11 +142,20 @@ void EventLogPlugin::setup(Controller *controller, PluginManager *pluginManager)
                       [](Event const &e) { eventLog.info("update: started (%s)", e.getString("component").c_str()); });
     pluginManager->on("ota:update:end", [](Event const &) { eventLog.info("update: finished"); });
     // the update has written the new firmware and restarts within a second
-    pluginManager->on("ota:update:phase", [](Event const &e) {
-        if (e.getInt("phase") == 4) // PHASE_FINISHED (lib/OTA GitHubOTA.h)
+    // a shot and settings changed on the screen wait for it to go dark (core/FlashGate.h): write them before the
+    // reset, the shot first (its history number is among the settings)
+    pluginManager->on("ota:update:phase", [controller](Event const &e) {
+        if (e.getInt("phase") == 4) { // PHASE_FINISHED (lib/OTA GitHubOTA.h)
+            ShotHistory.writePendingShot();
+            controller->getSettings().save(true);
             markRestart("update installed");
+        }
     });
-    pluginManager->on("system:restart", [](Event const &) { markRestart("asked from the web app"); });
+    pluginManager->on("system:restart", [controller](Event const &) {
+        ShotHistory.writePendingShot();
+        controller->getSettings().save(true);
+        markRestart("asked from the web app");
+    });
     pluginManager->on("settings:changed", [](Event const &) { eventLog.info("settings: saved"); });
     pluginManager->on("profiles:profile:select",
                       [](Event const &e) { eventLog.info("profile: selected %s", e.getString("id").c_str()); });

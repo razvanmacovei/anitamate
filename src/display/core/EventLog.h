@@ -3,7 +3,8 @@
 // reason, Wi-Fi losses, low memory).
 //
 // One line per event, "2026-12-12 08:01:22 ERR popup: Machine not ready" (or "+123s" before the clock is set).
-// Lines collect in a small RAM buffer and go to flash every few seconds, at once for errors. Two files rotate:
+// Lines collect in a PSRAM buffer and go to flash when the screen is dark (core/FlashGate.h: a write makes the picture
+// slide), at once for errors, a restart or a buffer three quarters full. Two files rotate:
 // /log/ev0.txt takes new lines; past ROTATE_BYTES it becomes /log/ev1.txt (the older one is dropped), so the log
 // never holds more than about 2 x ROTATE_BYTES. Served at /api/log/ev1.txt and /api/log/ev0.txt, oldest first.
 #pragma once
@@ -16,7 +17,7 @@ class EventLog {
   public:
     enum class Level : char { Info = 'I', Warn = 'W', Error = 'E' };
     static constexpr size_t ROTATE_BYTES = 32 * 1024;
-    static constexpr size_t BUFFER_BYTES = 2048;
+    static constexpr size_t BUFFER_BYTES = 16 * 1024; // a few hundred lines: a long morning without standby
     static constexpr unsigned long FLUSH_MS = 5000;
 
     void begin(fs::FS *fs);
@@ -37,7 +38,7 @@ class EventLog {
     fs::FS *fs_ = nullptr;
     std::mutex mutex_;     // the line buffer
     std::mutex fileMutex_; // the files: rotation and append, and the flush buffer below
-    char buf_[BUFFER_BYTES];
+    char *buf_ = nullptr; // PSRAM
     char *out_ = nullptr; // what one flush writes: PSRAM (not 2 KB on the caller's stack, nor internal RAM)
     size_t len_ = 0;
     size_t dropped_ = 0;

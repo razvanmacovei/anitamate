@@ -1,5 +1,7 @@
 #include "ShotHistoryPlugin.h"
 #include <algorithm>
+#include <display/core/FlashGate.h>
+#include <esp_heap_caps.h>
 
 #include <LittleFS.h>
 #include <SD_MMC.h>
@@ -114,6 +116,14 @@ void ShotHistoryPlugin::setup(Controller *c, PluginManager *pm) {
     if (fs->exists("/h/recent.bin")) {
         fs->remove("/h/recent.bin");
     }
+    ioBufferSize = 64 * 1024;
+    ioBuffer = static_cast<uint8_t *>(heap_caps_malloc(ioBufferSize, MALLOC_CAP_SPIRAM));
+    if (ioBuffer == nullptr) { // no PSRAM: a small internal buffer, written during the shot as before
+        ioBufferSize = 4096;
+        ioBuffer = static_cast<uint8_t *>(malloc(ioBufferSize));
+    } else { // the second one holds a finished shot until the screen is dark
+        pending.buf = static_cast<uint8_t *>(heap_caps_malloc(ioBufferSize, MALLOC_CAP_SPIRAM));
+    }
     xTaskCreatePinnedToCore(loopTask, "ShotHistoryPlugin::loop", configMINIMAL_STACK_SIZE * 6, this, 1, &taskHandle, 0);
 }
 
@@ -131,16 +141,18 @@ float ShotHistoryPlugin::selectWeightFlow() const {
 }
 
 void ShotHistoryPlugin::record() {
+    std::lock_guard<std::recursive_mutex> fileLock(fileMutex);
+    if (ioBuffer == nullptr)
+        return;
     bool shouldRecord = recording || extendedRecording;
 
     if (shouldRecord && (controller->getMode() == MODE_BREW || extendedRecording)) {
         if (!isFileOpen) {
-            if (!fs->exists("/h")) {
-                fs->mkdir("/h");
-            }
-            currentFile = fs->open("/h/" + currentId + ".slog", FILE_WRITE);
-            if (currentFile) {
+            // samples collect in ioBuffer; the file is made on the first write (openShotFile), when the screen is
+            // dark after the shot (or if the buffer fills)
+            {
                 isFileOpen = true;
+                fileOpened = false;
                 // Prepare header
                 memset(&header, 0, sizeof(header));
                 header.magic = SHOT_LOG_MAGIC;
@@ -159,8 +171,6 @@ void ShotHistoryPlugin::record() {
                 // Brew delay (ms) the shot ran with; round and clamp into the uint16_t field
                 double delayMs = currentBrewDelay > 0.0 ? currentBrewDelay + 0.5 : 0.0;
                 header.brewDelayMs = delayMs > 65535.0 ? 65535 : static_cast<uint16_t>(delayMs);
-                // Write header placeholder
-                currentFile.write(reinterpret_cast<const uint8_t *>(&header), sizeof(header));
             }
         }
         // Derived weight flow (vf fallback, see selectWeightFlow): derive from the same non-negative weight we
@@ -219,7 +229,7 @@ void ShotHistoryPlugin::record() {
         }
 
         if (isFileOpen) {
-            if (ioBufferPos + sizeof(sample) > sizeof(ioBuffer)) {
+            if (ioBufferPos + sizeof(sample) > ioBufferSize) {
                 flushBuffer();
             }
             memcpy(ioBuffer + ioBufferPos, &sample, sizeof(sample));
@@ -276,69 +286,153 @@ void ShotHistoryPlugin::record() {
         }
     }
     if (!recording && !extendedRecording && isFileOpen) {
-        flushBuffer();
-        // Patch header with sampleCount and duration
-        header.sampleCount = sampleCount;
-        header.durationMs = millis() - shotStart;
-        header.finalExitReason = finalExitReason; // why the shot ended (last phase exit or manual abort)
-        float finalWeight = maxRecordedWeight;
-        header.finalWeight = finalWeight > 0.0f ? encodeUnsigned(finalWeight, WEIGHT_SCALE, WEIGHT_MAX_VALUE) : 0;
-        currentFile.seek(0, SeekSet);
-        currentFile.write(reinterpret_cast<const uint8_t *>(&header), sizeof(header));
-        currentFile.close();
-        isFileOpen = false;
-        pluginManager->trigger("history:shot:recorded"); // final weight and pumped water are written
-        unsigned long duration = header.durationMs;
-        if (duration <= 7500) { // Exclude failed shots and flushes
+        // the final weight is in hand: the scale may tare now, whenever the file gets written
+        pluginManager->trigger("history:shot:recorded");
+        stashShot();
+    }
+    if (pending.valid && (flashgate::writeAllowed() || finishRequested.load()))
+        writePending();
+}
+
+// A finished shot waiting for a dark screen (core/FlashGate.h) is written now, so the web app finds it: the shot
+// task writes it within a pass (250 ms); waits at most 1.5 s.
+void ShotHistoryPlugin::writePendingShot() {
+    if (!pending.valid)
+        return;
+    finishRequested = true;
+    for (int i = 0; i < 30 && pending.valid; i++)
+        vTaskDelay(pdMS_TO_TICKS(50));
+}
+
+// The recording's file, made on its first write (only if the buffer fills during the shot).
+bool ShotHistoryPlugin::openShotFile() {
+    if (fileOpened)
+        return true;
+    if (!fs->exists("/h"))
+        fs->mkdir("/h");
+    currentFile = fs->open("/h/" + currentId + ".slog", FILE_WRITE);
+    if (!currentFile)
+        return false;
+    fileOpened = true;
+    currentFile.write(reinterpret_cast<const uint8_t *>(&header), sizeof(header));
+    return true;
+}
+
+// The recording ended: its totals go into the header and the whole shot moves to `pending`, where it waits for a
+// dark screen; the buffer is free for the next shot at once (two coffees in a row write nothing in between).
+void ShotHistoryPlugin::stashShot() {
+    const unsigned long duration = millis() - shotStart;
+    isFileOpen = false;
+    if (duration <= 7500) { // a failed shot or a flush: nothing kept
+        if (fileOpened) {
+            currentFile.close();
             fs->remove("/h/" + currentId + ".slog");
-        } else {
-            controller->getSettings().setHistoryIndex(controller->getSettings().getHistoryIndex() + 1);
-            cleanupHistory();
-
-            // Merge so notes saved during extended recording keep a user-entered dose
-            if (shotDose > 0.0f) {
-                JsonDocument notes(&psramAllocator);
-                loadNotes(currentId, notes);
-                if (notes["doseIn"].isNull() || notes["doseIn"].as<String>().isEmpty()) {
-                    notes["doseIn"] = String(shotDose, 1);
-                    saveNotes(currentId, notes);
-                }
-            }
-
-            // Always create a complete index entry via upsert.
-            // If an early entry exists, it gets overwritten with final data.
-            // If no early entry exists, a new one is appended.
-            ShotIndexEntry indexEntry{};
-            indexEntry.id = currentId.toInt();
-            indexEntry.timestamp = header.startEpoch;
-            indexEntry.duration = header.durationMs;
-            indexEntry.volume = header.finalWeight;
-            indexEntry.rating = 0;
-            indexEntry.flags = SHOT_FLAG_COMPLETED | (fs->exists(resolveNotesPath(currentId.toInt())) ? SHOT_FLAG_HAS_NOTES : 0);
-            strncpy(indexEntry.profileId, header.profileId, sizeof(indexEntry.profileId) - 1);
-            indexEntry.profileId[sizeof(indexEntry.profileId) - 1] = '\0';
-            strncpy(indexEntry.profileName, header.profileName, sizeof(indexEntry.profileName) - 1);
-            indexEntry.profileName[sizeof(indexEntry.profileName) - 1] = '\0';
-            indexEntry.avgTemp = tempSampleCount ? static_cast<uint16_t>(tempSumScaled / tempSampleCount) : 0;
-            indexEntry.maxPressure = maxPressureScaled;
-            indexEntry.avgFlow = positiveFlowCount ? static_cast<uint16_t>(flowSumScaled / positiveFlowCount) : 0;
-
-            if (!appendToIndex(indexEntry)) {
-                ESP_LOGE("ShotHistoryPlugin", "CRITICAL: Failed to add completed shot %u to index", indexEntry.id);
-            }
-
-            // Notify clients the shot is actually persisted. The brew process's
-            // isActive/isFinished state (used elsewhere for UI) can go inactive
-            // well before extended recording (BLE scale weight settling, see
-            // endRecording()) finishes writing this entry, so the dashboard
-            // listens for this event instead of inferring timing from that state.
-            if (pluginManager) {
-                Event savedEvent;
-                savedEvent.id = "evt:history-shot-saved";
-                savedEvent.setInt("id", indexEntry.id);
-                pluginManager->trigger(savedEvent);
-            }
         }
+        fileOpened = false;
+        ioBufferPos = 0;
+        return;
+    }
+    if (pending.valid) // a third shot with no dark screen since the first: the oldest goes out now
+        writePending();
+    header.sampleCount = sampleCount;
+    header.durationMs = duration;
+    header.finalExitReason = finalExitReason; // why the shot ended (last phase exit or manual abort)
+    header.finalWeight = maxRecordedWeight > 0.0f ? encodeUnsigned(maxRecordedWeight, WEIGHT_SCALE, WEIGHT_MAX_VALUE) : 0;
+    pending.id = currentId;
+    pending.header = header;
+    pending.len = ioBufferPos;
+    pending.fileOpened = fileOpened;
+    pending.file = currentFile;
+    pending.dose = shotDose;
+    pending.tempSum = tempSumScaled;
+    pending.tempCount = tempSampleCount;
+    pending.maxPressure = maxPressureScaled;
+    pending.flowSum = flowSumScaled;
+    pending.flowCount = positiveFlowCount;
+    currentFile = File();
+    fileOpened = false;
+    ioBufferPos = 0;
+    // the next shot's number now, not when this one is written
+    controller->getSettings().setHistoryIndex(controller->getSettings().getHistoryIndex() + 1);
+    if (pending.buf == nullptr) { // no second buffer (no PSRAM): written at once, as before
+        pending.buf = ioBuffer;
+        pending.valid = true;
+        writePending();
+        pending.buf = nullptr;
+        return;
+    }
+    std::swap(pending.buf, ioBuffer);
+    pending.valid = true;
+}
+
+// Writes the waiting shot out: file, notes, index. Called with fileMutex held.
+void ShotHistoryPlugin::writePending() {
+    finishRequested = false;
+    if (!pending.valid)
+        return;
+    // `valid` stays set until everything is on flash: writePendingShot() and delete-all wait on it
+    struct ClearOnExit {
+        std::atomic<bool> &flag;
+        ~ClearOnExit() { flag = false; }
+    } clearOnExit{pending.valid};
+    const String path = "/h/" + pending.id + ".slog";
+    File f = pending.file;
+    pending.file = File();
+    if (!pending.fileOpened) {
+        if (!fs->exists("/h"))
+            fs->mkdir("/h");
+        f = fs->open(path, FILE_WRITE);
+        if (!f) {
+            ESP_LOGE("ShotHistoryPlugin", "Could not create the file for shot %s", pending.id.c_str());
+            return;
+        }
+        f.write(reinterpret_cast<const uint8_t *>(&pending.header), sizeof(pending.header));
+    }
+    if (pending.len > 0)
+        f.write(pending.buf, pending.len);
+    f.seek(0, SeekSet);
+    f.write(reinterpret_cast<const uint8_t *>(&pending.header), sizeof(pending.header));
+    f.close();
+    // the history number moved past this shot when it was stashed: on flash with it, or a power cut could hand the
+    // same number (and file name) to the next shot
+    controller->getSettings().save(true);
+    cleanupHistory();
+
+    // Merge so notes saved during extended recording keep a user-entered dose
+    if (pending.dose > 0.0f) {
+        JsonDocument notes(&psramAllocator);
+        loadNotes(pending.id, notes);
+        if (notes["doseIn"].isNull() || notes["doseIn"].as<String>().isEmpty()) {
+            notes["doseIn"] = String(pending.dose, 1);
+            saveNotes(pending.id, notes);
+        }
+    }
+
+    // Always create a complete index entry via upsert.
+    ShotIndexEntry indexEntry{};
+    indexEntry.id = pending.id.toInt();
+    indexEntry.timestamp = pending.header.startEpoch;
+    indexEntry.duration = pending.header.durationMs;
+    indexEntry.volume = pending.header.finalWeight;
+    indexEntry.rating = 0;
+    indexEntry.flags = SHOT_FLAG_COMPLETED | (fs->exists(resolveNotesPath(indexEntry.id)) ? SHOT_FLAG_HAS_NOTES : 0);
+    strncpy(indexEntry.profileId, pending.header.profileId, sizeof(indexEntry.profileId) - 1);
+    indexEntry.profileId[sizeof(indexEntry.profileId) - 1] = '\0';
+    strncpy(indexEntry.profileName, pending.header.profileName, sizeof(indexEntry.profileName) - 1);
+    indexEntry.profileName[sizeof(indexEntry.profileName) - 1] = '\0';
+    indexEntry.avgTemp = pending.tempCount ? static_cast<uint16_t>(pending.tempSum / pending.tempCount) : 0;
+    indexEntry.maxPressure = pending.maxPressure;
+    indexEntry.avgFlow = pending.flowCount ? static_cast<uint16_t>(pending.flowSum / pending.flowCount) : 0;
+    if (!appendToIndex(indexEntry)) {
+        ESP_LOGE("ShotHistoryPlugin", "CRITICAL: Failed to add completed shot %u to index", indexEntry.id);
+    }
+
+    // Notify clients the shot is persisted (the dashboard listens for this, not for the brew state).
+    if (pluginManager) {
+        Event savedEvent;
+        savedEvent.id = "evt:history-shot-saved";
+        savedEvent.setInt("id", indexEntry.id);
+        pluginManager->trigger(savedEvent);
     }
 }
 
@@ -358,6 +452,7 @@ void ShotHistoryPlugin::startRecording() {
             currentBrewDelay = brewProcess->brewDelay;
         }
     }
+    std::lock_guard<std::recursive_mutex> fileLock(fileMutex);
     currentId = padId(String(controller->getSettings().getHistoryIndex()));
     shotStart = millis();
     lastWeightChangeTime = 0;
@@ -596,6 +691,7 @@ size_t ShotHistoryPlugin::getFreeSpace() {
 void ShotHistoryPlugin::handleRequest(JsonDocument &request, JsonDocument &response) {
     String type = request["tp"].as<String>();
     response["tp"] = String("res:") + type.substring(4);
+    writePendingShot();
     response["rid"] = request["rid"].as<String>();
 
     if (type == "req:history:delete") {
@@ -714,8 +810,9 @@ void ShotHistoryPlugin::loopTask(void *arg) {
 
 void ShotHistoryPlugin::flushBuffer() {
     if (isFileOpen && ioBufferPos > 0) {
-        currentFile.write(ioBuffer, ioBufferPos);
-        ioBufferPos = 0;
+        if (openShotFile())
+            currentFile.write(ioBuffer, ioBufferPos);
+        ioBufferPos = 0; // written, or dropped if the file could not be made: never past the end of the buffer
     }
 }
 
@@ -938,7 +1035,7 @@ bool ShotHistoryPlugin::deleteAllHistory(size_t &deleted) {
 }
 
 const char *ShotHistoryPlugin::startAsyncDeleteAll() {
-    if (recording || extendedRecording || isFileOpen) {
+    if (recording || extendedRecording || isFileOpen || pending.valid) {
         return "Recording in progress";
     }
     if (rebuildInProgress) {

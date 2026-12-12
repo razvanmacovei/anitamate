@@ -4,6 +4,7 @@
 #include <ArduinoJson.h>
 #include <LittleFS.h>
 #include <atomic>
+#include <mutex>
 #include <display/core/Plugin.h>
 #include <display/core/utils.h>
 #include <display/models/shot_log_format.h>
@@ -19,6 +20,7 @@ class ShotHistoryPlugin : public Plugin {
     ShotHistoryPlugin() = default;
 
     void setup(Controller *controller, PluginManager *pluginManager) override;
+    void writePendingShot(); // before the web app reads the history (the last shot may wait for a dark screen)
     void loop() override {
         // event-driven, nothing to poll
     }
@@ -78,8 +80,30 @@ class ShotHistoryPlugin : public Plugin {
     File currentFile;
     ShotLogHeader header{};
     uint32_t sampleCount = 0;
-    uint8_t ioBuffer[4096];
-    size_t ioBufferPos = 0; // bytes used
+    // A whole shot fits (64 KB, about 9 minutes of samples) in PSRAM: the file is written when the screen is dark
+    // (core/FlashGate.h, a flash write makes the picture slide), not during the shot or on Done.
+    uint8_t *ioBuffer = nullptr;
+    size_t ioBufferSize = 0;
+    size_t ioBufferPos = 0;          // bytes used
+    bool fileOpened = false;         // the recording's file exists (opened only if the buffer fills)
+    std::atomic<bool> finishRequested{false}; // the web app asks for the history: write the waiting shot now
+    std::recursive_mutex fileMutex;  // record() (its own task) and startRecording() (the event's task)
+    // A finished shot waiting for a dark screen, with what its index entry needs.
+    struct PendingShot {
+        std::atomic<bool> valid{false};
+        String id;
+        ShotLogHeader header{};
+        uint8_t *buf = nullptr; // swapped with ioBuffer when a recording ends
+        size_t len = 0;
+        bool fileOpened = false; // part of it is on flash already (the buffer filled during the shot)
+        File file;
+        float dose = 0.0f;
+        uint32_t tempSum = 0, tempCount = 0, flowSum = 0, flowCount = 0;
+        uint16_t maxPressure = 0;
+    } pending;
+    bool openShotFile();
+    void stashShot();
+    void writePending();
 
     bool recording = false;
     bool extendedRecording = false;

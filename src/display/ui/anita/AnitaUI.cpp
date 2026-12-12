@@ -1,6 +1,7 @@
 #include "AnitaUI.h"
 
 #include <display/core/EventLog.h>
+#include <display/core/FlashGate.h>
 #include <display/core/GrindAdvisor.h>
 
 #include "Actions.h"
@@ -330,6 +331,7 @@ void AnitaUI::applyBrightness() {
         return;
     const ::Settings &settings = controller->getSettings();
     const bool asleep = currentScreen == ScreenId::Standby && !awake && vm.system.state == anita::SystemState::Ready;
+    flashgate::setScreenDark(asleep); // flash writes that can wait, wait for this (core/FlashGate.h)
     const int level = asleep ? settings.getStandbyBrightness() : settings.getMainBrightness();
     if (level != appliedBrightness) {
         appliedBrightness = level;

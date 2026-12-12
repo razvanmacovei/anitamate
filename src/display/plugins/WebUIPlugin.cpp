@@ -195,7 +195,11 @@ void WebUIPlugin::setupServer() {
     server
         .on(AsyncURIMatcher::prefix("/api/history/"), HTTP_ANY,
             [](AsyncWebServerRequest *request) { request->send(503, "text/plain", "Update in progress"); })
-        .setFilter([this](AsyncWebServerRequest *) { return controller->isUpdating(); });
+        .setFilter([this](AsyncWebServerRequest *) {
+            // runs before the history is served: the last shot may still wait for a dark screen, write it first
+            ShotHistory.writePendingShot();
+            return controller->isUpdating();
+        });
     server.serveStatic("/api/history/", *fs, "/h/").setCacheControl("no-store");
     // The event log (core/EventLog.h): /api/log/ev1.txt (older), /api/log/ev0.txt (current). Always on LittleFS.
     server.serveStatic("/api/log/", LittleFS, "/log/").setCacheControl("no-store");

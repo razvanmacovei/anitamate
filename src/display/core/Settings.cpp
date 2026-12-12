@@ -1,3 +1,4 @@
+#include "FlashGate.h"
 #include "Settings.h"
 #include "MachineProfiles.h"
 
@@ -459,7 +460,9 @@ bool Settings::doSave() {
 [[noreturn]] void Settings::loopTask(void *arg) {
     auto *settings = static_cast<Settings *>(arg);
     while (true) {
-        settings->doSave();
+        // changes made on the screen wait for it to go dark (core/FlashGate.h); save(true) still writes at once
+        if (flashgate::writeAllowed())
+            settings->doSave();
         vTaskDelay(5000 / portTICK_PERIOD_MS);
     }
 }

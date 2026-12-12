@@ -1,4 +1,5 @@
 #include "EventLog.h"
+#include "FlashGate.h"
 
 #include <Arduino.h>
 #include <esp_heap_caps.h>
@@ -17,9 +18,14 @@ constexpr size_t MAX_LINE = 200;
 } // namespace
 
 void EventLog::begin(fs::FS *fs) {
+    buf_ = static_cast<char *>(heap_caps_malloc(BUFFER_BYTES, MALLOC_CAP_SPIRAM));
     out_ = static_cast<char *>(heap_caps_malloc(BUFFER_BYTES, MALLOC_CAP_SPIRAM));
-    if (out_ == nullptr)
-        return; // no log rather than a flush on someone's stack
+    if (buf_ == nullptr || out_ == nullptr) { // no log rather than a flush on someone's stack
+        heap_caps_free(buf_);
+        heap_caps_free(out_);
+        buf_ = out_ = nullptr;
+        return;
+    }
     fs_ = fs;
     if (fs_ && !fs_->exists(LOG_DIR))
         fs_->mkdir(LOG_DIR);
@@ -49,6 +55,8 @@ void EventLog::addv(Level level, const char *fmt, va_list ap) {
     size_t len = strnlen(line, sizeof line - 2);
     line[len++] = '\n';
     std::lock_guard<std::mutex> lock(mutex_);
+    if (buf_ == nullptr)
+        return;
     if (len_ + len > BUFFER_BYTES) {
         dropped_++; // flash is behind (a burst): count what did not fit, say so on the next write
         return;
@@ -107,7 +115,8 @@ void EventLog::loop(bool force) {
     size_t n = 0, dropped = 0;
     {
         std::lock_guard<std::mutex> lock(mutex_);
-        if (len_ == 0 || (!force && !urgent_ && now - lastFlush_ < FLUSH_MS))
+        const bool full = len_ >= BUFFER_BYTES * 3 / 4;
+        if (len_ == 0 || (!force && !urgent_ && !full && (!flashgate::writeAllowed() || now - lastFlush_ < FLUSH_MS)))
             return;
         memcpy(out_, buf_, len_);
         n = len_;
