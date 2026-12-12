@@ -60,7 +60,7 @@ The display and the controller talk over Bluetooth and must run the same version
 
 ### Display mount
 
-A 3D-printable mount that holds the round display on the Lelit Anita PL042TEMD is available on MakerWorld: [GaggiMate display mount for Lelit Anita PL042TEMD](https://makerworld.com/en/models/3799874-gaggimate-display-mount-for-lelit-anita-pl042temd#profileId-4380829). It was designed by the author of AnitaMate. Mounted upside down? Turn on *Rotate screen 180°* in the screen's Settings.
+A 3D-printable mount that holds the round display on the Lelit Anita PL042TEMD is available on MakerWorld: [GaggiMate display mount for Lelit Anita PL042TEMD](https://makerworld.com/en/models/3799874-gaggimate-display-mount-for-lelit-anita-pl042temd#profileId-4380829).
 
 ## Install and update
 
