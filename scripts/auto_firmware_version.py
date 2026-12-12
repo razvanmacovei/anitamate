@@ -7,7 +7,8 @@ Import("env")
 
 def get_firmware_specifier_build_flag():
     # Only v* release tags count; nightly, db and one-off release tags (scripts/release.sh) must not leak into the version.
-    ret = subprocess.run(["git", "describe", "--tags", "--dirty", "--match", "v*"], stdout=subprocess.PIPE, text=True)
+    # Past a tag it is a pre-release of the next patch (scripts/git_version.sh), the same string the nightly publishes.
+    ret = subprocess.run(["bash", "scripts/git_version.sh"], stdout=subprocess.PIPE, text=True)
     build_version = ret.stdout.strip()
     build_flag = "#define BUILD_GIT_VERSION \"" + build_version + "\""
     print ("Build version: " + build_version)

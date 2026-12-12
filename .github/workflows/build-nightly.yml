@@ -39,7 +39,7 @@ jobs:
         run: |
           mkdir -p out
           git tag -d nightly db 2>/dev/null || true
-          git describe --tags --dirty --match "v*" > out/version.txt
+          scripts/git_version.sh > out/version.txt
       - name: Build Web
         run: ./scripts/build_webui.sh
       - name: Package app web bundle
