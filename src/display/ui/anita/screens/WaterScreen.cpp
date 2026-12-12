@@ -32,7 +32,7 @@ class WaterScreen : public Screen {
 
     void update(const ViewModel &vm) override {
         status_.update(vm);
-        top_.update(vm, false);
+        top_.update(vm, false, true, false); // no "Flush first" for hot water
         const bool pouring = vm.ui.active;
         if (!pouring)
             ml_ = 0;

@@ -243,14 +243,14 @@ void TopLine::create(lv_obj_t *parent, lv_coord_t baseline) {
 }
 
 namespace {
-const char *firstWarning(const WarningsVM &w) {
+const char *firstWarning(const WarningsVM &w, bool flush) {
     if (w.active(Warning::Water))
         return "Water low";
     if (w.active(Warning::ScaleBattery))
         return "Scale battery low";
     if (w.active(Warning::Clean))
         return "Time to clean";
-    if (w.active(Warning::Flush))
+    if (flush && w.active(Warning::Flush))
         return "Flush first";
     if (w.active(Warning::Switch))
         return "Check the switch";
@@ -258,8 +258,8 @@ const char *firstWarning(const WarningsVM &w) {
 }
 } // namespace
 
-void TopLine::update(const ViewModel &vm, bool lastShot, bool warnings) {
-    const char *warning = warnings ? firstWarning(vm.warnings) : nullptr;
+void TopLine::update(const ViewModel &vm, bool lastShot, bool warnings, bool flush) {
+    const char *warning = warnings ? firstWarning(vm.warnings, flush) : nullptr;
     const bool m = vm.local.message[0] != '\0';
     const bool w = !m && warning != nullptr;
     const bool l = !m && !w && lastShot && vm.local.lastValid;

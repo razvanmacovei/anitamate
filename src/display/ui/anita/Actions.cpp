@@ -195,6 +195,15 @@ void brewStart() {
     controller.activate();
 }
 
+void brewStartAnyway() {
+    if (!readyNow(ui()->viewModel())) {
+        hint();
+        return;
+    }
+    ui()->setBrewConfirmVisible(false);
+    controller.activate(true); // the flush warning is on screen beside it: no second confirmation
+}
+
 void hint() {
     char buf[32];
     snprintf(buf, sizeof buf, "Ready at %d\xC2\xB0", static_cast<int>(lroundf(controller.getTargetTemp())));
@@ -216,6 +225,11 @@ void finishShot() {
 void doneSteam() {
     finishShot();
     modeSteam();
+}
+
+void doneBrew() {
+    finishShot();
+    ui()->changeScreen(ScreenId::Brew);
 }
 
 void doneMenu() {

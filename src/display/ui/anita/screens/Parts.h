@@ -74,7 +74,8 @@ class StatusRow {
 class TopLine {
   public:
     void create(lv_obj_t *parent, lv_coord_t baseline = theme::TOP_Y);
-    void update(const ViewModel &vm, bool lastShot, bool warnings = true);
+    // flush: show "Flush first" (Brew, Menu); Steam and Water have nothing to flush for
+    void update(const ViewModel &vm, bool lastShot, bool warnings = true, bool flush = true);
     bool showing() const { return showing_; }
 
   private:

@@ -36,10 +36,12 @@ void nextWarning();  // the top line's warning: shows the next one
 
 // Brew
 void brewStart();    // solid play: only shown within the ready band
+void brewStartAnyway(); // Brew's Start beside Flush while a flush is due: the owner chose to skip it
 void hint();         // the glass disc while not ready: "Ready at 93°"
 void brewStop();     // the glass Stop disc
 void finishShot();   // Done: a swipe, Again or Steam
-void doneSteam();    // Done: the Steam disc beside Again, the machine goes to Steam
+void doneSteam();    // Done: the Steam disc beside Brew, the machine goes to Steam
+void doneBrew();     // Done: the Brew disc, back to the Brew screen for another coffee
 void doneMenu();     // Done: the handle, back to the menu (the mode stays Brew)
 void flushFromMenu(); // the menu's shower head
 void flushToCool();  // the cooling disc on the brew screen

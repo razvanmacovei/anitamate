@@ -87,6 +87,8 @@ class BrewScreen : public Screen {
             placeBaseline(clock_, CENTER, LINE_Y);
             sides_.setVisible(false);
             setVisible(handleLine_, false);
+            ctx_->disc->setCenterX(240);
+            ctx_->disc2->set(Disc::Kind::None, Icon::None, nullptr);
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::brewStart);
             return;
         }
@@ -150,15 +152,22 @@ class BrewScreen : public Screen {
         }
         sides_.setVisible(!vm.ui.brewConfirmVisible && vm.ui.hasNextProfile); // round 10: profiles switch while heating too
 
-        // the disc. Round 13 (owner: "Flush first is written but I only have Start"): while a flush is due (entering
-        // Brew, after every shot) the disc is Flush; after it, Start once the boiler is in the band (or the dimmed play
-        // while it climbs back)
+        // the disc. Round 13 (owner: "both Flush and Start, I may not want to flush"): while a flush is due (entering
+        // Brew, after every shot) Start and Flush sit side by side, Start at 186 (solid once in the band, starting
+        // without a second confirmation) and Flush at 294; otherwise Start alone in the middle
         const int flushW = static_cast<int>(Warning::Flush);
         const bool flushDue = vm.warnings.warn[flushW] || vm.warnings.error[flushW];
+        const bool pair = flushDue && heaterOn(vm) && !vm.ui.brewConfirmVisible;
+        ctx_->disc->setCenterX(pair ? 186 : 240);
+        if (pair)
+            ctx_->disc2->set(Disc::Kind::Glass, Icon::Flush, actions::flushToCool);
+        else
+            ctx_->disc2->set(Disc::Kind::None, Icon::None, nullptr);
         if (vm.ui.brewConfirmVisible)
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::warningIgnore);
-        else if (flushDue && heaterOn(vm))
-            ctx_->disc->set(Disc::Kind::Solid, Icon::Flush, actions::flushToCool);
+        else if (pair)
+            ctx_->disc->set(ready ? Disc::Kind::Solid : Disc::Kind::Glass, Icon::Play,
+                            ready ? actions::brewStartAnyway : actions::hint, !ready);
         else if (ready)
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::brewStart);
         else if (cooling(vm))
@@ -272,6 +281,8 @@ class BrewScreen : public Screen {
             }
             break;
         }
+        ctx_->disc->setCenterX(240);
+        ctx_->disc2->set(Disc::Kind::None, Icon::None, nullptr);
         ctx_->disc->set(Disc::Kind::Solid, Icon::Check, actions::adjustSave);
     }
 

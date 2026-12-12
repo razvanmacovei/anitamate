@@ -167,7 +167,7 @@ class StatusScreen : public Screen {
         for (lv_obj_t *o : {secs_, secsUnit_, divider_, grams_, gramsUnit_})
             setVisible(o, true);
 
-        // the discs: Stop while brewing; after Done, Again and Steam side by side, and the handle to the menu
+        // the discs: Stop while brewing; after Done, Brew and Steam side by side, and the handle to the menu
         const bool after = done && vm.local.doneAgeMs >= DONE_DISC_MS;
         setVisible(handle_, done);
         if (after) {
@@ -180,11 +180,9 @@ class StatusScreen : public Screen {
             ctx_->disc->set(Disc::Kind::Glass, Icon::StopLine, actions::brewStop);
         else if (!after)
             ctx_->disc->set(Disc::Kind::None, Icon::None, nullptr);
-        else if (readyNow(vm))
-            ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::brewStart);
-        else
-            ctx_->disc->set(Disc::Kind::Glass, Icon::Play, actions::hint, true);
-        // Done stays until a swipe or Again/Steam (owner: "I was still looking at the shot"); no timeout
+        else // round 13 (owner): Brew for another coffee (back to the Brew screen, flush and Start there) or Steam
+            ctx_->disc->set(Disc::Kind::Solid, Icon::CupTop, actions::doneBrew);
+        // Done stays until a swipe or Brew/Steam (owner: "I was still looking at the shot"); no timeout
     }
 
     void tick(const ViewModel &vm, uint32_t) override {

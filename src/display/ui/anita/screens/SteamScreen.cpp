@@ -24,7 +24,7 @@ class SteamScreen : public Screen {
 
     void update(const ViewModel &vm) override {
         status_.update(vm);
-        top_.update(vm, false);
+        top_.update(vm, false, true, false); // no "Flush first" while steaming
         boiler_.update(vm);
         if (vm.system.dualBoiler && !vm.ui.steamActive)
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::simpleProcessToggle);
