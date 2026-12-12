@@ -14,6 +14,7 @@
 #include <display/core/process/BrewProcess.h>
 #include <display/core/process/Process.h>
 #include <display/plugins/BLEScalePlugin.h>
+#include <display/plugins/CleaningSchedulePlugin.h>
 #include <display/plugins/SmartDosePlugin.h>
 #include <esp32-hal-psram.h>
 #include <utility>
@@ -120,6 +121,8 @@ void AnitaUI::init() {
             awake = false; // power off goes straight to the always-on clock (round 8)
             changeScreen(ScreenId::Standby);
         } else if (previous == MODE_STANDBY || landOnMenu) {
+            if (previous == MODE_STANDBY)
+                careCheckPending = true; // the cleaning reminder, once per power on
             landOnMenu = false; // power on lands on the menu, heating in Brew mode (round 6)
             changeScreen(ScreenId::Menu);
         } else if (currentScreen != ScreenId::Menu && currentScreen != ScreenId::Info && currentScreen != ScreenId::Settings) {
@@ -299,6 +302,8 @@ void AnitaUI::loop() {
             else if (forced == ScreenId::Count && currentScreen == ScreenId::Error && targetScreen == ScreenId::Error)
                 changeScreen(mode == MODE_STANDBY ? ScreenId::Standby : screenForMode(mode)); // the problem went away
             startedThisFrame = brewStartPending.exchange(false); // before the process is read, on this task
+            if (careCheckPending.exchange(false))
+                checkCare();
             fillViewModel(vm);
             updateShotRecorder();
             trackMoments(now);
@@ -355,6 +360,24 @@ void AnitaUI::applyRotation() {
 void AnitaUI::updateBloomBuffer() {
     popupShown = errors.visible();
     bloom.setFrameBuffer(popupShown || holdRing.shown() ? nullptr : directFb, rotated);
+}
+
+// The cleaning reminder (owner, after Lukas's schedule: backflush every 60 coffees, descale every 180): only when the
+// machine is turned on, as a popup the X dismisses until the next power on. The warnings themselves are set to Ignore,
+// so nothing nags on the top line or asks to confirm a shot.
+void AnitaUI::checkCare() {
+    const Settings &settings = controller->getSettings();
+    char msg[120];
+    if (CleaningSchedulePlugin::isBackflushDue(settings)) {
+        snprintf(msg, sizeof msg, "%d coffees since the last one. Run [Utility] Backflush when you can, or tap X.",
+                 settings.getShotsSinceBackflush());
+        showError("Backflush due", msg);
+    }
+    if (CleaningSchedulePlugin::isDescalingDue(settings)) {
+        snprintf(msg, sizeof msg, "%d coffees since the last one. Run [Utility] Descale when you can, or tap X.",
+                 settings.getShotsSinceDescaling());
+        showError("Descaling due", msg);
+    }
 }
 
 void AnitaUI::showError(const char *title, const char *message) {
