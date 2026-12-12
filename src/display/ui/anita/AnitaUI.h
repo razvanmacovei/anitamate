@@ -80,8 +80,6 @@ class AnitaUI {
         rerender = true;
         appliedBrightness = -1;
     }
-    // Done's Set: the dial was turned as advised, so it is there now.
-    void applyGrindAdvice();
     void setAdjustField(int field) {
         adjustField_ = field;
         rerender = true;
@@ -194,10 +192,8 @@ class AnitaUI {
     bool lastValid = false;
     float lastTimeS = 0, lastWeight = 0;
     uint8_t lastZone = 1;
-    float grindFrom = 0, grindTo = 0; // the last shot's grind advice, 0 = none
     std::atomic<bool> brewStartPending{false}; // set by controller:brew:start (any task), taken by the UI task
     bool startedThisFrame = false;
-    void adviseGrind(float timeS, float expectedS);
     unsigned long scaleSearchUntil = 0, wifiSearchUntil = 0, tareAt = 0;
     anita::ScreenId infoFrom = anita::ScreenId::Menu;
     anita::ScreenId flushReturn = anita::ScreenId::Count;

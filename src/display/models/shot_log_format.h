@@ -95,8 +95,8 @@ struct ShotLogHeader {
     // Carved from the v5 reserved padding; old files have 0 here and old readers ignore it.
     uint16_t brewDelayMs; // 2 bytes
 
-    // The grinder's dial position the shot was ground at (x 10, 0 = not set), from Settings::getGrindSetting().
-    // Carved from the v5 reserved padding (round 13); old files have 0 here.
+    // The grinder's dial position (x 10, 0 = not set). Written for a few days of round 13, no longer kept (the advice
+    // is relative now, core/GrindAdvisor.h): always 0. Carved from the v5 reserved padding.
     uint16_t grindSetting10; // 2 bytes
 
     // Future expansion - pad to 512 bytes total

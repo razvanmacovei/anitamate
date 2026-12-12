@@ -159,10 +159,6 @@ void ShotHistoryPlugin::record() {
                 // Brew delay (ms) the shot ran with; round and clamp into the uint16_t field
                 double delayMs = currentBrewDelay > 0.0 ? currentBrewDelay + 0.5 : 0.0;
                 header.brewDelayMs = delayMs > 65535.0 ? 65535 : static_cast<uint16_t>(delayMs);
-                {
-                    const float grind = controller->getSettings().getGrindSetting();
-                    header.grindSetting10 = grind > 0 ? static_cast<uint16_t>(std::min(6553.0f, grind) * 10 + 0.5f) : 0;
-                }
                 // Write header placeholder
                 currentFile.write(reinterpret_cast<const uint8_t *>(&header), sizeof(header));
             }

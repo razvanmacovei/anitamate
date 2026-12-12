@@ -1,126 +1,68 @@
-// The grind advice (round 13, owner's Mahlkönig X64 SD: stepless, numbers 1 to 12 with four dots between two numbers,
-// so a dot is 0.2 of a number; lower = finer).
+// The grind advice (owner's Mahlkönig X64 SD: stepless, numbers 1 to 12 with four dots between two numbers, so five
+// steps of one dot make a number; lower = finer).
 //
-// After a shot that ran too fast or too slow it says how far to turn the dial: the time the shot missed by, divided
-// by how many seconds one dial number moves a shot, rounded to a dot (STEP) and kept within MAX_STEP. Seconds per number
-// starts at a guess (DEFAULT_SPU, not a Mahlkönig figure) and is learned: when a shot of the same profile was pulled
-// at another dial position, the pair gives a measured slope, which the estimate moves toward (EMA). New beans reset it.
+// After a shot that ran fast or slow it says roughly how far to turn the dial, as a range of dots ("Finer: 2-3 dots"),
+// or of numbers once it is a whole number or more. No dial position is kept: the advice is relative to wherever the
+// dial is. The time the shot missed its target by, divided by SECONDS_PER_DOT (a starting guess, not a Mahlkönig
+// figure: about 10 s of shot time per dial number), gives the distance.
 //
-// Plain C++ (no Arduino) so the native tests can run it; the history is saved as a short string in the settings.
+// Plain C++ (no Arduino) so the native tests can run it.
 #pragma once
 
 #include <cmath>
-#include <cstdint>
+#include <cstddef>
 #include <cstdio>
-#include <cstdlib>
-#include <cstring>
 
-class GrindAdvisor {
-  public:
-    static constexpr int HISTORY = 12;
-    static constexpr float STEP = 0.2f;         // one dot on the dial
-    static constexpr float DEFAULT_SPU = 10.0f; // seconds of shot time per dial number (2 s a dot): a starting guess
-    static constexpr float MIN_SPU = 1.0f, MAX_SPU = 40.0f;
-    static constexpr float LEARN = 0.5f;        // how far one new measurement moves the estimate
-    static constexpr float MAX_STEP = 2.0f;     // never advise more than two numbers at once
-    static constexpr float MIN_DIFF = 0.1f;     // dial positions closer than this teach nothing
+namespace grind {
 
-    struct Shot {
-        float grind = 0;
-        float timeS = 0;
-        uint32_t profile = 0;
-    };
+constexpr float SECONDS_PER_DOT = 2.0f;    // shot time one dot of the dial moves (a guess: 10 s a number)
+constexpr int DOTS_PER_NUMBER = 5;         // four dots between two numbers: five steps
+constexpr int MAX_NUMBERS = 2;             // never advise more than two numbers at once
+constexpr float FAST = 0.85f, SLOW = 1.1f; // the Good window around the target time, as the Done verdict
 
-    float secondsPerUnit() const { return spu_; }
-    void setSecondsPerUnit(float spu) { spu_ = clampSpu(spu); }
-    int count() const { return n_; }
-    const Shot &at(int i) const { return hist_[i]; } // oldest first
-
-    // New beans: forget what was learned.
-    void reset() {
-        n_ = 0;
-        spu_ = DEFAULT_SPU;
-    }
-
-    // A finished shot at dial position grind (> 0). Learns from the latest earlier shot of the same profile that was
-    // pulled at another position, then keeps the shot.
-    void record(float grind, float timeS, uint32_t profile) {
-        if (!(grind > 0) || !(timeS > 0))
-            return;
-        for (int i = n_ - 1; i >= 0; i--) {
-            const Shot &s = hist_[i];
-            if (s.profile != profile || fabsf(s.grind - grind) < MIN_DIFF)
-                continue;
-            // finer (lower) runs longer: the slope dt/dg is negative, seconds per unit is its size
-            const float measured = -(timeS - s.timeS) / (grind - s.grind);
-            if (measured >= MIN_SPU && measured <= MAX_SPU)
-                spu_ = clampSpu(spu_ + LEARN * (measured - spu_));
-            break;
-        }
-        if (n_ == HISTORY) {
-            memmove(hist_, hist_ + 1, sizeof(Shot) * (HISTORY - 1));
-            n_--;
-        }
-        hist_[n_++] = {grind, timeS, profile};
-    }
-
-    // How far to turn the dial after a shot of timeS: negative = finer (lower number), 0 inside the good window
-    // [lo, hi]. Aims at target (the window's middle), in dots, at least one dot, at most MAX_STEP.
-    float advise(float timeS, float lo, float hi, float target) const {
-        if (timeS >= lo && timeS <= hi)
-            return 0;
-        float d = -(target - timeS) / spu_;
-        d = roundf(d / STEP) * STEP;
-        if (fabsf(d) < STEP / 2)
-            d = timeS < lo ? -STEP : STEP;
-        return d < -MAX_STEP ? -MAX_STEP : d > MAX_STEP ? MAX_STEP : d;
-    }
-
-    // "g,t,p;g,t,p" (oldest first), at most HISTORY entries.
-    void save(char *out, size_t n) const {
-        size_t len = 0;
-        out[0] = '\0';
-        for (int i = 0; i < n_ && len + 32 < n; i++) {
-            const int w = snprintf(out + len, n - len, "%s%.1f,%.1f,%lu", i ? ";" : "", static_cast<double>(hist_[i].grind),
-                                   static_cast<double>(hist_[i].timeS), static_cast<unsigned long>(hist_[i].profile));
-            if (w < 0)
-                break;
-            len += static_cast<size_t>(w);
-        }
-    }
-
-    void load(const char *in) {
-        n_ = 0;
-        while (in != nullptr && *in != '\0' && n_ < HISTORY) {
-            char *end = nullptr;
-            const float g = strtof(in, &end);
-            if (end == in || *end != ',')
-                break;
-            in = end + 1;
-            const float t = strtof(in, &end);
-            if (end == in || *end != ',')
-                break;
-            in = end + 1;
-            const unsigned long p = strtoul(in, &end, 10);
-            if (end == in)
-                break;
-            hist_[n_++] = {g, t, static_cast<uint32_t>(p)};
-            in = *end == ';' ? end + 1 : end;
-        }
-    }
-
-    // A small stable id for a profile id string (FNV-1a), to tell the profiles apart in the history.
-    static uint32_t profileKey(const char *id) {
-        uint32_t h = 2166136261u;
-        for (; id != nullptr && *id != '\0'; id++)
-            h = (h ^ static_cast<uint8_t>(*id)) * 16777619u;
-        return h;
-    }
-
-  private:
-    static float clampSpu(float v) { return !(v > MIN_SPU) ? MIN_SPU : v > MAX_SPU ? MAX_SPU : v; }
-
-    Shot hist_[HISTORY];
-    int n_ = 0;
-    float spu_ = DEFAULT_SPU;
+struct Advice {
+    int dir = 0; // -1 finer, +1 coarser, 0 keep the grind
+    int lo = 0, hi = 0;
+    bool numbers = false; // lo..hi are dial numbers, not dots
 };
+
+// timeS: how long the shot ran; targetS: the time it should have run.
+inline Advice advise(float timeS, float targetS) {
+    Advice a;
+    if (!(targetS > 0) || !(timeS > 0) || (timeS >= FAST * targetS && timeS <= SLOW * targetS))
+        return a;
+    a.dir = timeS < targetS ? -1 : 1;
+    const float dots = std::fabs(timeS - targetS) / SECONDS_PER_DOT;
+    if (dots < 1) { // just outside the window: one dot
+        a.lo = a.hi = 1;
+    } else if (dots < DOTS_PER_NUMBER) {
+        a.lo = static_cast<int>(dots);
+        a.hi = a.lo + 1;
+        if (a.hi >= DOTS_PER_NUMBER) { // 4 to 5 dots stays in dots: "3-4 dots"
+            a.hi = DOTS_PER_NUMBER - 1;
+            a.lo = a.hi - 1;
+        }
+    } else {
+        a.numbers = true;
+        const int n = static_cast<int>(dots / DOTS_PER_NUMBER);
+        a.lo = n < MAX_NUMBERS ? n : MAX_NUMBERS;
+        a.hi = a.lo < MAX_NUMBERS ? a.lo + 1 : MAX_NUMBERS;
+    }
+    return a;
+}
+
+// "Finer: 2-3 dots", "Coarser: 1 dot", "Finer: 1-2 numbers", "Finer: 2 numbers", "Keep the grind".
+inline void text(const Advice &a, char *out, size_t n) {
+    if (a.dir == 0) {
+        snprintf(out, n, "Keep the grind");
+        return;
+    }
+    const char *dir = a.dir < 0 ? "Finer" : "Coarser";
+    const char *unit = a.numbers ? (a.hi == 1 ? "number" : "numbers") : (a.hi == 1 ? "dot" : "dots");
+    if (a.lo == a.hi)
+        snprintf(out, n, "%s: %d %s", dir, a.hi, unit);
+    else
+        snprintf(out, n, "%s: %d-%d %s", dir, a.lo, a.hi, unit);
+}
+
+} // namespace grind

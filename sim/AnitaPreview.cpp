@@ -167,7 +167,7 @@ const State STATES[] = {
     {"chart", "Brewing, the chart page at 20 s"},
     {"done-recovering", "Done while the boiler recovers"},
     {"done", "Done, ready again"},
-    {"done-grind", "Done, fast, with the grinder dial advice"},
+    {"done-grind", "Done, fast, with the grind advice in dots"},
     {"flush", "Flush"},
     {"steam", "Steam heating, 108 of 135"},
     {"steam-123", "Steam heating to a 123 target"},
@@ -316,10 +316,8 @@ bool apply(AnitaUI *ui, const char *state) {
         vm.boiler.currentTemp = 93;
     } else if (n == "done-grind") {
         screen = ScreenId::Status;
-        shot(vm, 21.0f, 36.1f, "Finished", false); // fast: the dial advice with Set (round 13)
+        shot(vm, 21.0f, 36.1f, "Finished", false); // fast: "Finer: 3-4 dots"
         vm.boiler.currentTemp = 93;
-        vm.local.grindFrom = 12;
-        vm.local.grindTo = 10.5f;
     } else if (n == "flush") {
         screen = ScreenId::Status;
         shot(vm, 1.6f, 0, "Flush", true);

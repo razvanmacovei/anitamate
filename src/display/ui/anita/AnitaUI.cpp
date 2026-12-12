@@ -727,40 +727,6 @@ void AnitaUI::animate(unsigned long now) {
         screen->tick(vm, static_cast<uint32_t>(dt * 1000));
 }
 
-// Round 13 (owner's X64 SD, core/GrindAdvisor.h): a finished shot with the dial position set teaches the seconds per
-// dial unit and gives the advice Done shows ("Grind finer: 12 → 10.5", tap Set once the dial is turned).
-void AnitaUI::adviseGrind(float timeS, float expectedS) {
-    grindFrom = grindTo = 0;
-    Settings &settings = controller->getSettings();
-    const float g = settings.getGrindSetting();
-    if (!(g > 0))
-        return;
-    GrindAdvisor advisor;
-    advisor.setSecondsPerUnit(settings.getGrindSecondsPerUnit());
-    advisor.load(settings.getGrindHistory().c_str());
-    advisor.record(g, timeS, GrindAdvisor::profileKey(vm.selected.id));
-    char hist[GrindAdvisor::HISTORY * 32];
-    advisor.save(hist, sizeof hist);
-    settings.batchUpdate([&](Settings *s) {
-        s->setGrindHistory(hist);
-        s->setGrindSecondsPerUnit(advisor.secondsPerUnit());
-    });
-    const float d = advisor.advise(timeS, 0.85f * expectedS, 1.1f * expectedS, expectedS);
-    if (d != 0) {
-        grindFrom = g;
-        grindTo = std::max(GrindAdvisor::STEP, roundf((g + d) * 10) / 10); // one decimal, as on the dial
-    }
-    eventLog.info("grind: %.1f, %.1f s, %.1f s per unit, advice %.1f", static_cast<double>(g), static_cast<double>(timeS),
-                  static_cast<double>(advisor.secondsPerUnit()), static_cast<double>(grindTo));
-}
-
-void AnitaUI::applyGrindAdvice() {
-    if (grindTo > 0)
-        controller->getSettings().setGrindSetting(grindTo);
-    grindFrom = grindTo = 0;
-    rerender = true;
-}
-
 // Round 13 (prototype holdable): the hold turns the machine off from any screen while it is on, except while a shot or
 // a flush runs (Stop is there), on the error and first-run screens and under a popup.
 bool AnitaUI::holdable() const {
@@ -1037,12 +1003,11 @@ void AnitaUI::trackMoments(unsigned long now) {
                 lastWeight = w;
                 const float T = anita::judgedTimeS(vm);
                 lastZone = t < 0.85f * T ? 0 : (t <= 1.1f * T ? 1 : 2);
-                // only a shot the cup stopped (weight or ratio) says anything about the grind; one stopped by hand, by
-                // time or without a scale would teach the advisor the wrong slope
-                if (vm.brew.endedOnWeight)
-                    adviseGrind(t, T);
-                else
-                    grindFrom = grindTo = 0;
+                if (vm.brew.endedOnWeight) { // the grind advice Done shows (StatusScreen), for the event log
+                    char tip[40];
+                    grind::text(grind::advise(t, T), tip, sizeof tip);
+                    eventLog.info("grind: %.1f s for %.1f s, %s", static_cast<double>(t), static_cast<double>(T), tip);
+                }
             }
         }
     }
@@ -1065,8 +1030,6 @@ void AnitaUI::fillLocal(ViewModel &out, unsigned long now) {
     l.lastTimeS = lastTimeS;
     l.lastWeight = lastWeight;
     l.lastZone = lastZone;
-    l.grindFrom = grindFrom;
-    l.grindTo = grindTo;
     l.resting = currentScreen == ScreenId::Brew && anita::readyNow(out) && brewMode == anita::BrewMode::Ready &&
                 lv_disp_get_inactive_time(nullptr) > REST_MS;
     l.awake = awake;
@@ -1453,8 +1416,6 @@ void AnitaUI::setPreview(ScreenId target, const ViewModel &preview) {
     readyAt = preview.local.readyAgeMs >= 100000 ? 0 : ::millis() - preview.local.readyAgeMs;
     dipFrom = preview.local.dipFrom;
     holdK = preview.local.holdK;
-    grindFrom = preview.local.grindFrom;
-    grindTo = preview.local.grindTo;
     previewActive = true;
     rerender = true;
     lv_anim_del_all();
