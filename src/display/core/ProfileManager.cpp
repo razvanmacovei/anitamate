@@ -56,11 +56,28 @@ bool ProfileManager::ensureDirectory() const {
 
 bool ProfileManager::isSystemProfile(const String &uuid) { return uuid == BACKFLUSH_PROFILE_ID || uuid == DESCALING_PROFILE_ID; }
 
+namespace {
+// A care profile still as upstream GaggiMate seeded it (before the Anita procedures in system_profiles.h): replaced by
+// the new seed. Anything else is the owner's own edit and is kept.
+bool isUpstreamSeed(const Profile &p) {
+    if (p.phases.empty())
+        return false;
+    const String &first = p.phases[0].name;
+    return first == "300ml Steam Flush" || (first == "Pressurize" && p.phases.size() == 9);
+}
+} // namespace
+
 void ProfileManager::ensureSystemProfiles() {
     Profile seeds[] = {makeBackflushProfile(BACKFLUSH_PROFILE_ID), makeDescalingProfile(DESCALING_PROFILE_ID)};
     for (Profile &seed : seeds) {
-        if (profileExists(seed.id))
+        if (profileExists(seed.id)) {
+            Profile stored{};
+            if (!loadProfile(seed.id, stored) || !isUpstreamSeed(stored))
+                continue;
+            if (saveProfile(seed))
+                ESP_LOGI("ProfileManager", "Updated system profile %s to the Anita procedure", seed.id.c_str());
             continue;
+        }
         if (saveProfile(seed))
             ESP_LOGI("ProfileManager", "Created system profile %s", seed.id.c_str());
         else
