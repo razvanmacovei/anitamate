@@ -58,6 +58,10 @@ The display serves a small web app at `http://anitamate.local/`, in the same des
 
 The display and the controller talk over Bluetooth and must run the same version. Hardware installation and wiring follow the GaggiMate documentation at [docs.gaggimate.eu](https://docs.gaggimate.eu/). The closest guide to the Anita is the [Lelit Anna PL41EM](https://docs.gaggimate.eu/docs/community-lelit-anna-pl41em/). The machine works with mains voltage: always check the wiring against your own machine, and unplug it before opening it.
 
+### Display mount
+
+A 3D-printable mount that holds the round display on the Lelit Anita PL042TEMD is available on MakerWorld: [GaggiMate display mount for Lelit Anita PL042TEMD](https://makerworld.com/en/models/3799874-gaggimate-display-mount-for-lelit-anita-pl042temd#profileId-4380829). It was designed by the author of AnitaMate. Mounted upside down? Turn on *Rotate screen 180°* in the screen's Settings.
+
 ## Install and update
 
 Connect the screen or the controller board with USB-C (never while the machine is on mains power), then:
