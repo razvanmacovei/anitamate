@@ -194,6 +194,7 @@ class AnitaUI {
     uint8_t lastZone = 1;
     float lastDripS = 0;
     uint32_t firstDropMs = 0; // the shot's elapsed time when the scale first passed 1 g (0 = not yet)
+    bool tareSeen = false;    // the scale read ~0 since the start: before that it may still carry the cup
     std::atomic<bool> brewStartPending{false}; // set by controller:brew:start (any task), taken by the UI task
     std::atomic<bool> careCheckPending{false}; // power on: say once if a backflush or descale is due (UI task)
     void checkCare();

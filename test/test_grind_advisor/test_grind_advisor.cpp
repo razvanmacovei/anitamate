@@ -20,21 +20,21 @@ void test_good_window_keeps_the_grind() {
 }
 
 void test_fast_shot_goes_finer_from_the_window_edge() {
-    TEST_ASSERT_EQUAL_STRING("Finer: 1 dot", say(21));
-    TEST_ASSERT_EQUAL_STRING("Finer: 3-4 dots", say(15.5f)); // owner's first 9 bar shot, 12 Dec
-    TEST_ASSERT_EQUAL_STRING("Finer: 1-2 numbers", say(10));
+    TEST_ASSERT_EQUAL_STRING("Finer: 1 dot lower", say(21));
+    TEST_ASSERT_EQUAL_STRING("Finer: 3-4 dots lower", say(15.5f)); // owner's first 9 bar shot, 12 Dec
+    TEST_ASSERT_EQUAL_STRING("Finer: 1-2 numbers lower", say(10));
     TEST_ASSERT_EQUAL(0, grind::zone(15));
 }
 
 void test_slow_shot_goes_coarser() {
-    TEST_ASSERT_EQUAL_STRING("Coarser: 1 dot", say(36));
-    TEST_ASSERT_EQUAL_STRING("Coarser: 2-3 dots", say(40));
+    TEST_ASSERT_EQUAL_STRING("Coarser: 1 dot higher", say(36));
+    TEST_ASSERT_EQUAL_STRING("Coarser: 2-3 dots higher", say(40));
     TEST_ASSERT_EQUAL(2, grind::zone(40));
 }
 
 void test_far_off_is_capped_at_two_numbers() {
-    TEST_ASSERT_EQUAL_STRING("Finer: 2 numbers", say(1));
-    TEST_ASSERT_EQUAL_STRING("Coarser: 2 numbers", say(90));
+    TEST_ASSERT_EQUAL_STRING("Finer: 2 numbers lower", say(1));
+    TEST_ASSERT_EQUAL_STRING("Coarser: 2 numbers higher", say(90));
 }
 
 void test_no_drops_no_advice() {

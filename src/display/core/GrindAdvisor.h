@@ -58,18 +58,20 @@ inline Advice advise(float dripS) {
     return a;
 }
 
-// "Finer: 2-3 dots", "Coarser: 1 dot", "Finer: 1-2 numbers", "Finer: 2 numbers", "Keep the grind".
+// "Finer: 2-3 dots lower", "Coarser: 1 dot higher", "Finer: 1-2 numbers lower", "Keep the grind": lower and higher
+// say which way the dial turns (lower numbers grind finer).
 inline void text(const Advice &a, char *out, size_t n) {
     if (a.dir == 0) {
         snprintf(out, n, "Keep the grind");
         return;
     }
     const char *dir = a.dir < 0 ? "Finer" : "Coarser";
+    const char *way = a.dir < 0 ? "lower" : "higher";
     const char *unit = a.numbers ? (a.hi == 1 ? "number" : "numbers") : (a.hi == 1 ? "dot" : "dots");
     if (a.lo == a.hi)
-        snprintf(out, n, "%s: %d %s", dir, a.hi, unit);
+        snprintf(out, n, "%s: %d %s %s", dir, a.hi, unit, way);
     else
-        snprintf(out, n, "%s: %d-%d %s", dir, a.lo, a.hi, unit);
+        snprintf(out, n, "%s: %d-%d %s %s", dir, a.lo, a.hi, unit, way);
 }
 
 } // namespace grind

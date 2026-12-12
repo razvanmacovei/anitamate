@@ -712,8 +712,12 @@ void Controller::loopLogic() {
         if (lastProcess != nullptr && lastProcess->isComplete() && !processCompleted && settings.isDelayAdjust()) {
             processCompleted = true;
             if (lastProcess->getType() == MODE_BREW) {
+                // only a shot the scale ended (weight or ratio) says how far the cup runs on after the stop: one ended
+                // by hand, by a pumped-ml stop or by a time limit stopped somewhere else (after Lukas Lutsch's fork)
                 if (auto *brewProcess = static_cast<BrewProcess *>(lastProcess.get());
-                    brewProcess->target == ProcessTarget::VOLUMETRIC) {
+                    brewProcess->target == ProcessTarget::VOLUMETRIC && brewProcess->processPhase == ProcessPhase::FINISHED &&
+                    (brewProcess->lastExitReason == PhaseExitReason::TARGET_VOLUMETRIC ||
+                     brewProcess->lastExitReason == PhaseExitReason::TARGET_RATIO)) {
                     newBrewDelay = brewProcess->getNewDelayTime();
                 }
             } else if (lastProcess->getType() == MODE_GRIND) {

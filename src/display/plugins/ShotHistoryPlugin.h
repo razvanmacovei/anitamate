@@ -123,6 +123,7 @@ class ShotHistoryPlugin : public Plugin {
     unsigned long lastScaleFlowTime = 0; // millis() of the last native flow update
     float currentPuckResistance = 0.0f;
     float maxRecordedWeight = 0.0f;
+    bool tareSeen = false; // the scale read ~0 since the start (its tare is in): weights count from then
     String currentProfileName;
 
     // Phase transition tracking (v5+)

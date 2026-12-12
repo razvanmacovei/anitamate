@@ -207,7 +207,11 @@ void ShotHistoryPlugin::record() {
         // Apply the same spike rejection to the final-weight maximum. A real
         // sustained step is accepted on the following stable sample, whereas a
         // one-sample excursion cannot permanently inflate the shot total.
-        if (plausibleActiveDelta && activeWeight > maxRecordedWeight) {
+        // and only once the scale has read about zero: the first samples can still carry the cup from before the
+        // start's tare (owner's shot #9: 51.5 g, the cup, kept as the shot's weight)
+        if (activeWeight < 0.5f)
+            tareSeen = true;
+        if (tareSeen && plausibleActiveDelta && activeWeight > maxRecordedWeight) {
             maxRecordedWeight = activeWeight;
         }
 
@@ -463,6 +467,7 @@ void ShotHistoryPlugin::startRecording() {
     currentActiveFlow = 0.0f;
     lastActiveWeight = 0.0f;
     maxRecordedWeight = 0.0f;
+    tareSeen = false;
     currentProfileName = controller->getProfileManager()->getSelectedProfile().label;
     recording = true;
     extendedRecording = false;

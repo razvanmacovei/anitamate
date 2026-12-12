@@ -1015,9 +1015,14 @@ void AnitaUI::trackMoments(unsigned long now) {
         wasBrewActive = true;
         doneAt = 0;
         firstDropMs = 0;
+        tareSeen = false;
     }
     // the first drops: the grind is judged from here (core/GrindAdvisor.h), not from the profile's preinfusion
-    if (active && !vm.brew.isUtility && vm.brew.volumetric && firstDropMs == 0 && vm.brew.currentWeight >= 1.0f)
+    // only after the scale read ~0: the first readings can still be the cup before the start's tare (shot #9 read 51.5 g
+    // at 0.1 s and was judged from there: "Slow, coarser" for a good shot)
+    if (active && vm.brew.currentWeight < 0.5f)
+        tareSeen = true;
+    if (active && tareSeen && !vm.brew.isUtility && vm.brew.volumetric && firstDropMs == 0 && vm.brew.currentWeight >= 1.0f)
         firstDropMs = std::max<uint32_t>(1, vm.brew.elapsedMs);
     if (wasBrewActive && !active) {
         doneAt = now;
