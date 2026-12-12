@@ -95,7 +95,9 @@ class StatusScreen : public Screen {
         const float t = b.elapsedMs / 1000.0f;
         // judged by the profile's typical time (its phases end on targets, so their sum is only a maximum)
         const float T = judgedTimeS(vm);
-        const int zone = t < 0.85f * T ? 0 : (t <= 1.1f * T ? 1 : 2);
+        // after the shot with a scale: judged from the first drops (core/GrindAdvisor.h), as the advice under it
+        const bool drip = done && vm.local.lastDripS > 0;
+        const int zone = drip ? grind::zone(vm.local.lastDripS) : (t < 0.85f * T ? 0 : (t <= 1.1f * T ? 1 : 2));
         const lv_color_t zc[3] = {CREAM, SAGE, CORAL};
         char buf[32];
         if (!done) {
@@ -134,9 +136,9 @@ class StatusScreen : public Screen {
             placeBaselineLeft(verdict_, x0 + 14, TOP_Y - 8);
             // under the verdict, roughly how far to turn the grinder ("Finer: 2-3 dots", core/GrindAdvisor.h), only
             // for a shot the cup stopped (weight or ratio): stopped by hand or by time says nothing about the grind
-            const grind::Advice adv = grind::advise(t, T);
+            const grind::Advice adv = grind::advise(vm.local.lastDripS);
             char tip[40] = "";
-            if (!shortShot && b.endedOnWeight)
+            if (!shortShot && b.endedOnWeight && drip)
                 grind::text(adv, tip, sizeof tip);
             setText(advice_, tip);
             setTextColor(advice_, adv.dir != 0 ? HONEY : LATTE);

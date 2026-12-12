@@ -991,7 +991,11 @@ void AnitaUI::trackMoments(unsigned long now) {
         startedThisFrame = false;
         wasBrewActive = true;
         doneAt = 0;
+        firstDropMs = 0;
     }
+    // the first drops: the grind is judged from here (core/GrindAdvisor.h), not from the profile's preinfusion
+    if (active && !vm.brew.isUtility && vm.brew.volumetric && firstDropMs == 0 && vm.brew.currentWeight >= 1.0f)
+        firstDropMs = std::max<uint32_t>(1, vm.brew.elapsedMs);
     if (wasBrewActive && !active) {
         doneAt = now;
         lastProcessUtility = vm.brew.isUtility;
@@ -1003,12 +1007,14 @@ void AnitaUI::trackMoments(unsigned long now) {
                 lastValid = true;
                 lastTimeS = t;
                 lastWeight = w;
+                lastDripS = firstDropMs > 0 && vm.brew.elapsedMs > firstDropMs ? (vm.brew.elapsedMs - firstDropMs) / 1000.0f : 0;
                 const float T = anita::judgedTimeS(vm);
-                lastZone = t < 0.85f * T ? 0 : (t <= 1.1f * T ? 1 : 2);
-                if (vm.brew.endedOnWeight) { // the grind advice Done shows (StatusScreen), for the event log
+                lastZone = lastDripS > 0 ? grind::zone(lastDripS) : (t < 0.85f * T ? 0 : (t <= 1.1f * T ? 1 : 2));
+                if (vm.brew.endedOnWeight && lastDripS > 0) { // the grind advice Done shows (StatusScreen)
                     char tip[40];
-                    grind::text(grind::advise(t, T), tip, sizeof tip);
-                    eventLog.info("grind: %.1f s for %.1f s, %s", static_cast<double>(t), static_cast<double>(T), tip);
+                    grind::text(grind::advise(lastDripS), tip, sizeof tip);
+                    eventLog.info("grind: %.1f s, %.1f s from the first drops, %s", static_cast<double>(t),
+                                  static_cast<double>(lastDripS), tip);
                 }
             }
         }
@@ -1032,6 +1038,7 @@ void AnitaUI::fillLocal(ViewModel &out, unsigned long now) {
     l.lastTimeS = lastTimeS;
     l.lastWeight = lastWeight;
     l.lastZone = lastZone;
+    l.lastDripS = lastDripS;
     l.resting = currentScreen == ScreenId::Brew && anita::readyNow(out) && brewMode == anita::BrewMode::Ready &&
                 lv_disp_get_inactive_time(nullptr) > REST_MS;
     l.awake = awake;

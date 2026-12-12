@@ -173,6 +173,7 @@ struct LocalVM {
     float lastTimeS = 0;
     float lastWeight = 0;
     uint8_t lastZone = 1;       // 0 fast, 1 in the window, 2 slow
+    float lastDripS = 0;        // the last shot: first drops in the cup to its end (0 = no scale)
     bool resting = false;       // 5 min untouched on the ready brew screen
     bool awake = true;          // the woken clock (false: the always-on clock)
     uint32_t readyAgeMs = 100000; // since the ready moment (hero, line and disc fade in)

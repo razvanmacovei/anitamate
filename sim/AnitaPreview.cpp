@@ -313,10 +313,12 @@ bool apply(AnitaUI *ui, const char *state) {
     } else if (n == "done") {
         screen = ScreenId::Status;
         shot(vm, 29.3f, 36.2f, "Finished", false);
+        vm.local.lastDripS = 25.0f; // first drops at 4.3 s: Good, keep the grind
         vm.boiler.currentTemp = 93;
     } else if (n == "done-grind") {
         screen = ScreenId::Status;
-        shot(vm, 21.0f, 36.1f, "Finished", false); // fast: "Finer: 3-4 dots"
+        shot(vm, 21.0f, 36.1f, "Finished", false); // fast: 15.5 s from the first drops, "Finer: 3-4 dots"
+        vm.local.lastDripS = 15.5f;
         vm.boiler.currentTemp = 93;
     } else if (n == "flush") {
         screen = ScreenId::Status;

@@ -192,6 +192,8 @@ class AnitaUI {
     bool lastValid = false;
     float lastTimeS = 0, lastWeight = 0;
     uint8_t lastZone = 1;
+    float lastDripS = 0;
+    uint32_t firstDropMs = 0; // the shot's elapsed time when the scale first passed 1 g (0 = not yet)
     std::atomic<bool> brewStartPending{false}; // set by controller:brew:start (any task), taken by the UI task
     bool startedThisFrame = false;
     unsigned long scaleSearchUntil = 0, wifiSearchUntil = 0, tareAt = 0;
