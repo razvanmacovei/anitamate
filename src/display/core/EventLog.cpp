@@ -41,7 +41,7 @@ void EventLog::stamp(char *out, size_t n) const {
         snprintf(out, n, "+%lus", static_cast<unsigned long>(millis() / 1000));
 }
 
-void EventLog::addv(Level level, const char *fmt, va_list ap) {
+void EventLog::addv(Level level, const char *fmt, va_list ap, bool urgent) {
     char line[MAX_LINE];
     char ts[24];
     stamp(ts, sizeof ts);
@@ -63,7 +63,7 @@ void EventLog::addv(Level level, const char *fmt, va_list ap) {
     }
     memcpy(buf_ + len_, line, len);
     len_ += len;
-    if (level == Level::Error)
+    if (level == Level::Error || urgent)
         urgent_ = true;
 }
 
@@ -78,6 +78,13 @@ void EventLog::info(const char *fmt, ...) {
     va_list ap;
     va_start(ap, fmt);
     addv(Level::Info, fmt, ap);
+    va_end(ap);
+}
+
+void EventLog::mark(const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    addv(Level::Info, fmt, ap, true);
     va_end(ap);
 }
 

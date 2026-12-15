@@ -1,4 +1,5 @@
 #include "Controller.h"
+#include <display/core/EventLog.h>
 #include "ArduinoJson.h"
 #include "esp_coexist.h"
 #include "esp_sntp.h"
@@ -1751,6 +1752,7 @@ void Controller::runButtonBehavior(const String &behavior, bool pressed) {
 }
 
 void Controller::handleBrewButton(bool pressed) {
+    eventLog.mark("button: brew %s (mode %d, %s)", pressed ? "on" : "off", getMode(), isActive() ? "running" : "idle");
     if (!pressed) { // latching switch flipped off
         if (getMode() == MODE_BREW) {
             deactivate();

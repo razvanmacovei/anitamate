@@ -1,6 +1,7 @@
 #include "WebSocketHandler.h"
 #include <algorithm>
 #include <display/core/Controller.h>
+#include <display/core/EventLog.h>
 #include <display/core/ProfileManager.h>
 #include <display/core/process/BrewProcess.h>
 #include <display/core/process/GrindProcess.h>
@@ -237,10 +238,12 @@ void WebSocketHandler::handleWebSocketData(AsyncWebSocket *server, AsyncWebSocke
                 } else if (msgType == "req:autotune-start") {
                     handleAutotuneStart(client->id(), doc);
                 } else if (msgType == "req:process:activate") {
+                    eventLog.mark("web: start");
                     controller->activate(doc["ignoreWarnings"].as<bool>());
                 } else if (msgType == "req:brew:confirm:cancel") {
                     controller->cancelBrewConfirm();
                 } else if (msgType == "req:process:deactivate") {
+                    eventLog.mark("web: stop");
                     controller->deactivate();
                     controller->clear();
                 } else if (msgType == "req:process:clear") {

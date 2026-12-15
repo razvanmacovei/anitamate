@@ -4,7 +4,8 @@
 //
 // One line per event, "2026-12-12 08:01:22 ERR popup: Machine not ready" (or "+123s" before the clock is set).
 // Lines collect in a PSRAM buffer and go to flash when the screen is dark (core/FlashGate.h: a write makes the picture
-// slide), at once for errors, a restart or a buffer three quarters full. Two files rotate:
+// slide), at once for errors, marked lines (shots and who started or stopped them), a restart or a buffer three
+// quarters full. Two files rotate:
 // /log/ev0.txt takes new lines; past ROTATE_BYTES it becomes /log/ev1.txt (the older one is dropped), so the log
 // never holds more than about 2 x ROTATE_BYTES. Served at /api/log/ev1.txt and /api/log/ev0.txt, oldest first.
 #pragma once
@@ -26,12 +27,15 @@ class EventLog {
     void info(const char *fmt, ...) __attribute__((format(printf, 2, 3)));
     void warn(const char *fmt, ...) __attribute__((format(printf, 2, 3)));
     void error(const char *fmt, ...) __attribute__((format(printf, 2, 3)));
+    // An info line that goes to flash at once, like an error: shot start and stop and who asked for them, so a power
+    // cut from the back does not take them (owner: a Stop that did not stop, and nothing left to read afterwards).
+    void mark(const char *fmt, ...) __attribute__((format(printf, 2, 3)));
     // Writes the buffer out when it is due (or forced). Safe from any task: one write at a time (the plugin loop
     // flushes every few seconds, a requested restart flushes from the web task).
     void loop(bool force = false);
 
   private:
-    void addv(Level level, const char *fmt, va_list ap);
+    void addv(Level level, const char *fmt, va_list ap, bool urgent = false);
     void stamp(char *out, size_t n) const;
     void rotateIfFull();
 

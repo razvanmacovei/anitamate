@@ -169,7 +169,7 @@ void EventLogPlugin::pollProcess() {
         activeType = p->getType();
         if (activeType == MODE_BREW) {
             auto *bp = static_cast<BrewProcess *>(p);
-            eventLog.info("shot: started, %s%s", bp->profile.label.c_str(), bp->profile.utility ? " (utility)" : "");
+            eventLog.mark("shot: started, %s%s", bp->profile.label.c_str(), bp->profile.utility ? " (utility)" : "");
         } else {
             eventLog.info("process: %s started", modeName(activeType));
         }
@@ -181,7 +181,7 @@ void EventLogPlugin::pollProcess() {
             const float secs = bp->processStarted > 0 && end >= bp->processStarted ? (end - bp->processStarted) / 1000.0f : 0;
             const PhaseExitReason why =
                 bp->processPhase == ProcessPhase::FINISHED ? bp->lastExitReason : PhaseExitReason::ABORTED;
-            eventLog.info("shot: ended after %.1f s, %.1f g, %s", secs, bp->currentVolume, exitName(why));
+            eventLog.mark("shot: ended after %.1f s, %.1f g, %s", secs, bp->currentVolume, exitName(why));
         } else {
             eventLog.info("process: %s ended", modeName(activeType));
         }

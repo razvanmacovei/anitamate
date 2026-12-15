@@ -3,6 +3,7 @@
 #include "AnitaUI.h"
 #include <Arduino.h>
 #include <WiFi.h>
+#include <display/core/EventLog.h>
 #include <display/main.h>
 #include <display/plugins/BLEScalePlugin.h>
 #include <display/plugins/SmartDosePlugin.h>
@@ -192,6 +193,7 @@ void brewStart() {
         hint();
         return;
     }
+    eventLog.mark("ui: Start tapped");
     controller.activate();
 }
 
@@ -201,6 +203,7 @@ void brewStartAnyway() {
         return;
     }
     ui()->setBrewConfirmVisible(false);
+    eventLog.mark("ui: Start tapped (flush warning shown)");
     controller.activate(true); // the flush warning is on screen beside it: no second confirmation
 }
 
@@ -211,9 +214,12 @@ void hint() {
 }
 
 void brewStop() {
+    eventLog.mark("ui: Stop tapped, %s", controller.isActive() ? "a process runs" : "nothing runs");
     controller.deactivate();
     if (controller.isActive())
         controller.onFlushRelease();
+    if (controller.isActive())
+        eventLog.mark("ui: still running after Stop");
 }
 
 void finishShot() {
@@ -323,6 +329,7 @@ void adjustRaise() { adjustStep(1); }
 void warningBack() { controller.cancelBrewConfirm(); }
 
 void warningIgnore() {
+    eventLog.mark("ui: Start anyway tapped");
     ui()->setBrewConfirmVisible(false);
     controller.activate(true);
 }
