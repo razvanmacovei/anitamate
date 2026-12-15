@@ -56,7 +56,8 @@ struct SystemVM {
     bool dualBoiler = false;
     bool grindAvailable = false;
     bool pressureAvailable = false;
-    bool volumetricAvailable = false; // a scale (BLE, hardware) is healthy
+    bool volumetricAvailable = false; // a weight is there: a scale, or (nightly) the flow estimate
+    bool scaleConnected = false;      // a real scale (BLE, hardware) is healthy
     bool scaleAvailable = false;      // scale line shown (healthy scale, or Smart Dose active on Brew)
     bool setupDone = true;
     bool clock24h = true;

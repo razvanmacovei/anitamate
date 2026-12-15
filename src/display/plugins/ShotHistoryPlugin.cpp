@@ -209,7 +209,7 @@ void ShotHistoryPlugin::record() {
         // one-sample excursion cannot permanently inflate the shot total.
         // and only once the scale has read about zero: the first samples can still carry the cup from before the
         // start's tare (owner's shot #9: 51.5 g, the cup, kept as the shot's weight)
-        if (activeWeight < 0.5f)
+        if (activeWeight < TARE_SEEN_G)
             tareSeen = true;
         if (tareSeen && plausibleActiveDelta && activeWeight > maxRecordedWeight) {
             maxRecordedWeight = activeWeight;

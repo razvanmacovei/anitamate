@@ -52,6 +52,7 @@ ViewModel base() {
     s.pressureAvailable = true;
     s.volumetricAvailable = true;
     s.scaleAvailable = true;
+    s.scaleConnected = true;
     s.clock24h = true;
     copyText(s.time, "7:42");
     copyText(s.date, "Sun 6 Dec");
@@ -259,9 +260,11 @@ bool apply(AnitaUI *ui, const char *state) {
     } else if (n == "ready-noscale") {
         vm.system.volumetricAvailable = false;
         vm.system.scaleAvailable = false;
+        vm.system.scaleConnected = false;
     } else if (n == "ready-search") {
         vm.system.volumetricAvailable = false;
         vm.local.scaleSearching = true;
+        vm.system.scaleConnected = false;
     } else if (n == "ready-flush") {
         vm.warnings.warn[static_cast<int>(Warning::Flush)] = true; // round 13: the disc is Flush until one ran
     } else if (n == "ready-wifi-off") {

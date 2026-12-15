@@ -1250,13 +1250,17 @@ void Controller::activate(bool ignoreWarnings) {
         }
     }
     switch (mode) {
-    case MODE_BREW:
+    case MODE_BREW: {
+        // A real scale (not the flow estimate) makes the weight the shot's stop, in any phase (BrewProcess::weightTrusted).
+        const bool onScale = currentVolumetricSource == VolumetricMeasurementSource::BLUETOOTH ||
+                             currentVolumetricSource == VolumetricMeasurementSource::HARDWARE;
         startProcess(new BrewProcess(profileManager->getSelectedProfile(),
                                      profileManager->getSelectedProfile().isVolumetric() && isVolumetricAvailable()
                                          ? ProcessTarget::VOLUMETRIC
                                          : ProcessTarget::TIME,
-                                     settings.getBrewDelay()));
+                                     settings.getBrewDelay(), onScale));
         break;
+    }
     case MODE_STEAM:
         startProcess(new SteamProcess(STEAM_SAFETY_DURATION_MS, settings.getSteamPumpPercentage()));
         break;

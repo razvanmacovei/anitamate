@@ -164,8 +164,8 @@ void StatusRow::create(lv_obj_t *parent, bool inPlace) {
 void StatusRow::style(Item &it, Icon icon, int state, float pulse) {
     const float k = k_;
     switch (state) {
-    case 0:
-        setIcon(it.glyph, icon, CREAM, opa(0.5f * k));
+    case 0: // fine (only the scale shows so): cream, clear enough to read at a glance
+        setIcon(it.glyph, icon, CREAM, opa(0.75f * k));
         break;
     case 1:
         setIcon(it.glyph, icon, HONEY, opa(pulse * k));
@@ -186,18 +186,20 @@ void StatusRow::style(Item &it, Icon icon, int state, float pulse) {
 void StatusRow::update(const ViewModel &vm, float around) {
     const SystemVM &s = vm.system;
     const int wifi = s.apActive ? 3 : s.wifi ? 0 : vm.local.wifiSearching ? 1 : 2;
-    const int scale = s.volumetricAvailable ? 0 : vm.local.scaleSearching ? 1 : 2;
+    const int scale = s.scaleConnected ? 0 : vm.local.scaleSearching ? 1 : 2;
     // Only what needs attention: a link that is down, searching or in setup, and an update that waits.
+    // The scale always shows: it decides whether a shot stops on the cup's weight or on the pump's estimate.
     const int states[3] = {wifi, scale, s.updateAvailable ? 3 : 0};
+    const auto shownAt = [&](int i) { return states[i] != 0 || i == 1; };
     int n = 0;
     for (int i = 0; i < 3; i++)
-        if (states[i] != 0)
+        if (shownAt(i))
             n++;
     const lv_coord_t x0 = CENTER - (n - 1) * STATUS_PITCH / 2;
     int slot = 0;
     for (int i = 0; i < 3; i++) {
         Item &it = items_[i];
-        const bool shown = states[i] != 0;
+        const bool shown = shownAt(i);
         theme::setVisible(it.hit, shown);
         theme::setVisible(it.glyph, shown);
         if (!shown) {

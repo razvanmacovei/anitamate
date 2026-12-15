@@ -33,6 +33,8 @@ constexpr char DEFAULT_TIMEZONE[] = "Europe/Rome";
 constexpr char DEFAULT_HOME_ASSISTANT_TOPIC[] = "homeassistant";
 constexpr float DEFAULT_STEAM_PUMP_PERCENTAGE = 4.f;
 constexpr float DEFAULT_STEAM_PUMP_CUTOFF = 2.f;
+// A scale reading under this means the start's tare is in; before it the scale may still weigh the cup.
+constexpr float TARE_SEEN_G = 0.5f;
 constexpr int WIFI_CONNECT_ATTEMPTS = 20;
 
 constexpr float DEFAULT_COMMUTATION_GAIN = 0.7f;

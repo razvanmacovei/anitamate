@@ -1020,7 +1020,7 @@ void AnitaUI::trackMoments(unsigned long now) {
     // the first drops: the grind is judged from here (core/GrindAdvisor.h), not from the profile's preinfusion
     // only after the scale read ~0: the first readings can still be the cup before the start's tare (shot #9 read 51.5 g
     // at 0.1 s and was judged from there: "Slow, coarser" for a good shot)
-    if (active && vm.brew.currentWeight < 0.5f)
+    if (active && vm.brew.currentWeight < TARE_SEEN_G)
         tareSeen = true;
     if (active && tareSeen && !vm.brew.isUtility && vm.brew.volumetric && firstDropMs == 0 && vm.brew.currentWeight >= 1.0f)
         firstDropMs = std::max<uint32_t>(1, vm.brew.elapsedMs);
@@ -1073,7 +1073,7 @@ void AnitaUI::fillLocal(ViewModel &out, unsigned long now) {
     l.readyAgeMs = readyAt == 0 ? 100000 : static_cast<uint32_t>(std::min<unsigned long>(now - readyAt, 100000));
     l.doneAgeMs = doneAt == 0 ? 100000 : static_cast<uint32_t>(std::min<unsigned long>(now - doneAt, 100000));
     l.dipFrom = dipFrom;
-    l.scaleSearching = !out.system.volumetricAvailable && scaleSearchUntil != 0 && now < scaleSearchUntil;
+    l.scaleSearching = !out.system.scaleConnected && scaleSearchUntil != 0 && now < scaleSearchUntil;
     l.wifiSearching = !out.system.wifi && wifiSearchUntil != 0 && now < wifiSearchUntil;
     const uint8_t battery = BLEScales.getBatteryLevel();
     l.scaleBattery = battery <= 100 ? static_cast<int8_t>(battery) : -1;
@@ -1130,6 +1130,7 @@ void AnitaUI::fillSystem(ViewModel &out, const SystemInfo &info) {
     s.pressureAvailable = info.capabilities.pressure;
     s.grindAvailable = settings.isSmartGrindActive() || (!s.dualBoiler && settings.getAltRelayFunction() == ALT_RELAY_GRIND);
     s.volumetricAvailable = controller->isVolumetricAvailable();
+    s.scaleConnected = controller->isBluetoothScaleHealthy() || controller->isHardwareScaleHealthy();
     const auto dosing = SmartDose.getUIState();
     s.scaleAvailable = (currentScreen == ScreenId::Brew && dosing.state != 0) ||
                        controller->isScaleSourceHealthy(controller->getEffectiveScaleSource());

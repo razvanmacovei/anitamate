@@ -131,8 +131,10 @@ struct Phase {
     }
 
     // Returns the reason the phase finished, or PhaseExitReason::NONE if it is still running.
+    // ignorePumped: a scale weighs the cup, so the pumped-water estimate does not end the phase.
     PhaseExitReason isFinished(bool enableVolumetric, float volume, float time_in_phase, float current_flow,
-                               float current_pressure, float water_pumped, String type, float dose) const {
+                               float current_pressure, float water_pumped, String type, float dose,
+                               bool ignorePumped = false) const {
         bool volumetricTested = false;
         for (const auto &target : targets) {
             switch (target.type) {
@@ -165,7 +167,7 @@ struct Phase {
                 }
                 break;
             case TargetType::TARGET_TYPE_PUMPED:
-                if (target.isReached(water_pumped)) {
+                if (!ignorePumped && target.isReached(water_pumped)) {
                     return PhaseExitReason::TARGET_PUMPED;
                 }
                 break;

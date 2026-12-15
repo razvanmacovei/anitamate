@@ -12,6 +12,9 @@ class BrewProcess : public Process {
     Profile profile;
     ProcessTarget target;
     double brewDelay;
+    bool onScale = false;   // the weight comes from a real scale (Bluetooth or hardware), not the flow estimate
+    bool tareSeen = false;  // the scale read ~0 after the start's tare; before that it may still weigh the cup
+    bool shotGoal = false;  // the shot's weight target was reached: the shot ends, whatever phase is running
     unsigned int phaseIndex = 0;
     Phase currentPhase;
     ProcessPhase processPhase = ProcessPhase::RUNNING;
@@ -30,8 +33,8 @@ class BrewProcess : public Process {
     float phaseStartedPumped = 0.0f;
     VolumetricRateCalculator volumetricRateCalculator{PREDICTIVE_TIME};
 
-    explicit BrewProcess(Profile profile, ProcessTarget target, double brewDelay = 0.0)
-        : profile(profile), target(target), brewDelay(brewDelay) {
+    explicit BrewProcess(Profile profile, ProcessTarget target, double brewDelay = 0.0, bool onScale = false)
+        : profile(profile), target(target), brewDelay(brewDelay), onScale(onScale) {
         currentPhase = profile.phases.at(phaseIndex);
         processStarted = millis();
         currentPhaseStarted = millis();
@@ -41,11 +44,19 @@ class BrewProcess : public Process {
     }
 
     void updateVolume(double volume) override { // called even after the Process is no longer active
+        if (processPhase != ProcessPhase::FINISHED && volume < TARE_SEEN_G)
+            tareSeen = true;
+        // Until the tare shows, a scale may still report the cup (hundreds of grams): count nothing.
+        if (onScale && !tareSeen)
+            volume = 0.0;
         currentVolume = volume;
         if (processPhase != ProcessPhase::FINISHED) { // only store measurements while active
             volumetricRateCalculator.addMeasurement(volume);
         }
     }
+
+    // A real scale, tared: its weight decides when the shot ends, not the pumped-water estimate.
+    bool weightTrusted() const { return target == ProcessTarget::VOLUMETRIC && onScale && tareSeen; }
 
     void updatePressure(float pressure) { currentPressure = pressure; }
 
@@ -78,9 +89,19 @@ class BrewProcess : public Process {
             predictedAddedVolume = std::clamp(predictedAddedVolume, 0.0, 8.0);
             volume = currentVolume + predictedAddedVolume;
         }
+        // On a scale the shot's weight target ends the shot in any phase, not only in the phase that holds it.
+        shotGoal = false;
+        if (weightTrusted() && !profile.utility) {
+            const double goal = getBrewVolume();
+            if (goal > 0.0 && volume >= goal) {
+                shotGoal = true;
+                return profile.hasRatio() && profile.dose > 0.0f ? PhaseExitReason::TARGET_RATIO : PhaseExitReason::TARGET_VOLUMETRIC;
+            }
+        }
         float timeInPhase = static_cast<float>(millis() - currentPhaseStarted) / 1000.0f;
         return currentPhase.isFinished(target == ProcessTarget::VOLUMETRIC, volume, timeInPhase, currentFlow, currentPressure,
-                                       waterPumped - phaseStartedPumped, profile.type, profile.dose);
+                                       waterPumped - phaseStartedPumped, profile.type, profile.dose,
+                                       weightTrusted() && !profile.utility);
     }
 
     bool isCurrentPhaseFinished() { return currentPhaseExitReason() != PhaseExitReason::NONE; }
@@ -149,7 +170,7 @@ class BrewProcess : public Process {
             previousPhaseFinished = millis();
             lastExitReason = reason; // record why this phase ended for the shot history transition
             releaseRequested = false;
-            if (phaseIndex + 1 < profile.phases.size()) {
+            if (!shotGoal && phaseIndex + 1 < profile.phases.size()) {
                 phaseStartedPumped = waterPumped;
                 phaseIndex++;
                 Phase nextPhase = profile.phases.at(phaseIndex);

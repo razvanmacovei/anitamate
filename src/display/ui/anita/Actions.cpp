@@ -164,7 +164,7 @@ void wifiTap() {
 
 void scaleTap() {
     const ViewModel &vm = ui()->viewModel();
-    if (!vm.system.volumetricAvailable) {
+    if (!vm.system.scaleConnected) {
         BLEScales.scan();
         ui()->onScaleSearch();
         return;
