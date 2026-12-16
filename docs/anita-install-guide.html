@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GaggiMate Pro on a Lelit Anita</title>
+<meta name="claude:search" content="A step-by-step community install guide for fitting the GaggiMate Pro kit to a Lelit Anita PL042TEMD espresso machine. It covers the machine's parts, the stock and converted wiring drawn as live, neutral and signal diagrams, a wire-by-wire table, every install step, checks before power, first start and tuning. Also known as a GaggiMate conversion, PID mod or wiring guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121110);--ink:light-dark(#17130f,#ece7e1);--mute:light-dark(#5f5850,#a8a097);
+--panel:light-dark(#f3efe9,#1d1a17);--line:light-dark(#ddd5cb,#38322c);--node:light-dark(#ffffff,#24201c);
+--hero:light-dark(#2a1c12,#1b130d);--heroInk:#f4ebe0;--crema:#e08a3c;
+--live:light-dark(#c0392b,#ff6b5a);--neu:light-dark(#2563b0,#6aa6ff);--sig:light-dark(#3f7a1e,#8fd16a);
+--warn:light-dark(#b42318,#ff7a6b);--warnBg:light-dark(#fff1ee,#2a1513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin:26px 0 8px}
+p{margin:0 0 12px}
+a{color:inherit;text-decoration-color:var(--crema);text-underline-offset:3px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:920px;margin:0 auto}
+.hero{background:var(--hero);color:var(--heroInk)}
+.hero .sub{color:#d9cbbb;font-size:18px;margin-top:14px}
+.hero .meta{color:#bfae9b;font-size:14px;margin-top:10px}
+.warnbox{border:2px solid var(--warn);background:var(--warnBg);color:var(--ink);border-radius:12px;padding:16px 18px;margin-top:26px}
+.warnbox b{color:var(--warn)}
+.swap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
+.swap div{background:#ffffff12;border:1px solid #ffffff22;border-radius:12px;padding:16px}
+.swap h3{margin:0 0 8px;font-size:15px;color:var(--crema)}
+.swap ul{margin:0;padding-left:18px;color:#efe4d7}
+.swap li{margin:3px 0}
+@media(max-width:760px){.swap{grid-template-columns:minmax(0,1fr)}}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:calc(max(5vw,16px) - 12px)}
+nav.toc .scroll{display:flex;gap:2px;padding:8px 0;white-space:nowrap;max-width:944px;margin:0 auto}
+nav.toc a{flex:none;text-decoration:none;font-size:14px;padding:8px 12px;border-radius:999px;color:var(--mute)}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);color:var(--ink);outline:none}
+.scroll{overflow-x:auto}
+section{border-bottom:1px solid var(--line)}
+section.alt{background:var(--panel)}
+ol,ul{padding-left:22px}
+li{margin:6px 0}
+.note{border-left:4px solid var(--crema);background:var(--panel);padding:12px 16px;border-radius:0 10px 10px 0;margin:16px 0}
+section.alt .note{background:var(--bg)}
+.note.red{border-color:var(--warn)}
+.note.red b:first-child{color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--line);padding:8px 10px}
+td{border-bottom:1px solid var(--line);padding:10px;vertical-align:top}
+td:first-child{font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap}
+.t-seen{color:var(--sig)}.t-measured{color:var(--neu)}.t-confirmed{color:var(--sig);background:color-mix(in srgb,var(--sig) 14%,transparent)}.t-verify{color:var(--crema)}.t-open{color:var(--warn)}
+code,.pin{font-family:ui-monospace,Menlo,monospace;font-size:.9em;background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+section.alt code,section.alt .pin{background:var(--bg)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:14px}
+figure{margin:0;background:var(--node);border:1px solid var(--line);border-radius:14px;padding:14px}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+figure h3{margin:0 0 8px;font-size:15px}
+svg.d{width:100%;max-width:760px;height:auto;display:block;margin:0 auto}
+svg.d text{font:12px Inter,system-ui,sans-serif;fill:var(--ink)}
+svg.d text.s{font-size:10.5px;fill:var(--mute)}
+svg.d text.l{font-size:10.5px;fill:var(--mute)}
+svg.d rect.n{fill:var(--node);stroke:var(--line);stroke-width:1.2}
+svg.d rect.g{fill:none;stroke:var(--line);stroke-dasharray:4 3}
+svg.d .live{stroke:var(--live)}svg.d .neu{stroke:var(--neu)}svg.d .sig{stroke:var(--sig)}
+svg.d path.e{fill:none;stroke-width:2}
+svg.d .ah.live{fill:var(--live)}svg.d .ah.neu{fill:var(--neu)}svg.d .ah.sig{fill:var(--sig)}
+.key{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;color:var(--mute);margin-top:10px}
+.key span::before{content:"";display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px;background:var(--c)}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps>li{counter-increment:s;position:relative;padding-left:44px;margin:12px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);font:700 14px/30px "Inter Tight",sans-serif;text-align:center}
+.check{list-style:none;padding:0}
+.check li{display:flex;gap:10px;align-items:flex-start}
+.check input{width:20px;height:20px;margin-top:3px;accent-color:var(--crema);flex:none}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.opts{grid-template-columns:minmax(0,1fr)}}
+.opts>div{background:var(--node);border:1px solid var(--line);border-radius:12px;padding:16px}
+.opts h3{margin-top:0}
+footer{padding:28px max(5vw,16px);color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>Installing GaggiMate Pro on a Lelit&nbsp;Anita PL042TEMD</h1>
+<p class="sub">The Gicar PID, the Gavazzi SSR and the NTC probe come out. GaggiMate takes over the heater, pump and 3-way valve. Both 165&nbsp;°C safety thermostats stay exactly where Lelit put them.</p>
+<p class="meta">Community guide, unofficial, not endorsed by Lelit or GaggiMate. Written from one 2019-build machine.</p>
+<div class="warnbox"><b>Read first.</b> This modification removes the machine's original temperature controller and rewires its 230&nbsp;V heater circuit. Done wrong it can cause electric shock or fire. Unplug the machine and let the boiler cool fully before opening it. The wiring below was traced by eye and is not yet verified with a meter: confirm every connection with continuity checks, unplugged, before rewiring. If you are unsure at any point, stop and have an electrician or the GaggiMate Discord check your plan before you power up. The 165&nbsp;°C safety thermostats must remain in the heater circuit at all times.</div>
+<div class="swap">
+<div><h3>Comes out</h3><ul><li>Gicar TermoPid MC740D</li><li>Carlo Gavazzi RF1 SSR</li><li>MC741 NTC probe (keep it)</li><li>Mains through the mode switch</li></ul></div>
+<div><h3>Stays as it is</h3><ul><li>Both 165&nbsp;°C safety stats</li><li>Heating element, pump, 3-way valve</li><li>Live bus and neutral rail</li><li>Main power switch, grinder circuit</li></ul></div>
+<div><h3>Goes in</h3><ul><li>GaggiMate Pro PCB and SSR</li><li>M4 K-type thermocouple</li><li>Pressure transducer on a tee</li><li>Display, on a 4-pin cable</li></ul></div>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="Sections"><div class="scroll">
+<a href="#machine">Machine</a><a href="#differs">Differences</a><a href="#parts">Parts</a><a href="#bench">Bench prep</a><a href="#open">Opening</a><a href="#trace">Tracing</a><a href="#stock">Stock wiring</a><a href="#after">New wiring</a><a href="#wires">Wire by wire</a><a href="#tc">Thermocouple</a><a href="#heater">Heater</a><a href="#pump">Pump and valve</a><a href="#switches">Switches</a><a href="#transducer">Transducer</a><a href="#checks">Checks</a><a href="#start">First start</a><a href="#tuning">Tuning</a>
+</div></nav>
+
+<main>
+<section class="band" id="machine"><div class="wrap">
+<h2>The machine</h2>
+<p>The Anita is the Anna (PL41) with a conical grinder added. It shares the 57&nbsp;mm LELIT57 group and a 250&nbsp;ml PID single boiler. The grinder has its own circuit and is not touched by this install.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Item</th><th>On this machine</th><th>Status</th></tr></thead>
+<tbody id="parts-table"></tbody>
+</table></div>
+<p style="margin-top:12px;font-size:14px;color:var(--mute)">Seen: read off the part. Measured: checked with calipers. Confirmed: proven by behaviour or stamping. Verify: check on yours.</p>
+</div></section>
+
+<section class="band alt" id="differs"><div class="wrap">
+<h2>Where the Gaggia guide does not apply</h2>
+<p>Read the GaggiMate Gaggia Classic Pro guide for the shape of the job, and the Anna PL41EM community guide for how a 230&nbsp;V Lelit maps onto it. These are the points where neither fits the Anita.</p>
+<ul>
+<li><b>There is already a PID.</b> The Gicar and the Gavazzi SSR both come out. The Gaggia guide removes thermostats from a machine with no controller at all.</li>
+<li><b>The probe is a ring lug, not a screw-in sensor</b>, bolted to the boiler top under an M4 screw. The thermocouple goes into the hole the NTC vacates.</li>
+<li><b>The steam setpoint is already low voltage</b>, selected by shorting Gicar CN4 pins 5/6 rather than by switching mains to a steam thermostat.</li>
+<li><b>There are two controls, not one:</b> a three-position mode switch and a pump switch, where the Gaggia has brew and steam rockers.</li>
+<li><b>Both thermostats are 165&nbsp;°C safeties.</b> There is no operating thermostat to remove, so the Gaggia guide's brew and steam thermostat steps have no counterpart.</li>
+<li><b>The grinder shares the case</b>, so the screen mount and cable routing have to work around it.</li>
+</ul>
+</div></section>
+
+<section class="band" id="parts"><div class="wrap">
+<h2>Parts and tools</h2>
+<h3>Kit</h3>
+<ul>
+<li><b>GaggiMate Pro Kit, M4 K-Type variant</b> (listed as "Gaggia Classic Pro / Evo / E24"). The probe thread decides the variant, so measure before ordering. Its plumbing is a G1/8 BSP tee (female-male-female), plus a 6&nbsp;mm fitting to G1/8 male and one to G1/4 female. The Silvia variant has the same sizes in female-female-male.</li>
+<li>If the wrong probe arrives, the thermocouple is a <b>generic part</b>: any M4 K-type screw probe works with the board's amplifier. A ring-lug K-type with a 4&nbsp;mm hole also mounts straight into the NTC's position.</li>
+<li><b>Enclosures:</b> print them, in PETG for anything inside the case near the boiler. The stock screen mount is shaped for a Gaggia's edge and the Anita's top is taken by the grinder. A mount made for this machine reuses the PID cutout on the side panel: <a href="https://makerworld.com/en/models/3799874-gaggimate-display-mount-for-lelit-anita-pl042temd">GaggiMate display mount for Lelit Anita PL042TEMD</a> on MakerWorld.</li>
+<li>Skip the Alba tank light and level sensor. It is for a different machine.</li>
+</ul>
+<h3>Also worth having</h3>
+<ul>
+<li>Multimeter with continuity, insulated screwdrivers, spade crimps, heatshrink</li>
+<li>Calipers, and a 1/8 nipple or reducer in case the tee's legs face the wrong way</li>
+<li>Labels or masking tape, and a phone for photographs</li>
+</ul>
+<h3>Firmware</h3>
+<p>Stock GaggiMate firmware works. <a href="https://github.com/razvanmacovei/anitamate">AnitaMate</a> is a GaggiMate fork tuned for this machine, with its own screen UI.</p>
+</div></section>
+
+<section class="band alt" id="bench"><div class="wrap">
+<h2>Bench preparation, before the machine is opened</h2>
+<ol class="steps">
+<li>Flash the firmware over USB and confirm the screen lights and responds.</li>
+<li>Print the enclosures and dry-fit the screen into its housing.</li>
+<li>Lay out the plumbing fittings and work out which legs mate with which, so you are not solving that inside the machine later.</li>
+<li>Post your machine details in <code>#gaggimate-help</code> on the GaggiMate Discord. Few Anitas have been converted, so expect to answer questions as much as ask them.</li>
+</ol>
+</div></section>
+
+<section class="band" id="open"><div class="wrap">
+<h2>Opening and documenting</h2>
+<ol class="steps">
+<li>Unplug and leave it several hours. The boiler holds heat and pressure.</li>
+<li>Remove the tank, drip tray, cup tray and portafilter, and empty the hopper.</li>
+<li>Undo the cover screws (PH2) and lift the top off, watching for earth wires attached to it. Note where they came from.</li>
+<li><b>Photograph everything before touching a connector.</b> Several angles, including straight down on the boiler top.</li>
+<li>Label both ends of every wire you expect to disturb: heater, pump, valve, mode switch, pump switch, Gicar supply, probe.</li>
+</ol>
+</div></section>
+
+<section class="band alt" id="trace"><div class="wrap">
+<h2>Trace the circuits before removing anything</h2>
+<p>Photographs are a start, but the wiring plan should rest on meter readings. With the machine unplugged:</p>
+<ol class="steps">
+<li><b>Heater chain.</b> From each element terminal, find what is in series: the SSR and one 165&nbsp;°C safety on the live side, the second 165&nbsp;°C safety on the neutral side. Write the order down.</li>
+<li><b>Read both thermostat stamps in good light.</b> On this machine both read 165&nbsp;°C (marked 30/18), so nothing needs removing. If one of yours reads lower, such as 95, 105 or 125, it is an operating thermostat. It will fight the controller and has to come out and be bridged.</li>
+<li><b>Note which is manual-reset.</b> A raised button on the face means it stays tripped until pressed. Worth knowing if the machine ever goes dead later.</li>
+<li><b>Switches.</b> Map which terminal pairs close in each position of both switches.</li>
+<li><b>Valve and pump.</b> Trace the solenoid's two wires and the pump's, and note where each takes its live from.</li>
+</ol>
+</div></section>
+
+<section class="band" id="stock"><div class="wrap">
+<h2>The stock circuit, as traced</h2>
+<p>Mapped terminal by terminal on this machine. It is the working picture the rewiring assumes, still to be confirmed with a meter.</p>
+<div class="key"><span style="--c:var(--live)">live 230 V</span><span style="--c:var(--neu)">neutral</span><span style="--c:var(--sig)">low-voltage signal</span></div>
+<div class="pair">
+<figure><h3>Live</h3><div class="scroll"><svg class="d" data-d="stockLive" role="img" aria-label="Stock live path: inlet to live bus, which feeds the SSR, the pump switch common and the Gicar. The SSR feeds the lamp and the 165 safety then the element. The pump switch output feeds pump and solenoid together."></svg></div>
+<figcaption>The live bus is permanent. The Gicar hangs off the pump switch's common, so it has power whether or not the pump switch is on. Pump and solenoid share one spade on the switch output, so stock they always run together.</figcaption></figure>
+<figure><h3>Neutral</h3><div class="scroll"><svg class="d" data-d="stockNeu" role="img" aria-label="Stock neutral path: inlet through the second 165 safety to a rail. Element, pump, Gicar and the mode switch each tap the rail; the mode switch completes the solenoid's neutral."></svg></div>
+<figcaption>Neutral passes the second 165&nbsp;°C safety first, then becomes a rail that every load taps separately. The pump's return is a thinner yellow wire. The solenoid's neutral is completed by the mode switch.</figcaption></figure>
+<figure><h3>Signals</h3><div class="scroll"><svg class="d" data-d="stockSig" role="img" aria-label="Stock signals: NTC probe to Gicar CN4, mode switch black pair to CN4 pins 5 and 6, Gicar M1 to the SSR control terminals."></svg></div>
+<figcaption>The mode switch's two thin black wires short Gicar CN4 5/6 to select the steam setpoint. Gicar M1 (Val+ / GND) drives the Gavazzi on 3/A1(+) and 4/A2(−).</figcaption></figure>
+<figure><h3>What it tells you</h3>
+<ul style="margin:0">
+<li>One 165&nbsp;°C safety is <b>downstream of the SSR</b>, in series with the element. The orange lamp taps the same switched live, so it flickers with the PID's duty cycle.</li>
+<li>The second is <b>in the neutral</b>, carrying the return for the element and pump. Two cutouts, one per leg. Neither is an operating thermostat, so nothing has to come out.</li>
+<li>A safety in the neutral is unusual: a trip cuts the return but leaves the element and pump at live potential.</li>
+<li>The <b>mode switch does two unrelated jobs</b>: it switches mains neutral for the solenoid and closes a low-voltage contact for steam. Mains and signal on one switch body.</li>
+</ul></figure>
+</div>
+</div></section>
+
+<section class="band alt" id="after"><div class="wrap">
+<h2>The circuit with GaggiMate Pro</h2>
+<p>The live bus and neutral rail keep their shape. The board takes the Gicar's old supply, switches the pump and valve on separate outputs, and drives the new SSR. The mode switch ends up carrying no mains at all.</p>
+<div class="key"><span style="--c:var(--live)">live 230 V</span><span style="--c:var(--neu)">neutral</span><span style="--c:var(--sig)">low-voltage signal</span></div>
+<div class="pair">
+<figure><h3>Live</h3><div class="scroll"><svg class="d" data-d="afterLive" role="img" aria-label="Converted live path: live bus feeds the GaggiMate SSR, then the 165 safety and element, and the board's L input. Board output P feeds the pump, V feeds the solenoid."></svg></div>
+<figcaption>Pump and solenoid now have their own outputs, <span class="pin">P</span> and <span class="pin">V</span>, so the valve can be timed independently of the pump.</figcaption></figure>
+<figure><h3>Neutral</h3><div class="scroll"><svg class="d" data-d="afterNeu" role="img" aria-label="Converted neutral path: inlet through the 165 safety to the rail. Element, pump, solenoid directly, and the board's N each tap the rail."></svg></div>
+<figcaption>Same rail, one more tap. The solenoid's neutral goes straight to the rail instead of through the mode switch.</figcaption></figure>
+<figure><h3>Signals</h3><div class="scroll"><svg class="d" data-d="afterSig" role="img" aria-label="Converted signals: thermocouple, pressure transducer, pump switch and mode switch steam contact go into the GaggiMate board, which drives the SSR and the display."></svg></div>
+<figcaption>The pump switch becomes a contact on the brew input. The old CN4 5/6 pair becomes the steam input. The board drives the SSR and the screen.</figcaption></figure>
+<figure><h3>Removed</h3>
+<ul style="margin:0">
+<li>Gicar MC740D, with its CN4, M1 and M2 connections</li>
+<li>Carlo Gavazzi RF1 SSR (keep the bracket)</li>
+<li>MC741 NTC probe (keep it, it is the easy way back to stock)</li>
+<li>The mode switch's blue mains wires</li>
+<li>Optional: the orange heating lamp, since the screen shows heating</li>
+</ul></figure>
+</div>
+</div></section>
+
+<section class="band" id="wires"><div class="wrap">
+<h2>Wire by wire</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Wire</th><th>Stock</th><th>After</th></tr></thead>
+<tbody id="wire-table"></tbody>
+</table></div>
+</div></section>
+
+<section class="band alt" id="tc"><div class="wrap">
+<h2>Step 1. Thermocouple</h2>
+<ol class="steps">
+<li>Unplug the MC741 NTC at the Gicar and unbolt its ring lug from the boiler top. Keep it.</li>
+<li>Fit the <b>M4 K-type thermocouple into that same hole</b>, 6&nbsp;mm deep. Rotate the cable as you go and stop at hand tight; these snap easily. A ring-lug K-type goes under the original screw instead, with thermal paste under the lug.</li>
+<li>It now reads the spot Lelit chose, so the temperature offset should land near what the Gicar used rather than being a blind guess.</li>
+<li>Route the cable clear of the boiler wall and any pinch points under the cover. The stock NTC lead was only 290&nbsp;mm, so check the kit's cable reaches where the PCB will sit.</li>
+</ol>
+</div></section>
+
+<section class="band" id="heater"><div class="wrap">
+<h2>Step 2. Heater: Gicar and SSR out</h2>
+<ol class="steps">
+<li>Remove the Gicar MC740D entirely: its CN4 probe connection, its M1 signal pair and its M2 mains supply. <b>Keep the M2 supply pair</b>: it becomes the board's <span class="pin">L</span> and <span class="pin">N</span>.</li>
+<li>Remove the Carlo Gavazzi RF1 SSR. Keep the bracket; GaggiMate's SSR may fit the same screws.</li>
+<li>Mount the kit's SSR. Its input takes live from the bus; its output goes on to the 165&nbsp;°C safety and the element. Heater wires to the <b>OUTPUT</b> side (polarity irrelevant), the signal cable to <b>INPUT</b>, yellow positive and black negative.</li>
+<li>The orange lamp tapped the old SSR's output. Leave it there if you want the indicator, or retire it.</li>
+<li><b>Leave both 165&nbsp;°C thermostats exactly where they are</b>: one in the live leg after the SSR, one in the neutral ahead of the rail. You brew at about 93&nbsp;°C and steam at about 125 to 130&nbsp;°C, so neither trips in normal use or fights the controller.</li>
+<li>Those two are the only thermal protection left once the Gicar is gone. Do not simplify them away.</li>
+<li>Insulate every connector you freed. Nothing bare anywhere.</li>
+</ol>
+</div></section>
+
+<section class="band alt" id="pump"><div class="wrap">
+<h2>Step 3. Pump and 3-way valve</h2>
+<ol class="steps">
+<li>Both live wires sit on the <b>same spade</b> at the pump switch's output. Take the pump's to <span class="pin">P</span> and the solenoid's to <span class="pin">V</span>.</li>
+<li><b>The pump's neutral does not change.</b> It stays on the rail after the 165.</li>
+<li><b>The solenoid's neutral does change.</b> Stock it is completed by the mode switch. Take it off the switch and onto the rail directly, in effect joining the switch's two blue wires and removing the switch from that path.</li>
+<li><b>Board power:</b> the Gicar's live came off the pump switch's common and its neutral was piggybacked at the mode switch. Both are freed when the Gicar comes out, so they become the board's <span class="pin">L</span> and <span class="pin">N</span>: same sources, new destination. GaggiMate supplies no neutral to anything; <span class="pin">P</span> and <span class="pin">V</span> are switched live only.</li>
+</ol>
+<div class="note">Stock, the solenoid needed two conditions: live from the pump switch and neutral through the mode switch. After the change its neutral is permanent and <span class="pin">V</span> decides everything, so the firmware can hold the valve shut through a pre-infusion pause and vent the moment a profile ends. If the valve clicks at odd moments on first run, that is a firmware setting, not a wiring fault.</div>
+</div></section>
+
+<section class="band" id="switches"><div class="wrap">
+<h2>Step 4. Switches</h2>
+<p>The board's button inputs read contacts closing against a shared common. They are not powered inputs.</p>
+<ul>
+<li><b>Pump on/off switch → brew input.</b> It is already the "start now" control. Use its common and one switched output.</li>
+<li><b>Mode switch, steam position → steam input.</b> This is the contact that closed Gicar CN4 5/6, moved to the board.</li>
+<li><b>Mode switch, water position</b> <span class="tag t-open">unresolved</span>: the board has no obvious input for a third position. Ask on Discord before wiring it.</li>
+<li><b>Mode switch, blue wires: gone.</b> With the solenoid's neutral on the rail, the switch carries only the low-voltage pair, which removes the mains-and-signal-on-one-body problem.</li>
+<li><b>Main power switch: unchanged.</b> It still feeds the whole machine, including the board's supply.</li>
+</ul>
+<div class="note red"><b>Keep mains and low voltage apart on every switch.</b> Never both on the same side of the same contact set.</div>
+</div></section>
+
+<section class="band alt" id="transducer"><div class="wrap">
+<h2>Step 5. Pressure transducer</h2>
+<p>Two candidate tap points. Both are downstream of the OPV, which is what matters: the transducer must read what the puck sees, not pump output before relief.</p>
+<div class="opts">
+<div><h3>Option A. The gauge line <span class="tag t-verify">tidier, unproven</span></h3>
+<ul style="margin:0"><li>The copper capillary taps the boiler, so it already carries brew pressure. With the shower screen bolted to the boiler's underside, any tap on that plate sees the same pressure.</li>
+<li>The joint is female on the tee side and male on the capillary end, which suits a female-female-male tee.</li>
+<li>Against it: the cluster sits tight under the cover, a second tee adds height, and copper capillaries work-harden and crack if bent repeatedly. Undo it once, carefully.</li></ul></div>
+<div><h3>Option B. At the pump <span class="tag t-seen">better supported</span></h3>
+<ul style="margin:0"><li>Break the joint after the pump and fit the tee so water still flows straight through; the branch goes to the transducer.</li>
+<li>GaggiMate's plumbing kit is designed to install right at the pump, as in the Gaggia guide.</li></ul></div>
+</div>
+<h3>Either way</h3>
+<ol class="steps">
+<li>No PTFE tape on a fitting with a gasket or o-ring. Where tape is needed, 4 to 5 layers wound clockwise.</li>
+<li>Screw the push fitting onto the transducer hand tight and cut the tube so the sensor lies flat on the floor of the case, away from heat.</li>
+<li>Fill the tube with water, or bleed it later by loosening the transducer slightly while unplugged. Air in the line ruins the reading.</li>
+</ol>
+</div></section>
+
+<section class="band" id="checks"><div class="wrap">
+<h2>Step 6. Checks before power</h2>
+<ul class="check" id="checklist"></ul>
+</div></section>
+
+<section class="band alt" id="start"><div class="wrap">
+<h2>Step 7. First start</h2>
+<ol class="steps">
+<li>Fill the tank. Never run the pump or heater dry.</li>
+<li>Power on. Expect standby with the heater off. The SSR's LED shows whether the heater is being commanded.</li>
+<li>Ask for a low target first, around 80&nbsp;°C, and watch the reading climb. <b>If it falls instead, the thermocouple leads are reversed.</b></li>
+<li>Run water through and check every fitting you touched for leaks before the cover goes back on.</li>
+<li>Reassemble, watching for trapped wires.</li>
+</ol>
+</div></section>
+
+<section class="band" id="tuning"><div class="wrap">
+<h2>Step 8. Tuning</h2>
+<ol class="steps">
+<li>Start from the Anna's published PID values (P&nbsp;61, I&nbsp;0.5, D&nbsp;976) and adjust from there. Expect a temperature offset, since the probe reads the boiler shell rather than the water.</li>
+<li>Pull a shot with a blind basket and watch where pressure plateaus: that is your OPV's real setting. This machine's gauge reads 10 to 11&nbsp;bar on a normal shot, so the valve is likely set high; it is user-adjustable. Check the gauge rests at zero when cold before blaming the valve.</li>
+<li>Keep the first profile boring: flat 9&nbsp;bar, so you can compare against the machine you knew.</li>
+<li>Then a gentle pre-infusion and a declining tail, one change at a time. On a 250&nbsp;ml boiler, reducing flow does more for shot temperature stability than any PID tuning.</li>
+<li>Add a Bluetooth scale and stop-at-weight once everything else behaves.</li>
+</ol>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+<p>Written from one machine, a 2019-build PL042TEMD. Lelit changed internals across production years, so every line here is a hypothesis until a meter agrees with it on your own machine. Corrections welcome: this is a draft toward a proper community guide for the Anita.</p>
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s);
+const parts=[
+["Boiler","ASS-MC190, 230 V 1000 W, 250 ml. Shower screen MC191 bolts to the underside, so the group is the boiler's lower face.","seen"],
+["Controller","Gicar TermoPid SSR MC740D, 230 V, code 9.3.00.50G05. M2 supply, M1 SSR signal out, CN4 probe; CN4 pins 5/6 closed selects the steam setpoint.","seen"],
+["SSR","Carlo Gavazzi RF1, 230 VAC 25 A, screwed to a bracket on the case wall. Terminals 1/L1 (mains) and 3/A1(+) (control).","seen"],
+["Temp probe","MC741 NTC, a ring lug under a screw on the boiler top, not a screw-in probe. Lead 290 mm.","seen"],
+["Probe hole","M4, 6 mm deep. First measured as M3, re-measured as M4. Check it twice with calipers: it decides the kit variant.","measured"],
+["Thermostats","Two 165 °C safety stats (marked 30/18), both M4 screw-in: one in the live leg after the SSR, one in the neutral. No operating thermostat; the Gicar handled both setpoints.","confirmed"],
+["Pump","Ulka EP5, 230 V 50 Hz 48 W. The Lelit catalogue lists MC006 as an OLAB; both appear across production years.","seen"],
+["3-way valve","Olab 3-way solenoid, 1/8 (MC010). Confirmed by the machine backflushing.","confirmed"],
+["OPV","MC097. Inlet M10×1 male, regulated outlet 1/8\" BSP male, excess to an 8 mm barb to the tank. User-adjustable. Spares ship at 9 bar; this machine reads 10–11 bar on a shot.","verify"],
+["Gauge","MC143, fed by a copper capillary off the boiler, so it reads the regulated side.","seen"],
+["Controls","A three-position mode switch (brew / water / steam) and a separate on/off pump switch. Parts MC312 unipolar and MC313 bipolar.","seen"]];
+document.getElementById('parts-table').innerHTML=parts.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td><span class="tag t-${p[2]}">${p[2]}</span></td></tr>`).join('');
+
+const wires=[
+["Live bus","Feeds SSR, pump switch common, Gicar M2","Feeds GaggiMate SSR and board <span class=pin>L</span>"],
+["Pump live","Pump switch output","Board <span class=pin>P</span>"],
+["Solenoid live","Same spade as the pump","Board <span class=pin>V</span>"],
+["SSR output","Orange lamp + 165 °C safety → element","Unchanged; lamp optional"],
+["165 °C stats","One in the live leg after the SSR, one in the neutral shared by element and pump","Both unchanged"],
+["Solenoid neutral","Switched by the mode switch","Direct to the rail; the board times the valve"],
+["Gicar M2 L / N","From the bus and the mode switch's blue","Becomes the board's <span class=pin>L</span> and <span class=pin>N</span>"],
+["Gicar M1","To Gavazzi 3/A1, 4/A2","Board SSR signal cable"],
+["NTC MC741","Ring lug → Gicar CN4","Removed; M4 K-type probe in its hole"],
+["Mode switch, black pair","Closes CN4 5/6 for steam","Board steam input"],
+["Pump switch","Switches mains","Board brew input (contact only)"]];
+document.getElementById('wire-table').innerHTML=wires.map(w=>`<tr><td>${w[0]}</td><td>${w[1]}</td><td>${w[2]}</td></tr>`).join('');
+
+const checks=["Every wire matches your labels and your traced plan.","No shorts; no low-voltage line landed on a mains terminal.","Continuity through the heater chain, with the 165 °C safety still in it.","Both 165 °C thermostats still in circuit, undisturbed.","Switch continuity correct in each position.","Earth wires from the cover reconnected.","Nothing pinched, no bare metal; the PCB is not touching the boiler and not where water could reach it."];
+document.getElementById('checklist').innerHTML=checks.map((c,i)=>`<li><input type="checkbox" id="chk${i}"><label for="chk${i}">${c}</label></li>`).join('');
+
+// diagrams: nodes [id,x,y,w,title,sub,ghost], edges [from,to,kind,label,via]
+const W=150,H=44;
+const D={
+stockLive:{w:560,h:250,n:[["in",10,10,120,"230 V inlet","live in"],["bus",200,10,150,"Live bus","piggyback spades"],["ssr",10,100,160,"SSR, Gavazzi RF1","1/L1 in, out"],["sw",200,100,150,"Pump switch","common = live bus"],["gi",390,100,160,"Gicar M2","live, always on"],["st",10,190,120,"165 °C safety","→ heating element"],["lamp",140,190,90,"Orange lamp",""],["pu",250,190,120,"Pump","Ulka EP5"],["so",390,190,160,"3-way solenoid","same spade"]],
+ e:[["in","bus","live","","h"],["bus","ssr","live","SSR input"],["bus","sw","live","common"],["sw","gi","live","","h"],["ssr","st","live",""],["ssr","lamp","live",""],["sw","pu","live","output"],["sw","so","live",""]]},
+stockNeu:{w:560,h:250,n:[["in",10,10,120,"230 V inlet","neutral in"],["st",200,10,160,"165 °C safety","the one on neutral"],["el",10,110,120,"Element","terminal 2"],["pu",145,110,120,"Pump","thin yellow"],["gi",280,110,120,"Gicar","piggybacked"],["ms",415,110,135,"Mode switch","blue in / out"],["so",415,190,135,"3-way solenoid","switched neutral"]],
+ e:[["in","st","neu","","h"],["st","el","neu","rail"],["st","pu","neu",""],["st","gi","neu",""],["st","ms","neu",""],["ms","so","neu","switched"]]},
+stockSig:{w:560,h:190,n:[["ntc",10,10,150,"NTC MC741","ring lug, 290 mm"],["ms",10,120,150,"Mode switch","two thin black"],["gi",210,60,150,"Gicar MC740D","CN4 · M1 · M2"],["ssr",410,60,140,"SSR control","3/A1(+) · 4/A2(−)"]],
+ e:[["ntc","gi","sig","CN4 probe","r"],["ms","gi","sig","CN4 5/6 steam","r"],["gi","ssr","sig","M1","h"]]},
+afterLive:{w:560,h:250,n:[["in",10,10,120,"230 V inlet","live in"],["bus",200,10,150,"Live bus","unchanged"],["ssr",10,100,160,"GaggiMate SSR","old Gavazzi bracket"],["pcb",300,100,170,"GaggiMate Pro PCB","L in · P · V out"],["st",10,190,160,"165 °C safety","→ element, untouched"],["pu",260,190,120,"Pump","board P"],["so",400,190,150,"3-way solenoid","board V"]],
+ e:[["in","bus","live","","h"],["bus","ssr","live","SSR input"],["bus","pcb","live","board L"],["ssr","st","live",""],["pcb","pu","live","P"],["pcb","so","live","V"]]},
+afterNeu:{w:560,h:200,n:[["in",10,10,120,"230 V inlet","neutral in"],["st",200,10,160,"165 °C safety","stays as it is"],["el",10,110,120,"Element","unchanged"],["pu",145,110,120,"Pump","unchanged"],["so",280,110,130,"3-way solenoid","now direct"],["pcb",425,110,125,"Board N","old Gicar feed"]],
+ e:[["in","st","neu","","h"],["st","el","neu","rail"],["st","pu","neu",""],["st","so","neu",""],["st","pcb","neu",""]]},
+afterSig:{w:560,h:250,n:[["tc",10,10,150,"M4 K-type probe","old NTC hole"],["tr",10,70,150,"Pressure transducer","1/8\" BSP tee"],["pw",10,130,150,"Pump switch","contact only"],["ms",10,190,150,"Mode switch, steam","old CN4 5/6 pair"],["pcb",220,90,160,"GaggiMate Pro PCB","inputs · SSR · screen"],["ssr",420,40,130,"GaggiMate SSR","control input"],["dp",420,150,130,"Display","4-pin cable"]],
+ e:[["tc","pcb","sig","thermocouple","r"],["tr","pcb","sig","transducer","r"],["pw","pcb","sig","brew","r"],["ms","pcb","sig","steam","r"],["pcb","ssr","sig","","r"],["pcb","dp","sig","","r"]]}};
+
+function draw(svg,d){
+ const N={};d.n.forEach(n=>N[n[0]]={x:n[1],y:n[2],w:n[3]});
+ let s=`<defs>${["live","neu","sig"].map(k=>`<marker id="a-${svg.dataset.d}-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah ${k}" d="M0,0L10,5L0,10z"/></marker>`).join('')}</defs>`;
+ let lab='';
+ const cnt={},idx={};d.e.forEach(e=>{cnt[e[1]]=(cnt[e[1]]||0)+1});
+ d.e.forEach(([a,b,k,l,m])=>{const A=N[a],B=N[b];let p,lx,ly;
+  if(m==='h'){const y=A.y+H/2,bx=B.x;p=`M${A.x+A.w} ${y} H${bx-2}`;if(B.y!==A.y)p=`M${A.x+A.w} ${A.y+H/2} H${bx+B.w/2} V${B.y-2}`;lx=A.x+A.w+6;ly=y-6}
+  else if(m==='r'){idx[b]=(idx[b]||0)+1;const by=B.y+H*idx[b]/(cnt[b]+1),y=A.y+H/2,mx=(A.x+A.w+B.x)/2;p=`M${A.x+A.w} ${y} H${mx} V${by} H${B.x-2}`;lx=A.x+A.w+6;ly=y-6}
+  else{const x1=A.x+A.w/2,y1=A.y+H,x2=B.x+B.w/2,y2=B.y,my=y1+(y2-y1)/2;p=`M${x1} ${y1} V${my} H${x2} V${y2-2}`;lx=x2+10;ly=y2-9}
+  s+=`<path class="e ${k}" d="${p}" marker-end="url(#a-${svg.dataset.d}-${k})"/>`;
+  if(l)lab+=`<text class="l" x="${lx}" y="${ly}">${l}</text>`;});
+ s+=d.n.map(([id,x,y,w,t,sub])=>`<rect class="n" x="${x}" y="${y}" width="${w}" height="${H}" rx="6"/><text x="${x+w/2}" y="${y+(sub?18:27)}" text-anchor="middle" font-weight="600">${t}</text>${sub?`<text class="s" x="${x+w/2}" y="${y+33}" text-anchor="middle">${sub}</text>`:''}`).join('');
+ svg.setAttribute('viewBox',`0 0 ${d.w} ${d.h}`);svg.innerHTML=s+lab;}
+document.querySelectorAll('svg.d').forEach(svg=>{const d=D[svg.dataset.d];if(d)draw(svg,d)});
+}
+</script>
+</body>
+</html>

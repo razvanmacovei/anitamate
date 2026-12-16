@@ -58,6 +58,10 @@ The display serves a small web app at `http://anitamate.local/`, in the same des
 
 The display and the controller talk over Bluetooth and must run the same version. Hardware installation and wiring follow the GaggiMate documentation at [docs.gaggimate.eu](https://docs.gaggimate.eu/). The closest guide to the Anita is the [Lelit Anna PL41EM](https://docs.gaggimate.eu/docs/community-lelit-anna-pl41em/). The machine works with mains voltage: always check the wiring against your own machine, and unplug it before opening it.
 
+### Install guide for the Anita
+
+A step-by-step guide to fitting the GaggiMate Pro kit to a Lelit Anita PL042TEMD: the machine's parts, the stock and converted wiring (live, neutral and signals), a wire-by-wire table, every install step, checks before power, first start and tuning. Read it online: [Installing GaggiMate Pro on a Lelit Anita PL042TEMD](https://claude.ai/artifact/YFuMSQE3YUMzf9Sfg4QDpe). The same page is in this repo at [`docs/anita-install-guide.html`](docs/anita-install-guide.html). It was written from one 2019-build machine and the wiring is not yet verified with a meter, so check every connection on your own machine.
+
 ### Display mount
 
 A 3D-printable mount that holds the round display on the Lelit Anita PL042TEMD is available on MakerWorld: [GaggiMate display mount for Lelit Anita PL042TEMD](https://makerworld.com/en/models/3799874-gaggimate-display-mount-for-lelit-anita-pl042temd#profileId-4380829).
