@@ -35,8 +35,7 @@ void updateTap();    // Info (never on the machine-off screens)
 void nextWarning();  // the top line's warning: shows the next one
 
 // Brew
-void brewStart();    // solid play: only shown within the ready band
-void brewStartAnyway(); // Brew's Start beside Flush while a flush is due: the owner chose to skip it
+void brewStart();    // Brew's Start beside Flush: any temperature, no confirmation
 void hint();         // the glass disc while not ready: "Ready at 93°"
 void brewStop();     // the glass Stop disc
 void finishShot();   // Done: a swipe, Again or Steam

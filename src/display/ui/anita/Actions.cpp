@@ -189,22 +189,13 @@ void nextWarning() { ui()->showNextWarning(); }
 // ---- Brew ----
 
 void brewStart() {
-    if (!readyNow(ui()->viewModel())) { // Start exists only within the ready band (spec v3.4)
-        hint();
+    // Start works at any temperature and asks nothing: Flush sits beside it, the owner chooses (no "Brew anyway?")
+    const ViewModel &vm = ui()->viewModel();
+    if (!heaterOn(vm))
         return;
-    }
-    eventLog.mark("ui: Start tapped");
-    controller.activate();
-}
-
-void brewStartAnyway() {
-    if (!readyNow(ui()->viewModel())) {
-        hint();
-        return;
-    }
-    ui()->setBrewConfirmVisible(false);
-    eventLog.mark("ui: Start tapped (flush warning shown)");
-    controller.activate(true); // the flush warning is on screen beside it: no second confirmation
+    eventLog.mark("ui: Start tapped at %.1f\xC2\xB0 (target %.0f\xC2\xB0)", static_cast<double>(vm.boiler.currentTemp),
+                  static_cast<double>(setTarget(vm)));
+    controller.activate(true);
 }
 
 void hint() {
