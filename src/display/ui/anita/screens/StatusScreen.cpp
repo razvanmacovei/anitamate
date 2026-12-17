@@ -72,6 +72,7 @@ class StatusScreen : public Screen {
             hideShot();
             setVisible(handle_, false);
             ctx_->disc2->set(Disc::Kind::None, Icon::None, nullptr);
+            ctx_->disc->setCenterX(240); // a flush started from Done reuses this screen, its discs still at 186 / 294
             const float left = fmaxf(0, b.targetTimeS - b.elapsedMs / 1000.0f);
             char buf[8];
             snprintf(buf, sizeof buf, "%d", static_cast<int>(ceilf(left)));
@@ -176,6 +177,7 @@ class StatusScreen : public Screen {
             ctx_->disc->setCenterX(186);
             ctx_->disc2->set(Disc::Kind::Glass, Icon::Flush, actions::flushToCool);
         } else {
+            ctx_->disc->setCenterX(240);
             ctx_->disc2->set(Disc::Kind::None, Icon::None, nullptr);
         }
         if (!done)

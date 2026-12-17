@@ -17,6 +17,9 @@ class SteamScreen : public Screen {
     void create(lv_obj_t *root, const ViewModel &) override {
         status_.create(root, false);
         top_.create(root);
+        readyRow_.dotItem(root, 6, SAGE, 6);
+        setText(readyRow_.text(root, FONT_N18, CREAM, 8), "Ready to steam");
+        readyRow_.setVisible(false);
         word_ = label(root, FONT_N22, CREAM, "Steam");
         placeBaseline(word_, CENTER, NAME_Y);
         boiler_.create(root);
@@ -28,6 +31,11 @@ class SteamScreen : public Screen {
         status_.update(vm);
         top_.update(vm, false, true, false); // no "Flush first" while steaming
         boiler_.update(vm);
+        // owner: say it up top once the boiler is there; a message or a warning keeps the line
+        const bool ready = readyNow(vm) && !top_.showing();
+        readyRow_.setVisible(ready);
+        if (ready)
+            readyRow_.layout(CENTER, TOP_Y);
         if (!vm.system.dualBoiler)
             ctx_->disc->set(Disc::Kind::Glass, Icon::StopLine, actions::steamStop);
         else if (!vm.ui.steamActive)
@@ -39,7 +47,7 @@ class SteamScreen : public Screen {
     void tick(const ViewModel &vm, uint32_t) override {
         status_.tick(vm, lv_tick_get());
         if (readyNow(vm) && vm.local.readyAgeMs < 700)
-            boiler_.update(vm);
+            update(vm);
     }
 
     bool onSwipe(lv_dir_t dir) override {
@@ -51,6 +59,7 @@ class SteamScreen : public Screen {
   private:
     StatusRow status_;
     TopLine top_;
+    Row readyRow_; // "• Ready to steam" on the top line
     lv_obj_t *word_ = nullptr;
     BoilerHero boiler_;
     Sides sides_;
