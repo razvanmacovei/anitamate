@@ -4,9 +4,9 @@
 // Brewing, Done and Flush (spec v3.3, round 9). Brewing: the phase word at 72, the Bloom opening with the grams,
 // "27 s │ 31.0 g" at 328 (the seconds turn sage in the window, coral after), the glass Stop disc; the weight on the
 // right edge arc. Done: a dot and one word (Good, Fast, Slow, Short), "87° ↑ 93°" above it while the boiler recovers,
-// the pair; no discs for 1.5 s, then two side by side (round 11): Again at 186 (glass with a dimmed play until the
-// boiler is back in the band, then solid play) and a glass Steam at 294; the handle goes to the menu. A tap elsewhere
-// (or 30 s) goes back to Brew. A swipe left (or a tap on the flower) shows the chart.
+// the pair; no discs for 1.5 s, then the Brew screen's two (owner): Start at 186, solid at any temperature, which
+// starts the next shot right here on a fresh screen, and a glass Flush at 294 (back to Brew afterwards). Steam is in
+// the menu: the handle goes there.
 // Flush: "Flush", the seconds left, the glass Stop.
 #include "../ShotRecorder.h"
 #include "../widgets/PressureGraph.h"
@@ -169,12 +169,12 @@ class StatusScreen : public Screen {
         for (lv_obj_t *o : {secs_, secsUnit_, divider_, grams_, gramsUnit_})
             setVisible(o, true);
 
-        // the discs: Stop while brewing; after Done, Brew and Steam side by side, and the handle to the menu
+        // the discs: Stop while brewing; after Done, Start and Flush as on Brew, and the handle to the menu
         const bool after = done && vm.local.doneAgeMs >= DONE_DISC_MS;
         setVisible(handle_, done);
         if (after) {
             ctx_->disc->setCenterX(186);
-            ctx_->disc2->set(Disc::Kind::Glass, Icon::Jug, actions::doneSteam);
+            ctx_->disc2->set(Disc::Kind::Glass, Icon::Flush, actions::flushToCool);
         } else {
             ctx_->disc2->set(Disc::Kind::None, Icon::None, nullptr);
         }
@@ -182,9 +182,9 @@ class StatusScreen : public Screen {
             ctx_->disc->set(Disc::Kind::Glass, Icon::StopLine, actions::brewStop);
         else if (!after)
             ctx_->disc->set(Disc::Kind::None, Icon::None, nullptr);
-        else // round 13 (owner): Brew for another coffee (back to the Brew screen, flush and Start there) or Steam
-            ctx_->disc->set(Disc::Kind::Solid, Icon::CupTop, actions::doneBrew);
-        // Done stays until a swipe or Brew/Steam (owner: "I was still looking at the shot"); no timeout
+        else
+            ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::doneAgain);
+        // Done stays until a swipe, Start or Flush (owner: "I was still looking at the shot"); no timeout
     }
 
     void tick(const ViewModel &vm, uint32_t) override {

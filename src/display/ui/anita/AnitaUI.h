@@ -76,6 +76,8 @@ class AnitaUI {
     void showMessage(const char *text, uint32_t ms);
     void showError(const char *title, const char *message); // the round popup with X (UI task only)
     void setFlushReturn(anita::ScreenId screen) { flushReturn = screen; }
+    // Start on Done: the next shot runs on a fresh Status screen, the flower closing into the bud again.
+    void restartShot();
     void settingsEdited() { // a value changed on the Settings screen: show it and apply it now
         rerender = true;
         appliedBrightness = -1;
@@ -239,6 +241,7 @@ class AnitaUI {
     anita::ScreenId targetScreen = anita::ScreenId::Standby;
     anita::ScreenId currentScreen = anita::ScreenId::Standby;
     bool screenLoaded = false;
+    bool reloadScreen = false; // restartShot(): the same screen, built again
     bool previewActive = false;
 
     // Bloom state (one flower for the whole day, spec v3.3)

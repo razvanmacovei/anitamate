@@ -38,12 +38,11 @@ void nextWarning();  // the top line's warning: shows the next one
 void brewStart();    // Brew's Start beside Flush: any temperature, no confirmation
 void hint();         // the glass disc while not ready: "Ready at 93°"
 void brewStop();     // the glass Stop disc
-void finishShot();   // Done: a swipe, Again or Steam
-void doneSteam();    // Done: the Steam disc beside Brew, the machine goes to Steam
-void doneBrew();     // Done: the Brew disc, back to the Brew screen for another coffee
+void finishShot();   // Done: a swipe or the menu
+void doneAgain();    // Done: Start beside Flush, as on Brew: the next shot starts here, the screen starts over
 void doneMenu();     // Done: the handle, back to the menu (the mode stays Brew)
 void flushFromMenu(); // the menu's shower head
-void flushToCool();  // the cooling disc on the brew screen
+void flushToCool();  // Flush beside Start on Brew and on Done (back to Brew afterwards)
 void tare();         // tap on the live weight
 void setDose();      // Smart Dose: tap on the live weight while a dose is ready
 void previousProfile(); // ‹ and a swipe right on Brew
@@ -58,6 +57,7 @@ void warningBack();  // the brew-anyway question: back
 void warningIgnore(); // brew anyway
 
 // Steam / water / grind
+void steamStop();    // Steam: the Stop disc, back to Brew mode (the boiler cools to the shot temperature) and the menu
 void steamTempLower();
 void steamTempRaise();
 void simpleProcessToggle(); // pour / stop, dual boiler steam heater

@@ -504,6 +504,16 @@ void AnitaUI::changeScreen(ScreenId target) {
     rerender = true;
 }
 
+void AnitaUI::restartShot() {
+    reloadScreen = true;
+    bl.tweenFrom = bl.p; // from where Done left the flower into the bud, as from Brew
+    bl.tweenAt = ::millis();
+    bl.tweenMs = 450;
+    bl.grams = 0;
+    bl.gramsV = 0;
+    changeScreen(ScreenId::Status);
+}
+
 void AnitaUI::changeBrewScreenMode(anita::BrewMode newMode) {
     brewMode = newMode;
     rerender = true;
@@ -649,8 +659,9 @@ void AnitaUI::showMessage(const char *text, uint32_t ms) {
 // ---- Screen manager ----
 
 void AnitaUI::handleScreenChange() {
-    if (screenLoaded && currentScreen == targetScreen)
+    if (screenLoaded && currentScreen == targetScreen && !reloadScreen)
         return;
+    reloadScreen = false;
     if (screenLoaded && currentScreen == ScreenId::Brew)
         brewConfirmVisible = false; // leaving the brew screen dismisses the question
     vm.ui.brewConfirmVisible = brewConfirmVisible;
@@ -686,7 +697,7 @@ void AnitaUI::loadScreen(ScreenId id) {
         bl.tweenMs = 450;
         bl.grams = 0;
         bl.gramsV = 0;
-    } else if (was == ScreenId::Status && bl.shot) {
+    } else if (was == ScreenId::Status && id != ScreenId::Status && bl.shot) {
         bl.tweenFrom = bl.p;
         bl.tweenAt = ::millis();
         bl.tweenMs = 1200;

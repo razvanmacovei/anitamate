@@ -238,12 +238,12 @@ void WebSocketHandler::handleWebSocketData(AsyncWebSocket *server, AsyncWebSocke
                 } else if (msgType == "req:autotune-start") {
                     handleAutotuneStart(client->id(), doc);
                 } else if (msgType == "req:process:activate") {
-                    eventLog.mark("web: start");
+                    eventLog.info("web: start");
                     controller->activate(doc["ignoreWarnings"].as<bool>());
                 } else if (msgType == "req:brew:confirm:cancel") {
                     controller->cancelBrewConfirm();
                 } else if (msgType == "req:process:deactivate") {
-                    eventLog.mark("web: stop");
+                    eventLog.info("web: stop");
                     controller->deactivate();
                     controller->clear();
                 } else if (msgType == "req:process:clear") {

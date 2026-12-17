@@ -193,7 +193,7 @@ void brewStart() {
     const ViewModel &vm = ui()->viewModel();
     if (!heaterOn(vm))
         return;
-    eventLog.mark("ui: Start tapped at %.1f\xC2\xB0 (target %.0f\xC2\xB0)", static_cast<double>(vm.boiler.currentTemp),
+    eventLog.info("ui: Start tapped at %.1f\xC2\xB0 (target %.0f\xC2\xB0)", static_cast<double>(vm.boiler.currentTemp),
                   static_cast<double>(setTarget(vm)));
     controller.activate(true);
 }
@@ -205,12 +205,12 @@ void hint() {
 }
 
 void brewStop() {
-    eventLog.mark("ui: Stop tapped, %s", controller.isActive() ? "a process runs" : "nothing runs");
+    eventLog.info("ui: Stop tapped, %s", controller.isActive() ? "a process runs" : "nothing runs");
     controller.deactivate();
     if (controller.isActive())
         controller.onFlushRelease();
     if (controller.isActive())
-        eventLog.mark("ui: still running after Stop");
+        eventLog.error("ui: still running after Stop"); // rare and the one that matters: on flash at once
 }
 
 void finishShot() {
@@ -219,14 +219,13 @@ void finishShot() {
 }
 
 
-void doneSteam() {
-    finishShot();
-    modeSteam();
-}
-
-void doneBrew() {
-    finishShot();
-    ui()->changeScreen(ScreenId::Brew);
+void doneAgain() {
+    if (!heaterOn(ui()->viewModel()))
+        return;
+    eventLog.info("ui: Start tapped on Done");
+    controller.activate(true); // clears the last shot first
+    if (controller.isActive())
+        ui()->restartShot();
 }
 
 void doneMenu() {
@@ -320,7 +319,7 @@ void adjustRaise() { adjustStep(1); }
 void warningBack() { controller.cancelBrewConfirm(); }
 
 void warningIgnore() {
-    eventLog.mark("ui: Start anyway tapped");
+    eventLog.info("ui: Start anyway tapped");
     ui()->setBrewConfirmVisible(false);
     controller.activate(true);
 }
@@ -339,6 +338,14 @@ void steamTempRaise() {
         controller.raiseTemp();
     else
         controller.raiseSteamTemp();
+}
+
+void steamStop() {
+    eventLog.info("ui: steam Stop tapped");
+    if (controller.isActive())
+        controller.deactivate();
+    controller.setMode(MODE_BREW); // the target drops to the shot temperature; Flush on Brew cools it faster
+    ui()->changeScreen(ScreenId::Menu);
 }
 
 void simpleProcessToggle() {

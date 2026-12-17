@@ -1752,7 +1752,7 @@ void Controller::runButtonBehavior(const String &behavior, bool pressed) {
 }
 
 void Controller::handleBrewButton(bool pressed) {
-    eventLog.mark("button: brew %s (mode %d, %s)", pressed ? "on" : "off", getMode(), isActive() ? "running" : "idle");
+    eventLog.info("button: brew %s (mode %d, %s)", pressed ? "on" : "off", getMode(), isActive() ? "running" : "idle");
     if (!pressed) { // latching switch flipped off
         if (getMode() == MODE_BREW) {
             deactivate();

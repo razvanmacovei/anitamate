@@ -1,6 +1,8 @@
 // Steam (spec v3.9, v3.10): a mode. The hero is the live boiler, 55 % with "↑ 135°" while it heats; at the steam
-// temperature it snaps to the target with "• Ready". No disc (round 11): steaming is the machine's knob. − + change
-// the target; a swipe up or down (the handle) goes back to the menu, still in Steam mode. A dual boiler keeps its steam heater toggle.
+// temperature it snaps to the target with "• Ready". Steaming is the machine's knob; the glass Stop disc (owner) ends
+// Steam mode: back to Brew, the boiler cooling to the shot temperature (Flush on Brew cools it faster), and the menu.
+// − + change the target; a swipe up or down (the handle) goes to the menu still in Steam mode. A dual boiler keeps its
+// steam heater toggle instead.
 #include "Parts.h"
 
 namespace anita {
@@ -26,7 +28,9 @@ class SteamScreen : public Screen {
         status_.update(vm);
         top_.update(vm, false, true, false); // no "Flush first" while steaming
         boiler_.update(vm);
-        if (vm.system.dualBoiler && !vm.ui.steamActive)
+        if (!vm.system.dualBoiler)
+            ctx_->disc->set(Disc::Kind::Glass, Icon::StopLine, actions::steamStop);
+        else if (!vm.ui.steamActive)
             ctx_->disc->set(Disc::Kind::Solid, Icon::Play, actions::simpleProcessToggle);
         else
             ctx_->disc->set(Disc::Kind::None, Icon::None, nullptr);
